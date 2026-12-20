@@ -87,9 +87,9 @@ public class TonAnsicht extends JPanel {
     private final Schalterleiste achse = new Schalterleiste(true);
     private final FSlider lautstaerke = new FSlider(0, 100, 100);
     private final JLabel lautName = new JLabel("Lautstärke");
-    private final JLabel lautText = new JLabel("100 %");
-    private final JLabel zeitText = new JLabel(" ");
-    private final JLabel zoomText = new JLabel(" ");
+    private final JLabel lautText = new Weit("100 %");
+    private final JLabel zeitText = new Weit(" ");
+    private final JLabel zoomText = new Weit(" ");
     private final JLabel info = new JLabel(" ");
     private final Feldliste tonFelder = new Feldliste();
     private final Feldliste pegelFelder = new Feldliste();
@@ -759,6 +759,25 @@ public class TonAnsicht extends JPanel {
     }
 
     // ------------------------------------------------------------------ Teile
+
+    /**
+     * Ein Label mit etwas Luft: unter Windows mit Anzeigeskalierung misst Swing die Schrift
+     * schmaler, als sie gemalt wird (Laufweiten auf Bildschirmpunkte gerundet) – bei der
+     * Zeitanzeige in Monoschrift fehlten zwei Zeichen.
+     */
+    private static final class Weit extends JLabel {
+        private static final long serialVersionUID = 1L;
+
+        Weit(String text) {
+            super(text);
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension d = super.getPreferredSize();
+            return new Dimension(d.width + Math.max(8, d.width / 6), d.height);
+        }
+    }
 
     /** Übersicht oben, darunter Wellenform und Spektrogramm (etwa 55 : 45). */
     private static final class Flaechenlayout implements LayoutManager {

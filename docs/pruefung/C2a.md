@@ -2,9 +2,11 @@
 
 Stand 20.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md) („Entscheidungen zu C2“, alle zwölf A; C2a umfasst 1–6, 10 und 11 für Töne sowie 12).
 
-> **Geliefert, im Container geprüft:** `C2aSmokeTest` 100 bestanden, 0 fehlgeschlagen. Offen: dein Lauf von `C2aSmokeTest` und `C2aCheck` gegen PDBORCL.
+> **Abgeschlossen (20.12.2026, 22:34):** `C2aSmokeTest` 100 bestanden, 0 fehlgeschlagen; `C2aCheck` 18 bestanden, 0 fehlgeschlagen; dazu `C1aSmokeTest` 106/0 und `C1bSmokeTest` 96/0. Gebaut (`exe`) und gepusht. Nachtrag danach: Start maximiert, Zeitanzeige mit Luft (unten).
 
-![A04 im Betrachter: Zweiton-Nebelsignal, Spektrogramm logarithmisch, Auswahl (C2aSmokeTest)](c2a_betrachter.png)
+![A04 im Betrachter unter Windows: Zweiton-Nebelsignal, Spektrogramm logarithmisch, Auswahl (C2aCheck gegen PDBORCL)](c2a_check_betrachter.png)
+
+![A04 im Container (C2aSmokeTest)](c2a_betrachter.png)
 
 ## Was C2a liefert
 
@@ -45,7 +47,8 @@ Stand 20.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md) („Entsc
 | `daten/Objekte.java` | `pruefen(Abfrage, Medium)`: `ordx_audio.pruefen` bzw. `ordx_video.pruefen` als PL/SQL-Block |
 | `app/Hauptfenster.java` | Befehle Abspielen/Anhalten und Stopp im Menü „Betrachter“ |
 | `Version.java` | 0.5.0, Stufe C2a |
-| `test/com/dan/ordstudio/` | `C2aSmokeTest`, `C2aCheck`; `FakeJdbc` beantwortet `ordx_audio.pruefen` und liefert OUT-Parameter; `C1aSmokeTest`, `C1bSmokeTest` angepasst |
+| `test/com/dan/ordstudio/` | `C2aSmokeTest`, `C2aCheck`; `FakeJdbc` beantwortet `ordx_audio.pruefen` und liefert OUT-Parameter; `C1aSmokeTest`, `C1bSmokeTest` angepasst; `A1SmokeTest` prüft den Start maximiert (Nachtrag) |
+| `app/Fensterzustand.java` (Nachtrag) | Start maximiert über den Knopf des FFrame, sonst `setExtendedState` auf die Arbeitsfläche |
 
 ## So prüfst du C2a
 
@@ -92,5 +95,27 @@ C2aSmokeTest  99 bestanden, 1 fehlgeschlagen, 6 Hinweise · 12326 ms
   FEHLER die Prüfung verlangte mehr als die Anlaufzeit (0,353 s) statt des Wegs danach – korrigiert: ≥ 0,2 s in 0,3 s
   Marke springt nie voraus: ok
 ```
+
+```
+Dein dritter Lauf (20.12.2026 22:28, Java 21.0.8)
+C2aSmokeTest  100 bestanden, 0 fehlgeschlagen, 6 Hinweise · 12345 ms
+  Tonausgabe: Java Sound · 44100 Hz · Mono · 16 Bit · Marke läuft nach 358 ms an, 0,3 s später bei 0:00,301
+C2aCheck       18 bestanden, 0 fehlgeschlagen, 7 Hinweise · 15820 ms
+  20 Töne geöffnet in 4,3 s; 18 Tonansichten, F17 und F18 als Hex mit ORDX-0303/0304
+  Inhalt gleich PRUEFSUMME; Kenndaten, Metadaten, Befund-Codes gleich comments (18 verglichen)
+  ton_sha256 gleich Manifest (15) und gleich ordx_audio.pruefen in der Datenbank (18; 20 Prüfungen in 0,28 s)
+  A14 über den Verweis in der Seitenleiste: stimmt · 0,030 s
+  Leertaste spielt über Java Sound (Lautstärke 0), Marke bei 0,25 s nach 0,6 s; Stopp
+  nichts verändert, keine offene Transaktion; Trennen schließt alle Reiter, nichts spielt
+C1aSmokeTest  106 bestanden · C1bSmokeTest 96 bestanden
+```
+
+## Nachtrag nach dem Abschluss
+
+| Wunsch oder Befund | Änderung |
+|---|---|
+| Das Studio soll maximiert starten (`setExtendedState(MAXIMIZED_BOTH)`) | `FFrame` ist rahmenlos und maximiert selbst: sein Knopf setzt die Grenzen auf die Arbeitsfläche ohne Taskleiste und merkt sich die alten für „Wiederherstellen“. Ein blankes `setExtendedState` hätte ohne Rahmen die Taskleiste verdeckt, und der Knopf hätte danach nicht wiederherstellen können. Neu `app/Fensterzustand`: `Hauptfenster.zeigen()` drückt den Knopf des FFrame (gefunden über seine Kurzinfo „Maximieren“); nur wenn es ihn nicht gibt, maximiert `setExtendedState` auf die Arbeitsfläche. Die gemerkte Fenstergröße ist die zum Wiederherstellen – maximiert wird sie beim Beenden nicht überschrieben. Bietet `FFrame` einmal ein öffentliches `setMaximized`, fällt der Umweg weg. `A1SmokeTest` prüft den Start maximiert (eine Prüfung mehr) |
+| Auf dem Bild aus `C2aCheck` ist die Zeitanzeige abgeschnitten („0:01,000 / 0:10,0“): unter Windows mit Anzeigeskalierung misst Swing die Monoschrift schmaler, als sie gemalt wird | Zeit, Zoom und Lautstärke in einem Label mit Luft (ein Sechstel, mindestens 8 Bildpunkte) |
+| Im Container hing ein `BSmokeTest` einmal bis zum Zeitlimit | nicht wieder aufgetreten (fünf weitere Läufe, 113/0, auch direkt nach `A1SmokeTest`); ein Aussetzer von Xvfb im Container |
 
 Weiter grün im Container: `A0SmokeTest` 49, `A1SmokeTest` 173, `A2SmokeTest` 112, `BSmokeTest` 113, `C1aSmokeTest` 106, `C1bSmokeTest` 96.

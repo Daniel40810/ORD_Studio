@@ -594,6 +594,10 @@ public final class A1SmokeTest {
         });
         Hauptfenster h = hf[0];
         Thread.sleep(600);
+        java.awt.Rectangle flaeche = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+                .getMaximumWindowBounds();
+        p.pruefe("startet maximiert auf die Arbeitsfläche (Knopf des FFrame: Wiederherstellen)", h.maximiert()
+                && h.frame().getBounds().equals(flaeche), h.frame().getBounds() + " / " + flaeche);
 
         // Befehle
         List<String> tasten = h.tasten();

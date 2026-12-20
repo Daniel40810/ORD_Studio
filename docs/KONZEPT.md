@@ -218,7 +218,7 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio` | `Version` (Studio, Stufe, erwartete ORDX-Version) | A0 |
 | `com.dan.ordstudio.db.ordsys` | SQLData-Abbildungen der fünf ORDSYS-Typen, `OrdTypen` (Typzuordnung einer Verbindung) | A0 |
 | `com.dan.ordstudio.engine` | `Engine` (Fassade der ORDX-Engine), `Manifest`, `Abgleich` (Soll gegen Ist wie im Prüflauf der Engine) | A0 |
-| `com.dan.ordstudio.app` | `OrdStudio` (Start), `Hauptfenster` (Befehle, Aufbau, Verbinden, Thema, Beenden), `Programmsymbol`, `UeberDialog` | A1 |
+| `com.dan.ordstudio.app` | `OrdStudio` (Start), `Hauptfenster` (Befehle, Aufbau, Verbinden, Thema, Beenden), `Programmsymbol`, `UeberDialog`; seit C2a `Fensterzustand` (Start maximiert) | A1 |
 | `com.dan.ordstudio.ablage` | `Ablage` (`~/.ordstudio`, umlenkbar mit `-Dordstudio.home`), `Einstellungen` | A1 |
 | `com.dan.ordstudio.dock` | `Dock` mit den Zonen links, Mitte, unten, rechts; `Ansicht`, `Zone`, `DockBeobachter` (aus Oracle_Developer) | A1 |
 | `com.dan.ordstudio.verbindung` | `Profil`, `ProfilAblage`, `Tresor` (`DpapiTresor`, `SpeicherTresor`), `Verbindungen`, `Sitzung` (ein Faden, Aufträge, Abbrechen), `Abfrage` (jede Anweisung ins Protokoll), Dialoge `ProfilWahl`, `ProfilDialog`, `ProfilMaske`, `PasswortAbfrage` | A1 |
@@ -266,7 +266,7 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 | Datei oder Ordner | Inhalt | seit |
 |---|---|:---:|
 | `pruefung.properties` | Verbindung und Benutzer der Prüfklassen, ohne Passwort | A0 |
-| `einstellungen.properties` | Thema, Fenstergröße, offene Module, Aufteilung des Docks, zuletzt benutztes Profil; seit B `archiv.ansicht`, `archiv.gruppe`, `archiv.kachel`, `archiv.spalten`, `archiv.spalte.<SPALTE>.breite` und `dock.rechts` | A1 |
+| `einstellungen.properties` | Thema, Fenstergröße (die zum Wiederherstellen; maximiert nicht überschrieben), offene Module, Aufteilung des Docks, zuletzt benutztes Profil; seit B `archiv.ansicht`, `archiv.gruppe`, `archiv.kachel`, `archiv.spalten`, `archiv.spalte.<SPALTE>.breite` und `dock.rechts` | A1 |
 | `verbindungen.properties` | Verbindungsprofile, ohne Passwörter | A1 |
 | `tresor.properties` | gemerkte Passwörter, mit DPAPI verschlüsselt (nur Windows, nur auf Wunsch) | A1 |
 | `protokoll/ordstudio-JJJJ-MM-TT.log` | Tagesprotokoll aller Meldungen und Anweisungen | A1 |
@@ -280,7 +280,8 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 - B abgeschlossen: `BSmokeTest` 113/0, `BCheck` 30/0 ([pruefung/B.md](pruefung/B.md)).
 - C1a abgeschlossen: `C1aSmokeTest` 107/0, `C1aCheck` 22/0 ([pruefung/C1a.md](pruefung/C1a.md)).
 - C1b abgeschlossen: `C1bSmokeTest` 97/0, `C1bCheck` 26/0 ([pruefung/C1b.md](pruefung/C1b.md)).
-- C2a geliefert, im Container `C2aSmokeTest` 100/0 ([pruefung/C2a.md](pruefung/C2a.md)); offen: dein Lauf von `C2aSmokeTest` und `C2aCheck`. Danach C2b (Film).
+- C2a abgeschlossen: `C2aSmokeTest` 100/0, `C2aCheck` 18/0 ([pruefung/C2a.md](pruefung/C2a.md)). Als Nächstes C2b (Film).
+- Seit dem Nachtrag zu C2a startet das Hauptfenster maximiert – über den Knopf des rahmenlosen `FFrame` (`app/Fensterzustand`), weil `setExtendedState(MAXIMIZED_BOTH)` ohne Rahmen die Taskleiste verdeckt und der Knopf danach nicht wiederherstellt. Bietet FStyle ein `FFrame.setMaximized`, fällt der Umweg weg.
 - PDF: Der Objektleser ist eine Kopie aus ORDX 0.4.0 (Entscheidung C1b-1); mit C3 (ORDX 0.4.1) führen Engine und Studio ihn zusammen. Der Renderer vermerkt Nichtunterstütztes (Verläufe, Muster, Type3-Glyphen, weiche Masken, JPX, CCITT, JBIG2, LZW) unter „Nicht unterstützt“; im Küstenarchiv kommt davon nichts vor.
 - EXIF/XMP/GPS: ORDX 0.4.0 meldet bei Bildern nur, *ob* sie da sind; die Felder liest bis H ein kleiner Leser im Studio (Entscheidung C1-5). Mit ORD_DEMO Stufe 7 übernimmt die Engine; dann fällt der Studio-Leser weg.
 - C2b: Die GPS-Position in Filmen (MOV) liest der Bildleser nicht; sie kommt mit der Seitenleiste Film (Entscheidung C2-9).

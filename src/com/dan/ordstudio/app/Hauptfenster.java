@@ -496,9 +496,11 @@ public final class Hauptfenster {
         });
     }
 
+    /** Zeigt das Fenster, maximiert auf die Arbeitsfläche (siehe {@link Fensterzustand}). */
     public void zeigen() {
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
+        Fensterzustand.maximieren(frame);
         Protokoll.info("ORD_Studio " + Version.STUDIO + " (Stufe " + Version.STUFE + ") gestartet, "
                 + ablage.liste().size() + " Verbindungsprofile, Passwort-Tresor: "
                 + (tresor.dauerhaft() ? "Windows-DPAPI" : "nur für diesen Programmlauf"));
@@ -736,7 +738,8 @@ public final class Hauptfenster {
             einstellungen.setze(MODUL_VORN, vorn == null ? start.kennung() : vorn.kennung());
             einstellungen.setzeWahr(PROTOKOLL_OFFEN, dock.istOffen(PROTOKOLL));
             einstellungen.setze("thema", Thema.aktuell().schluessel());
-            if (frame.getWidth() > 0) {
+            if (frame.getWidth() > 0 && !Fensterzustand.maximiert(frame)) {
+                // maximiert bleibt die gemerkte Größe die zum Wiederherstellen
                 einstellungen.setzeGanz("fenster.breite", frame.getWidth());
                 einstellungen.setzeGanz("fenster.hoehe", frame.getHeight());
             }
@@ -759,6 +762,11 @@ public final class Hauptfenster {
     }
 
     // ------------------------------------------------------------------ Zugriff (Prüfklassen)
+
+    /** Ist das Hauptfenster maximiert? */
+    public boolean maximiert() {
+        return Fensterzustand.maximiert(frame);
+    }
 
     public FFrame frame() {
         return frame;

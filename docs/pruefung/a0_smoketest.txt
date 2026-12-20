@@ -1,5 +1,5 @@
 ORD_Studio · A0 SmokeTest – Bausteine ohne Datenbank
-Lauf 20.12.2026 17:11:33 · Java 21.0.8 · ORD_Studio 0.0.1 (A0)
+Lauf 20.12.2026 22:50:21 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
 
 == 1 Laufzeit und Bibliotheken
   ok      Java 21 oder neuer – Java 21.0.8 (Oracle Corporation)
@@ -32,7 +32,7 @@ Lauf 20.12.2026 17:11:33 · Java 21.0.8 · ORD_Studio 0.0.1 (A0)
   ok      Engine in lib/ ist so neu wie die Quelle in ORD_DEMO – JAR 0.4.0, Quelle 0.4.0
   info    ORD_DEMO/java/ORDX_Engine/dist/ORDX_Engine.jar: 0.4.0
   info    Manifest 3c · 134 Medien · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
-  ok      Manifest-Abgleich, Tiefe VOLL mit Prüfsummen – 134/134 · 1895 Vergleiche · 1750 ms
+  ok      Manifest-Abgleich, Tiefe VOLL mit Prüfsummen – 134/134 · 1895 Vergleiche · 1726 ms
   info    je Art: AUDIO 30/30, BILD 71/71, DOKUMENT 19/19, VIDEO 14/14
   info    1 Dublette(n) ohne Statusvergleich – erkennt erst das Laden in der Datenbank
   info    erst in einer späteren ORD_DEMO-Stufe verglichen: {sprache (Stufe 7)=8}
@@ -63,4 +63,4 @@ Lauf 20.12.2026 17:11:33 · Java 21.0.8 · ORD_Studio 0.0.1 (A0)
   ok      NULL-Attribute bleiben null (auch Quelle)
   ok      INTEGER als Zahl ohne Nachkommastellen geschrieben – 1280
 
-49 bestanden, 0 fehlgeschlagen, 5 Hinweise · 3754 ms
+49 bestanden, 0 fehlgeschlagen, 5 Hinweise · 3616 ms
