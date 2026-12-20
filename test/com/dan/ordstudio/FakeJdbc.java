@@ -154,6 +154,16 @@ final class FakeJdbc {
             return e == null || "BILD".equals(e.art) ? new ArrayList<>() : zeilen(new Object[] {k.xml(e)});
         });
         antwort(".source.localData FROM", (s, b) -> blobZeile(b, s.contains("standbild") || s.contains("vorschau")));
+        // Volle Prüfung in der Datenbank (C2a): wie ordx_audio.pruefen mit der Engine über den Inhalt
+        antwort(".pruefen(o)", (s, b) -> {
+            Kuestenarchiv.Eintrag e = k.nachId.get(((Number) b.get(0)).longValue());
+            if (e == null) {
+                throw new SQLException("ORA-01403: Keine Daten gefunden");
+            }
+            String name = e.datei.substring(e.datei.lastIndexOf('/') + 1);
+            return zeilen(new Object[] {com.dan.ordx.Ordx.analysieren(new com.dan.ordx.quelle.ByteQuelle(e.inhalt),
+                    name, com.dan.ordstudio.engine.Engine.optionen(true)).alsJson()});
+        });
         antwort("SELECT t.bild, t.vorschau", (s, b) -> objektZeile(b, 3));
         antwort("SELECT t.video, t.standbild", (s, b) -> objektZeile(b, 3));
         antwort("SELECT t.audio FROM", (s, b) -> objektZeile(b, 1));
@@ -402,6 +412,8 @@ final class FakeJdbc {
         private final String sql;
         private final Map<Integer, Object> binde = new TreeMap<>();
         private final CountDownLatch abgebrochen = new CountDownLatch(1);
+        /** Antwort des letzten execute (für OUT-Parameter eines Aufrufs). */
+        private List<Object[]> letzte = Collections.emptyList();
 
         AnweisungsHandler(String sql) {
             this.sql = sql;
@@ -421,8 +433,12 @@ final class FakeJdbc {
                     ausfuehren();
                     return 0;
                 case "execute":
-                    ausfuehren();
+                    letzte = ausfuehren();
                     return false;
+                case "getString":
+                    // OUT-Parameter eines Aufrufs: erste Spalte der Antwort (Stufe C2a: ordx_audio.pruefen)
+                    return letzte.isEmpty() || letzte.get(0).length == 0 || letzte.get(0)[0] == null ? null
+                            : letzte.get(0)[0].toString();
                 case "cancel":
                     abgebrochen.countDown();
                     return null;

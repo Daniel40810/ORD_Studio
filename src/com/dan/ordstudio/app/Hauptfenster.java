@@ -289,7 +289,11 @@ public final class Hauptfenster {
                 .hilfe("Liest den Inhalt als Strom und vergleicht die SHA-256 mit PRUEFSUMME");
     }
 
-    /** Die Befehle des Betrachters (Stufe C1): Reiter schließen, Zoom, Suche im Dokument, Seiten. */
+    /**
+     * Die Befehle des Betrachters (Stufe C1): Reiter schließen, Zoom, Suche im Dokument, Seiten;
+     * ab C2a Abspielen und Stopp. Leertaste, Pos1, Ende und die Pfeile gelten nur im Ton-Reiter
+     * (C2-11 A) – als Befehlstasten würden sie fensterweit Baum, Listen und Knöpfe stören.
+     */
     private void betrachterBefehle() {
         BetrachterModul b = betrachterModul;
         BooleanSupplier vorn = this::betrachterVorn;
@@ -314,6 +318,16 @@ public final class Hauptfenster {
         neu("betrachter.seite.zurueck", "Betrachter", "Vorige Seite", null,
                 () -> dokumentVorn().pdf().zeigeSeite(dokumentVorn().pdf().seite() - 1), seiten)
                 .hilfe("im PDF auch Bild↑");
+        BooleanSupplier ton = () -> tonVorn() != null;
+        neu("betrachter.abspielen", "Betrachter", "Abspielen/Anhalten", null, () -> tonVorn().umschalten(), ton)
+                .hilfe("im Ton-Reiter auch die Leertaste; mit Auswahl spielt nur sie");
+        neu("betrachter.stopp", "Betrachter", "Stopp", null, () -> tonVorn().stopp(), ton)
+                .hilfe("anhalten und zurück an den Anfang (der Auswahl)");
+    }
+
+    /** Der Ton im vorderen Reiter, wenn der Betrachter vorn ist, sonst {@code null}. */
+    private com.dan.ordstudio.betrachter.ton.TonAnsicht tonVorn() {
+        return betrachterVorn() ? betrachterModul.tonVorn() : null;
     }
 
     /** Ist der Betrachter vorn in der Mitte? */

@@ -173,7 +173,7 @@ public final class C1bSmokeTest {
             Throwable fe = edtFehler.get();
             p.pruefe("keine Ausnahme auf dem EDT", fe == null, fe == null ? null : fe.toString());
         }
-        p.gleich("Version", "0.4.0 · C1b", Version.STUDIO + " · " + Version.STUFE);
+        p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (C1b kam mit 0.4.0)");
         return p.ende("c1b_smoketest.txt");
     }
 

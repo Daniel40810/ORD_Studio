@@ -114,6 +114,30 @@ public final class Manifest {
         return medien;
     }
 
+    private static final Object STANDARD_SPERRE = new Object();
+    private static boolean standardGesucht;
+    private static Manifest standard;
+
+    /**
+     * Das Manifest neben dem Studio (wie im Umgebungscheck: {@code ord.demo} oder aufwärts ab
+     * dem Arbeitsordner), einmal gelesen; {@code null}, wenn es keins gibt (Stufe C2: Sollwerte
+     * der Ton-Prüfsumme im Betrachter).
+     */
+    public static Manifest standard() {
+        synchronized (STANDARD_SPERRE) {
+            if (!standardGesucht) {
+                standardGesucht = true;
+                try {
+                    File m = findeMedien(new File(System.getProperty("user.dir", ".")));
+                    standard = m == null ? null : lesen(m);
+                } catch (IOException | RuntimeException x) {
+                    standard = null;
+                }
+            }
+            return standard;
+        }
+    }
+
     /** Die Datei eines Eintrags im Medienordner. */
     public File datei(Eintrag e) {
         return new File(medien, e.datei.replace('/', File.separatorChar));

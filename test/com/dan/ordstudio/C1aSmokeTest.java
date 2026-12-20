@@ -727,8 +727,7 @@ public final class C1aSmokeTest {
             p.pruefe("erzeugter Inhalt (kein Bild): Hex-Ansicht", r != null && r.ansicht() instanceof Hexansicht, null);
         }
         Map<String, String> platz = new LinkedHashMap<>();
-        platz.put("A01", "C2");
-        platz.put("V01", "C2");
+        platz.put("V01", "C2b");
         for (Map.Entry<String, String> e : platz.entrySet()) {
             edt(() -> b.oeffnen(ar.stand().medium(e.getKey())));
             Reiter r = geladen();
@@ -736,6 +735,11 @@ public final class C1aSmokeTest {
                     && r.ansicht() instanceof Platzhalter pl && pl.text().endsWith("ab Stufe " + e.getValue()),
                     r == null || !(r.ansicht() instanceof Platzhalter pl2) ? null : pl2.text());
         }
+        // seit C2a: Töne zeigt der Betrachter selbst
+        edt(() -> b.oeffnen(ar.stand().medium("A01")));
+        Reiter ra = geladen();
+        p.pruefe("A01: seit C2a ein Ton statt der Karte", ra != null && ra.ton() != null,
+                ra == null ? null : String.valueOf(ra.ansicht() == null ? null : ra.ansicht().getClass().getSimpleName()));
         // seit C1b: Dokumente zeigt der Betrachter selbst
         edt(() -> b.oeffnen(ar.stand().medium("D01")));
         Reiter rd = geladen();

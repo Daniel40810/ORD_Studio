@@ -2,7 +2,7 @@
 
 Stand 20.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md) („Entscheidungen zu C1“ Punkte 6–10 und „Entscheidungen zu C1b“, alle sieben A).
 
-> **Gebaut, zweiter Prüflauf steht aus.** Im Container: `C1bSmokeTest` 97 bestanden, 0 fehlgeschlagen; `C1aSmokeTest` 106/0, `A0SmokeTest` 49/0, `A1SmokeTest` 173/0, `A2SmokeTest` 112/0, `BSmokeTest` 113/0; Build sauber. Dein erster Lauf (20.12.2026 21:28): `C1bSmokeTest` 97/0, `C1bCheck` 25/1 – der eine Fehler lag in der Prüfklasse (siehe Befunde); danach kamen die Pfeilknöpfe dazu.
+> **Abgeschlossen (20.12.2026, 21:44):** `C1bSmokeTest` 97 bestanden, 0 fehlgeschlagen; `C1bCheck` 26 bestanden, 0 fehlgeschlagen. Gebaut (`exe`) und gepusht; die Knöpfe ‹ › unter Windows angesehen.
 
 ![HTML im Betrachter: gerendert mit B01 aus dem Archiv, Quelltext daneben (C1bSmokeTest)](c1b_betrachter.png)
 
@@ -97,4 +97,12 @@ C1bCheck      25 bestanden, 1 fehlgeschlagen, 6 Hinweise · 17069 ms
   FEHLER Suchbegriffe: 28 von 28 gefunden, die Prüfklasse verlangte > 30 – korrigiert
   D03 Σ 6179 wie gerechnet; D04 mit B01 aus der Datenbank, Klick öffnet B02; D06, D07, D08, D10, F09, F15, F19
   nichts verändert, keine offene Transaktion
+```
+
+```
+Dein zweiter Lauf (20.12.2026 21:36, Java 21.0.8)
+C1bSmokeTest  97 bestanden, 0 fehlgeschlagen, 6 Hinweise ·  9182 ms
+C1bCheck      26 bestanden, 0 fehlgeschlagen, 6 Hinweise · 15057 ms
+  13 Dokumente geöffnet in 3,3 s, alle fertig; Suchbegriffe 28 von 28
+  Knöpfe ‹ › bei PDF und B08: in Ordnung
 ```

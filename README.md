@@ -2,7 +2,7 @@
 
 Studio für Oracle Multimedia (ORDSYS) auf Oracle 21c – Schaufenster und Prüfstand für das Beispielschema [ORD_DEMO](https://github.com/Daniel40810/ORD_DEMO) und seine Ersatz-Engine ORDX. Swing im F-Style, Java 21, NetBeans mit Ant.
 
-**Stand:** Stufe C1b (Betrachter: Dokument – Text mit Zeichensatz, CSV als Tabelle, HTML und RTF gerendert, XML/GPX als Baum und Spur, PDF mit eigenem Renderer); davor C1a (Betrachter: Bild) und B (Archiv). Plan, Entscheidungen und Stufen: [docs/KONZEPT.md](docs/KONZEPT.md).
+**Stand:** Stufe C2a (Betrachter: Ton – Wiedergabe über die ORDX-Dekoder, Wellenform, Spektrogramm, Pegel, Prüfsumme gegen Manifest und Datenbank); davor C1b (Betrachter: Dokument), C1a (Betrachter: Bild) und B (Archiv). Plan, Entscheidungen und Stufen: [docs/KONZEPT.md](docs/KONZEPT.md).
 
 ![Hauptfenster](docs/pruefung/a1_hauptfenster.png)
 
@@ -47,5 +47,7 @@ Rechtsklick → Run File (Umschalt+F6) auf
 | `C1aCheck` | jedes Bild aus PDBORCL im Betrachter gegen Katalog und Engine; ändert nichts |
 | `C1bSmokeTest` | der Betrachter für Dokumente: alle Dokumente aus ORD_DEMO gegen Manifest und Engine, CSV, XML, GPX, PDF-Renderer, HTML ohne Nachladen; im Hauptfenster gegen den Stellvertreter – ohne Datenbank |
 | `C1bCheck` | jedes Dokument aus PDBORCL im Betrachter gegen Katalog und die Analyse in `comments`; ändert nichts |
+| `C2aSmokeTest` | der Betrachter für Töne: alle Töne aus ORD_DEMO gegen das Manifest, Pegel und Spektrogramm gegen eigene Rechnung, Wiedergabe (stumm); im Hauptfenster gegen den Stellvertreter – ohne Datenbank |
+| `C2aCheck` | jeder Ton aus PDBORCL im Betrachter gegen `comments`, Manifest und `ordx_audio.pruefen`; Wiedergabe mit Lautstärke 0; ändert nichts |
 
 Berichte: [docs/pruefung/](docs/pruefung/).

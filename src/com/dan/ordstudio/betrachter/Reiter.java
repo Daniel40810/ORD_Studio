@@ -4,6 +4,7 @@ import com.dan.fstyle.FFontRole;
 import com.dan.ordstudio.archiv.Anzeige;
 import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.dokument.DokumentAnsicht;
+import com.dan.ordstudio.betrachter.ton.TonAnsicht;
 import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.oberflaeche.Look;
 import java.awt.BorderLayout;
@@ -60,6 +61,11 @@ public class Reiter extends JPanel {
     /** Die Dokumentansicht oder {@code null}. */
     public DokumentAnsicht dokument() {
         return ansicht instanceof DokumentAnsicht d ? d : null;
+    }
+
+    /** Die Tonansicht oder {@code null}. */
+    public TonAnsicht ton() {
+        return ansicht instanceof TonAnsicht t ? t : null;
     }
 
     void fortschritt(long gelesen, long gesamt) {

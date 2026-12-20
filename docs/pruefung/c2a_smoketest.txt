@@ -1,0 +1,128 @@
+ORD_Studio · C2a SmokeTest – Betrachter: Ton
+Lauf 20.12.2026 22:27:20 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c2a-6218297951450329103
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 3c)
+
+== 1 Tonleser über alle Töne aus ORD_DEMO
+  info    30 Töne gelesen in 699 ms
+  ok      ton_sha256 gleich dem Manifest (24 Töne mit Sollwert) – []
+  ok      Kanäle, Abtastrate, Tonrahmen, Dauer, Bits wie im Manifest – []
+  ok      ohne Abtastwerte nur F17, F18 und P25 (IMA-ADPCM) – [F17, F18, P25]
+  ok      A01: Stereo, 44 100 Hz, 882 000 Tonrahmen, 8 Felder RIFF-INFO – 8 Felder
+  ok      A08: 8 Bit ohne Vorzeichen, als 16 Bit dekodiert – PCM_UNSIGNED
+  ok      A04: µ-law, 8 000 Hz, AU-Anmerkung – ULAW AU-ANMERKUNG
+  ok      F04 (WAV als .mp3): spielbar, Warnung ORDX-0113, Abtastwerte wie A03
+  ok      F07 (AIFF ungerader Block): OK, Abtastwerte wie A05 – OK
+  ok      F08 (abgeschnitten): spielt bis zum Datenende, 132 212 Tonrahmen, Warnung ORDX-0302 – 132212 [Hinweis[code=ORDX-0302, stufe=WARNUNG, text=Tondaten kuerzer als angegeben: data nennt 441000 Byte, vorhanden sind 264424]]
+  ok      F17, F18: keine Daten, Befund ORDX-0303 bzw. ORDX-0304 – [ORDX-0303 · Tondaten fehlen: SSND-Block fehlt, COMM nennt 176400 Tonrahmen] [ORDX-0304 · Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte)]
+  ok      P25 (IMA-ADPCM): Hinweis, dass die Wiedergabe nicht geht – [ORDX-0305 · Tondaten nicht dekodiert: Kodierung DVI_ADPCM hat keinen Dekoder in ORDX, Wiedergabe nicht möglich: von IMA_ADPCM liest ORDX nur die Eigenschaften]
+  ok      P30 (AIFC sowt) und P26 (WAV): dieselben Abtastwerte
+  ok      P21 (24 Bit, 48 kHz): obere 16 Bit – 24 48000
+
+== 2 Pegel und Spektrogramm an erzeugten Tönen
+  ok      Sinus 1 kHz, halbe Aussteuerung: Spitze −6,02 dBFS – −6,0 dBFS
+  ok      RMS −9,03 dBFS (Spitze / √2) – −9,0 dBFS
+  ok      kein Gleichanteil, nichts an der Grenze, keine Stille – Pegel[spitze=16384, rms=11585.287935317692, dc=0.0, grenze=0, stille=0.0]
+  ok      halb still: Stille 50 % – 50,00 %
+  ok      übersteuert: Werte an der Grenze, Spitze 0 dBFS – 24040 Werte
+  ok      Spektrogramm: Fenster für 1 s bei Vorschub 256 – 173
+  ok      lautestes Band bei 1 kHz (± eine Bandbreite von 43 Hz) – 991 Hz
+  ok      Pegel dort etwa −6 dB (Hann, halbe Aussteuerung) – −6,4 dB
+  ok      weit weg (5 kHz) unter −60 dB
+  ok      Zeit: m:ss,mmm – 1:02,500
+  ok      Linealmarke mit einer Stelle – 0:03,2
+
+== 3 Sicht: Zoom, Ausschnitt, Auswahl
+  ok      eingepasst: der ganze Ton in 1000 Bildpunkten
+  ok      Zoom um Punkt 250 auf 100 %: der Tonrahmen dort bleibt stehen – 220250.0
+  ok      höchstens 16 Bildpunkte je Wert – 16.0
+  ok      Ausschnitt endet am Ende des Tons – 882000.0
+  ok      Verkleinern endet beim Einpassen
+  ok      Auswahl in beliebiger Richtung; sie ist der Bereich
+  ok      leere Auswahl = keine; Bereich der ganze Ton
+  ok      Mitlaufen: die Marke steht bei einem Zehntel der Breite – 100.0
+  ok      Marke nicht vor dem Anfang – 0
+
+== 4 Wiedergabe nach der Uhr
+  ok      läuft; die Position folgt der Uhr – 0:00,310 nach 0,311 s
+  ok      ohne Gerät: stumm – stumm (ordstudio.ton.stumm)
+  ok      Anhalten liefert die Position und steht – 0:00,311
+  ok      Bereich von 0,1 s spielt einmal und endet am Anfang des Bereichs – 4410
+  ok      Schleife über 50 ms: läuft nach 0,4 s noch, Position im Bereich – 0:00,005
+  ok      eine zweite Wiedergabe hält die erste an (nicht natürlich)
+  ok      alle angehalten
+  ok      Lautstärke 50 %: L 500, R −1000 – [500, -1000, 500, -1000]
+  ok      L stumm – [0, -1000, 0, -1000]
+  ok      vier Kanäle → Stereo: L = Mittel aus 1 und 3, R aus 2 und 4 – 2 [2000, 3000]
+  info    Tonausgabe dieses Rechners (Lautstärke 0): Java Sound · 44100 Hz · Mono · 16 Bit · Marke läuft nach 358 ms an, 0,3 s später bei 0:00,301
+  ok      echte Ausgabe oder stumm mit Grund; die Marke läuft binnen 2,5 s an und in 0,3 s mindestens 0,2 s – Java Sound · 44100 Hz · Mono · 16 Bit · 0:00,301
+  ok      solange die Leitung öffnet, bleibt die Marke am Start (springt nie voraus) – []
+
+== 5 Spektrogramm und Wellenform gemalt
+  ok      Spektrogramm: hell bei 1 kHz, dunkel bei 8 kHz – 599 / 36
+  ok      logarithmisch: 1 kHz steht höher und bleibt hell – 253 → 119
+  ok      Maus über dem Spektrogramm: Zeit, Hz, dB – 0:01,000 · 993 Hz · −6,4 dB
+  ok      Wellenform: Hüllkurve in Wellenfarbe bis ±halbe Höhe, darüber leer – b5ad 112
+  ok      Summe stimmt mit dem Sollwert – stimmt (Probe)
+
+== 6 Jeder Ton im Hauptfenster
+  ok      Befehl betrachter.abspielen im Menü „Betrachter“, ohne fensterweite Taste – Betrachter
+  ok      Befehl betrachter.stopp im Menü „Betrachter“, ohne fensterweite Taste – Betrachter
+  ok      Leertaste, Pos1, Ende, ← und → sind keine fensterweiten Tasten – []
+  ok      Tasten ohne Fehler und eindeutig – []
+  ok      verbunden: Archivstand da
+  info    20 Töne geöffnet in 2578 ms
+  ok      Zustände – {FEHLER=2, FERTIG=18}
+  ok      18 Tonansichten (A01–A18; A16–A18 = F04, F07, F08) – [A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12, A13, A14, A15, A16, A17, A18]
+  ok      A19, A20 (F17, F18): Hex mit ORDX-0303 bzw. ORDX-0304 – [A19 (Befund aus dem Ladelauf:   ORDX-0201: Inhalt nicht lesbar Beim Öffnen:   ORDX-0303 · Tondaten fehlen: SSND-Block fehlt, COMM nennt 176400 Tonrahmen Inhalt: 466 Byte; die ersten 466 in Hex (den ganzen Aufbau zeigt der Struktur-Inspektor ab C3).), A20 (Befund aus dem Ladelauf:   ORDX-0201: Inhalt nicht lesbar Beim Öffnen:   ORDX-0304 · Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte) Inhalt: 265.080 Byte; die ersten 512 in Hex (den ganzen Aufbau zeigt der Struktur-Inspektor ab C3).)]
+  ok      Manifest stimmt für A01–A15 – [A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12, A13, A14, A15]
+  ok      Engine, Pegel und Spektrogramm auf dem Rechenfaden – ordstudio-betrachter
+
+== 7 Seitenleiste, Maus und Zoom
+  ok      Detailblatt folgt dem Ton – A01
+  ok      Ton: Format, Abtastrate, Kanäle, Tonrahmen, Befund aus dem Archiv – 44.100 Hz · 882.000 · ORDX-0302: Daten hinter dem Ende
+  ok      Pegel je Kanal – −1,7 dBFS
+  ok      Metadaten: Zeichensatz und 8 Felder – 9
+  ok      Prüfsumme: Abtastwerte, Manifest stimmt – stimmt (Manifest 3c)
+  ok      eingepasst nach dem Öffnen – eingepasst · 0,03 %
+  ok      Strg+1 (Befehl): ein Wert je Bildpunkt – 100 %
+  ok      Strg+Plus: √2 größer
+  ok      Strg+0: eingepasst
+  ok      Mausrad zoomt um den Zeiger – 218913.66906474822 / 218913.66906474822
+  ok      Umschalt+Mausrad verschiebt
+  ok      Klick setzt die Abspielmarke – 218914
+  ok      Ziehen wählt einen Bereich; die Marke springt an seinen Anfang – 0:04,964 – 0:13,597 · 8,633 s
+  ok      Wert unter der Maus: Zeit, Rahmen, L und R in dBFS – 0:04,964 · Rahmen 218.913 · L −4.389 (−17,5 dBFS) · R −2.380 (−22,8 dBFS)
+  ok      die Leiste unten zeigt ihn – 0:04,964 · Rahmen 218.913 · L −4.389 (−17,5 dBFS) · R −2.380 (−22,8 dBFS)
+  ok      Esc hebt die Auswahl auf
+  ok      Kanal R stumm (Wiedergabe und Bild)
+  ok      Lautstärke 40 %
+  ok      Spektrogramm logarithmisch
+
+== 8 Wiedergabe im Fenster: Tasten, Befehle, Auswahl, Schleife
+  ok      Leertaste spielt: Knopf „Anhalten“, Marke läuft – 0:00,382 / 0:20,000
+  ok      Ausgabe stumm (Prüfung) – stumm (ordstudio.ton.stumm)
+  ok      Leertaste hält an; die Marke bleibt
+  ok      → eine Sekunde weiter – 61839
+  ok      Ende – 882000
+  ok      Pos1 – 0
+  ok      Befehl Abspielen/Anhalten
+  ok      Befehl Stopp: steht, Marke am Anfang
+  ok      Schleife über 0,25 s Auswahl: läuft nach 0,8 s, Marke in der Auswahl – 0:01,031
+  ok      ohne Schleife endet sie; die Marke steht am Anfang der Auswahl – 0:01,000 / 0:20,000
+  ok      A03 spielt, A01 hält an (immer nur ein Reiter)
+  ok      Reiter schließen beendet den Klang
+  info    Bild: docs/pruefung/c2a_betrachter.png
+
+== 9 Prüfung in der Datenbank und Fehlerfälle
+  ok      Prüfung in der Datenbank anbieten – in der Datenbank prüfen
+  ok      ordx_audio.pruefen: ton_sha256 der Datenbank stimmt – stimmt · ordx_audio.pruefen · 0,029 s
+  ok      als PL/SQL-Block über die Sitzung
+  ok      A16 (F04): spielbar, Warnung ORDX-0113 in der Seitenleiste – ORDX-0113 · Endung .mp3 ist unbekannt; Inhalt als WAVE erkannt
+  ok      A18 (F08): Tonrahmen 132.212, Status WARNUNG – 132.212 WARNUNG
+  ok      A19 (F17): Hex mit Befund, Zustand FEHLER
+  ok      alle Reiter zu, nichts spielt
+  ok      keine Ausnahme auf dem EDT
+  ok      Version – 0.5.0 · C2a
+
+100 bestanden, 0 fehlgeschlagen, 6 Hinweise · 12345 ms

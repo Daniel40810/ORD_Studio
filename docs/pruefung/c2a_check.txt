@@ -1,0 +1,39 @@
+ORD_Studio · C2a Check – Betrachter: Ton gegen PDBORCL
+Lauf 20.12.2026 22:28:08 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c2acheck-13438970113461975530
+  info    Manifest 3c für die Sollwerte
+
+== 1 Jeder Ton im Betrachter, gegen Katalog, comments und Manifest
+  ok      Töne im Archiv – 20
+  info    20 Töne geöffnet in 4313 ms
+  ok      jeder Ton geladen, ohne Ausnahme – []
+  ok      Zustände – {FEHLER=2, FERTIG=18}
+  ok      18 Tonansichten (A01–A15, F04, F07, F08) – [A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12, A13, A14, A15, F04, F07, F08]
+  ok      F17, F18: Hex mit Befund ORDX-0303 bzw. ORDX-0304 – {F17=Befund aus dem Ladelauf:   ORA-20704: ORDX-0303: Tondaten fehlen: SSND-Block fehlt, COMM nennt 176400 Tonrahmen Beim Öffnen:   ORDX-0303 · Tondaten fehlen: SSND-Block fehlt, COMM nennt 176400 Tonrahmen Inhalt: 466 Byte; die ersten 466 in Hex (den ganzen Aufbau zeigt der Struktur-Inspektor ab C3)., F18=Befund aus dem Ladelauf:   ORA-20704: ORDX-0304: Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte) Beim Öffnen:   ORDX-0304 · Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte) Inhalt: 265.080 Byte; die ersten 512 in Hex (den ganzen Aufbau zeigt der Struktur-Inspektor ab C3).}
+  ok      Inhalt gleich PRUEFSUMME – []
+  ok      Format, Kodierung, Kanäle, Abtastrate, Bits, Tonrahmen, Dauer, Metadaten gleich comments – 18 verglichen []
+  ok      Befund-Codes (Warnung, Fehler) gleich comments – []
+  ok      ton_sha256 gleich dem Manifest, auch in der Seitenleiste (A01–A15) – 15 mit Sollwert []
+
+== 2 Volle Prüfung in der Datenbank (ordx_audio.pruefen)
+  info    20 volle Prüfungen in 280 ms
+  ok      ton_sha256 der Datenbank (DBMS_CRYPTO) gleich dem Studio – 18 gleich []
+  ok      ohne ton_sha256 nur F17 und F18, Status FEHLER – {F17=FEHLER, F18=FEHLER}
+  ok      A14 über den Verweis in der Seitenleiste: stimmt – stimmt · ordx_audio.pruefen · 0,030 s
+
+== 3 Wiedergabe mit der Tonausgabe dieses Rechners (Lautstärke 0)
+  info    Tonausgabe: Java Sound · 44100 Hz · Mono · 16 Bit · Marke bei 0,25 s nach 601 ms
+  ok      Leertaste spielt, die Marke läuft (0,25 s binnen 4 s) – 0:00,281
+  ok      Java Sound hat eine Leitung geöffnet – Java Sound · 44100 Hz · Mono · 16 Bit
+  ok      Stopp: steht, Marke am Anfang
+  info    Bild: docs/pruefung/c2a_check_betrachter.png (A04, Spektrogramm logarithmisch, Auswahl)
+
+== 4 Nichts verändert
+  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-20 16:31:52, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+== 5 Trennen
+  ok      Sitzung zu, alle Reiter geschlossen, nichts spielt – 0 Reiter
+
+18 bestanden, 0 fehlgeschlagen, 7 Hinweise · 15820 ms

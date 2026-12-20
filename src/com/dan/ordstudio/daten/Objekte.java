@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.List;
 import java.util.Locale;
 
@@ -56,6 +57,35 @@ public final class Objekte {
         }
         return a.text("SELECT t." + m.art().spalte() + ".comments FROM " + m.art().tabelle()
                 + " t WHERE t.medium_id = ?", m.id());
+    }
+
+    /**
+     * Die volle Prüfung der Engine in der Datenbank (Stufe C2): {@code ordx.ordx_audio.pruefen} bzw.
+     * {@code ordx.ordx_video.pruefen} dekodiert dort alle Abtastwerte, DBMS_CRYPTO bildet
+     * {@code ton_sha256}. Ein PL/SQL-Block statt SELECT, weil die Prüfung temporäre LOBs schreibt.
+     *
+     * @return das Ergebnis als JSON (wie {@code Ergebnis.alsJson()} der Engine)
+     */
+    public static String pruefen(Abfrage a, Medium m) throws SQLException {
+        String paket;
+        String typ;
+        if (m.art() == Art.AUDIO) {
+            paket = "ordx_audio";
+            typ = "ORDSYS.ORDAudio";
+        } else if (m.art() == Art.VIDEO) {
+            paket = "ordx_video";
+            typ = "ORDSYS.ORDVideo";
+        } else {
+            throw new IllegalArgumentException("volle Prüfung in der Datenbank nur für Ton und Film");
+        }
+        String sql = "DECLARE o " + typ + "; BEGIN SELECT t." + m.art().spalte() + " INTO o FROM "
+                + m.art().tabelle() + " t WHERE t.medium_id = ?; ? := ordx." + paket + ".pruefen(o); END;";
+        return a.aufruf(sql, cs -> {
+            cs.setLong(1, m.id());
+            cs.registerOutParameter(2, Types.VARCHAR);
+            cs.execute();
+            return cs.getString(2);
+        }, m.id());
     }
 
     /** Die Anweisung, die einen Teil liest; {@code null}, wenn die Art diesen Teil nicht hat. */

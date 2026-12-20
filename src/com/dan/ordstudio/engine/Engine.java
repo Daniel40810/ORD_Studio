@@ -6,6 +6,7 @@ import com.dan.ordx.Ordx;
 import com.dan.ordx.film.FilmLeser;
 import com.dan.ordx.quelle.ByteQuelle;
 import com.dan.ordx.quelle.DateiQuelle;
+import com.dan.ordx.quelle.Senke;
 import java.io.File;
 import java.io.IOException;
 
@@ -46,6 +47,15 @@ public final class Engine {
     /** Analysiert einen Inhalt im Speicher (etwa einen geladenen BLOB). */
     public static Ergebnis analysieren(byte[] inhalt, String name, boolean voll) {
         return Ordx.analysieren(new ByteQuelle(inhalt), name, optionen(voll));
+    }
+
+    /**
+     * Volle Analyse (VOLL) eines Tons oder Films im Speicher; die Abtastwerte gehen als
+     * 16 Bit, Little-Endian, Kanäle verschränkt in {@code ton} – dieselben Werte, aus denen
+     * die Engine {@code ton_sha256} bildet (Stufe C2).
+     */
+    public static Ergebnis analysieren(byte[] inhalt, String name, Senke ton) {
+        return Ordx.analysieren(new ByteQuelle(inhalt), name, optionen(true), null, ton);
     }
 
     /**

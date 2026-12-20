@@ -130,7 +130,7 @@ Alle zwölf wie empfohlen („1–12 A“).
 | 11 | Fehlerfälle | trotzdem öffnen: Befund und was lesbar ist, sonst Hex der ersten Bytes |
 | 12 | Lieferung | zweigeteilt: zuerst **C1a Bild** (1–5, 11), dann **C1b Dokument** (6–10), jede mit eigenen Prüfklassen und Bericht |
 
-Festlegungen dazu: Pakete `betrachter`, `betrachter.bild` und (C1b) `betrachter.dokument`; Studio 0.4.0, Stufe C1a bzw. C1b; ORDX bleibt 0.4.0. Ton und Film zeigen bis C2 ihre Karte mit „ab Stufe C2“. Die Bausteine `Abschnitt`, `Feldliste`, `XmlAnsicht`, `Schalterleiste`, `Suchfeld`, `Stapel` und `Breitenhoehe` liegen seit C1a in `oberflaeche`, weil Archiv und Betrachter sie teilen. Der Betrachter merkt sich keine Reiter; höchstens 16 sind offen. Neues Menü „Betrachter“ mit Strg+W, Strg+0, Strg+1, Strg+Plus, Strg+Minus; seit C1b dazu F3, Umschalt+F3, Nächste und Vorige Seite.
+Festlegungen dazu: Pakete `betrachter`, `betrachter.bild` und (C1b) `betrachter.dokument`; Studio 0.4.0, Stufe C1a bzw. C1b; ORDX bleibt 0.4.0. Ton und Film zeigten bis C2 ihre Karte mit „ab Stufe C2“ (seit C2a nur noch Filme, „ab Stufe C2b“). Die Bausteine `Abschnitt`, `Feldliste`, `XmlAnsicht`, `Schalterleiste`, `Suchfeld`, `Stapel` und `Breitenhoehe` liegen seit C1a in `oberflaeche`, weil Archiv und Betrachter sie teilen. Der Betrachter merkt sich keine Reiter; höchstens 16 sind offen. Neues Menü „Betrachter“ mit Strg+W, Strg+0, Strg+1, Strg+Plus, Strg+Minus; seit C1b dazu F3, Umschalt+F3, Nächste und Vorige Seite.
 
 ### Entscheidungen zu C1b (20.12.2026)
 
@@ -145,6 +145,27 @@ Alle sieben wie empfohlen („1–7 A“). Sie ergänzen C1‑6 bis C1‑10.
 | 5 | Suche | Strg+F in allen Dokumentarten: Text, Quelltext, CSV-Zellen, XML-Baum, PDF mit markierten Treffern auf der Seite; F3 und Umschalt+F3; der SmokeTest prüft die Suchbegriffe des Manifests |
 | 6 | GPX | Spur maßstabsgetreu (Breite korrigiert) mit Maßstab, Wegpunkten, Start und Ziel, darunter Höhenprofil; Kennzahlen Länge, Dauer, Höhe min/max, Anstieg/Abstieg, Tempo; die Maus auf der Spur zeigt dieselbe Stelle im Profil und in der Punkttabelle |
 | 7 | CSV-Spalten | Spaltenart erkennen (Ganzzahl, Dezimal mit Komma, Datum, Text), danach sortieren, Zahlen rechtsbündig; Fußzeile mit Summe und Mittel |
+
+### Entscheidungen zu C2 (20.12.2026)
+
+Alle zwölf wie empfohlen („1–12 A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Lieferung | zweigeteilt: zuerst **C2a Ton**, dann **C2b Film** (nutzt die Wiedergabe aus C2a), jede mit eigenen Prüfklassen und Bericht |
+| 2 | Ton dekodieren | über die Ton-Senke der Engine (`Ordx.analysieren` mit eigener `Senke`): PCM 8/16/24/32 Bit, Gleitkomma, µ-law, A-law aus WAV, AIFF/AIFC, AU – als 16 Bit, genau die Werte der `ton_sha256`; IMA-ADPCM (P25) bekommt einen Hinweis |
+| 3 | Wiedergabe | Java Sound, 16 Bit in der Originalrate (mehr als zwei Kanäle auf Stereo gemischt); Abspielen/Anhalten, Stopp, Schleife; Klick setzt die Marke, Ziehen wählt einen Bereich, der allein spielt; Lautstärke und stumme Kanäle; immer nur ein Reiter spielt |
+| 4 | Wellenform | Min/Max-Hüllkurve je Bildpunkt, ein Streifen je Kanal, Pegelskala in dBFS, Werte an der Grenze rot; Zoom (Mausrad um den Zeiger, Strg+0/1/±) bis 16 Bildpunkte je Wert, ab 100 % die Werte als Linie, ab 6 als Punkte; Übersicht mit Sichtfenster; die Marke läuft mit |
+| 5 | Spektrogramm | unter der Wellenform, derselbe Ausschnitt; FFT 1024, Hann, 75 % Überlappung, 90 dB, gerechnet auf dem Rechenfaden; Farbskala Nautik (Tiefblau → Türkis → Gold); Frequenzachse linear oder logarithmisch; die Maus zeigt Zeit, Frequenz und dB |
+| 6 | Seitenleiste Ton | Kenndaten, Pegel je Kanal (Spitze, RMS, Gleichanteil, Werte an der Grenze, Stille), Metadaten der Datei, SHA-256 der Abtastwerte gegen `ton_sha256` des Manifests und – auf Klick – gegen `ordx_audio.pruefen` in der Datenbank |
+| 7 | Filmbilder | über `FilmLeser.einzelbild` der Engine (JPEG unverändert, DIB/raw als BMP), ein Rechenfaden dekodiert etwa 1 s voraus |
+| 8 | Abspieler | Takt nach der Bildrate, mit Tonspur ist der Ton die Uhr; Einzelbild vor/zurück, Zeitcode, Schieber; Bildleiste mit Vorschaubildern, Wellenform der Tonspur |
+| 9 | Seitenleiste Film | Kenndaten (Container, Kompression, Maße, Bildrate, Bilder, Dauer, Bitrate, Index, Tonspur), Einzelbild speichern/kopieren, GPS aus den QuickTime-Metadaten gegen den Ort |
+| 10 | Fehlerfälle | was die Engine liest, spielt mit Warnung (F04, F07, F08 bis zum Datenende, F10); was nicht (F16, F17, F18), zeigt Befund und Hex |
+| 11 | Tasten | Leertaste spielt/hält, Pos1/Ende, ← → (Ton ±1 s, Film ein Bild), Esc hebt die Auswahl auf – nur im Ton- oder Film-Reiter; die Zoom-Befehle wirken auf die Wellenform; Menü „Betrachter“ mit Abspielen/Anhalten und Stopp |
+| 12 | Version | Studio 0.5.0, Stufe C2a bzw. C2b; ORDX bleibt 0.4.0; Pakete `betrachter.ton` und `betrachter.film` |
+
+Festlegungen dazu: Leertaste, Pos1, Ende und die Pfeile sind keine Befehlstasten des Steuerhauses – dessen Verteiler würde sie fensterweit verschlucken, sobald der Befehl nicht geht (Baum, Listen, Knöpfe). Sie stehen in der Tastenbelegung der Tonansicht und wirken, wenn der Fokus im Reiter ist; die Knöpfe der Tonansicht nehmen keinen Fokus. Ohne Tonausgabe (kein Gerät) läuft die Wiedergabe stumm nach der Uhr; die SmokeTests spielen immer stumm (`-Dordstudio.ton.stumm=true`), nur ein Lauf mit Lautstärke 0 versucht das Gerät. Die volle Prüfung in der Datenbank ist ein PL/SQL-Block (`DECLARE … BEGIN SELECT … INTO …; ? := ordx.ordx_audio.pruefen(o); END;`), weil sie temporäre LOBs schreibt. `comments` stammt aus der Strukturanalyse und trägt deshalb keine `ton_sha256`.
 
 ## Stufenplan
 
@@ -207,6 +228,7 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio.daten` | `Archivstand`, `Archiv` (Stand, Stempelprüfung, Inhalte), `Katalog`, `Objekte`, `Laeufe`, `Spuren`, `OrdxXml`, `OrdImageXml`, `Eigenschaften`, `Inhaltsspeicher`, Records `Medium`, `Sammlung`, `Ort`, `Ladelauf` …; seit B `Detailsatz` und `XmlBaum` | A2 |
 | `com.dan.ordstudio.archiv` | `ArchivModul` (Auswahl, Filter, Sprünge, Befehle), `Navigator` (Baum), `Filterleiste`, `Galerie`, `Liste`, `Detailblatt` mit `Detailkopf`; `Knoten`, `Gruppierung`, `Verlauf`, `Anzeige` | B |
 | `com.dan.ordstudio.betrachter` | `BetrachterModul` (Reiter, Rechenfaden, Grenze), `Reiter`, `Hexansicht`, `Platzhalter`; seit C1b `Zoombar` | C1a |
+| `com.dan.ordstudio.betrachter.ton` | `TonAnsicht` (Werkzeuge, Seitenleiste, Tasten), `Tonleser` (Engine mit Ton-Senke), `TonDaten`, `Pegel`, `Spektrum` (FFT), `Sicht` (Ausschnitt, Marke, Auswahl), `Tonflaeche` mit `Uebersicht`, `Wellenflaeche` und `Spektrogrammflaeche`, `Farbskala`, `Wiedergabe` (Java Sound, stumm nach der Uhr), `Zeit`, `Sollwert`, `Tonpruefung` | C2a |
 | `com.dan.ordstudio.betrachter.dokument` | `DokumentAnsicht` (Darstellungen, Seitenleiste, Suche), `Dokumentleser` (Engine, Zeichensatz, Zerlegen), `Dokumentdaten`, `Dokumentart`, `Klartext`, `Textflaeche`, `CsvDaten`/`CsvTabelle`, `XmlDokument`/`XmlBaumflaeche`, `GpxDaten`/`GpxAnsicht`, `HtmlAnsicht` (HTML und RTF ohne Nachladen), `Verweis`, `Verweisquelle`, `Durchsuchbar`, `Treffer` | C1b |
 | `com.dan.ordstudio.betrachter.dokument.pdf` | `PdfParser`, `PdfDatei` (Kopien aus ORDX 0.4.0, mit C3 zusammenführen), `PdfDokument`, `PdfSeite`, `PdfMaler` (Renderer), `PdfSchrift`, `Glyphen` (Standard-14, Kodierungen), `PdfBild`, `Textlauf`, `Seitentext`, `PdfAnsicht`, `PdfObjektbaum` | C1b |
 | `com.dan.ordstudio.betrachter.bild` | `BildAnsicht`, `Bildflaeche` (Zoom, Raster, Schachbrett), `Histogrammflaeche`, `Bildleser` (ImageIO, sonst ORDX; GIF zusammengesetzt), `Bilddaten`, `Einzelbild`, `Pixelwert`, `Histogramm`, `Kanal`, `Bildmetadaten` (EXIF, XMP, GPS) | C1a |
@@ -231,9 +253,11 @@ Wie bei Oracle_Developer: Jede Prüfklasse läuft in NetBeans mit Rechtsklick �
 | `C1aCheck` | jedes Bild aus PDBORCL im Betrachter: Ansicht oder Hex, Maße gegen den Katalog, Pixel-SHA-256 und Merker gegen die Engine, GPS gegen den Ort, Histogramm; Bildansicht mit B01, B08, B07, F02, F05; Trennen | PDBORCL, Benutzer ORD_DEMO; Bildschirm; ändert nichts |
 | `C1bSmokeTest` | Dokumentleser an allen 19 Dokumenten aus ORD_DEMO (Art, Zeichensatz, BOM, Zeilenende, Seiten, Version, Fassungen und Suchbegriffe gegen das Manifest, F09, F15, F19), Klartext, CSV (Sortieren, Summe gegen eigene Rechnung), XML, GPX (Länge gegen eigene Rechnung), PDF (Engine, AFM-Breiten, Seitenbild), HTML ohne Nachladen; Betrachter im Hauptfenster gegen den Stellvertreter: alle 13 Dokumente, Darstellungen, Strg+F und F3, Zeichensatz von Hand, PDF-Seiten, Zoom und Objekte, Verweis öffnet B02 | Bildschirm, ORD_DEMO daneben |
 | `C1bCheck` | jedes Dokument aus PDBORCL im Betrachter: Art, Prüfsumme, Zeichensatz, BOM, Zeilenende, Seiten, Version, Fassungen und Befund-Codes gegen `comments`, Suchbegriffe; CSV, HTML mit Verweis, RTF, XML, GPX, PDF, F09, F15, F19; Trennen | PDBORCL, Benutzer ORD_DEMO; Bildschirm; ändert nichts |
+| `C2aSmokeTest` | Tonleser an allen 30 Tönen aus ORD_DEMO (`ton_sha256`, Kanäle, Abtastrate, Tonrahmen, Dauer, Bits gegen das Manifest; F04, F07, F08, F17, F18, P25), Pegel und Spektrogramm an erzeugten Tönen gegen eigene Rechnung, Sicht, Wiedergabe nach der Uhr (Ende, Schleife, nur eine, Lautstärke, stumme Kanäle, Mischung); Betrachter im Hauptfenster gegen den Stellvertreter: alle 20 Töne, Seitenleiste, Maus, Zoom, Tasten im Reiter, Befehle, Auswahl und Schleife, `ordx_audio.pruefen` | Bildschirm, ORD_DEMO daneben |
+| `C2aCheck` | jeder Ton aus PDBORCL im Betrachter: Ansicht oder Hex, Prüfsumme, Kenndaten, Metadaten und Befund-Codes gegen `comments`, `ton_sha256` gegen Manifest und gegen `ordx_audio.pruefen` (DBMS_CRYPTO); Wiedergabe über die Tonausgabe (Lautstärke 0); Trennen | PDBORCL, Benutzer ORD_DEMO; Bildschirm, Tonausgabe; ändert nichts |
 | `SymbolExport` | schreibt `packaging/ORD_Studio.ico` aus dem gemalten Symbol | – |
 
-Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md).
+Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md), [pruefung/C2a.md](pruefung/C2a.md).
 
 ## Ablage
 
@@ -255,8 +279,9 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 - A2 abgeschlossen: `A2SmokeTest` 113/0, `A2Check` 51/0 ([pruefung/A2.md](pruefung/A2.md)).
 - B abgeschlossen: `BSmokeTest` 113/0, `BCheck` 30/0 ([pruefung/B.md](pruefung/B.md)).
 - C1a abgeschlossen: `C1aSmokeTest` 107/0, `C1aCheck` 22/0 ([pruefung/C1a.md](pruefung/C1a.md)).
-- C1b gebaut, Prüfung steht aus: `C1bSmokeTest` im Container 97/0; `C1bCheck` läuft gegen PDBORCL ([pruefung/C1b.md](pruefung/C1b.md)). Danach C2 (Ton und Film).
+- C1b abgeschlossen: `C1bSmokeTest` 97/0, `C1bCheck` 26/0 ([pruefung/C1b.md](pruefung/C1b.md)).
+- C2a geliefert, im Container `C2aSmokeTest` 100/0 ([pruefung/C2a.md](pruefung/C2a.md)); offen: dein Lauf von `C2aSmokeTest` und `C2aCheck`. Danach C2b (Film).
 - PDF: Der Objektleser ist eine Kopie aus ORDX 0.4.0 (Entscheidung C1b-1); mit C3 (ORDX 0.4.1) führen Engine und Studio ihn zusammen. Der Renderer vermerkt Nichtunterstütztes (Verläufe, Muster, Type3-Glyphen, weiche Masken, JPX, CCITT, JBIG2, LZW) unter „Nicht unterstützt“; im Küstenarchiv kommt davon nichts vor.
 - EXIF/XMP/GPS: ORDX 0.4.0 meldet bei Bildern nur, *ob* sie da sind; die Felder liest bis H ein kleiner Leser im Studio (Entscheidung C1-5). Mit ORD_DEMO Stufe 7 übernimmt die Engine; dann fällt der Studio-Leser weg.
-- C2: Die GPS-Position in Filmen (MOV) liest der Bildleser nicht.
+- C2b: Die GPS-Position in Filmen (MOV) liest der Bildleser nicht; sie kommt mit der Seitenleiste Film (Entscheidung C2-9).
 - D: Ladeläufe über ein Abbruch-Kennzeichen abbrechen, das `KA_LADEN` zwischen zwei Medien prüft – der Abbruch der Anweisung allein reicht auf der Windows-Datenbank nicht immer.
