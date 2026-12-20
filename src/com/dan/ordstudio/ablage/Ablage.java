@@ -1,0 +1,53 @@
+package com.dan.ordstudio.ablage;
+
+import java.io.File;
+
+/**
+ * Der lokale Ordner des Studios: {@code ~/.ordstudio} (Entscheidung 7).
+ *
+ * <p>Alles Lokale liegt hier, damit das Studio auch ohne laufende Datenbank
+ * startet. Mit der System-Property {@code ordstudio.home} lässt sich der Ort
+ * umlenken (Prüfläufe, zweite Umgebung).</p>
+ *
+ * <table>
+ *   <caption>Dateien</caption>
+ *   <tr><td>{@code einstellungen.properties}</td><td>Fenster, Dock, Thema, offene Module</td></tr>
+ *   <tr><td>{@code verbindungen.properties}</td><td>Verbindungsprofile ohne Passwörter</td></tr>
+ *   <tr><td>{@code tresor.properties}</td><td>gemerkte Passwörter, DPAPI-geschützt</td></tr>
+ *   <tr><td>{@code protokoll/}</td><td>Protokoll je Tag</td></tr>
+ *   <tr><td>{@code pruefung.properties}</td><td>Verbindung der Prüfklassen (seit A0)</td></tr>
+ * </table>
+ */
+public final class Ablage {
+
+    /** System-Property, die den Ordner umlenkt. */
+    public static final String PROP_ORDNER = "ordstudio.home";
+
+    private Ablage() {
+    }
+
+    /** Der Ordner; wird bei Bedarf angelegt. */
+    public static File ordner() {
+        String vorgabe = System.getProperty(PROP_ORDNER);
+        File d = vorgabe != null && !vorgabe.trim().isEmpty() ? new File(vorgabe.trim())
+                : new File(System.getProperty("user.home"), ".ordstudio");
+        if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) {
+            throw new IllegalStateException("Ablage nicht anlegbar: " + d);
+        }
+        return d;
+    }
+
+    /** Eine Datei im Ordner. */
+    public static File datei(String name) {
+        return new File(ordner(), name);
+    }
+
+    /** Ein Unterordner; wird bei Bedarf angelegt. */
+    public static File unterordner(String name) {
+        File d = new File(ordner(), name);
+        if (!d.isDirectory() && !d.mkdirs() && !d.isDirectory()) {
+            throw new IllegalStateException("Ordner nicht anlegbar: " + d);
+        }
+        return d;
+    }
+}

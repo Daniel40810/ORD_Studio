@@ -1,0 +1,229 @@
+package com.dan.ordstudio.start;
+
+import com.dan.ordstudio.Version;
+import com.dan.ordstudio.engine.Engine;
+import com.dan.ordstudio.engine.Manifest;
+import com.dan.ordstudio.oberflaeche.Ampel;
+import com.dan.ordstudio.oberflaeche.Ampelliste.Punkt;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Der Umgebungscheck der Startübersicht: passt alles zusammen – Java, Engine-JAR,
+ * ORD_DEMO-Repo, ORDX in der Datenbank, Directories, Ladelauf, Platz?
+ * Die Bewertung ist reine Logik über {@link Lokal} und {@link Uebersicht}; so
+ * lässt sie sich ohne Datenbank prüfen.
+ */
+public final class Umgebungscheck {
+
+    /** Was ohne Datenbank feststeht. */
+    public record Lokal(int javaFeature, String javaText, String engineJar, String engineFehler, File medien,
+            String manifestVersion, int manifestArchiv, String manifestFehler) {
+    }
+
+    /** Ab dieser Belegung des Kontingents gibt es eine Warnung. */
+    public static final double KONTINGENT_WARNUNG = 0.9;
+
+    private Umgebungscheck() {
+    }
+
+    /** Sammelt die lokalen Angaben (Engine-JAR, ORD_DEMO neben dem Studio). */
+    public static Lokal lokal() {
+        String jar = null;
+        String jarFehler = null;
+        try {
+            jar = Engine.version();
+        } catch (LinkageError | RuntimeException x) {
+            jarFehler = x.getClass().getSimpleName() + ": " + x.getMessage();
+        }
+        File medien = Manifest.findeMedien(new File(System.getProperty("user.dir", ".")));
+        if (medien == null && System.getProperty("ord.demo") == null) {
+            // gestartet als .exe oder aus einem anderen Ordner: vom Ort des Studios aus suchen
+            File ort = ort();
+            medien = ort == null ? null : Manifest.findeMedien(ort);
+        }
+        String mv = null;
+        int archiv = 0;
+        String mf = null;
+        if (medien != null) {
+            try {
+                Manifest m = Manifest.lesen(medien);
+                mv = m.version();
+                for (Manifest.Eintrag e : m.eintraege()) {
+                    if (e.imArchiv()) {
+                        archiv++;
+                    }
+                }
+            } catch (Exception x) {
+                mf = x.getClass().getSimpleName() + ": " + x.getMessage();
+            }
+        }
+        return new Lokal(Runtime.version().feature(),
+                System.getProperty("java.version") + " (" + System.getProperty("java.vendor", "?") + ")",
+                jar, jarFehler, medien, mv, archiv, mf);
+    }
+
+    /** Ordner, aus dem die Klassen des Studios geladen wurden (JAR oder build/classes). */
+    private static File ort() {
+        try {
+            File f = new File(Umgebungscheck.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            return f.isFile() ? f.getParentFile() : f;
+        } catch (Exception | LinkageError x) {
+            return null;
+        }
+    }
+
+    /**
+     * Bewertet die Umgebung.
+     *
+     * @param u die gelesene Übersicht oder {@code null}, wenn keine Sitzung offen ist
+     */
+    public static List<Punkt> pruefen(Lokal l, Uebersicht u) {
+        List<Punkt> p = new ArrayList<>();
+        // ------------------------------------------------------------ lokal
+        p.add(new Punkt("Java", l.javaFeature() >= 21 ? Ampel.OK : Ampel.FEHLER,
+                l.javaText() + (l.javaFeature() >= 21 ? "" : " – das Studio braucht Java 21")));
+        if (l.engineJar() == null) {
+            p.add(new Punkt("ORDX-Engine (JAR)", Ampel.FEHLER,
+                    "lib/ORDX_Engine.jar fehlt oder lädt nicht" + (l.engineFehler() == null ? "" : ": " + l.engineFehler())));
+        } else {
+            boolean passt = Version.ORDX_ERWARTET.equals(l.engineJar());
+            p.add(new Punkt("ORDX-Engine (JAR)", passt ? Ampel.OK : Ampel.WARNUNG,
+                    "Version " + l.engineJar() + (passt ? " wie erwartet" : ", erwartet " + Version.ORDX_ERWARTET)));
+        }
+        if (l.medien() == null) {
+            p.add(new Punkt("ORD_DEMO-Repo", Ampel.WARNUNG,
+                    "nicht neben dem Studio gefunden (oder -Dord.demo=… setzen)"));
+        } else if (l.manifestFehler() != null) {
+            p.add(new Punkt("ORD_DEMO-Repo", Ampel.FEHLER, "manifest.json unlesbar: " + l.manifestFehler()));
+        } else {
+            p.add(new Punkt("ORD_DEMO-Repo", Ampel.OK, "Manifest " + l.manifestVersion() + ", " + l.manifestArchiv()
+                    + " Medien fürs Archiv · " + l.medien().getParentFile().getAbsolutePath()));
+        }
+        // ------------------------------------------------------------ Datenbank
+        if (u == null) {
+            p.add(new Punkt("Datenbank", Ampel.OFFEN, "nicht verbunden – Verbinden … (Strg+Umschalt+C)"));
+            return p;
+        }
+        p.add(new Punkt("Sitzung", u.dba ? Ampel.WARNUNG : Ampel.OK,
+                u.benutzer + "@" + u.container + (u.dba ? " mit DBA-Rolle – das Studio soll als ORD_DEMO arbeiten" : "")));
+        if (!u.ordxDa()) {
+            p.add(new Punkt("ORDX (Datenbank)", Ampel.FEHLER, "ORDX_INFO nicht erreichbar" + problem(u, "ORDX")));
+        } else {
+            boolean db = Version.ORDX_ERWARTET.equals(u.ordxVersion);
+            boolean engine = Objects.equals(u.ordxVersion, u.engineDb);
+            boolean jar = l.engineJar() == null || Objects.equals(u.ordxVersion, l.engineJar());
+            Ampel a = db && engine && jar ? Ampel.OK : Ampel.WARNUNG;
+            StringBuilder t = new StringBuilder("Version " + u.ordxVersion + ", Stufe " + u.ordxStufe);
+            if (!engine) {
+                t.append(" · Engine in der DB ").append(u.engineDb == null ? "fehlt" : u.engineDb);
+            }
+            if (!jar) {
+                t.append(" · JAR ").append(l.engineJar());
+            }
+            if (!db) {
+                t.append(" · erwartet ").append(Version.ORDX_ERWARTET);
+            }
+            t.append(u.jdkDb == null ? "" : " · OJVM Java " + u.jdkDb);
+            p.add(new Punkt("ORDX (Datenbank)", a, t.toString()));
+            boolean aus = "NEIN".equals(u.ordsysAktiv);
+            p.add(new Punkt("ORDSYS-Methoden", aus ? Ampel.OK : Ampel.WARNUNG,
+                    aus ? "aus – ORDX übernimmt" : "melden „" + u.ordsysAktiv + "“ – Oracle Multimedia noch aktiv?"));
+        }
+        p.add(verzeichnis(u, UebersichtLader.MEDIEN, true));
+        p.add(verzeichnis(u, UebersichtLader.EXPORT, false));
+        p.add(lauf(u, l));
+        p.add(platz(u));
+        return p;
+    }
+
+    private static Punkt verzeichnis(Uebersicht u, String name, boolean lesen) {
+        Uebersicht.Verzeichnis v = u.verzeichnisse.get(name);
+        String recht = lesen ? "lesbar" : "beschreibbar";
+        if (v == null) {
+            return new Punkt(name, Ampel.FEHLER, "fehlt oder ohne Rechte" + problem(u, "Directories"));
+        }
+        boolean ok = lesen ? v.lesen() : v.schreiben();
+        return new Punkt(name, ok ? Ampel.OK : Ampel.FEHLER,
+                (ok ? recht : "nicht " + recht) + (v.pfad() == null ? "" : " · " + v.pfad()));
+    }
+
+    private static Punkt lauf(Uebersicht u, Lokal l) {
+        Uebersicht.Ladelauf r = u.lauf;
+        if (r == null) {
+            return new Punkt("Letzter Ladelauf", Ampel.WARNUNG,
+                    "noch keiner – install/laden.sql ausführen" + problem(u, "Ladelauf"));
+        }
+        StringBuilder t = new StringBuilder("Lauf " + r.id() + " vom " + r.gestartet() + ": " + r.status());
+        Ampel a = "FERTIG".equals(r.status()) ? Ampel.OK : Ampel.WARNUNG;
+        if (!r.vollstaendig()) {
+            a = Ampel.schlechter(a, Ampel.WARNUNG);
+            t.append(", nur Filter ").append(r.filter());
+        }
+        if (r.ordxVersion() != null && u.ordxVersion != null && !r.ordxVersion().equals(u.ordxVersion)) {
+            a = Ampel.schlechter(a, Ampel.WARNUNG);
+            t.append(", mit ORDX ").append(r.ordxVersion()).append(" geladen");
+        }
+        if (l.manifestVersion() != null && r.manifestVersion() != null
+                && !r.manifestVersion().equals(l.manifestVersion())) {
+            a = Ampel.schlechter(a, Ampel.WARNUNG);
+            t.append(", Manifest ").append(r.manifestVersion()).append(" statt ").append(l.manifestVersion());
+        }
+        if (l.manifestVersion() != null && u.anzahl != l.manifestArchiv()) {
+            a = Ampel.schlechter(a, Ampel.WARNUNG);
+            t.append(", ").append(u.anzahl).append(" Medien statt ").append(l.manifestArchiv());
+        }
+        return new Punkt("Letzter Ladelauf", a, t.toString());
+    }
+
+    private static Punkt platz(Uebersicht u) {
+        if (u.jeTablespace.isEmpty()) {
+            return new Punkt("Belegter Platz", Ampel.INFO, "keine Segmente" + problem(u, "Platz"));
+        }
+        Ampel a = Ampel.OK;
+        StringBuilder t = new StringBuilder(groesse(u.belegtBytes));
+        for (Map.Entry<String, Long> e : u.jeTablespace.entrySet()) {
+            Long k = u.kontingent.get(e.getKey());
+            t.append(" · ").append(e.getKey()).append(' ').append(groesse(e.getValue()));
+            if (k == null || k < 0) {
+                t.append(k == null ? "" : " (unbegrenzt)");
+            } else if (k > 0) {
+                double anteil = e.getValue() / (double) k;
+                t.append(String.format(Locale.GERMANY, " von %s (%.0f %%)", groesse(k), anteil * 100));
+                if (anteil >= KONTINGENT_WARNUNG) {
+                    a = Ampel.WARNUNG;
+                }
+            }
+        }
+        return new Punkt("Belegter Platz", a, t.toString());
+    }
+
+    private static String problem(Uebersicht u, String teil) {
+        for (String s : u.probleme) {
+            if (s.startsWith(teil + ":")) {
+                return " – " + s.substring(teil.length() + 1).trim();
+            }
+        }
+        return "";
+    }
+
+    /** Bytes lesbar: „132,7 MB“. */
+    public static String groesse(long b) {
+        if (b < 1024) {
+            return b + " Byte";
+        }
+        double kb = b / 1024.0;
+        if (kb < 1024) {
+            return String.format(Locale.GERMANY, "%.1f KB", kb);
+        }
+        double mb = kb / 1024.0;
+        if (mb < 1024) {
+            return String.format(Locale.GERMANY, "%.1f MB", mb);
+        }
+        return String.format(Locale.GERMANY, "%.2f GB", mb / 1024.0);
+    }
+}

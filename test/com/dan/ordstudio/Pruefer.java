@@ -1,7 +1,10 @@
 package com.dan.ordstudio;
 
 import java.io.File;
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
@@ -15,8 +18,15 @@ import java.util.Locale;
  * „n bestanden, m fehlgeschlagen“. Läuft der Prüflauf im Projektordner (wie in
  * NetBeans), schreibt {@link #ende(String)} das Protokoll nach
  * {@code docs/pruefung/}.</p>
+ *
+ * <p>Die Konsole bekommt UTF-8 (seit A1): Das Ausgabefenster von NetBeans liest
+ * UTF-8, Java schreibt unter Windows sonst in der Codepage – aus „·“ wurde „�“.</p>
  */
 final class Pruefer {
+
+    /** Konsole in UTF-8, unabhängig von der Codepage. */
+    static final PrintStream AUS = new PrintStream(new FileOutputStream(FileDescriptor.out), true,
+            StandardCharsets.UTF_8);
 
     private final StringBuilder protokoll = new StringBuilder();
     private final long start = System.nanoTime();
@@ -75,7 +85,7 @@ final class Pruefer {
     }
 
     void zeile(String s) {
-        System.out.println(s);
+        AUS.println(s);
         protokoll.append(s).append(System.lineSeparator());
     }
 
@@ -99,9 +109,9 @@ final class Pruefer {
             File aus = new File(ordner, datei);
             try {
                 Files.write(aus.toPath(), protokoll.toString().getBytes(StandardCharsets.UTF_8));
-                System.out.println("Protokoll: " + aus.getAbsolutePath());
+                AUS.println("Protokoll: " + aus.getAbsolutePath());
             } catch (IOException x) {
-                System.out.println("Protokoll nicht geschrieben: " + x);
+                AUS.println("Protokoll nicht geschrieben: " + x);
             }
         }
         return fehlgeschlagen == 0 ? 0 : 1;

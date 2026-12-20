@@ -2,7 +2,16 @@
 
 Studio für Oracle Multimedia (ORDSYS) auf Oracle 21c – Schaufenster und Prüfstand für das Beispielschema [ORD_DEMO](https://github.com/Daniel40810/ORD_DEMO) und seine Ersatz-Engine ORDX. Swing im F-Style, Java 21, NetBeans mit Ant.
 
-**Stand:** Stufe A0 (Bausteinprüfung). Plan, Entscheidungen und Stufen: [docs/KONZEPT.md](docs/KONZEPT.md).
+**Stand:** Stufe A1 (Grundgerüst: Hülle, Verbindung, Startübersicht). Plan, Entscheidungen und Stufen: [docs/KONZEPT.md](docs/KONZEPT.md).
+
+![Hauptfenster](docs/pruefung/a1_hauptfenster.png)
+
+## Starten
+
+- in NetBeans: Run Project (F6); Hauptklasse `com.dan.ordstudio.app.OrdStudio`
+- als Programm: im Fenster „Files“ Rechtsklick auf `build.xml` → Run Target → Other Targets → `exe`; danach `exe/ORD_Studio/ORD_Studio.exe` (mit eigener Java-Laufzeit, der ganze Ordner gehört zusammen)
+
+Das Studio startet ohne Datenbank; „Verbinden …“ (Strg+Umschalt+C) wählt ein Profil. Einstellungen, Profile und Tagesprotokolle liegen in `~/.ordstudio/`.
 
 ## Voraussetzungen
 
@@ -28,5 +37,7 @@ Rechtsklick → Run File (Umschalt+F6) auf
 |---|---|
 | `A0SmokeTest` | Bibliotheken, Steuerhaus-Hülle, ORDX-Engine mit allen Medien des Manifests, SQLData-Klassen – ohne Datenbank |
 | `A0Check` | dasselbe gegen PDBORCL als ORD_DEMO; ändert nichts |
+| `A1SmokeTest` | Ablage, Profile, Tresor, Protokoll, Sitzung und Startübersicht gegen einen Stellvertreter, Hauptfenster – ohne Datenbank |
+| `A1Check` | Verbindung über das Studio, Startübersicht gegen eigene Abfragen, Umgebungscheck, Abbrechen – gegen PDBORCL; ändert nichts |
 
 Berichte: [docs/pruefung/](docs/pruefung/).

@@ -1,0 +1,77 @@
+package com.dan.ordstudio.start;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Was die Startübersicht aus der Datenbank liest – ein Schnappschuss, gelesen
+ * von {@link UebersichtLader} auf dem Faden der Sitzung.
+ */
+public final class Uebersicht {
+
+    /** Der letzte Ladelauf aus {@code KA_LADELAUF}. */
+    public record Ladelauf(long id, String status, String gestartet, long dauerMs, String tiefe, String filter,
+            String ordxVersion, String manifestVersion, long anzahl, long analysiert, long mitWarnung, long fehler,
+            long dubletten) {
+
+        /** Ein Lauf ohne Filter (oder mit {@code %}) umfasst das ganze Archiv. */
+        public boolean vollstaendig() {
+            return filter == null || "%".equals(filter.trim());
+        }
+    }
+
+    /** Ein Directory mit den Rechten des Benutzers darauf. */
+    public record Verzeichnis(String name, String pfad, boolean lesen, boolean schreiben) {
+    }
+
+    // Sitzung
+    public String benutzer = "";
+    public String container = "";
+    public boolean dba;
+
+    // ORDX
+    public String ordxVersion;
+    public String ordxStufe;
+    public String engineDb;
+    public String jdkDb;
+    public String ordsysAktiv;
+
+    // Archiv
+    public long anzahl;
+    public long analysiert;
+    public long mitWarnung;
+    public long fehler;
+    public long dubletten;
+    public long sammlungen;
+    public long orte;
+    public final Map<String, Long> jeArt = new LinkedHashMap<>();
+    public final Map<String, Long> fehlerJeArt = new LinkedHashMap<>();
+    public Ladelauf lauf;
+
+    // Platz
+    public long belegtBytes;
+    public final Map<String, Long> jeTablespace = new LinkedHashMap<>();
+    /** Kontingent je Tablespace in Byte; -1 = unbegrenzt. */
+    public final Map<String, Long> kontingent = new LinkedHashMap<>();
+
+    // Directories
+    public final Map<String, Verzeichnis> verzeichnisse = new LinkedHashMap<>();
+
+    /** Was sich nicht lesen ließ (Teil → Meldung). */
+    public final List<String> probleme = new ArrayList<>();
+
+    /** Gelesen in ms. */
+    public long dauerMs;
+
+    public List<String> probleme() {
+        return Collections.unmodifiableList(probleme);
+    }
+
+    /** Ist ORDX in der Datenbank erreichbar? */
+    public boolean ordxDa() {
+        return ordxVersion != null;
+    }
+}

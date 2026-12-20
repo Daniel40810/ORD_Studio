@@ -1,0 +1,35 @@
+package com.dan.ordstudio.modul;
+
+import com.dan.ficons.FIcon;
+import com.dan.ordstudio.verbindung.Sitzung;
+import javax.swing.JComponent;
+
+/**
+ * Ein Modul des Studios (nach {@code StudioModule} aus CTX_Studio). Die
+ * Modulleiste wählt es, das Dock zeigt seine Ansicht in der Mitte.
+ */
+public interface Modul {
+
+    /** Eindeutige Kennung, z. B. {@code start}, {@code archiv}. */
+    String kennung();
+
+    String titel();
+
+    FIcon glyphe();
+
+    /** Studio-Stufe, in der das Modul entsteht, z. B. {@code A1}, {@code B}, {@code C1–C3}. */
+    String stufe();
+
+    /** Ist das Modul noch ein Platzhalter? */
+    boolean geplant();
+
+    JComponent ansicht();
+
+    /** Eine Sitzung wurde geöffnet ({@code s != null}) oder geschlossen ({@code null}); auf dem EDT. */
+    default void sitzungGeaendert(Sitzung s) {
+    }
+
+    /** Das Modul kam nach vorn; auf dem EDT. */
+    default void gezeigt() {
+    }
+}

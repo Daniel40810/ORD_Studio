@@ -3,6 +3,9 @@ build/
 dist/
 *.class
 
+# Paketierung (Ant-Ziel exe, Stufe A1)
+exe/
+
 # Lokale NetBeans-Einstellungen
 nbproject/private/
 

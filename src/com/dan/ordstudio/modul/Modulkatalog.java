@@ -1,0 +1,95 @@
+package com.dan.ordstudio.modul;
+
+import com.dan.ficons.FIcon;
+import com.dan.ordstudio.oberflaeche.Glyphe;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Alle Module des Stufenplans (docs/KONZEPT.md) mit Stufe, Kurzzeile und dem
+ * geplanten Umfang. Teil I steht heute in der Datenbank, Teil II entsteht im
+ * Wechsel mit ORD_DEMO 5–9.
+ */
+public final class Modulkatalog {
+
+    /** Ein Eintrag des Katalogs. */
+    public record Eintrag(String kennung, String titel, FIcon glyphe, String stufe, String dbStufe, String zeile,
+            String einleitung, List<String> umfang) {
+
+        /** Gehört das Modul zu Teil II (im Wechsel mit einer ORD_DEMO-Stufe)? */
+        public boolean teilZwei() {
+            return dbStufe != null;
+        }
+    }
+
+    public static final List<Eintrag> ALLE = Collections.unmodifiableList(Arrays.asList(
+            new Eintrag("start", "Start", Glyphe.START, "A1", null, "Kennzahlen und Umgebungscheck",
+                    "Was im Küstenarchiv liegt und ob alles zusammenpasst.", List.of()),
+            new Eintrag("archiv", "Archiv", Glyphe.ARCHIV, "B", null, "Katalog, Galerie, Detailblatt",
+                    "Das Küstenarchiv zum Durchblättern.", List.of(
+                            "Baum nach Sammlung, Ort, Art und Status",
+                            "Galerie mit Vorschaubildern, Liste, Filter und Suche",
+                            "Detailblatt: Kopfsatz, ORDSYS-Attribute, Befunde, Prüfsumme",
+                            "Dublette mit Sprung zum Original",
+                            "comments als Baum und als Klartext")),
+            new Eintrag("betrachter", "Betrachter", Glyphe.BETRACHTER, "C1–C3", null, "Bild, Ton, Film, Dokument, Struktur",
+                    "Jedes Medium in seiner Art ansehen, anhören und zerlegen.", List.of(
+                            "Bild: Zoom, Pixelwert, Kanäle, Histogramm, EXIF/XMP/GPS",
+                            "Dokument: Text mit Zeichensatz, CSV, HTML, RTF, XML/GPX, PDF",
+                            "Ton: Wiedergabe, Wellenform, Spektrogramm",
+                            "Film: Abspieler mit Tonspur, Bildleiste, Einzelbild",
+                            "Struktur-Inspektor: Hex-Ansicht mit Blockbaum (ORDX 0.4.1)")),
+            new Eintrag("laden", "Laden", Glyphe.LADEN, "D", null, "Lade-Leitstand",
+                    "Ladeläufe verfolgen, neu laden, Spuren vergleichen.", List.of(
+                            "Läufe und Schritte je Medium als Zeitleiste",
+                            "neuer Lauf mit Filter und Tiefe",
+                            "Dubletten, Objekt- und relationale Spur nebeneinander",
+                            "Medien hinzufügen und exportieren")),
+            new Eintrag("labor", "ORDX-Labor", Glyphe.LABOR, "E1", null, "Methoden ausprobieren",
+                    "ORDX-Methoden auf Medien anwenden – neben dem ORDSYS-Original.", List.of(
+                            "Methode wählen, auf ein Medium anwenden, Ergebnis und JSON",
+                            "daneben die ORDSYS-Methode, die wirft",
+                            "Engine-Vergleich: Datenbank gegen lokal")),
+            new Eintrag("pruefstand", "Prüfstand", Glyphe.PRUEFSTAND, "E2", null, "Formatkatalog, Selbsttest, Matrix",
+                    "Was ORDX kann und ob es das tut.", List.of(
+                            "Formatkatalog ORDX_FORMATE gegen SQL/MM",
+                            "Selbsttest starten und auswerten",
+                            "Kompatibilitätsmatrix live",
+                            "kleine SQL-Konsole mit Medienspalten")),
+            new Eintrag("werkstatt", "Werkstatt", Glyphe.WERKSTATT, "F", "5", "Process, Thumbnails, Wasserzeichen",
+                    "Mit ORD_DEMO Stufe 5: Medien bearbeiten und ableiten.", List.of(
+                            "Process-Befehle zusammenklicken",
+                            "Vorher/Nachher-Schieber, Thumbnails, Wasserzeichen",
+                            "Ableitungsbaum")),
+            new Eintrag("aehnlich", "Ähnlichkeit", Glyphe.AEHNLICH, "G", "6", "SI_StillImage, finde ähnliche",
+                    "Mit ORD_DEMO Stufe 6: Bildmerkmale und Ähnlichkeitssuche.", List.of(
+                            "Merkmale sichtbar: Farbe, Histogramm, Positionen, Textur",
+                            "„finde ähnliche“ mit Gewichtsreglern",
+                            "COLOR_ADMIN-Paletten")),
+            new Eintrag("karte", "Karte", Glyphe.KARTE, "H", "7", "Metadaten, GPS, Volltext",
+                    "Mit ORD_DEMO Stufe 7: Metadaten, Orte und Volltext.", List.of(
+                            "EXIF/IPTC/XMP lesen und schreiben",
+                            "Orte und GPS auf der Karte, GPX-Spur",
+                            "Volltext über CTX")),
+            new Eintrag("migration", "Migration", Glyphe.MIGRATION, "I", "8", "klassisch und modern",
+                    "Mit ORD_DEMO Stufe 8: SecureFiles und JSON neben ORDSYS.", List.of(
+                            "klassisch und modern nebeneinander",
+                            "JSON-Ansicht, Platzvergleich")),
+            new Eintrag("dashboard", "Dashboard", Glyphe.DASHBOARD, "J", "9", "Übersicht 1.0",
+                    "Mit ORD_DEMO Stufe 9: das Gesamtbild in Version 1.0.", List.of(
+                            "Arten, Status, Sammlungen, Speicher, Läufe",
+                            "Kompatibilitätsmatrix aus dem Selbsttest-Paket"))));
+
+    private Modulkatalog() {
+    }
+
+    public static Eintrag eintrag(String kennung) {
+        for (Eintrag e : ALLE) {
+            if (e.kennung().equals(kennung)) {
+                return e;
+            }
+        }
+        return null;
+    }
+}

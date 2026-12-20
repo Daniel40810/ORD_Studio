@@ -1,0 +1,152 @@
+package com.dan.ordstudio.oberflaeche;
+
+import com.dan.ficons.FIcon;
+import com.dan.fstyle.FColors;
+import com.dan.fstyle.FFontRole;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GradientPaint;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.geom.RoundRectangle2D;
+import java.util.Locale;
+import javax.swing.JComponent;
+import javax.swing.Timer;
+
+/**
+ * Kennzahl-Karte (nach {@code FStatCard} aus CTX_Studio): Glyphe, Überschrift,
+ * große Zahl, Untertitel; die Zahl zählt beim Setzen hoch.
+ */
+public class Kennzahl extends JComponent {
+
+    private static final long serialVersionUID = 1L;
+
+    private final FIcon glyphe;
+    private final String ueberschrift;
+    private String untertitel = "";
+    private String text;
+    private double wert;
+    private double gezeigt;
+    private Color akzent;
+    private final Timer zaehler;
+
+    public Kennzahl(FIcon glyphe, String ueberschrift) {
+        this.glyphe = glyphe;
+        this.ueberschrift = ueberschrift;
+        setOpaque(false);
+        zaehler = new Timer(16, e -> {
+            gezeigt += (wert - gezeigt) * 0.18;
+            if (Math.abs(wert - gezeigt) < 0.5) {
+                gezeigt = wert;
+                ((Timer) e.getSource()).stop();
+            }
+            repaint();
+        });
+    }
+
+    /** Setzt die Zahl; sie zählt vom bisherigen Wert aus hoch. */
+    public void setzeWert(long w) {
+        text = null;
+        wert = w;
+        if (!zaehler.isRunning()) {
+            zaehler.start();
+        }
+    }
+
+    /** Setzt einen Text statt einer Zahl (etwa „132,7 MB“ oder „–“). */
+    public void setzeText(String t) {
+        text = t;
+        zaehler.stop();
+        repaint();
+    }
+
+    public void setzeUntertitel(String u) {
+        untertitel = u == null ? "" : u;
+        repaint();
+    }
+
+    /** Akzentfarbe des Streifens; {@code null} = Primärfarbe des Themas. */
+    public void setzeAkzent(Color c) {
+        akzent = c;
+        repaint();
+    }
+
+    /** Was die Karte gerade zeigt (für Prüfklassen). */
+    public String angezeigt() {
+        return text != null ? text : String.format(Locale.GERMANY, "%,d", Math.round(wert));
+    }
+
+    public String untertitel() {
+        return untertitel;
+    }
+
+    public String ueberschrift() {
+        return ueberschrift;
+    }
+
+    @Override
+    public Dimension getPreferredSize() {
+        return new Dimension(180, 96);
+    }
+
+    /** Verkleinert die Schrift, bis {@code s} in {@code breite} passt, höchstens bis {@code min} Punkt. */
+    private static Font passend(Graphics2D g2, Font f, String s, int breite, float min) {
+        Font x = f;
+        while (x.getSize2D() > min && g2.getFontMetrics(x).stringWidth(s) > breite) {
+            x = x.deriveFont(x.getSize2D() - 0.5f);
+        }
+        return x;
+    }
+
+    private static String kuerzen(Graphics2D g2, String s, int breite) {
+        if (g2.getFontMetrics().stringWidth(s) <= breite) {
+            return s;
+        }
+        String t = s;
+        while (t.length() > 1 && g2.getFontMetrics().stringWidth(t + "…") > breite) {
+            t = t.substring(0, t.length() - 1);
+        }
+        return t + "…";
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        try {
+            Look.glatt(g2);
+            int w = getWidth();
+            int h = getHeight();
+            RoundRectangle2D r = new RoundRectangle2D.Float(1, 1, w - 3, h - 4, 16, 16);
+            g2.setColor(FColors.withAlpha(Color.BLACK, 40));
+            g2.fill(new RoundRectangle2D.Float(2, 4, w - 3, h - 4, 16, 16));
+            g2.setPaint(new GradientPaint(0, 0, FColors.blend(Look.flaeche(), Look.primaer(), 0.08f), 0, h,
+                    Look.flaeche()));
+            g2.fill(r);
+            g2.setColor(FColors.withAlpha(Look.rand(), 70));
+            g2.draw(r);
+            Color a = akzent == null ? Look.primaer() : akzent;
+            g2.setPaint(new GradientPaint(0, 10, a, 0, h - 10, FColors.withAlpha(a, 60)));
+            g2.fill(new RoundRectangle2D.Float(1, 12, 4, h - 28, 4, 4));
+            if (glyphe != null) {
+                Graphics2D gi = (Graphics2D) g2.create();
+                gi.translate(w - 36, 12);
+                glyphe.paintGlyph(gi, 22);
+                gi.dispose();
+            }
+            g2.setFont(Look.schrift(FFontRole.CAPTION).deriveFont(Font.BOLD));
+            g2.setColor(Look.leise());
+            g2.drawString(ueberschrift.toUpperCase(Locale.GERMANY), 16, 24);
+            int platz = w - 28;
+            String v = text != null ? text : String.format(Locale.GERMANY, "%,d", Math.round(gezeigt));
+            g2.setFont(passend(g2, Look.schrift(FFontRole.DISPLAY).deriveFont(26f), v, platz - 30, 16f));
+            g2.setColor(Look.text());
+            g2.drawString(v, 16, 58);
+            g2.setFont(passend(g2, Look.schrift(FFontRole.CAPTION), untertitel, platz, 9f));
+            g2.setColor(Look.leise());
+            g2.drawString(kuerzen(g2, untertitel, platz), 16, h - 14);
+        } finally {
+            g2.dispose();
+        }
+    }
+}

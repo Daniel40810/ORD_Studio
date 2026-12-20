@@ -1,6 +1,6 @@
 # ORD_Studio – Konzept
 
-Stand: 20.12.2026 (Stufe A0)
+Stand: 20.12.2026 (Stufe A1 abgeschlossen)
 
 ## Ziel
 
@@ -52,6 +52,25 @@ Alle zwölf wie empfohlen („1–12 A“).
 - Jede Stufe endet mit Prüfklassen und einem Bericht in `docs/pruefung/` (siehe „Prüfen“).
 - Die Studio-Stufen tragen Buchstaben, die DB-Stufen von ORD_DEMO Zahlen.
 
+### Entscheidungen zu A1 (20.12.2026)
+
+Alle zehn wie empfohlen („1–10 A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Aufbau | Modulleiste links (wie die Navigation in CTX Studio) und Dock mit festen Zonen (wie Oracle_Developer): Mitte Module, unten Protokoll, links Navigator und rechts Detailblatt ab Stufe B |
+| 2 | Übernahme | Klassen aus Oracle_Developer und CTX Studio kopiert und angepasst, deutsch benannt; kein gemeinsames JAR |
+| 3 | Passwort | nur auf Wunsch gemerkt, unter Windows mit DPAPI wie in Oracle_Developer; sonst nur für den Programmlauf |
+| 4 | Profile | eigene Profile in `~/.ordstudio/verbindungen.properties`; das erste schlägt das Studio aus `pruefung.properties` vor |
+| 5 | Sitzung | eine Sitzung mit einem Ausführungsfaden, Aufträge nacheinander, abbrechbar; eine zweite Verbindung erst für die Ladeläufe in D |
+| 6 | Protokoll | jede Anweisung mit Bindewerten (gekürzt), Dauer, Zeilen, Fehler; Stufen INFO, SQL, OK, WARNUNG, FEHLER; als SQL-Skript exportierbar; Tagesdatei |
+| 7 | Startübersicht | schlicht: Kennzahl-Karten, letzter Ladelauf, Umgebungscheck als Ampelliste, Kacheln zu allen Modulen (geplante blass mit Stufe) |
+| 8 | Startprüfung | ohne Selbsttest-Stand – der kommt mit E2 und ORD_DEMO Stufe 9 |
+| 9 | Thema | Nautik als Vorgabe, Labor umschaltbar (Strg+T), gemerkt |
+| 10 | Symbol und .exe | eigenes gemaltes Programmsymbol (Leuchtturm, dessen Lichtkegel ein Filmstreifen ist) und das Ant-Ziel `exe` (jpackage) schon in A1 |
+
+Festlegungen dazu: Hauptklasse `com.dan.ordstudio.app.OrdStudio`; das Studio startet auch ohne Datenbank; Tasten wie in Oracle_Developer (Strg+K Befehlspalette, Strg+T Thema, Alt+1 … Alt+9 Module, Alt+0 Protokoll, F5 Startübersicht, Strg+Umschalt+C/R/D Verbinden, erneut verbinden, Trennen); solange ein modaler Dialog offen ist, ruhen die Befehle. Die Sitzung hat Autocommit aus und schließt mit ROLLBACK; das Studio schreibt in A1 nichts in die Datenbank.
+
 ## Stufenplan
 
 ### Teil I – was heute in der Datenbank steht
@@ -59,7 +78,7 @@ Alle zwölf wie empfohlen („1–12 A“).
 | Stufe | Inhalt |
 |---|---|
 | **A0** Bausteinprüfung | Steuerhaus-Hülle nur mit FStyle; ORDX_Engine unter Java 21; die fünf ORDSYS-Typen per SQLData lesen; `ordx_*.set_properties` mit Objekt IN OUT aus JDBC |
-| **A1** Grundgerüst | Fensterhülle, Verbindungsprofile, schlichte Startübersicht; Startprüfung: ORDX-Version DB gegen JAR, Tabellen, letzter Ladelauf, Selbsttest-Stand |
+| **A1** Grundgerüst | Fensterhülle mit Modulleiste und Dock, Verbindungsprofile und Passwort-Tresor, Sitzung mit eigenem Faden, Protokoll, schlichte Startübersicht mit Umgebungscheck (ORDX in DB gleich JAR gleich Erwartung, ORDSYS-Methoden aus, Directories, letzter Ladelauf, Platz); Programmsymbol und `exe` |
 | **A2** Datenzugriff | SQLData-Klassen (Grundstock aus A0), Repositories für die KA_-Tabellen und -Sichten, LOBs erst bei Bedarf gestreamt, Medien-Cache |
 | **B** Archiv | Katalog: Baum nach Sammlung, Ort, Art, Status; Galerie, Liste, Filter. Detailblatt: Kopfsatz, ORDSYS-Attribute, Befunde, Prüfsumme, Dublette mit Sprung zum Original, comments als Baum und Klartext |
 | **C1** Bild und Dokument | Bild: Zoom, Pixelwert, Kanäle, Histogramm, EXIF/XMP/GPS über die lokale Engine. Dokument: Text mit Zeichensatz/BOM/Zeilenende, CSV als Tabelle, HTML und RTF gerendert, XML/GPX als Baum, PDF |
@@ -103,6 +122,14 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio` | `Version` (Studio, Stufe, erwartete ORDX-Version) | A0 |
 | `com.dan.ordstudio.db.ordsys` | SQLData-Abbildungen der fünf ORDSYS-Typen, `OrdTypen` (Typzuordnung einer Verbindung) | A0 |
 | `com.dan.ordstudio.engine` | `Engine` (Fassade der ORDX-Engine), `Manifest`, `Abgleich` (Soll gegen Ist wie im Prüflauf der Engine) | A0 |
+| `com.dan.ordstudio.app` | `OrdStudio` (Start), `Hauptfenster` (Befehle, Aufbau, Verbinden, Thema, Beenden), `Programmsymbol`, `UeberDialog` | A1 |
+| `com.dan.ordstudio.ablage` | `Ablage` (`~/.ordstudio`, umlenkbar mit `-Dordstudio.home`), `Einstellungen` | A1 |
+| `com.dan.ordstudio.dock` | `Dock` mit den Zonen links, Mitte, unten, rechts; `Ansicht`, `Zone`, `DockBeobachter` (aus Oracle_Developer) | A1 |
+| `com.dan.ordstudio.verbindung` | `Profil`, `ProfilAblage`, `Tresor` (`DpapiTresor`, `SpeicherTresor`), `Verbindungen`, `Sitzung` (ein Faden, Aufträge, Abbrechen), `Abfrage` (jede Anweisung ins Protokoll), Dialoge `ProfilWahl`, `ProfilDialog`, `ProfilMaske`, `PasswortAbfrage` | A1 |
+| `com.dan.ordstudio.protokoll` | `Protokoll` (Speicher, Tagesdatei, SQL-Skript), `ProtokollAnsicht` | A1 |
+| `com.dan.ordstudio.modul` | `Modul`, `Modulkatalog` (alle Module mit Stufe und Umfang), `Modulleiste`, `GeplantesModul` | A1 |
+| `com.dan.ordstudio.start` | `StartModul`, `Uebersicht`, `UebersichtLader`, `Umgebungscheck` | A1 |
+| `com.dan.ordstudio.oberflaeche` | `Look` (Farben und Schriften des Themas), `Glyphe` (gemalte Symbole), `Befehlsleiste`, `Statuszeile`, `Kennzahl`, `Ampelliste`, `Ampel`, `Kachel` | A1 |
 
 ## Prüfen
 
@@ -112,8 +139,11 @@ Wie bei Oracle_Developer: Jede Prüfklasse läuft in NetBeans mit Rechtsklick �
 |---|---|---|
 | `A0SmokeTest` | Bibliotheken, Steuerhaus-Hülle, ORDX-Engine mit allen 134 Medien des Manifests, SQLData-Klassen | ORD_DEMO neben ORD_Studio (Medien), Bildschirm |
 | `A0Check` | Verbindung, ORDX-Version, Typ-Attribute, Archivstand, SQLData gegen SQL für alle Objektspalten, SHA-256 aller Inhalte, IN OUT und Rückgabe | PDBORCL, Benutzer ORD_DEMO; ändert nichts (ROLLBACK) |
+| `A1SmokeTest` | Ablage, Profile, Tresor, Protokoll; Sitzung, Startübersicht und Umgebungscheck gegen einen Stellvertreter (`FakeJdbc`); Hauptfenster mit Befehlen, Tasten, Modulleiste, Dock, Verbinden, Thema und Wiederherstellen; Programmsymbol | Bildschirm; legt alles in einem Wegwerf-Ordner ab |
+| `A1Check` | Verbindung über den Studio-Code, jede Kennzahl der Startübersicht gegen eine eigene Abfrage, Umgebungscheck, Protokoll, Abbrechen mit ORA-01013 | PDBORCL, Benutzer ORD_DEMO; ändert nichts |
+| `SymbolExport` | schreibt `packaging/ORD_Studio.ico` aus dem gemalten Symbol | – |
 
-Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md).
+Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md).
 
 ## Ablage
 
@@ -122,8 +152,14 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 | Datei oder Ordner | Inhalt | seit |
 |---|---|:---:|
 | `pruefung.properties` | Verbindung und Benutzer der Prüfklassen, ohne Passwort | A0 |
+| `einstellungen.properties` | Thema, Fenstergröße, offene Module, Aufteilung des Docks, zuletzt benutztes Profil | A1 |
+| `verbindungen.properties` | Verbindungsprofile, ohne Passwörter | A1 |
+| `tresor.properties` | gemerkte Passwörter, mit DPAPI verschlüsselt (nur Windows, nur auf Wunsch) | A1 |
+| `protokoll/ordstudio-JJJJ-MM-TT.log` | Tagesprotokoll aller Meldungen und Anweisungen | A1 |
 
 ## Offene Punkte
 
-- `ORD_DEMO/java/ORDX_Engine/dist/ORDX_Engine.jar` ist noch der Stand 0.3.0 (3c). Nach „Clean and Build“ von ORDX_Engine holt der Build von ORD_Studio die Fassung 0.4.0; bis dahin liegt in `lib/` ein aus den Quellen von 0.4.0 gebautes JAR.
-- A1: Verbindungsprofile und Passwort-Tresor aus Oracle_Developer übernehmen oder vereinfachen (DPAPI wie dort?).
+- A0 abgeschlossen: `A0SmokeTest` 49/0, `A0Check` 39/0 ([pruefung/A0.md](pruefung/A0.md)).
+- A1 abgeschlossen: `A1SmokeTest` 176/0, `A1Check` 47/0 ([pruefung/A1.md](pruefung/A1.md)). Als Nächstes der Plan für A2.
+- D: Ladeläufe über ein Abbruch-Kennzeichen abbrechen, das `KA_LADEN` zwischen zwei Medien prüft – der Abbruch der Anweisung allein reicht auf der Windows-Datenbank nicht immer.
+- A2: Medien-Cache (Entscheidung 8) neu bewerten – alle Inhalte lesen sich lokal in gut 0,1 s.
