@@ -7,6 +7,7 @@ import com.dan.fslider.FSlider;
 import com.dan.fsplitpane.FSplitPane;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
+import com.dan.ordstudio.betrachter.Abspielbar;
 import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.engine.Engine;
 import com.dan.ordstudio.oberflaeche.Abschnitt;
@@ -61,7 +62,7 @@ import javax.swing.text.JTextComponent;
  * <p>Tasten im Reiter (Entscheidung C2-11 A): Leertaste spielt oder hält an, Pos1 und Ende
  * springen an Anfang und Ende, ← und → um eine Sekunde, Esc hebt die Auswahl auf.</p>
  */
-public class TonAnsicht extends JPanel {
+public class TonAnsicht extends JPanel implements Abspielbar {
 
     private static final long serialVersionUID = 1L;
     /** Breite der Seitenleiste in Pixeln. */
@@ -342,6 +343,7 @@ public class TonAnsicht extends JPanel {
     // ------------------------------------------------------------------ Wiedergabe
 
     /** Spielt oder hält an (Leertaste). */
+    @Override
     public void umschalten() {
         if (zustand == Wiedergabe.Zustand.LAEUFT) {
             anhalten();
@@ -352,6 +354,7 @@ public class TonAnsicht extends JPanel {
 
     /** Spielt ab der Marke; liegt sie außerhalb des Bereichs, ab seinem Anfang. */
     public void abspielen() {
+        Abspielbar.startet(this);
         wiedergabe.start(sicht.position(), sicht.bereichVon(), sicht.bereichBis());
         zustand = Wiedergabe.Zustand.LAEUFT;
         uhr.start();
@@ -374,7 +377,18 @@ public class TonAnsicht extends JPanel {
         spielFuellen();
     }
 
+    @Override
+    public boolean spielt() {
+        return zustand == Wiedergabe.Zustand.LAEUFT;
+    }
+
+    @Override
+    public void anhaltenVonAussen() {
+        anhalten();
+    }
+
     /** Hält an und setzt die Marke an den Anfang (der Auswahl). */
+    @Override
     public void stopp() {
         wiedergabe.halt();
         uhr.stop();

@@ -26,25 +26,35 @@ public final class Tonleser {
     public record Ergebnis(TonDaten daten, List<String> meldungen) {
     }
 
+    /**
+     * Was die volle Analyse liefert: das Ergebnis der Engine und die 16-Bit-Werte aus der
+     * Ton-Senke samt SHA-256 (bei Filmen die Werte der Tonspur, sonst leer).
+     */
+    public record Roh(com.dan.ordx.Ergebnis ergebnis, byte[] werte, String sha256, long t0) {
+    }
+
     private Tonleser() {
+    }
+
+    /** Volle Analyse mit der Ton-Senke des Studios (Ton oder Film); wirft nicht. */
+    public static Roh analysieren(String name, byte[] inhalt) {
+        long t0 = System.nanoTime();
+        Sammler s = new Sammler(inhalt.length);
+        com.dan.ordx.Ergebnis e = Engine.analysieren(inhalt, name, s);
+        byte[] roh = s.bytes();
+        return new Roh(e, roh, roh.length == 0 ? null : s.sha256(), t0);
     }
 
     /** Liest den Inhalt; {@code name} zählt für die Endungsregel der Engine. Wirft nicht. */
     public static Ergebnis lesen(String name, byte[] inhalt) {
-        long t0 = System.nanoTime();
-        Sammler s = new Sammler(inhalt.length);
-        com.dan.ordx.Ergebnis e = Engine.analysieren(inhalt, name, s);
-        Map<String, Object> werte = new LinkedHashMap<>(e.alsMap());
-        werte.remove("befunde");
-        List<TonDaten.Hinweis> hinweise = new ArrayList<>();
-        for (Befund b : e.befunde()) {
-            hinweise.add(new TonDaten.Hinweis(b.code(), b.stufe().name(), b.text()));
-        }
-        byte[] roh = s.bytes();
+        Roh r = analysieren(name, inhalt);
+        Map<String, Object> werte = werte(r.ergebnis());
+        List<TonDaten.Hinweis> hinweise = hinweise(r.ergebnis());
+        byte[] roh = r.werte();
         Object k = werte.get("kanaele");
-        Object r = werte.get("abtastrate");
+        Object ra = werte.get("abtastrate");
         int kanaele = k instanceof Number n ? n.intValue() : 0;
-        int rate = r instanceof Number n ? n.intValue() : 0;
+        int rate = ra instanceof Number n ? n.intValue() : 0;
         if (roh.length < 2 || kanaele < 1 || rate < 1) {
             List<String> gruende = new ArrayList<>();
             for (TonDaten.Hinweis h : hinweise) {
@@ -59,6 +69,59 @@ public final class Tonleser {
             }
             return new Ergebnis(null, gruende);
         }
+        return new Ergebnis(bauen(werte, r.ergebnis().metadaten(), hinweise, roh, kanaele, rate, r.sha256(), r.t0()),
+                List.of());
+    }
+
+    /**
+     * Die Tonspur eines Films (Stufe C2b) als Ton: dieselben Werte, die die Engine für
+     * {@code ton_sha256} nimmt; die Kenndaten kommen aus {@code ton_kodierung}, {@code ton_abtastrate}
+     * usw. {@code null}, wenn der Film keine dekodierte Tonspur hat.
+     */
+    public static TonDaten tonspur(Roh r) {
+        Map<String, Object> f = werte(r.ergebnis());
+        Object k = f.get("ton_kanaele");
+        Object ra = f.get("ton_abtastrate");
+        int kanaele = k instanceof Number n ? n.intValue() : 0;
+        int rate = ra instanceof Number n ? n.intValue() : 0;
+        if (!Boolean.TRUE.equals(f.get("ton")) || r.werte().length < 2 || kanaele < 1 || rate < 1) {
+            return null;
+        }
+        Map<String, Object> w = new LinkedHashMap<>();
+        w.put("status", f.get("status"));
+        w.put("format", f.get("format"));
+        w.put("mime", f.get("mime"));
+        w.put("kodierung", f.get("ton_kodierung"));
+        w.put("kompression", f.get("ton_kompression"));
+        w.put("kanaele", kanaele);
+        w.put("abtastrate", rate);
+        w.put("bits", f.get("ton_bits"));
+        long rahmen = r.werte().length / 2 / kanaele;
+        w.put("einzelwerte", rahmen);
+        w.put("dauer_ms", Math.round(rahmen * 1000.0 / rate));
+        w.put("ton_sha256", f.get("ton_sha256"));
+        w.put("ton_bytes", f.get("ton_bytes"));
+        return bauen(w, List.of(), List.of(), r.werte(), kanaele, rate, r.sha256(), r.t0());
+    }
+
+    /** Die Werte der Engine ohne Befunde. */
+    public static Map<String, Object> werte(com.dan.ordx.Ergebnis e) {
+        Map<String, Object> werte = new LinkedHashMap<>(e.alsMap());
+        werte.remove("befunde");
+        return werte;
+    }
+
+    /** Die Befunde der Engine. */
+    public static List<TonDaten.Hinweis> hinweise(com.dan.ordx.Ergebnis e) {
+        List<TonDaten.Hinweis> hinweise = new ArrayList<>();
+        for (Befund b : e.befunde()) {
+            hinweise.add(new TonDaten.Hinweis(b.code(), b.stufe().name(), b.text()));
+        }
+        return hinweise;
+    }
+
+    private static TonDaten bauen(Map<String, Object> werte, List<com.dan.ordx.Metadatum> metadaten,
+            List<TonDaten.Hinweis> hinweise, byte[] roh, int kanaele, int rate, String sha, long t0) {
         int rahmen = roh.length / 2 / kanaele;
         short[][] w = new short[kanaele][rahmen];
         for (int i = 0, p = 0; i < rahmen; i++) {
@@ -72,8 +135,7 @@ public final class Tonleser {
         }
         Spektrum sp = Spektrum.berechnen(w, rahmen, rate);
         long ms = (System.nanoTime() - t0) / 1_000_000;
-        return new Ergebnis(new TonDaten(werte, e.metadaten(), hinweise, w, rahmen, s.sha256(), roh.length, pegel,
-                sp, ms), List.of());
+        return new TonDaten(werte, metadaten, hinweise, w, rahmen, sha, roh.length, pegel, sp, ms);
     }
 
     /** Die Ton-Senke des Studios: sammelt die Werte und bildet unterwegs die SHA-256. */

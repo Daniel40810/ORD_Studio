@@ -1,0 +1,41 @@
+ORD_Studio · C2b Check – Betrachter: Film gegen PDBORCL
+Lauf 20.12.2026 23:26:39 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c2bcheck-10349898378689452651
+  info    Manifest 3c für die Sollwerte
+
+== 1 Jeder Film im Betrachter, gegen Katalog, comments und Manifest
+  ok      Filme im Archiv – 8
+  info    8 Filme geöffnet in 3229 ms; 538 Einzelbilder dekodiert
+  ok      jeder Film geladen, ohne Ausnahme – []
+  ok      Zustände – {FEHLER=1, FERTIG=7}
+  ok      7 Filmansichten (V01–V06, F10) – [F10, V01, V02, V03, V04, V05, V06]
+  ok      F16: Hex mit Befund ORDX-0404 – {F16=Befund aus dem Ladelauf:   ORA-20704: ORDX-0404: Verweis hinter das Dateiende: Spur 'vide', Block 72 endet bei Byte 1452901, Datei hat 1429596 Byte Beim Öffnen:   ORDX-0404 · Verweis hinter das Dateiende: Spur 'vide', Block 72 endet bei Byte 1452901, Datei hat 1429596 Byte Inhalt: 1.429.596 Byte; die ersten 512 in Hex (den ganzen Aufbau zeigt der Struktur-Inspektor ab C3).}
+  ok      Inhalt gleich PRUEFSUMME – []
+  ok      jede Eigenschaft aus comments gleich dem Studio, Metadaten gleich – 7 Filme, 117 Eigenschaften []
+  ok      Befund-Codes (Warnung, Fehler) gleich comments – []
+  ok      jedes Einzelbild lesbar und so groß wie der Film – 538 []
+  ok      Tonspur (V01, V05) und Bild 1 (V06) gleich dem Manifest, auch in der Seitenleiste – 3 Sollwerte []
+  ok      Position aus ©xyz am Ort des Archivs (≤ 100 m; V03, V04) – 2 mit Position []
+
+== 2 Volle Prüfung in der Datenbank (ordx_video.pruefen)
+  info    8 volle Prüfungen in 4196 ms; Status {F10=WARNUNG, F16=FEHLER, V01=OK, V02=OK, V03=OK, V04=OK, V05=OK, V06=OK}
+  ok      Tonspur (V01, V05) und Bild 1 (V06) der Datenbank gleich dem Studio – [V01 Tonspur, V05 Tonspur, V06 Bild 1] []
+  ok      F16 in der Datenbank FEHLER, F10 WARNUNG – FEHLER WARNUNG
+  ok      V05 über den Verweis in der Seitenleiste: stimmt – stimmt: Tonspur · ordx_video.pruefen · 0,752 s
+
+== 3 Wiedergabe: V01 mit Tonspur (Lautstärke 0), V02 nach der Uhr
+  info    Tonausgabe: Java Sound · 22050 Hz · Mono · 16 Bit · Bild 7 nach 910 ms; 0 ausgelassen
+  ok      Leertaste spielt V01 über Java Sound; das Bild folgt dem Ton – Bild 6, Ton 11720 Rahmen
+  ok      Stopp: Bild 1, steht
+  ok      V02 (ohne Ton) nach der Uhr: nach 0,7 s etwa Bild 10 – Bild 11
+  info    Bild: docs/pruefung/c2b_check_betrachter.png (V03 mit Position)
+
+== 4 Nichts verändert
+  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-20 16:31:52, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+== 5 Trennen
+  ok      Sitzung zu, alle Reiter geschlossen, nichts spielt – 0 Reiter
+
+20 bestanden, 0 fehlgeschlagen, 7 Hinweise · 20282 ms

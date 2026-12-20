@@ -4,6 +4,7 @@ import com.dan.fstyle.FFontRole;
 import com.dan.ordstudio.archiv.Anzeige;
 import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.dokument.DokumentAnsicht;
+import com.dan.ordstudio.betrachter.film.FilmAnsicht;
 import com.dan.ordstudio.betrachter.ton.TonAnsicht;
 import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.oberflaeche.Look;
@@ -61,6 +62,16 @@ public class Reiter extends JPanel {
     /** Die Dokumentansicht oder {@code null}. */
     public DokumentAnsicht dokument() {
         return ansicht instanceof DokumentAnsicht d ? d : null;
+    }
+
+    /** Die Filmansicht oder {@code null}. */
+    public FilmAnsicht film() {
+        return ansicht instanceof FilmAnsicht f ? f : null;
+    }
+
+    /** Was spielt (Ton oder Film) oder {@code null}. */
+    public Abspielbar abspielbar() {
+        return ansicht instanceof Abspielbar a ? a : null;
     }
 
     /** Die Tonansicht oder {@code null}. */

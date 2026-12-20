@@ -6,7 +6,6 @@ import com.dan.ordstudio.app.Hauptfenster;
 import com.dan.ordstudio.archiv.ArchivModul;
 import com.dan.ordstudio.betrachter.BetrachterModul;
 import com.dan.ordstudio.betrachter.Hexansicht;
-import com.dan.ordstudio.betrachter.Platzhalter;
 import com.dan.ordstudio.betrachter.Reiter;
 import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.bild.Bilddaten;
@@ -726,15 +725,11 @@ public final class C1aSmokeTest {
             Reiter r = geladen();
             p.pruefe("erzeugter Inhalt (kein Bild): Hex-Ansicht", r != null && r.ansicht() instanceof Hexansicht, null);
         }
-        Map<String, String> platz = new LinkedHashMap<>();
-        platz.put("V01", "C2b");
-        for (Map.Entry<String, String> e : platz.entrySet()) {
-            edt(() -> b.oeffnen(ar.stand().medium(e.getKey())));
-            Reiter r = geladen();
-            p.pruefe(e.getKey() + ": Karte mit „ab Stufe " + e.getValue() + "“", r != null
-                    && r.ansicht() instanceof Platzhalter pl && pl.text().endsWith("ab Stufe " + e.getValue()),
-                    r == null || !(r.ansicht() instanceof Platzhalter pl2) ? null : pl2.text());
-        }
+        // seit C2b: Filme zeigt der Betrachter selbst
+        edt(() -> b.oeffnen(ar.stand().medium("V01")));
+        Reiter rv = geladen();
+        p.pruefe("V01: seit C2b ein Film statt der Karte", rv != null && rv.film() != null,
+                rv == null ? null : String.valueOf(rv.ansicht() == null ? null : rv.ansicht().getClass().getSimpleName()));
         // seit C2a: Töne zeigt der Betrachter selbst
         edt(() -> b.oeffnen(ar.stand().medium("A01")));
         Reiter ra = geladen();

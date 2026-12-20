@@ -7,8 +7,11 @@ import java.awt.GraphicsConfiguration;
 import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
-import java.awt.event.InputEvent;
-import java.awt.event.MouseEvent;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JFrame;
 
 /**
@@ -20,6 +23,12 @@ import javax.swing.JFrame;
  * Windows die Taskleiste zu, und der Knopf könnte danach nicht wiederherstellen. Deshalb drückt
  * der Start diesen Knopf; nur wenn es ihn nicht gibt, maximiert {@code setExtendedState} auf die
  * Arbeitsfläche. Sobald {@code FFrame} ein öffentliches {@code setMaximized} hat, fällt das weg.</p>
+ *
+ * <p>Gedrückt wird über die ActionListener des Knopfs, nicht mit einem nachgebauten
+ * {@code MouseEvent}: Unter X11 kann das allererste {@code MouseEvent} auf dem EDT mit dem
+ * Toolkit-Faden verklemmen (Klasseninitialisierung gegen die AWT-Sperre) – im Container hing so ein
+ * Start. {@code FIconComponent} gibt seine Listener nicht heraus; gelesen wird das Feld
+ * {@code actionListeners}. Fehlt es einmal, greift {@code setExtendedState}.</p>
  */
 final class Fensterzustand {
 
@@ -37,19 +46,31 @@ final class Fensterzustand {
             return;
         }
         FIconComponent k = knopf(f.getRootPane(), MAXIMIEREN);
-        if (k != null && k.isShowing() && k.getWidth() > 0 && k.getHeight() > 0) {
-            int x = k.getWidth() / 2;
-            int y = k.getHeight() / 2;
-            long t = System.currentTimeMillis();
-            k.dispatchEvent(new MouseEvent(k, MouseEvent.MOUSE_PRESSED, t, InputEvent.BUTTON1_DOWN_MASK, x, y, 1,
-                    false, MouseEvent.BUTTON1));
-            k.dispatchEvent(new MouseEvent(k, MouseEvent.MOUSE_RELEASED, t, 0, x, y, 1, false, MouseEvent.BUTTON1));
-            if (maximiert(f)) {
-                return;
-            }
+        if (k != null && k.isShowing() && druecken(k) && maximiert(f)) {
+            return;
         }
         f.setMaximizedBounds(arbeitsflaeche(f));
         f.setExtendedState(f.getExtendedState() | JFrame.MAXIMIZED_BOTH);
+    }
+
+    /** Löst den Knopf aus wie ein Klick: alle seine ActionListener, auf dem EDT. */
+    private static boolean druecken(FIconComponent k) {
+        try {
+            Field feld = FIconComponent.class.getDeclaredField("actionListeners");
+            feld.setAccessible(true);
+            if (!(feld.get(k) instanceof List<?> liste) || liste.isEmpty()) {
+                return false;
+            }
+            ActionEvent e = new ActionEvent(k, ActionEvent.ACTION_PERFORMED, MAXIMIEREN);
+            for (Object o : new ArrayList<>(liste)) {
+                if (o instanceof ActionListener a) {
+                    a.actionPerformed(e);
+                }
+            }
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException x) {
+            return false;
+        }
     }
 
     /** Ist das Fenster maximiert (über den Knopf des FFrame oder den Fensterzustand)? */

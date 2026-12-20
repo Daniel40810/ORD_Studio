@@ -12,6 +12,9 @@ import com.dan.ordstudio.betrachter.dokument.DokumentAnsicht;
 import com.dan.ordstudio.betrachter.dokument.Dokumentdaten;
 import com.dan.ordstudio.betrachter.dokument.Dokumentleser;
 import com.dan.ordstudio.betrachter.dokument.Verweisquelle;
+import com.dan.ordstudio.betrachter.film.FilmAnsicht;
+import com.dan.ordstudio.betrachter.film.Filmdaten;
+import com.dan.ordstudio.betrachter.film.Filmleser;
 import com.dan.ordstudio.betrachter.ton.Sollwert;
 import com.dan.ordstudio.betrachter.ton.TonAnsicht;
 import com.dan.ordstudio.betrachter.ton.TonDaten;
@@ -24,6 +27,7 @@ import com.dan.ordstudio.daten.Art;
 import com.dan.ordstudio.daten.Inhalt;
 import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.daten.Objekte;
+import com.dan.ordstudio.daten.Ort;
 import com.dan.ordstudio.daten.Teil;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
@@ -49,8 +53,9 @@ import javax.swing.SwingUtilities;
  * Der Betrachter (Stufe C1, Entscheidung C1-1 A): jedes geöffnete Medium ein Reiter in der
  * Mitte; Baum und Detailblatt des Archivs bleiben stehen und zeigen das Medium im vorderen
  * Reiter. Inhalte kommen über das Archiv (Inhaltsspeicher); Dekodieren, Metadaten und
- * Histogramm (C1a), Engine-Analyse, Zerlegen und PDF-Text (C1b) sowie Ton, Pegel und
- * Spektrogramm (C2a) laufen auf einem eigenen Rechenfaden.
+ * Histogramm (C1a), Engine-Analyse, Zerlegen und PDF-Text (C1b), Ton, Pegel und
+ * Spektrogramm (C2a) sowie Film, Tonspur und Vorschaubilder (C2b) laufen auf einem eigenen
+ * Rechenfaden.
  */
 public final class BetrachterModul implements Modul {
 
@@ -209,7 +214,7 @@ public final class BetrachterModul implements Modul {
     private void laden(Reiter r) {
         Medium m = r.medium();
         if (m.art() == Art.VIDEO) {
-            r.zeigen(new Platzhalter(m, m.art().mehrzahl() + " zeigt der Betrachter ab Stufe C2b"), false);
+            filmLaden(r);
             return;
         }
         if (m.art() == Art.AUDIO) {
@@ -372,10 +377,67 @@ public final class BetrachterModul implements Modul {
         });
     }
 
-    /** Die volle Prüfung in der Datenbank auf dem Faden der Sitzung (C2-6 A). */
+    /**
+     * Ein Film (Stufe C2b): Inhalt holen, Engine mit Ton-Senke (Tonspur), Bild 1, Vorschaubilder
+     * auf dem Rechenfaden, dann die Ansicht; ohne lesbare Einzelbilder Befund und Hex.
+     */
+    private void filmLaden(Reiter r) {
+        Medium m = r.medium();
+        Archiv a = archiv;
+        if (a == null) {
+            r.zeigen(new Hexansicht(m, null, List.of("nicht verbunden")), true);
+            return;
+        }
+        rechner.submit(() -> {
+            Supplier<JComponent> ui;
+            boolean fehler = false;
+            rechenfaden = Thread.currentThread().getName();
+            try {
+                Inhalt i = a.holen(m, Teil.HAUPT, (g, t) -> SwingUtilities.invokeLater(() -> r.fortschritt(g, t)));
+                byte[] d = i == null ? null : i.daten();
+                if (d == null || d.length == 0) {
+                    fehler = true;
+                    List<String> grund = List.of(d == null ? "kein Inhalt in der Datenbank" : "der Inhalt ist leer");
+                    ui = () -> new Hexansicht(m, d, grund);
+                } else {
+                    Wiedergabe.vorbereiten();
+                    Filmleser.Ergebnis e = Filmleser.lesen(m.name(), d);
+                    if (e.daten() == null) {
+                        fehler = true;
+                        ui = () -> new Hexansicht(m, d, e.meldungen());
+                    } else {
+                        Filmdaten f = e.daten();
+                        Archivstand st = a.stand();
+                        Ort ort = st == null || m.ortId() == null ? null : st.ort(m.ortId());
+                        Protokoll.info(m.kennung() + " im Betrachter: " + f.format() + ", " + f.kompression() + ", "
+                                + f.breite() + " × " + f.hoehe() + ", " + f.bilder() + " Bilder, "
+                                + (f.tonspur() == null ? "ohne Ton" : "mit Ton") + ", " + f.millis() + " ms");
+                        ui = () -> new FilmAnsicht(m, f, ort, tonpruefung(a));
+                    }
+                }
+            } catch (CancellationException x) {
+                fehler = true;
+                ui = () -> new Hexansicht(m, null, List.of("Lesen abgebrochen"));
+            } catch (Exception x) {
+                fehler = true;
+                Protokoll.fehler(m.kennung() + " nicht geöffnet", x);
+                ui = () -> new Hexansicht(m, null, List.of(Protokoll.kurz(x)));
+            }
+            Supplier<JComponent> fertig = ui;
+            boolean f = fehler;
+            SwingUtilities.invokeLater(() -> {
+                if (offen.contains(r)) {
+                    r.zeigen(fertig.get(), f);
+                }
+            });
+            return null;
+        });
+    }
+
+    /** Die volle Prüfung in der Datenbank auf dem Faden der Sitzung (C2-6 A, für Filme C2-9). */
     private static Tonpruefung tonpruefung(Archiv a) {
-        return (m, json, fehler) -> a.sitzung().auftrag("ordx_audio.pruefen " + m.kennung(),
-                x -> Objekte.pruefen(x, m), json, fehler);
+        return (m, json, fehler) -> a.sitzung().auftrag((m.art() == Art.VIDEO ? "ordx_video" : "ordx_audio")
+                + ".pruefen " + m.kennung(), x -> Objekte.pruefen(x, m), json, fehler);
     }
 
     /** Bilder und Ziele einer HTML-Seite: nur aus dem Archiv, über den Dateinamen (C1b-4 A). */
@@ -431,6 +493,9 @@ public final class BetrachterModul implements Modul {
         if (r.ton() != null) {
             r.ton().schliessen();
         }
+        if (r.film() != null) {
+            r.film().schliessen();
+        }
         offen.remove(r);
         if (offen.isEmpty()) {
             karten.show(mitte, LEER);
@@ -484,7 +549,22 @@ public final class BetrachterModul implements Modul {
         return r == null ? null : r.ton();
     }
 
-    /** Wohin die Zoom-Befehle wirken: Bildfläche, PDF-Seiten oder Wellenform im vorderen Reiter, sonst {@code null}. */
+    /** Die Filmansicht im vorderen Reiter oder {@code null}. */
+    public FilmAnsicht filmVorn() {
+        Reiter r = vorn();
+        return r == null ? null : r.film();
+    }
+
+    /** Was im vorderen Reiter spielen kann (Ton oder Film) oder {@code null}. */
+    public Abspielbar abspielbarVorn() {
+        Reiter r = vorn();
+        return r == null ? null : r.abspielbar();
+    }
+
+    /**
+     * Wohin die Zoom-Befehle wirken: Bildfläche, PDF-Seiten, Wellenform oder Filmbild im vorderen
+     * Reiter, sonst {@code null}.
+     */
     public Zoombar zoomVorn() {
         BildAnsicht b = bildVorn();
         if (b != null) {
@@ -493,6 +573,10 @@ public final class BetrachterModul implements Modul {
         TonAnsicht t = tonVorn();
         if (t != null) {
             return t.wellen();
+        }
+        FilmAnsicht f = filmVorn();
+        if (f != null) {
+            return f.flaeche();
         }
         DokumentAnsicht d = dokumentVorn();
         return d == null ? null : d.zoombar();

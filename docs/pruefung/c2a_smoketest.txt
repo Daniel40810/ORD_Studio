@@ -1,10 +1,10 @@
 ORD_Studio · C2a SmokeTest – Betrachter: Ton
-Lauf 20.12.2026 22:27:20 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c2a-6218297951450329103
+Lauf 20.12.2026 23:28:54 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c2a-1942051161310585135
   info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 3c)
 
 == 1 Tonleser über alle Töne aus ORD_DEMO
-  info    30 Töne gelesen in 699 ms
+  info    30 Töne gelesen in 654 ms
   ok      ton_sha256 gleich dem Manifest (24 Töne mit Sollwert) – []
   ok      Kanäle, Abtastrate, Tonrahmen, Dauer, Bits wie im Manifest – []
   ok      ohne Abtastwerte nur F17, F18 und P25 (IMA-ADPCM) – [F17, F18, P25]
@@ -44,24 +44,24 @@ Lauf 20.12.2026 22:27:20 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
   ok      Marke nicht vor dem Anfang – 0
 
 == 4 Wiedergabe nach der Uhr
-  ok      läuft; die Position folgt der Uhr – 0:00,310 nach 0,311 s
+  ok      läuft; die Position folgt der Uhr – 0:00,310 nach 0,312 s
   ok      ohne Gerät: stumm – stumm (ordstudio.ton.stumm)
   ok      Anhalten liefert die Position und steht – 0:00,311
   ok      Bereich von 0,1 s spielt einmal und endet am Anfang des Bereichs – 4410
-  ok      Schleife über 50 ms: läuft nach 0,4 s noch, Position im Bereich – 0:00,005
+  ok      Schleife über 50 ms: läuft nach 0,4 s noch, Position im Bereich – 0:00,004
   ok      eine zweite Wiedergabe hält die erste an (nicht natürlich)
   ok      alle angehalten
   ok      Lautstärke 50 %: L 500, R −1000 – [500, -1000, 500, -1000]
   ok      L stumm – [0, -1000, 0, -1000]
   ok      vier Kanäle → Stereo: L = Mittel aus 1 und 3, R aus 2 und 4 – 2 [2000, 3000]
-  info    Tonausgabe dieses Rechners (Lautstärke 0): Java Sound · 44100 Hz · Mono · 16 Bit · Marke läuft nach 358 ms an, 0,3 s später bei 0:00,301
-  ok      echte Ausgabe oder stumm mit Grund; die Marke läuft binnen 2,5 s an und in 0,3 s mindestens 0,2 s – Java Sound · 44100 Hz · Mono · 16 Bit · 0:00,301
+  info    Tonausgabe dieses Rechners (Lautstärke 0): Java Sound · 44100 Hz · Mono · 16 Bit · Marke läuft nach 336 ms an, 0,3 s später bei 0:00,311
+  ok      echte Ausgabe oder stumm mit Grund; die Marke läuft binnen 2,5 s an und in 0,3 s mindestens 0,2 s – Java Sound · 44100 Hz · Mono · 16 Bit · 0:00,311
   ok      solange die Leitung öffnet, bleibt die Marke am Start (springt nie voraus) – []
 
 == 5 Spektrogramm und Wellenform gemalt
   ok      Spektrogramm: hell bei 1 kHz, dunkel bei 8 kHz – 599 / 36
-  ok      logarithmisch: 1 kHz steht höher und bleibt hell – 253 → 119
-  ok      Maus über dem Spektrogramm: Zeit, Hz, dB – 0:01,000 · 993 Hz · −6,4 dB
+  ok      logarithmisch: 1 kHz steht höher und bleibt hell – 248 → 117
+  ok      Maus über dem Spektrogramm: Zeit, Hz, dB – 0:01,000 · 988 Hz · −6,4 dB
   ok      Wellenform: Hüllkurve in Wellenfarbe bis ±halbe Höhe, darüber leer – b5ad 112
   ok      Summe stimmt mit dem Sollwert – stimmt (Probe)
 
@@ -71,7 +71,7 @@ Lauf 20.12.2026 22:27:20 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
   ok      Leertaste, Pos1, Ende, ← und → sind keine fensterweiten Tasten – []
   ok      Tasten ohne Fehler und eindeutig – []
   ok      verbunden: Archivstand da
-  info    20 Töne geöffnet in 2578 ms
+  info    20 Töne geöffnet in 2631 ms
   ok      Zustände – {FEHLER=2, FERTIG=18}
   ok      18 Tonansichten (A01–A18; A16–A18 = F04, F07, F08) – [A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12, A13, A14, A15, A16, A17, A18]
   ok      A19, A20 (F17, F18): Hex mit ORDX-0303 bzw. ORDX-0304 – [A19 (Befund aus dem Ladelauf:   ORDX-0201: Inhalt nicht lesbar Beim Öffnen:   ORDX-0303 · Tondaten fehlen: SSND-Block fehlt, COMM nennt 176400 Tonrahmen Inhalt: 466 Byte; die ersten 466 in Hex (den ganzen Aufbau zeigt der Struktur-Inspektor ab C3).), A20 (Befund aus dem Ladelauf:   ORDX-0201: Inhalt nicht lesbar Beim Öffnen:   ORDX-0304 · Struktur fehlerhaft: Datenversatz 265144 liegt hinter dem Dateiende (265080 Byte) Inhalt: 265.080 Byte; die ersten 512 in Hex (den ganzen Aufbau zeigt der Struktur-Inspektor ab C3).)]
@@ -100,15 +100,15 @@ Lauf 20.12.2026 22:27:20 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
   ok      Spektrogramm logarithmisch
 
 == 8 Wiedergabe im Fenster: Tasten, Befehle, Auswahl, Schleife
-  ok      Leertaste spielt: Knopf „Anhalten“, Marke läuft – 0:00,382 / 0:20,000
+  ok      Leertaste spielt: Knopf „Anhalten“, Marke läuft – 0:00,416 / 0:20,000
   ok      Ausgabe stumm (Prüfung) – stumm (ordstudio.ton.stumm)
   ok      Leertaste hält an; die Marke bleibt
-  ok      → eine Sekunde weiter – 61839
+  ok      → eine Sekunde weiter – 63248
   ok      Ende – 882000
   ok      Pos1 – 0
   ok      Befehl Abspielen/Anhalten
   ok      Befehl Stopp: steht, Marke am Anfang
-  ok      Schleife über 0,25 s Auswahl: läuft nach 0,8 s, Marke in der Auswahl – 0:01,031
+  ok      Schleife über 0,25 s Auswahl: läuft nach 0,8 s, Marke in der Auswahl – 0:01,037
   ok      ohne Schleife endet sie; die Marke steht am Anfang der Auswahl – 0:01,000 / 0:20,000
   ok      A03 spielt, A01 hält an (immer nur ein Reiter)
   ok      Reiter schließen beendet den Klang
@@ -116,13 +116,13 @@ Lauf 20.12.2026 22:27:20 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
 
 == 9 Prüfung in der Datenbank und Fehlerfälle
   ok      Prüfung in der Datenbank anbieten – in der Datenbank prüfen
-  ok      ordx_audio.pruefen: ton_sha256 der Datenbank stimmt – stimmt · ordx_audio.pruefen · 0,029 s
+  ok      ordx_audio.pruefen: ton_sha256 der Datenbank stimmt – stimmt · ordx_audio.pruefen · 0,048 s
   ok      als PL/SQL-Block über die Sitzung
   ok      A16 (F04): spielbar, Warnung ORDX-0113 in der Seitenleiste – ORDX-0113 · Endung .mp3 ist unbekannt; Inhalt als WAVE erkannt
   ok      A18 (F08): Tonrahmen 132.212, Status WARNUNG – 132.212 WARNUNG
   ok      A19 (F17): Hex mit Befund, Zustand FEHLER
   ok      alle Reiter zu, nichts spielt
   ok      keine Ausnahme auf dem EDT
-  ok      Version – 0.5.0 · C2a
+  info    Version 0.5.0 · C2b (C2a kam mit 0.5.0)
 
-100 bestanden, 0 fehlgeschlagen, 6 Hinweise · 12345 ms
+99 bestanden, 0 fehlgeschlagen, 7 Hinweise · 12263 ms

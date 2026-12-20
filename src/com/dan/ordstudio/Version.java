@@ -12,7 +12,7 @@ public final class Version {
     public static final String STUDIO = "0.5.0";
 
     /** Erreichte Studio-Stufe. */
-    public static final String STUFE = "C2a";
+    public static final String STUFE = "C2b";
 
     /** ORDX-Version, für die dieser Stand gebaut ist (Abgleich beim Start ab A1). */
     public static final String ORDX_ERWARTET = "0.4.0";

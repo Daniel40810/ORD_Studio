@@ -291,7 +291,8 @@ public final class Hauptfenster {
 
     /**
      * Die Befehle des Betrachters (Stufe C1): Reiter schließen, Zoom, Suche im Dokument, Seiten;
-     * ab C2a Abspielen und Stopp. Leertaste, Pos1, Ende und die Pfeile gelten nur im Ton-Reiter
+     * ab C2a Abspielen und Stopp (seit C2b auch für Filme). Leertaste, Pos1, Ende und die Pfeile
+     * gelten nur im Ton- oder Film-Reiter
      * (C2-11 A) – als Befehlstasten würden sie fensterweit Baum, Listen und Knöpfe stören.
      */
     private void betrachterBefehle() {
@@ -318,16 +319,16 @@ public final class Hauptfenster {
         neu("betrachter.seite.zurueck", "Betrachter", "Vorige Seite", null,
                 () -> dokumentVorn().pdf().zeigeSeite(dokumentVorn().pdf().seite() - 1), seiten)
                 .hilfe("im PDF auch Bild↑");
-        BooleanSupplier ton = () -> tonVorn() != null;
-        neu("betrachter.abspielen", "Betrachter", "Abspielen/Anhalten", null, () -> tonVorn().umschalten(), ton)
-                .hilfe("im Ton-Reiter auch die Leertaste; mit Auswahl spielt nur sie");
-        neu("betrachter.stopp", "Betrachter", "Stopp", null, () -> tonVorn().stopp(), ton)
-                .hilfe("anhalten und zurück an den Anfang (der Auswahl)");
+        BooleanSupplier spielbar = () -> abspielbarVorn() != null;
+        neu("betrachter.abspielen", "Betrachter", "Abspielen/Anhalten", null, () -> abspielbarVorn().umschalten(),
+                spielbar).hilfe("Ton oder Film; im Reiter auch die Leertaste; beim Ton mit Auswahl nur sie");
+        neu("betrachter.stopp", "Betrachter", "Stopp", null, () -> abspielbarVorn().stopp(), spielbar)
+                .hilfe("anhalten und zurück an den Anfang (beim Ton: der Auswahl)");
     }
 
-    /** Der Ton im vorderen Reiter, wenn der Betrachter vorn ist, sonst {@code null}. */
-    private com.dan.ordstudio.betrachter.ton.TonAnsicht tonVorn() {
-        return betrachterVorn() ? betrachterModul.tonVorn() : null;
+    /** Ton oder Film im vorderen Reiter, wenn der Betrachter vorn ist, sonst {@code null}. */
+    private com.dan.ordstudio.betrachter.Abspielbar abspielbarVorn() {
+        return betrachterVorn() ? betrachterModul.abspielbarVorn() : null;
     }
 
     /** Ist der Betrachter vorn in der Mitte? */

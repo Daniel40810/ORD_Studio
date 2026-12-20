@@ -1,0 +1,91 @@
+ORD_Studio · C2b SmokeTest – Betrachter: Film
+Lauf 20.12.2026 23:25:38 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c2b-6459504863602300551
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 3c)
+
+== 1 Filmleser über alle Filme aus ORD_DEMO
+  info    14 Filme gelesen, 715 Einzelbilder dekodiert in 1869 ms
+  ok      Maße, Einzelbilder, Dauer, Kompression, Bildrate wie im Manifest – []
+  ok      jedes Einzelbild lesbar und so groß wie der Film – 715 []
+  ok      nicht spielbar nur F16 – [F16]
+  ok      Tonspur: ton_sha256 wie im Manifest (4 Filme) – []
+  ok      Bild 1 als RGBA: pixel_sha256 wie im Manifest (3 verlustfreie Filme) – []
+  ok      Position aus ©xyz am Ort des Manifests (≤ 100 m, 5 Filme) – []
+  ok      Index-Art je Film – {V01=idx1, V02=idx1, V03=stco (32 Bit), V04=stco (32 Bit), V05=idx1, V06=idx1, F10=keiner, P31=idx1, P32=idx1, P33=OpenDML (indx), P34=stco (32 Bit), P35=co64 (64 Bit), P36=stco (32 Bit)}
+  ok      F10 (ohne Index): spielbar, 90 Bilder, Warnungen ORDX-0402 und ORDX-0403
+  ok      F16 (Verweis hinter das Ende): Befund ORDX-0404 – [ORDX-0404 · Verweis hinter das Dateiende: Spur 'vide', Block 72 endet bei Byte 1452901, Datei hat 1429596 Byte]
+  ok      V01: Tonspur Mono, 22 050 Hz, 8 s (176 400 Tonrahmen); 12 Vorschaubilder
+  ok      P31: 30000/1001 Bilder/s – 29,97 (30000/1001)
+
+== 2 Bildrate und Bildpuffer
+  ok      Bildrate 12 – 12.0
+  ok      Bildrate 30000/1001 – 29.97002997002997
+  ok      ohne Angabe 1 – 1.0
+  ok      V01: höchstens 2 s + 8 Bilder gemerkt – 32
+  ok      eine Sekunde voraus dekodiert – 12 Bilder
+  ok      nie mehr als die Grenze gemerkt – 32 von 32
+  ok      Bild 41 als JPEG aus dem Film
+
+== 3 Filmansicht für sich: Takt, Tonspur als Uhr, Einzelbild, Ende
+  ok      V02 steht auf Bild 1, Zeitcode – 0:00,000 / 0:06,000 · Bild 1 / 90
+  ok      ohne Tonspur: die Bildrate ist die Uhr – Bildrate (15 Bilder/s)
+  ok      nach 0,6 s etwa Bild 9 (15 Bilder/s), angehalten – 9 nach 0.6136117 s, 0 ausgelassen
+  ok      → ein Bild weiter – 10
+  ok      ← zwei zurück – 8
+  ok      am Ende: steht auf dem letzten Bild – 0:05,933 / 0:06,000 · Bild 90 / 90
+  ok      vom letzten Bild aus beginnt es von vorn – 0:00,161 / 0:06,000 · Bild 3 / 90
+  ok      Stopp: Bild 1
+  ok      Einzelbild speichern: die JPEG-Bytes aus dem Film (Name V02_bild_001.jpg vorgeschlagen) – V02_bild_001.jpg
+  ok      mit Tonspur: der Ton ist die Uhr – die Tonspur
+  ok      V01 nach 0,7 s: Bild folgt der Tonspur (12 Bilder/s) – Bild 8, Ton 15511 Rahmen nach 0.7057958 s
+  ok      kaum ausgelassen (Vorauslesen) – 0 ausgelassen, 8 gezeigt
+  ok      Prüfsumme der Tonspur stimmt mit dem Manifest – stimmt (Manifest 3c)
+  ok      V03: GPS aus ©xyz, 0 m vom Ort – Niendorfer Hafen · 0 m
+  ok      Index stco, keine Prüfsumme (JPEG, ohne Ton) – keine Prüfsumme: Bilder jpeg (verlustbehaftet), keine Tonspur
+
+== 4 Jeder Film im Hauptfenster
+  ok      verbunden: Archivstand da
+  info    8 Filme geöffnet in 1699 ms
+  ok      Zustände – {FEHLER=1, FERTIG=7}
+  ok      7 Filmansichten (V01–V07; V07 = F10) – [V01, V02, V03, V04, V05, V06, V07]
+  ok      V08 (F16): Hex mit ORDX-0404 – [V08 (Befund aus dem Ladelauf:   ORDX-0201: Inhalt nicht lesbar Beim Öffnen:   ORDX-0404 · Verweis hinter das Dateiende: Spur 'vide', Block 72 endet bei Byte 1452901, Datei hat 1429596 Byte Inhalt: 1.429.596 Byte; die ersten 512 in Hex (den ganzen Aufbau zeigt der Struktur-Inspektor ab C3).)]
+  ok      Sollwerte stimmen: Tonspur V01 und V05, Bild 1 V06 – [V01 Tonspur, V05 Tonspur, V06 Bild]
+  ok      Engine, Tonspur und Vorschaubilder auf dem Rechenfaden – ordstudio-betrachter
+
+== 5 Bedienung: Tasten, Befehle, Bildleiste, Schieber, Wellenform, Zoom
+  ok      Detailblatt folgt dem Film – V01
+  ok      Film: Container, Maße, Bildrate, Index, Tonspur, Befund aus dem Archiv – PCM_SIGNED · 22.050 Hz · Mono · 16 Bit
+  ok      → → zwei Bilder weiter – 2
+  ok      ← eins zurück – 1
+  ok      Ende: letztes Bild – 95
+  ok      Pos1: Bild 1 – 0
+  ok      Einzelbild in der Seitenleiste – JPEG (unverändert aus dem Film)
+  ok      Leertaste spielt (Tonspur stumm), das Bild läuft – 0:00,525 / 0:08,000 · Bild 7 / 96
+  ok      Befehl Stopp: Bild 1, steht
+  ok      Befehl Abspielen/Anhalten
+  ok      … und wieder angehalten
+  ok      Klick in die Bildleiste springt – 48
+  ok      Schieber wählt das Bild – 10
+  ok      Klick in die Wellenform der Tonspur springt (Mitte = Bild 49) – 48
+  ok      Strg+1 (Befehl) wirkt auf das Filmbild
+  ok      Strg+0: eingepasst
+  ok      Metadaten: Zeichensatz und 10 Felder
+  ok      keine Position (AVI) – keine Position im Film
+  ok      V03: Position und Abstand zum Ort aus dem Archiv – Ort 3 · 125,9 km
+  info    Bild: docs/pruefung/c2b_betrachter.png
+
+== 6 Nur einer spielt; Prüfung in der Datenbank; Fehlerfälle
+  ok      V02 (ohne Ton) startet: A01 hält an
+  ok      V01 (mit Ton) startet: V02 hält an
+  ok      A01 startet wieder: V01 hält an
+  ok      alle Reiter zu: nichts spielt
+  ok      V01: ordx_video.pruefen stimmt (Tonspur) – stimmt: Tonspur · ordx_video.pruefen · 0,170 s
+  ok      V06: ordx_video.pruefen stimmt (Bild 1) – stimmt: Bild 1 · ordx_video.pruefen · 0,021 s
+  ok      als PL/SQL-Block über die Sitzung (ordx_video)
+  ok      V02: keine Prüfsumme, kein Verweis zur Datenbank – keine Prüfsumme: Bilder MJPG (verlustbehaftet), keine Tonspur
+  ok      V07 (F10): Index „keiner“, Warnung ORDX-0402, spielbar
+  ok      V08 (F16): Hex, Zustand FEHLER
+  ok      keine Ausnahme auf dem EDT
+  ok      Version – 0.5.0 · C2b
+
+70 bestanden, 0 fehlgeschlagen, 5 Hinweise · 14047 ms

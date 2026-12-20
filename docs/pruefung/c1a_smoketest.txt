@@ -1,10 +1,10 @@
 ORD_Studio · C1a SmokeTest – Betrachter: Bild
-Lauf 20.12.2026 22:29:11 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c1a-8152298595342931487
+Lauf 20.12.2026 23:30:45 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c1a-14549651831243674783
   info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 3c)
 
 == 1 Bildleser über alle Bilder aus ORD_DEMO
-  info    71 Bilder gelesen in 1560 ms (mit Engine-Analyse)
+  info    71 Bilder gelesen in 1499 ms (mit Engine-Analyse)
   ok      Archiv: Dekoder je Bild – {ImageIO=38, ORDX=8, nichts=5}
   ok      nicht lesbar: leer, CRC, unbekannt, nur Kopf, falsche Höhe – [F01, F05, F06, F11, F12]
   ok      Prüfvarianten: alle 20 lesbar – 20
@@ -114,7 +114,7 @@ Lauf 20.12.2026 22:29:11 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
   ok      B44 (F02, abgeschnitten): Bild trotzdem, Warnung des Dekoders – [ImageIO: Truncated File - Missing EOI marker, ImageIO: Corrupt JPEG data: premature end of data segment]
   ok      B50 (F13, im Stellvertreter mit Fehler): Bild und Befund – ORDX-0201: Inhalt nicht lesbar
   ok      Fehlerfall vorn: Zoom-Befehle ruhen
-  ok      V01: Karte mit „ab Stufe C2b“ – Filme zeigt der Betrachter ab Stufe C2b
+  ok      V01: seit C2b ein Film statt der Karte – FilmAnsicht
   ok      A01: seit C2a ein Ton statt der Karte – TonAnsicht
   ok      D01: seit C1b ein Dokument statt der Karte – DokumentAnsicht
 
@@ -126,6 +126,6 @@ Lauf 20.12.2026 22:29:11 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
   ok      getrennt: alle Reiter zu, Hinweis – 0 Reiter
   ok      getrennt: Befehle ruhen
   ok      keine Ausnahme auf dem EDT
-  info    Version 0.5.0 · Stufe C2a
+  info    Version 0.5.0 · Stufe C2b
 
-106 bestanden, 0 fehlgeschlagen, 5 Hinweise · 9351 ms
+106 bestanden, 0 fehlgeschlagen, 5 Hinweise · 9478 ms

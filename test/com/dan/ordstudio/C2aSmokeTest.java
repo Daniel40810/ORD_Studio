@@ -165,7 +165,7 @@ public final class C2aSmokeTest {
                 p.pruefe("keine Ausnahme auf dem EDT", fe == null, fe == null ? null : fe.toString());
             }
         }
-        p.gleich("Version", "0.5.0 · C2a", Version.STUDIO + " · " + Version.STUFE);
+        p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (C2a kam mit 0.5.0)");
         return p.ende("c2a_smoketest.txt");
     }
 
