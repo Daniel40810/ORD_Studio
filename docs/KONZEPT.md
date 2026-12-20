@@ -1,6 +1,6 @@
 # ORD_Studio – Konzept
 
-Stand: 20.12.2026 (Stufe A1 abgeschlossen)
+Stand: 20.12.2026 (Stufe A2 gebaut, deine Prüfläufe stehen aus)
 
 ## Ziel
 
@@ -71,6 +71,27 @@ Alle zehn wie empfohlen („1–10 A“).
 
 Festlegungen dazu: Hauptklasse `com.dan.ordstudio.app.OrdStudio`; das Studio startet auch ohne Datenbank; Tasten wie in Oracle_Developer (Strg+K Befehlspalette, Strg+T Thema, Alt+1 … Alt+9 Module, Alt+0 Protokoll, F5 Startübersicht, Strg+Umschalt+C/R/D Verbinden, erneut verbinden, Trennen); solange ein modaler Dialog offen ist, ruhen die Befehle. Die Sitzung hat Autocommit aus und schließt mit ROLLBACK; das Studio schreibt in A1 nichts in die Datenbank.
 
+### Entscheidungen zu A2 (20.12.2026)
+
+Alle zehn wie empfohlen („1–10 A“, auch 7 A).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | Paket `daten` mit vier fachlichen Zugriffen: `Katalog`, `Objekte`, `Laeufe`, `Spuren`; alles über `Abfrage`, Ergebnisse als Records |
+| 2 | Katalog | ganz im Speicher als unveränderlicher `Archivstand`; Filter, Suche, Gruppen im Speicher; ein Stempel bei Fensteraktivierung meldet „Archiv geändert – F5“ |
+| 3 | Objekte | je Medium bei Bedarf per SQLData aus der Objekttabelle, Inhalte getrennt |
+| 4 | Inhalte | als Strom in 64-KB-Stücken mit Fortschritt, Abbruch zwischen zwei Stücken und SHA-256 gegen `PRUEFSUMME` |
+| 5 | Cache (Entscheidung 8 neu) | Inhalte nur im Speicher der Sitzung (128 MB, die zuletzt benutzten bleiben); Vorschaubilder dauerhaft in `~/.ordstudio/vorschau/`, Schlüssel SHA-256 und Fassung |
+| 6 | Vorschaubilder | eine Größe (256 px lange Kante, PNG); Bilder und Filme echt, Ton und Dokument als gemalte Karte |
+| 7 | Formate ohne ImageIO | die Leser der ORDX-Engine – siehe unten: über die vorhandene Pixel-Senke, ohne ORDX 0.4.1 |
+| 8 | XML | `comments` und `KA_ROH.EIGENSCHAFTEN` als Text, im Studio als Modell gelesen: `Eigenschaften` nach dem Namensraum – `OrdxXml` (ORDX-XML), bei Bildern in `KA_ROH` `OrdImageXml` (Oracles Schema ordimage) |
+| 9 | SI_StillImage, SDO_GEOMETRY | noch keine Abbildung; Orte mit Länge und Breite aus `sdo_point`; StillImage mit G |
+| 10 | Fäden | Datenbank nur auf dem Faden der Sitzung; Dekodieren und Vorschau auf einem Rechenfaden, Sichtbares zuerst |
+
+**Zu 7:** Beim Bauen zeigte sich, dass die Engine die Pixel aller verlustfreien Formate in der Tiefe VOLL schon heute als RGBA an eine Senke gibt – dieselbe öffentliche Schnittstelle (`Ordx.analysieren(…, pixelSenke, …)`), die in der Datenbank die Pixel-Prüfsumme bildet. Das Studio baut daraus das Bild (`vorschau.Dekoder`). Ziel von 7 A – die Leser der Engine, kein doppelter Code – ist damit erreicht, ohne Änderung in ORD_DEMO und ohne Einspielen als SYS. ORDX bleibt 0.4.0; der Struktur-Inspektor bleibt ORDX 0.4.1 in C3.
+
+Festlegungen dazu: Pakete `daten` und `vorschau`; Studio 0.2.0. Die Startübersicht liest ihre Kennzahlen aus dem Archivstand (12 statt 10 Anweisungen). Sichtbar neu: der Hinweis „Archiv geändert – F5“ in der Statuszeile und im Umgebungscheck die Zeile „Vorschau-Ablage“. Nach jeder Lieferung werden alle gelieferten Quellen neu gestempelt (Befund A1, „Compile on Save“).
+
 ## Stufenplan
 
 ### Teil I – was heute in der Datenbank steht
@@ -79,7 +100,7 @@ Festlegungen dazu: Hauptklasse `com.dan.ordstudio.app.OrdStudio`; das Studio sta
 |---|---|
 | **A0** Bausteinprüfung | Steuerhaus-Hülle nur mit FStyle; ORDX_Engine unter Java 21; die fünf ORDSYS-Typen per SQLData lesen; `ordx_*.set_properties` mit Objekt IN OUT aus JDBC |
 | **A1** Grundgerüst | Fensterhülle mit Modulleiste und Dock, Verbindungsprofile und Passwort-Tresor, Sitzung mit eigenem Faden, Protokoll, schlichte Startübersicht mit Umgebungscheck (ORDX in DB gleich JAR gleich Erwartung, ORDSYS-Methoden aus, Directories, letzter Ladelauf, Platz); Programmsymbol und `exe` |
-| **A2** Datenzugriff | SQLData-Klassen (Grundstock aus A0), Repositories für die KA_-Tabellen und -Sichten, LOBs erst bei Bedarf gestreamt, Medien-Cache |
+| **A2** Datenzugriff | Katalog als Archivstand mit Stempel, Läufe, Spuren, ORDSYS-Objekte per SQLData, Inhalte als Strom mit SHA-256, ORDX-XML-Leser, Inhaltsspeicher, Vorschaubilder mit Ablage |
 | **B** Archiv | Katalog: Baum nach Sammlung, Ort, Art, Status; Galerie, Liste, Filter. Detailblatt: Kopfsatz, ORDSYS-Attribute, Befunde, Prüfsumme, Dublette mit Sprung zum Original, comments als Baum und Klartext |
 | **C1** Bild und Dokument | Bild: Zoom, Pixelwert, Kanäle, Histogramm, EXIF/XMP/GPS über die lokale Engine. Dokument: Text mit Zeichensatz/BOM/Zeilenende, CSV als Tabelle, HTML und RTF gerendert, XML/GPX als Baum, PDF |
 | **C2** Ton und Film | Ton: Wiedergabe über die ORDX-Dekoder (PCM, Gleitkomma, µ-law, A-law), Wellenform, Spektrogramm, Zoom. Film: Abspieler mit Tonspur, Bildleiste, Einzelbild |
@@ -129,6 +150,8 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio.protokoll` | `Protokoll` (Speicher, Tagesdatei, SQL-Skript), `ProtokollAnsicht` | A1 |
 | `com.dan.ordstudio.modul` | `Modul`, `Modulkatalog` (alle Module mit Stufe und Umfang), `Modulleiste`, `GeplantesModul` | A1 |
 | `com.dan.ordstudio.start` | `StartModul`, `Uebersicht`, `UebersichtLader`, `Umgebungscheck` | A1 |
+| `com.dan.ordstudio.daten` | `Archivstand`, `Archiv` (Stand, Stempelprüfung, Inhalte), `Katalog`, `Objekte`, `Laeufe`, `Spuren`, `OrdxXml`, `OrdImageXml`, `Eigenschaften`, `Inhaltsspeicher`, Records `Medium`, `Sammlung`, `Ort`, `Ladelauf` … | A2 |
+| `com.dan.ordstudio.vorschau` | `VorschauDienst` (Rechenfaden, Vorrang), `Dekoder` (ImageIO und ORDX), `Filmbild`, `Karte`, `Vorschauablage`, `Vorschau` | A2 |
 | `com.dan.ordstudio.oberflaeche` | `Look` (Farben und Schriften des Themas), `Glyphe` (gemalte Symbole), `Befehlsleiste`, `Statuszeile`, `Kennzahl`, `Ampelliste`, `Ampel`, `Kachel` | A1 |
 
 ## Prüfen
@@ -141,9 +164,11 @@ Wie bei Oracle_Developer: Jede Prüfklasse läuft in NetBeans mit Rechtsklick �
 | `A0Check` | Verbindung, ORDX-Version, Typ-Attribute, Archivstand, SQLData gegen SQL für alle Objektspalten, SHA-256 aller Inhalte, IN OUT und Rückgabe | PDBORCL, Benutzer ORD_DEMO; ändert nichts (ROLLBACK) |
 | `A1SmokeTest` | Ablage, Profile, Tresor, Protokoll; Sitzung, Startübersicht und Umgebungscheck gegen einen Stellvertreter (`FakeJdbc`); Hauptfenster mit Befehlen, Tasten, Modulleiste, Dock, Verbinden, Thema und Wiederherstellen; Programmsymbol | Bildschirm; legt alles in einem Wegwerf-Ordner ab |
 | `A1Check` | Verbindung über den Studio-Code, jede Kennzahl der Startübersicht gegen eine eigene Abfrage, Umgebungscheck, Protokoll, Abbrechen mit ORA-01013 | PDBORCL, Benutzer ORD_DEMO; ändert nichts |
+| `A2SmokeTest` | Katalog, Filter, Läufe, Spuren, Objekte und Inhalte gegen den Stellvertreter (`FakeJdbc` mit `Kuestenarchiv`); XML-Leser an allen 92 Archivmedien (ORDX) und allen lesbaren Bildern (ordimage); Vorschau aus den Dateien von ORD_DEMO; Hauptfenster mit Archiv und Hinweis | Bildschirm, ORD_DEMO daneben |
+| `A2Check` | jeder Zugriff gegen eine eigene Abfrage, alle Objekte, XML, alle 92 Inhalte mit SHA-256, Abbruch eines Stroms, Vorschau aller Medien aus der Datenbank | PDBORCL, Benutzer ORD_DEMO; ändert nichts |
 | `SymbolExport` | schreibt `packaging/ORD_Studio.ico` aus dem gemalten Symbol | – |
 
-Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md).
+Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md).
 
 ## Ablage
 
@@ -156,10 +181,11 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 | `verbindungen.properties` | Verbindungsprofile, ohne Passwörter | A1 |
 | `tresor.properties` | gemerkte Passwörter, mit DPAPI verschlüsselt (nur Windows, nur auf Wunsch) | A1 |
 | `protokoll/ordstudio-JJJJ-MM-TT.log` | Tagesprotokoll aller Meldungen und Anweisungen | A1 |
+| `vorschau/xx/<sha256>-256-v1.png` | Vorschaubilder, Schlüssel SHA-256 des Inhalts; beim Start auf 200 MB aufgeräumt | A2 |
 
 ## Offene Punkte
 
 - A0 abgeschlossen: `A0SmokeTest` 49/0, `A0Check` 39/0 ([pruefung/A0.md](pruefung/A0.md)).
-- A1 abgeschlossen: `A1SmokeTest` 176/0, `A1Check` 47/0 ([pruefung/A1.md](pruefung/A1.md)). Als Nächstes der Plan für A2.
+- A1 abgeschlossen: `A1SmokeTest` 176/0, `A1Check` 47/0 ([pruefung/A1.md](pruefung/A1.md)).
+- A2: dein erster `A2Check` 47/1 (Bild-XML in `KA_ROH` nach Schema ordimage); nachgebessert, im Container `A2SmokeTest` 113/0; dein zweiter Lauf steht aus ([pruefung/A2.md](pruefung/A2.md)).
 - D: Ladeläufe über ein Abbruch-Kennzeichen abbrechen, das `KA_LADEN` zwischen zwei Medien prüft – der Abbruch der Anweisung allein reicht auf der Windows-Datenbank nicht immer.
-- A2: Medien-Cache (Entscheidung 8) neu bewerten – alle Inhalte lesen sich lokal in gut 0,1 s.

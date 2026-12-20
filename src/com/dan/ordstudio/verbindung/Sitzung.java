@@ -170,9 +170,10 @@ public final class Sitzung {
      * der Windows-Datenbank des Studios (Befund A1).</p>
      */
     public boolean abbrechen() {
+        String titel = auftrag;
         boolean lief = abfrage.abbrechen();
         if (lief) {
-            Protokoll.warnung("Abbruch angefordert: " + (auftrag.isEmpty() ? "laufende Anweisung" : auftrag));
+            Protokoll.warnung("Abbruch angefordert: " + (titel.isEmpty() ? "laufende Anweisung" : titel));
         }
         return lief;
     }

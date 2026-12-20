@@ -29,6 +29,7 @@ public class Statuszeile extends JComponent {
     private String ordx = "";
     private Ampel ordxAmpel = Ampel.OFFEN;
     private String thema = "";
+    private String hinweis = "";
     private String auftrag = "";
     private boolean beschaeftigt;
     private float phase;
@@ -90,6 +91,16 @@ public class Statuszeile extends JComponent {
         return thema;
     }
 
+    /** Ein Hinweis in Gold vor den Pillen, etwa „Archiv geändert – F5“; {@code null} entfernt ihn. */
+    public void setzeHinweis(String h) {
+        hinweis = h == null ? "" : h;
+        repaint();
+    }
+
+    public String hinweis() {
+        return hinweis;
+    }
+
     public void setzeThema(String t) {
         thema = t == null ? "" : t;
         repaint();
@@ -142,6 +153,9 @@ public class Statuszeile extends JComponent {
                     sitzungsfarbe, sitzungsfarbe != null);
             if (!ordx.isEmpty()) {
                 rechts = chip(g2, fm, rechts - 8, h, basis, ordx, ordxAmpel.farbe(), true);
+            }
+            if (!hinweis.isEmpty()) {
+                rechts = chip(g2, fm, rechts - 8, h, basis, hinweis, Look.gold(), true);
             }
             int grenze = rechts - 16;
             if (beschaeftigt) {

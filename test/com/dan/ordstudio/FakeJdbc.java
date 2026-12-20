@@ -73,25 +73,37 @@ final class FakeJdbc {
         }
     }
 
+    /** Das künstliche Archiv hinter den Antworten. */
+    final Kuestenarchiv archiv;
+    private final Map<Long, Integer> langsam = new java.util.concurrent.ConcurrentHashMap<>();
+
     FakeJdbc() {
+        this(null);
+    }
+
+    /** @param medienOrdner ORD_DEMO/media für echte Inhalte, sonst {@code null} */
+    FakeJdbc(java.io.File medienOrdner) {
+        archiv = new Kuestenarchiv(medienOrdner);
         archiv(null);
+    }
+
+    /** Lässt das Lesen eines Inhalts je Stück von 64 KB so viele ms warten (für das Abbrechen). */
+    FakeJdbc langsam(long mediumId, int msJeStueck) {
+        langsam.put(mediumId, msJeStueck);
+        return this;
     }
 
     /** Setzt die Antworten des Küstenarchivs; {@code manifest} wird als Manifestversion des Laufs gemeldet. */
     FakeJdbc archiv(String manifest) {
         antworten.clear();
+        Kuestenarchiv k = archiv;
         antwort("FROM dual", (s, b) -> zeilen(new Object[] {new BigDecimal(1)}));
         antwort("SYS_CONTEXT('USERENV','CON_NAME')", (s, b) -> zeilen(new Object[] {"ORD_DEMO", "PDBORCL", dbaWert, "ORCL"}));
         antwort("CLIENT_PROGRAM_NAME", (s, b) -> zeilen(new Object[] {"ORD_Studio"}));
         antwort("ordx.ordx_info.version", (s, b) -> zeilen(new Object[] {"0.4.0", new BigDecimal(4), "4a", "0.4.0",
             "1.8.0_301", "NEIN"}));
-        antwort("FROM ka_medium GROUP BY art, status", (s, b) -> zeilen(
-                medien("AUDIO", "ANALYSIERT", 18, 2, 1), medien("AUDIO", "FEHLER", 2, 0, 0),
-                medien("BILD", "ANALYSIERT", 45, 5, 3), medien("BILD", "FEHLER", 6, 0, 0),
-                medien("DOKUMENT", "ANALYSIERT", 12, 0, 0), medien("DOKUMENT", "FEHLER", 1, 0, 0),
-                medien("VIDEO", "ANALYSIERT", 7, 1, 0), medien("VIDEO", "FEHLER", 1, 0, 0)));
-        antwort("FROM ka_sammlung", (s, b) -> zeilen(new Object[] {new BigDecimal(7), new BigDecimal(12)}));
-        antwort("FROM ka_ladelauf", (s, b) -> zeilen(new Object[] {new BigDecimal(1), "FERTIG", "20.12.2026 16:31",
+        // Startübersicht
+        antwort("TO_CHAR(gestartet_am", (s, b) -> zeilen(new Object[] {new BigDecimal(1), "FERTIG", "20.12.2026 16:31",
             new BigDecimal(2166), "STRUKTUR", null, "0.4.0", manifest, new BigDecimal(92), new BigDecimal(82),
             new BigDecimal(8), new BigDecimal(10), new BigDecimal(4)}));
         antwort("FROM user_segments", (s, b) -> zeilen(new Object[] {"USERS", new BigDecimal(139_198_464L)}));
@@ -101,11 +113,91 @@ final class FakeJdbc {
         antwort("FROM all_tab_privs", (s, b) -> "ORD_DEMO_MEDIEN".equals(b.get(0))
                 ? zeilen(new Object[] {"READ"})
                 : zeilen(new Object[] {"READ"}, new Object[] {"WRITE"}));
+        // Katalog
+        antwort("FROM ka_sammlung ORDER BY", (s, b) -> k.sammlungen());
+        antwort("FROM ka_ort o ORDER BY", (s, b) -> k.orte());
+        antwort("JOIN ka_medium_uebersicht", (s, b) -> k.medienZeilen());
+        antwort("TO_CHAR(MAX(GREATEST", (s, b) -> k.stempel());
+        // Läufe
+        antwort("manifest_version, ordx_version, status, anzahl", (s, b) -> {
+            List<Object[]> l = zeilen(k.lauf(manifest));
+            return l;
+        });
+        antwort("FROM ka_ladeprotokoll WHERE lauf_id", (s, b) -> ((Number) b.get(0)).longValue() == 1
+                ? k.schritte() : new ArrayList<>());
+        antwort("FROM ka_ladestand", (s, b) -> k.ladestand());
+        // Spuren
+        antwort("FROM ka_dubletten", (s, b) -> k.dubletten());
+        antwort("FROM ka_roh_vergleich", (s, b) -> k.vergleich());
+        antwort("r.inhalt IS NULL", (s, b) -> {
+            Kuestenarchiv.Eintrag e = k.nachId.get(((Number) b.get(0)).longValue());
+            return e == null ? new ArrayList<>() : zeilen(k.roh(e));
+        });
+        antwort("getClobVal", (s, b) -> {
+            Kuestenarchiv.Eintrag e = k.nachId.get(((Number) b.get(0)).longValue());
+            return e == null ? new ArrayList<>() : zeilen(new Object[] {k.eigenschaften(e)});
+        });
+        antwort("SELECT r.inhalt FROM ka_roh", (s, b) -> blobZeile(b, false));
+        // Objekte
+        antwort(".comments FROM", (s, b) -> {
+            Kuestenarchiv.Eintrag e = k.nachId.get(((Number) b.get(0)).longValue());
+            return e == null || "BILD".equals(e.art) ? new ArrayList<>() : zeilen(new Object[] {k.xml(e)});
+        });
+        antwort(".source.localData FROM", (s, b) -> blobZeile(b, s.contains("standbild") || s.contains("vorschau")));
+        antwort("SELECT t.bild, t.vorschau", (s, b) -> objektZeile(b, 3));
+        antwort("SELECT t.video, t.standbild", (s, b) -> objektZeile(b, 3));
+        antwort("SELECT t.audio FROM", (s, b) -> objektZeile(b, 1));
+        antwort("SELECT t.dokument FROM", (s, b) -> objektZeile(b, 1));
         return this;
     }
 
-    private static Object[] medien(String art, String status, int n, int warnung, int dubletten) {
-        return new Object[] {art, status, new BigDecimal(n), new BigDecimal(warnung), new BigDecimal(dubletten)};
+    private List<Object[]> objektZeile(List<Object> b, int spalten) {
+        Kuestenarchiv.Eintrag e = archiv.nachId.get(((Number) b.get(0)).longValue());
+        if (e == null) {
+            return new ArrayList<>();
+        }
+        return spalten == 1 ? zeilen(new Object[] {archiv.objekt(e)})
+                : zeilen(new Object[] {archiv.objekt(e), null, new BigDecimal(0)});
+    }
+
+    /** Eine Zeile mit dem Inhalt als BLOB; {@code leer}: der Teil ist NULL (Vorschau, Standbild). */
+    private List<Object[]> blobZeile(List<Object> b, boolean leer) {
+        long id = ((Number) b.get(0)).longValue();
+        Kuestenarchiv.Eintrag e = archiv.nachId.get(id);
+        if (e == null) {
+            return new ArrayList<>();
+        }
+        if (leer) {
+            return zeilen(new Object[] {null});
+        }
+        Integer ms = langsam.get(id);
+        return zeilen(new Object[] {ms == null ? Kuestenarchiv.blob(e.inhalt) : langsamerBlob(e.inhalt, ms)});
+    }
+
+    /** Ein BLOB, dessen Strom je 64 KB wartet. */
+    private static java.sql.Blob langsamerBlob(byte[] daten, int ms) {
+        return proxy(java.sql.Blob.class, (p, m, a) -> {
+            switch (m.getName()) {
+                case "length":
+                    return (long) daten.length;
+                case "getBinaryStream":
+                    return new java.io.ByteArrayInputStream(daten) {
+                        @Override
+                        public synchronized int read(byte[] z, int off, int len) {
+                            try {
+                                Thread.sleep(ms);
+                            } catch (InterruptedException x) {
+                                Thread.currentThread().interrupt();
+                            }
+                            return super.read(z, off, Math.min(len, 64 * 1024));
+                        }
+                    };
+                case "free":
+                    return null;
+                default:
+                    return leer(m.getReturnType());
+            }
+        });
     }
 
     static List<Object[]> zeilen(Object[]... z) {
@@ -391,6 +483,17 @@ final class FakeJdbc {
                     warNull[0] = o == null;
                     long w = o == null ? 0L : ((Number) o).longValue();
                     return m.getName().equals("getInt") ? (Object) (int) w : (Object) w;
+                }
+                case "getTimestamp": {
+                    Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
+                    warNull[0] = o == null;
+                    return o instanceof java.time.LocalDateTime ? java.sql.Timestamp.valueOf((java.time.LocalDateTime) o)
+                            : (java.sql.Timestamp) o;
+                }
+                case "getBlob": {
+                    Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
+                    warNull[0] = o == null;
+                    return o;
                 }
                 case "wasNull":
                     return warNull[0];

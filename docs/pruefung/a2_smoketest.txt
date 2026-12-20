@@ -1,0 +1,139 @@
+ORD_Studio · A2 SmokeTest – Datenzugriff, Inhalte, XML, Vorschau ohne Datenbank
+Lauf 20.12.2026 19:03:10 · Java 21.0.8 · ORD_Studio 0.2.0 (A2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-a2-8718040343351480603
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 3c)
+
+== 1 Katalog (Stellvertreter)
+  ok      auf dem Faden der Sitzung – 22 ms
+  ok      vier Anweisungen (Stempel, Sammlungen, Orte, Medien) – 4
+  ok      alle im Protokoll – 4
+  ok      Sammlungen – 7
+  ok      Orte – 12
+  ok      Orte mit Position – 11
+  ok      Medien – 92
+  ok      Kennzahlen 92 / 82 / 8 / 10 / 4 – Kennzahlen[medien=92, analysiert=82, mitWarnung=8, fehler=10, dubletten=4, sammlungen=7, orte=12, jeArt={BILD=51, AUDIO=20, VIDEO=8, DOKUMENT=13}, fehlerJeArt={BILD=6, AUDIO=2, VIDEO=1, DOKUMENT=1}, bytes=44665164]
+  ok      je Art – {BILD=51, AUDIO=20, VIDEO=8, DOKUMENT=13}
+  ok      Abbildung B01 – Medium[id=1, kennung=B01, art=BILD, titel=Titel B01, beschreibung=Beschreibung B01, sammlungId=1, ortId=1, aufgenommenAm=2026-09-01T09:00, dateiname=bilder/b01_leuchtturm_westerhever_morgen.jpg, schlagworte=[Küste, B01, Probe], pruefsumme=d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b, dubletteVon=null, status=ANALYSIERT, meldung=ORDX-0302: Daten hinter dem Ende, angelegtAm=2026-12-20T16:31:52, geaendertAm=2026-12-20T16:31:52, mimeType=image/jpeg, format=JFIF, groesseBytes=68876, breite=640, hoehe=480, dauer=null, quelle=LOCAL]
+  ok      Medium ohne Ort
+  ok      Ton mit Dauer, ohne Maße
+  ok      Dublette mit Original
+  ok      Dubletten eines Originals
+  ok      Prüfsumme und Größe aus der Übersicht – d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b / 68876
+  ok      Inhalte zusammen – 44665164
+  ok      Stempel gleich dem des Stands, nicht veraltet – Stempel[medien=92, letzteAenderung=2026-12-20 16:31:52, letzterLauf=1, sammlungen=7, orte=12]
+  ok      geänderter Stempel: veraltet
+
+== 2 Filter, Suche, Gruppen
+  ok      alle – 92
+  ok      nur Bilder – 51
+  ok      Ton und Film – 28
+  ok      Status FEHLER – 10
+  ok      nur Dubletten – 4
+  ok      nur mit Warnung – 8
+  ok      Sammlung 1 – 15
+  ok      Ort 3 – 7
+  ok      Text in der Kennung („b07“) – 1
+  ok      Text in den Schlagworten („probe“) – 92
+  ok      Text im Sammlungsnamen („Leuchttürme“) – 15
+  ok      Text im Ort („Nordsee“) – 42
+  ok      kombiniert: Bilder mit Fehler – 6
+  ok      leerer Text = alle – 92
+  ok      gruppiert nach Art – [BILD, AUDIO, VIDEO, DOKUMENT]
+
+== 3 Läufe und Spuren
+  ok      ein Lauf, fertig, vollständig – [Ladelauf[id=1, gestartetAm=2026-12-20T16:31:49, beendetAm=2026-12-20T16:31:52, dauerMs=2166, benutzer=ORD_DEMO, filter=null, tiefe=STRUKTUR, manifestVersion=3c, ordxVersion=0.4.0, status=FERTIG, anzahl=92, analysiert=82, mitWarnung=8, fehler=10, dubletten=4, meldung=null]]
+  ok      letzter Lauf
+  ok      Schritte des Laufs (1 + 92 × 6) – 553
+  ok      davon FEHLER – 10
+  ok      kein Lauf 2 – 0
+  ok      Ladestand je Medium
+  ok      vier Dubletten mit Original – [B40→B01, B41→B02, B42→B03, A15→A01]
+  ok      Spurvergleich: 92, alle gleich
+  ok      KA_ROH-Zeile – RohZeile[mediumId=1, art=BILD, mimeType=image/jpeg, format=JFIF, breite=640, hoehe=480, dauer=null, bytes=68876, fehler=null, angelegtAm=2026-12-20T16:31:52, hatInhalt=true, hatEigenschaften=true]
+  ok      keine KA_ROH-Zeile für unbekanntes Medium
+  ok      Bild: Eigenschaften nach Schema ordimage, Werte wie KA_ROH – ordimage
+  ok      Ton: Eigenschaften als ORDX-XML – ORDX
+  ok      Fehlerfall: Inhalt ja, Eigenschaften nein – RohZeile[mediumId=51, art=BILD, mimeType=image/jpeg, format=JFIF, breite=640, hoehe=480, dauer=null, bytes=68876, fehler=ORDX-0201: Inhalt nicht lesbar, angelegtAm=2026-12-20T16:31:52, hatInhalt=true, hatEigenschaften=false]
+
+== 4 Objekte und Inhalte
+  ok      Bild: ORDImage, keine Vorschau, kein StillImage
+  ok      Ton: ORDAudio
+  ok      Film: ORDVideo
+  ok      Bild hat kein comments
+  ok      Ton: comments ist ORDX-XML
+  ok      92 Inhalte gestreamt, Prüfsumme gleich – 92
+  ok      Länge gleich der Größe im Katalog – 92
+  info    44.665.164 Byte in 152 ms
+  ok      Fortschritt je Stück steigend – 5 Meldungen
+  ok      Protokoll nennt die Größe
+  ok      Vorschau (leer bis Stufe 5): null
+  ok      Ton hat keine Vorschau
+  ok      Roh-Inhalt gleich Prüfsumme
+  ok      Abbruch beendet den Strom sofort (CancellationException) – 137 ms, 131072 von 307240 Byte
+  ok      Protokoll: abgebrochen nach …
+  ok      danach ganz lesbar
+
+== 5 Inhaltsspeicher und Archiv
+  ok      zweites Holen aus dem Speicher, ohne Anweisung
+  ok      Speicher zählt Treffer und Fehlgriffe – 68876 Byte
+  ok      Obergrenze eingehalten, die zuletzt benutzten bleiben – 15 Inhalte, 2272925 von 44665164 Byte
+  ok      zu groß wird nicht gemerkt
+  ok      andere Prüfsumme, anderer Schlüssel
+  ok      unveränderte Datenbank: nicht veraltet
+  ok      geänderte Datenbank: veraltet, gemeldet auf dem EDT
+  ok      ohne „sofort“ wartet die Prüfung den Abstand ab – 5000 ms
+  ok      neu gelesen: Stand übernommen, nicht mehr veraltet
+
+== 6 XML-Leser (ORDX und ordimage)
+  ok      ORDX-XML aller Archivmedien gelesen – 92
+  ok      Status, Format, Eigenschaften, Metadaten, Befunde wie im Ergebnis – 92
+  ok      ordimage-XML aller lesbaren Archivbilder gelesen, Werte wie im Ergebnis – 45 von 45
+  ok      ordimage: alle sieben Elemente – 640
+  ok      ordimage: mit Präfix, fehlende Elemente null
+  ok      Eigenschaften erkennt beide Schemata
+  ok      Eigenschaften: anderes Oracle-Schema abgelehnt
+  ok      jeder Leser lehnt das andere Schema ab
+  ok      fremdes XML abgelehnt
+  ok      DOCTYPE abgelehnt
+  ok      leer abgelehnt
+  ok      unbekannte Elemente späterer Fassungen übersprungen
+
+== 7 Vorschau
+  ok      verkleinert auf 256 × 144 – 256×144
+  ok      kleines Bild nicht vergrößert
+  ok      Karte 256 × 192
+  info    Dekoder: {ImageIO=38, ORDX=8, nicht lesbar=5}
+  ok      PNM, RAS und TGA über die ORDX-Engine (8 Bilder) – [B07, B13, B14, B21, B28, B29, B35, B36]
+  ok      dekodierte Bilder mit den Maßen aus dem Manifest – 42
+  ok      ORDX-Pixel gleich ImageIO (B04) – 1024×768
+  info    Film-Einzelbilder: 7 von 8
+  ok      Einzelbild der Filme – 7 von 8
+  info    erster Lauf: {ABLAGE=3, ERZEUGT=50, KARTE=33, FEHLER=6} in 924 ms
+  ok      Ton und Dokument als Karte (33)
+  ok      Bilder und Filme erzeugt – 50 erzeugt
+  ok      jedes erzeugte Bild abgelegt – 50
+  ok      Dateiname mit Größe und Fassung
+  ok      zweiter Dienst: alles aus der Ablage, kein Inhalt geholt – {ABLAGE=53, KARTE=33, FEHLER=6} in 142 ms
+  ok      drittes Mal aus dem Speicher
+  ok      sichtbare Anforderung vor den wartenden – [B01, B12, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11]
+  ok      gleiche Anforderung zusammengefasst, beide gemeldet
+  ok      Statistik – Statistik[angefordert=13, ausSpeicher=0, ausAblage=0, erzeugt=12, karten=0, fehler=0, msErzeugen=285]
+  ok      unlesbares Bild wird gelöscht
+  ok      aufräumen bis 0 Byte löscht alles – 49 gelöscht
+  ok      ungültiger Schlüssel wird ignoriert
+
+== 8 Hauptfenster
+  ok      Umgebungscheck: Vorschau-Ablage – 0 Vorschaubilder, 0 Byte · C:\Users\Dan40810\AppData\Local\Temp\ordstudio-a2-8718040343351480603\vorschau
+  ok      ohne Verbindung kein Archiv
+  ok      verbunden: Archivstand aus der Startübersicht
+  ok      Startübersicht: Medien aus dem Archivstand – 92
+  ok      Hinweis in der Statuszeile – Archiv geändert – F5
+  ok      F5 liest neu, Hinweis weg
+  ok      Vorschau über das Archiv (BLOB aus dem Stellvertreter) – ERZEUGT · ImageIO · 19 ms
+  ok      in der Vorschau-Ablage der Anwendung – vorschau
+  ok      abgelegtes PNG lesbar
+  ok      getrennt: kein Archiv, Speicher leer
+  ok      keine Ausnahme auf dem EDT
+  ok      Version – 0.2.0 · A2
+
+113 bestanden, 0 fehlgeschlagen, 6 Hinweise · 5850 ms

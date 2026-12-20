@@ -1,0 +1,81 @@
+ORD_Studio · A2 Check – Datenzugriff, Inhalte, XML, Vorschau gegen PDBORCL
+Lauf 20.12.2026 19:01:33 · Java 21.0.8 · ORD_Studio 0.2.0 (A2)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Katalog gegen eigene Abfragen
+  info    Katalog gelesen in 30 ms, 4 Anweisungen
+  ok      Medien – 92
+  ok      Sammlungen – 6
+  ok      Orte – 8
+  ok      Medien Feld für Feld gleich KA_MEDIUM und KA_MEDIUM_UEBERSICHT – 92
+  ok      Sammlungen gleich – 6
+  ok      Orte: Länge und Breite gleich SDO_UTIL.GETVERTICES – 8
+  info    8 von 8 Orten mit Punkt
+  ok      analysiert – 82
+  ok      mit Warnung – 8
+  ok      Fehler – 10
+  ok      Dubletten – 4
+  ok      Bytes – 44665164
+  ok      Stempel gleich dem des Stands – Stempel[medien=92, letzteAenderung=2026-12-20 16:31:52, letzterLauf=1, sammlungen=6, orte=8]
+  ok      Stempel: letzter Lauf – 1
+  ok      Filter: Bilder – 51
+  ok      Filter: Fehler bei Tönen – 2
+  ok      Filter: Sammlung LEUCHTTURM – 21
+
+== 2 Läufe und Spuren
+  ok      Läufe – 1
+  ok      letzter Lauf – Ladelauf[id=1, gestartetAm=2026-12-20T16:31:50.450, beendetAm=2026-12-20T16:31:52.577, dauerMs=2166, benutzer=ORD_DEMO, filter=null, tiefe=STRUKTUR, manifestVersion=3c, ordxVersion=0.4.0, status=FERTIG, anzahl=92, analysiert=82, mitWarnung=8, fehler=10, dubletten=4, meldung=null]
+  ok      Schritte des letzten Laufs – 560
+  ok      Ladestand – 92
+  ok      Dubletten – 4
+  info    Dubletten: [F03→B04, F04→A03, F13→B41, F14→B01]
+  ok      Spurvergleich: Abweichungen – 3
+  ok      KA_ROH mit Inhalt – 92
+  ok      KA_ROH mit Eigenschaften – 83
+  ok      Eigenschaften gelesen (Bild nach ordimage, sonst ORDX) – 83
+  ok      davon Bilder nach Schema ordimage – 45
+  ok      Schema passt zur Art – 83
+  ok      MIME, Format, Bytes (Bild: auch Breite, Höhe) gleich den Spalten von KA_ROH – 83
+
+== 3 Objekte und XML
+  info    Objekte je Art: {BILD=51, AUDIO=20, VIDEO=8, DOKUMENT=13}
+  ok      Objekte gelesen – 92
+  ok      SQLData-Klasse passt zur Art – 92
+  ok      Maße und Dauer gleich dem Katalog – 79
+  ok      Standbilder der Filme – 7
+  ok      StillImage (erst ab ORD_DEMO Stufe 6) – 0
+  ok      comments vorhanden – 37
+  ok      comments als ORDX-XML gelesen – 37
+  info    Befunde in comments: 6
+
+== 4 Inhalte als Strom
+  info    92 Inhalte, 42,6 MB in 400 ms
+  ok      Inhalte mit Inhalt – 92
+  ok      SHA-256 gleich KA_MEDIUM.PRUEFSUMME – 92
+  ok      Länge gleich der Größe im Katalog – 92
+  ok      Roh-Spur: SHA-256 gleich – 92
+  ok      Standbilder mit Inhalt – 7
+  ok      Strom von A01 nach dem ersten Stück abgebrochen – 65536 von 3528456 Byte
+  ok      Sitzung danach nutzbar – 1
+
+== 5 Inhaltsspeicher und Archiv
+  ok      zweites Holen aus dem Speicher, ohne Anweisung
+  ok      Stempelprüfung: unverändert
+
+== 6 Vorschau aus der Datenbank
+  info    Vorschau: {ABLAGE=3, ERZEUGT=50, KARTE=33, FEHLER=6}, Dekoder {ImageIO=42, ORDX=8} in 1161 ms
+  info    nicht lesbar: [F01 (FEHLER), F05 (FEHLER), F06 (FEHLER), F11 (FEHLER), F12 (FEHLER), F16 (FEHLER)]
+  ok      Ton und Dokument als Karte – 33
+  ok      PNM, RAS und TGA über die ORDX-Engine – {ImageIO=42, ORDX=8}
+  ok      jedes Bild und jeder Film ohne Befund hat eine Vorschau – 48 ohne Befund, davon ohne Vorschau: 0
+  ok      zweiter Lauf aus der Ablage – {ABLAGE=53, KARTE=33, FEHLER=6} in 107 ms
+  info    Ablage: 50 Bilder, 1.830,9 KB
+
+== 7 Nichts verändert
+  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-20 16:31:52, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+== 8 Trennen
+  ok      Sitzung und Verbindung zu
+
+51 bestanden, 0 fehlgeschlagen, 10 Hinweise · 11123 ms

@@ -1,6 +1,10 @@
 package com.dan.ordstudio.verbindung;
 
 import com.dan.ordstudio.protokoll.Protokoll;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.sql.Blob;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,6 +15,8 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CancellationException;
 
 /**
  * Der Zugriff auf die Datenbank innerhalb eines Auftrags der {@link Sitzung}.
@@ -31,8 +37,15 @@ public final class Abfrage {
         T mit(CallableStatement cs) throws SQLException;
     }
 
+    /** Liest einen BLOB als Strom; {@code laenge} ist die Länge des LOBs. */
+    public interface Stromleser<T> {
+        T lesen(InputStream in, long laenge) throws IOException, SQLException;
+    }
+
     private final Connection verbindung;
     private volatile Statement laufend;
+    private volatile boolean stromLaeuft;
+    private volatile boolean stromAbbruch;
 
     Abfrage(Connection verbindung) {
         this.verbindung = verbindung;
@@ -129,13 +142,128 @@ public final class Abfrage {
         }
     }
 
+    /**
+     * Erste Spalte der ersten Zeile als BLOB-Strom (Entscheidung A2-4 A).
+     * {@link #abbrechen()} beendet den Strom zwischen zwei Stücken mit einer
+     * {@link CancellationException} – das wirkt sofort, unabhängig davon, wann die
+     * Datenbank einen Abbruch bemerkt.
+     *
+     * @return was der Leser liefert, {@code null} ohne Zeile oder bei NULL
+     */
+    public <T> T blob(String sql, Stromleser<T> leser, Object... binde) throws SQLException {
+        long t0 = System.nanoTime();
+        long[] gelesen = {0};
+        long laenge = -1;
+        stromAbbruch = false;
+        try (PreparedStatement ps = verbindung.prepareStatement(sql)) {
+            binden(ps, binde);
+            laufend = ps;
+            T t = null;
+            try (ResultSet rs = ps.executeQuery()) {
+                laufend = null;
+                if (rs.next()) {
+                    Blob b = rs.getBlob(1);
+                    if (b != null) {
+                        laenge = b.length();
+                        stromLaeuft = true;
+                        try (InputStream in = new Wache(b.getBinaryStream(), gelesen)) {
+                            t = leser.lesen(in, laenge);
+                        } finally {
+                            stromLaeuft = false;
+                            freigeben(b);
+                        }
+                    }
+                }
+            }
+            Protokoll.sql(sql, Arrays.asList(binde), ms(t0), laenge < 0 ? 0 : 1, null,
+                    laenge < 0 ? "kein Inhalt" : groesse(gelesen[0]));
+            return t;
+        } catch (CancellationException x) {
+            Protokoll.sql(sql, Arrays.asList(binde), ms(t0), -1, null,
+                    "abgebrochen nach " + groesse(gelesen[0]) + " von " + groesse(laenge));
+            throw x;
+        } catch (IOException x) {
+            SQLException s = new SQLException("Lesen des LOBs gescheitert: " + x.getMessage(), x);
+            Protokoll.sql(sql, Arrays.asList(binde), ms(t0), -1, s);
+            throw s;
+        } catch (SQLException | RuntimeException x) {
+            Protokoll.sql(sql, Arrays.asList(binde), ms(t0), -1, x);
+            throw x;
+        } finally {
+            laufend = null;
+            stromLaeuft = false;
+        }
+    }
+
+    private static void freigeben(Blob b) {
+        try {
+            b.free();
+        } catch (SQLException | RuntimeException | AbstractMethodError x) {
+            // der Locator verfällt ohnehin mit dem Ergebnis
+        }
+    }
+
+    /** Größe lesbar, z. B. {@code 3,4 MB}. */
+    static String groesse(long b) {
+        if (b < 0) {
+            return "?";
+        }
+        if (b < 1024) {
+            return b + " Byte";
+        }
+        if (b < 1024 * 1024) {
+            return String.format(Locale.GERMANY, "%.1f KB", b / 1024.0);
+        }
+        return String.format(Locale.GERMANY, "%.1f MB", b / 1048576.0);
+    }
+
+    /** Zählt gelesene Bytes und bricht zwischen zwei Stücken ab, wenn verlangt. */
+    private final class Wache extends FilterInputStream {
+        private final long[] gelesen;
+
+        Wache(InputStream in, long[] gelesen) {
+            super(in);
+            this.gelesen = gelesen;
+        }
+
+        private void pruefen() {
+            if (stromAbbruch) {
+                throw new CancellationException("Lesen abgebrochen");
+            }
+        }
+
+        @Override
+        public int read() throws IOException {
+            pruefen();
+            int c = super.read();
+            if (c >= 0) {
+                gelesen[0]++;
+            }
+            return c;
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws IOException {
+            pruefen();
+            int n = super.read(b, off, len);
+            if (n > 0) {
+                gelesen[0] += n;
+            }
+            return n;
+        }
+    }
+
     /** Die Verbindung selbst – nur für Fälle, die die Methoden oben nicht abdecken. */
     public Connection verbindung() {
         return verbindung;
     }
 
-    /** Bricht die laufende Anweisung ab (von jedem Faden aus). */
+    /** Bricht die laufende Anweisung oder den laufenden Strom ab (von jedem Faden aus). */
     public boolean abbrechen() {
+        if (stromLaeuft) {
+            stromAbbruch = true;
+            return true;
+        }
         Statement s = laufend;
         if (s == null) {
             return false;

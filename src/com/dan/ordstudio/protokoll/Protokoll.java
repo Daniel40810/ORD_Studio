@@ -121,6 +121,14 @@ public final class Protokoll {
      * @param fehler   die Ausnahme, wenn sie scheiterte, sonst {@code null}
      */
     public static Eintrag sql(String sql, List<?> binde, long dauerMs, long zeilen, Throwable fehler) {
+        return sql(sql, binde, dauerMs, zeilen, fehler, null);
+    }
+
+    /**
+     * Wie oben, mit einem Zusatz hinter Dauer und Zeilen (etwa der Größe eines
+     * gelesenen LOBs).
+     */
+    public static Eintrag sql(String sql, List<?> binde, long dauerMs, long zeilen, Throwable fehler, String zusatz) {
         List<String> b = new ArrayList<>();
         if (binde != null) {
             for (Object o : binde) {
@@ -135,6 +143,9 @@ public final class Protokoll {
         t.append("  · ").append(dauerMs).append(" ms");
         if (zeilen >= 0) {
             t.append(" · ").append(zeilen).append(zeilen == 1 ? " Zeile" : " Zeilen");
+        }
+        if (zusatz != null && !zusatz.isEmpty()) {
+            t.append(" · ").append(zusatz);
         }
         String f = fehler == null ? null : kurz(fehler);
         if (f != null) {

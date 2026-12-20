@@ -506,7 +506,7 @@ public final class A1SmokeTest {
                 && u.verzeichnisse.get(UebersichtLader.EXPORT).schreiben(), u.verzeichnisse.values().toString());
         List<FakeJdbc.Anweisung> anw = fake.ausgefuehrt();
         long imProtokoll = Protokoll.eintraege().stream().filter(Protokoll.Eintrag::istSql).count();
-        p.gleich("zehn Anweisungen", 10, anw.size());
+        p.gleich("zwölf Anweisungen (seit A2 mit Katalog und Stempel)", 12, anw.size());
         p.gleich("alle im Protokoll", (long) anw.size(), imProtokoll);
         p.pruefe("Bindewerte der Directories im Protokoll", Protokoll.eintraege().stream()
                 .anyMatch(e -> e.istSql() && e.bindewerte.contains("'ORD_DEMO_EXPORT'")), null);
@@ -692,10 +692,15 @@ public final class A1SmokeTest {
         p.pruefe("Belegt", start.karte("Belegt").angezeigt().endsWith(" MB"), start.karte("Belegt").angezeigt());
         p.pruefe("Ladelauf", start.laufText().contains("Lauf 1") && start.laufText().contains("FERTIG")
                 && start.laufText().contains("82 analysiert (8 mit Warnung)"), start.laufText());
-        List<Punkt> db = start.ampeln().punkte().subList(3, start.ampeln().punkte().size());
+        List<Punkt> alle = start.ampeln().punkte();
+        int ab = 0;
+        while (ab < alle.size() && !alle.get(ab).name().equals("Sitzung")) {
+            ab++;
+        }
+        List<Punkt> db = alle.subList(ab, alle.size());
         p.pruefe("Umgebungscheck: Datenbankteil OK", db.size() == 7 && db.stream().allMatch(q -> q.ampel() == Ampel.OK),
                 text(db));
-        p.info("Umgebungscheck lokal: " + text(start.ampeln().punkte().subList(0, 3)));
+        p.info("Umgebungscheck lokal: " + text(alle.subList(0, ab)));
         p.gleich("Statuszeile: ORDX und JAR", "ORDX 0.4.0 · JAR " + Version.ORDX_ERWARTET, h.statuszeile().ordx());
         p.pruefe("verbunden: Trennen möglich", h.befehle().finde("verbindung.trennen").geht(), null);
         Map<String, Integer> faeden = fake.faeden();

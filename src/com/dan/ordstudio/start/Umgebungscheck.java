@@ -5,6 +5,7 @@ import com.dan.ordstudio.engine.Engine;
 import com.dan.ordstudio.engine.Manifest;
 import com.dan.ordstudio.oberflaeche.Ampel;
 import com.dan.ordstudio.oberflaeche.Ampelliste.Punkt;
+import com.dan.ordstudio.vorschau.Vorschauablage;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,9 +21,21 @@ import java.util.Objects;
  */
 public final class Umgebungscheck {
 
-    /** Was ohne Datenbank feststeht. */
+    /**
+     * Was ohne Datenbank feststeht.
+     *
+     * @param vorschauAnzahl Bilder in der Vorschau-Ablage; {@code -1} = nicht erhoben (kein Prüfpunkt)
+     */
     public record Lokal(int javaFeature, String javaText, String engineJar, String engineFehler, File medien,
-            String manifestVersion, int manifestArchiv, String manifestFehler) {
+            String manifestVersion, int manifestArchiv, String manifestFehler, long vorschauAnzahl,
+            long vorschauBytes, File vorschauOrdner) {
+
+        /** Ohne Angaben zur Vorschau-Ablage (wie bis A1). */
+        public Lokal(int javaFeature, String javaText, String engineJar, String engineFehler, File medien,
+                String manifestVersion, int manifestArchiv, String manifestFehler) {
+            this(javaFeature, javaText, engineJar, engineFehler, medien, manifestVersion, manifestArchiv,
+                    manifestFehler, -1, 0, null);
+        }
     }
 
     /** Ab dieser Belegung des Kontingents gibt es eine Warnung. */
@@ -62,9 +75,20 @@ public final class Umgebungscheck {
                 mf = x.getClass().getSimpleName() + ": " + x.getMessage();
             }
         }
+        long vAnzahl = -1;
+        long vBytes = 0;
+        File vOrdner = null;
+        try {
+            Vorschauablage v = new Vorschauablage();
+            vOrdner = v.ordner();
+            vAnzahl = v.anzahl();
+            vBytes = v.bytes();
+        } catch (RuntimeException x) {
+            vAnzahl = -2;
+        }
         return new Lokal(Runtime.version().feature(),
                 System.getProperty("java.version") + " (" + System.getProperty("java.vendor", "?") + ")",
-                jar, jarFehler, medien, mv, archiv, mf);
+                jar, jarFehler, medien, mv, archiv, mf, vAnzahl, vBytes, vOrdner);
     }
 
     /** Ordner, aus dem die Klassen des Studios geladen wurden (JAR oder build/classes). */
@@ -103,6 +127,13 @@ public final class Umgebungscheck {
         } else {
             p.add(new Punkt("ORD_DEMO-Repo", Ampel.OK, "Manifest " + l.manifestVersion() + ", " + l.manifestArchiv()
                     + " Medien fürs Archiv · " + l.medien().getParentFile().getAbsolutePath()));
+        }
+        if (l.vorschauAnzahl() == -2) {
+            p.add(new Punkt("Vorschau-Ablage", Ampel.WARNUNG, "nicht anlegbar – Vorschaubilder nur für diesen Lauf"));
+        } else if (l.vorschauAnzahl() >= 0) {
+            p.add(new Punkt("Vorschau-Ablage", Ampel.OK, l.vorschauAnzahl() + (l.vorschauAnzahl() == 1
+                    ? " Vorschaubild, " : " Vorschaubilder, ") + groesse(l.vorschauBytes())
+                    + (l.vorschauOrdner() == null ? "" : " · " + l.vorschauOrdner().getAbsolutePath())));
         }
         // ------------------------------------------------------------ Datenbank
         if (u == null) {

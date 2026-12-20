@@ -1,5 +1,8 @@
 package com.dan.ordstudio.start;
 
+import com.dan.ordstudio.daten.Art;
+import com.dan.ordstudio.daten.Katalog;
+import com.dan.ordstudio.daten.Kennzahlen;
 import com.dan.ordstudio.protokoll.Protokoll;
 import com.dan.ordstudio.verbindung.Abfrage;
 import com.dan.ordstudio.verbindung.Sitzung;
@@ -30,11 +33,6 @@ public final class UebersichtLader {
         u.dba = s.dba();
         teil(u, "ORDX", () -> ordx(a, u));
         teil(u, "Archiv", () -> archiv(a, u));
-        teil(u, "Sammlungen und Orte", () -> {
-            Object[] z = a.zeilen("SELECT (SELECT COUNT(*) FROM ka_sammlung), (SELECT COUNT(*) FROM ka_ort) FROM dual").get(0);
-            u.sammlungen = lang(z[0]);
-            u.orte = lang(z[1]);
-        });
         teil(u, "Ladelauf", () -> lauf(a, u));
         teil(u, "Platz", () -> platz(a, u));
         teil(u, "Directories", () -> verzeichnisse(a, u));
@@ -65,27 +63,20 @@ public final class UebersichtLader {
         u.ordsysAktiv = text(z[5]);
     }
 
+    /** Die Kennzahlen kommen seit A2 aus dem Katalog (Archivstand), der dabei mitgelesen wird. */
     private static void archiv(Abfrage a, Uebersicht u) throws SQLException {
-        List<Object[]> l = a.zeilen("SELECT art, status, COUNT(*), SUM(CASE WHEN meldung IS NOT NULL THEN 1 ELSE 0 END),"
-                + " COUNT(dublette_von) FROM ka_medium GROUP BY art, status ORDER BY art, status");
-        for (String art : new String[] {"BILD", "AUDIO", "VIDEO", "DOKUMENT"}) {
-            u.jeArt.put(art, 0L);
-            u.fehlerJeArt.put(art, 0L);
-        }
-        for (Object[] z : l) {
-            String art = text(z[0]);
-            String status = text(z[1]);
-            long n = lang(z[2]);
-            u.anzahl += n;
-            u.jeArt.merge(art, n, Long::sum);
-            if ("ANALYSIERT".equals(status)) {
-                u.analysiert += n;
-                u.mitWarnung += lang(z[3]);
-            } else if ("FEHLER".equals(status)) {
-                u.fehler += n;
-                u.fehlerJeArt.merge(art, n, Long::sum);
-            }
-            u.dubletten += lang(z[4]);
+        u.stand = Katalog.lesen(a);
+        Kennzahlen k = u.stand.kennzahlen();
+        u.anzahl = k.medien();
+        u.analysiert = k.analysiert();
+        u.mitWarnung = k.mitWarnung();
+        u.fehler = k.fehler();
+        u.dubletten = k.dubletten();
+        u.sammlungen = k.sammlungen();
+        u.orte = k.orte();
+        for (Art art : Art.values()) {
+            u.jeArt.put(art.name(), k.jeArt().get(art));
+            u.fehlerJeArt.put(art.name(), k.fehlerJeArt().get(art));
         }
     }
 

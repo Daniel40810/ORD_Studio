@@ -6,6 +6,9 @@ import com.dan.foptionpane.FOptionPane;
 import com.dan.ordstudio.Version;
 import com.dan.ordstudio.ablage.Ablage;
 import com.dan.ordstudio.ablage.Einstellungen;
+import com.dan.ordstudio.daten.Archiv;
+import com.dan.ordstudio.daten.Archivstand;
+import com.dan.ordstudio.daten.Inhaltsspeicher;
 import com.dan.ordstudio.dock.Ansicht;
 import com.dan.ordstudio.dock.Dock;
 import com.dan.ordstudio.dock.DockBeobachter;
@@ -29,6 +32,8 @@ import com.dan.ordstudio.verbindung.ProfilWahl;
 import com.dan.ordstudio.verbindung.Sitzung;
 import com.dan.ordstudio.verbindung.Tresor;
 import com.dan.ordstudio.verbindung.Verbindungen;
+import com.dan.ordstudio.vorschau.VorschauDienst;
+import com.dan.ordstudio.vorschau.Vorschauablage;
 import com.dan.steuerhaus.Befehl;
 import com.dan.steuerhaus.Befehle;
 import com.dan.steuerhaus.thema.Faerber;
@@ -45,6 +50,7 @@ import java.awt.GraphicsEnvironment;
 import java.awt.Window;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.awt.event.WindowFocusListener;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -93,6 +99,19 @@ public final class Hauptfenster {
     private final StartModul start;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
+    private final Inhaltsspeicher speicher = new Inhaltsspeicher();
+    private final Vorschauablage vorschauablage = new Vorschauablage();
+    private final VorschauDienst vorschau;
+    private final Archiv.Beobachter archivBeobachter = new Archiv.Beobachter() {
+        @Override
+        public void veraltet(boolean ja) {
+            status.setzeHinweis(ja ? "Archiv geändert – F5" : null);
+            if (ja) {
+                Protokoll.info("Das Archiv hat sich in der Datenbank geändert – F5 liest neu");
+            }
+        }
+    };
+    private volatile Archiv archiv;
 
     private Menueleiste menue;
     private Befehlspalette palette;
@@ -104,6 +123,11 @@ public final class Hauptfenster {
         this.ablage = ablage;
         this.tresor = tresor;
         this.verbindungen = verbindungen;
+        this.vorschau = new VorschauDienst(vorschauablage, () -> archiv);
+        int weg = vorschauablage.aufraeumen(Vorschauablage.OBERGRENZE);
+        if (weg > 0) {
+            Protokoll.info("Vorschau-Ablage aufgeräumt: " + weg + " alte Bilder gelöscht");
+        }
         Thema.zu(einstellungen.text("thema", Thema.NAUTIK.schluessel())).anwenden();
 
         // Erst die übrigen Module, damit die Startübersicht weiß, welche noch geplant sind
@@ -321,6 +345,20 @@ public final class Hauptfenster {
                 beenden();
             }
         });
+        frame.addWindowFocusListener(new WindowFocusListener() {
+            @Override
+            public void windowGainedFocus(WindowEvent e) {
+                Archiv a = archiv;
+                if (a != null) {
+                    a.pruefen();
+                }
+            }
+
+            @Override
+            public void windowLostFocus(WindowEvent e) {
+                // nichts
+            }
+        });
     }
 
     public void zeigen() {
@@ -441,7 +479,17 @@ public final class Hauptfenster {
         if (sitzung != null) {
             sitzung.nichtMehrBeobachten(fadenBeobachter);
         }
+        if (archiv != null) {
+            archiv.nichtMehrBeobachten(archivBeobachter);
+        }
         sitzung = s;
+        archiv = s == null ? null : new Archiv(s, speicher);
+        if (archiv != null) {
+            archiv.beobachten(archivBeobachter);
+        } else {
+            speicher.leeren();
+        }
+        status.setzeHinweis(null);
         if (s == null) {
             status.setzeSitzung(null, null);
             status.setzeBeschaeftigt(false, null);
@@ -463,6 +511,10 @@ public final class Hauptfenster {
         if (u == null) {
             status.setzeOrdx(jarText(null), Ampel.INFO);
             return;
+        }
+        Archiv a = archiv;
+        if (a != null && u.stand != null) {
+            a.uebernehmen(u.stand);
         }
         String jar = start.lokal() == null ? null : start.lokal().engineJar();
         boolean gleich = u.ordxVersion != null && u.ordxVersion.equals(jar)
@@ -554,6 +606,7 @@ public final class Hauptfenster {
             sitzung.nichtMehrBeobachten(fadenBeobachter);
         }
         verbindungen.beenden();
+        vorschau.beenden();
         if (tasten != null) {
             tasten.abmelden();
         }
@@ -602,6 +655,25 @@ public final class Hauptfenster {
 
     public Sitzung sitzung() {
         return sitzung;
+    }
+
+    /** Das Archiv der Sitzung oder {@code null} ohne Verbindung. */
+    public Archiv archiv() {
+        return archiv;
+    }
+
+    /** Der aktuelle Archivstand oder {@code null}. */
+    public Archivstand archivstand() {
+        Archiv a = archiv;
+        return a == null ? null : a.stand();
+    }
+
+    public VorschauDienst vorschau() {
+        return vorschau;
+    }
+
+    public Inhaltsspeicher inhaltsspeicher() {
+        return speicher;
     }
 
     /** Der Tasten-Verteiler ({@code null} ohne Bildschirm). */

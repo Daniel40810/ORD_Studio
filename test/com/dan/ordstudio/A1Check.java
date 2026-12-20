@@ -219,7 +219,7 @@ public final class A1Check {
             return;
         }
         List<Punkt> punkte = Umgebungscheck.pruefen(Umgebungscheck.lokal(), u);
-        p.gleich("zehn Prüfpunkte", 10, punkte.size());
+        p.gleich("elf Prüfpunkte (seit A2 mit der Vorschau-Ablage)", 11, punkte.size());
         for (Punkt q : punkte) {
             p.pruefe(q.name() + ": " + q.ampel().text(), q.ampel() == Ampel.OK, q.hinweis());
         }
@@ -232,7 +232,7 @@ public final class A1Check {
         Uebersicht zweit = s.jetzt("Startübersicht", a -> UebersichtLader.laden(a, s));
         List<Protokoll.Eintrag> l = Protokoll.eintraege();
         long sql = l.stream().filter(Protokoll.Eintrag::istSql).count();
-        p.gleich("zehn Anweisungen protokolliert", 10L, sql);
+        p.gleich("zwölf Anweisungen protokolliert (seit A2 mit Katalog und Stempel)", 12L, sql);
         p.pruefe("alle ohne Fehler, mit Dauer und Zeilen", l.stream().filter(Protokoll.Eintrag::istSql)
                 .allMatch(e -> e.fehler == null && e.dauerMs >= 0 && e.zeilen >= 0), null);
         p.pruefe("Bindewerte der Directories", l.stream().anyMatch(e -> e.istSql()
@@ -240,7 +240,7 @@ public final class A1Check {
         long ms = l.stream().filter(Protokoll.Eintrag::istSql).mapToLong(e -> e.dauerMs).sum();
         p.info("Summe der Anweisungen " + ms + " ms, Übersicht " + zweit.dauerMs + " ms");
         String skript = Protokoll.alsSkript();
-        p.pruefe("SQL-Skript enthält die Anweisungen", skript.contains("FROM ka_medium GROUP BY art, status ORDER BY art, status;")
+        p.pruefe("SQL-Skript enthält die Anweisungen", skript.contains("JOIN ka_medium_uebersicht u ON u.medium_id = m.medium_id ORDER BY m.kennung;")
                 && skript.contains("--   :1 = '" + UebersichtLader.MEDIEN + "'"), null);
         File d = Protokoll.datei();
         p.pruefe("Tagesdatei geschrieben", d != null && d.isFile(), d == null ? "keine" : d.getAbsolutePath());

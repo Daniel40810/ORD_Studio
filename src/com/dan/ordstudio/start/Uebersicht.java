@@ -1,5 +1,6 @@
 package com.dan.ordstudio.start;
 
+import com.dan.ordstudio.daten.Archivstand;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -38,6 +39,9 @@ public final class Uebersicht {
     public String engineDb;
     public String jdkDb;
     public String ordsysAktiv;
+
+    /** Der Katalog, aus dem die Kennzahlen stammen (seit A2); {@code null}, wenn er nicht lesbar war. */
+    public Archivstand stand;
 
     // Archiv
     public long anzahl;
