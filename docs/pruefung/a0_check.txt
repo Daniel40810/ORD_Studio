@@ -1,0 +1,71 @@
+ORD_Studio · A0 Check – Bausteine gegen PDBORCL
+Lauf 20.12.2026 17:12:27 · Java 21.0.8 · ORD_Studio 0.0.1 (A0)
+  info    verbunden: ORD_DEMO @ jdbc:oracle:thin:@//localhost:1521/PDBORCL
+
+== 1 Verbindung
+  ok      angemeldet als ORD_DEMO – ORD_DEMO
+  ok      ohne DBA-Rolle – FALSE
+  info    Container PDBORCL · Datenbank PDBORCL
+  info    Oracle Database 21c Enterprise Edition Release 21.0.0.0.0 - Production Version 21.3.0.0.0
+  info    JDBC Oracle JDBC driver 23.26.2.0.0
+
+== 2 ORDX in der Datenbank
+  ok      ORDX in der Datenbank – 0.4.0
+  ok      Engine in der OJVM = Engine in lib/ – 0.4.0
+  ok      Original-Methoden von ORDSYS laufen nicht (deshalb ORDX) – NEIN
+  info    Stufe 4 (4a) · OJVM Java 1.8.0_301
+
+== 3 ORDSYS-Typen gegen die SQLData-Klassen
+  ok      ORDSOURCE: Attribute und Reihenfolge – [LOCALDATA, SRCTYPE, SRCLOCATION, SRCNAME, UPDATETIME, LOCAL]
+  ok      ORDIMAGE: Attribute und Reihenfolge – [SOURCE, HEIGHT, WIDTH, CONTENTLENGTH, FILEFORMAT, CONTENTFORMAT, COMPRESSIONFORMAT, MIMETYPE]
+  ok      ORDAUDIO: Attribute und Reihenfolge – [DESCRIPTION, SOURCE, FORMAT, MIMETYPE, COMMENTS, ENCODING, NUMBEROFCHANNELS, SAMPLINGRATE, SAMPLESIZE, COMPRESSIONTYPE, AUDIODURATION]
+  ok      ORDVIDEO: Attribute und Reihenfolge – [DESCRIPTION, SOURCE, FORMAT, MIMETYPE, COMMENTS, WIDTH, HEIGHT, FRAMERESOLUTION, FRAMERATE, VIDEODURATION, NUMBEROFFRAMES, COMPRESSIONTYPE, NUMBEROFCOLORS, BITRATE]
+  ok      ORDDOC: Attribute und Reihenfolge – [SOURCE, FORMAT, MIMETYPE, CONTENTLENGTH, COMMENTS]
+
+== 4 Archivstand
+  ok      Küstenarchiv geladen – 92 Medien · 82 ANALYSIERT · 10 FEHLER · 4 Dubletten
+  info    je Art: {AUDIO=20 (2 FEHLER), BILD=51 (6 FEHLER), DOKUMENT=13 (1 FEHLER), VIDEO=8 (1 FEHLER)}
+  info    letzter Ladelauf 1 vom 20.12.2026 16:31: FERTIG, Tiefe STRUKTUR, ORDX 0.4.0, 2166 ms
+  ok      KA_MEDIUM = letzter Ladelauf: Anzahl – 92
+  ok      KA_MEDIUM = letzter Ladelauf: ANALYSIERT – 82
+  ok      KA_MEDIUM = letzter Ladelauf: FEHLER – 10
+  ok      KA_MEDIUM = letzter Ladelauf: Dubletten – 4
+  info    KA_LADESTAND: 92 Zeilen
+
+== 5 SQLData lesen und Inhalte prüfen
+  ok      KA_BILD.BILD: SQLData = Attribute aus SQL – 51 Zeilen · 51 Objekte · 663 Werte
+  ok      KA_BILD.BILD: Inhalt gestreamt, SHA-256 = KA_MEDIUM.PRUEFSUMME – 51/51
+  ok      KA_BILD.VORSCHAU: SQLData = Attribute aus SQL – 51 Zeilen · 0 Objekte · 0 Werte
+  ok      KA_BILD.VORSCHAU: noch leer (kommt mit ORD_DEMO Stufe 5) – 0
+  ok      KA_AUDIO.AUDIO: SQLData = Attribute aus SQL – 20 Zeilen · 20 Objekte · 320 Werte
+  ok      KA_AUDIO.AUDIO: Inhalt gestreamt, SHA-256 = KA_MEDIUM.PRUEFSUMME – 20/20
+  ok      KA_AUDIO.AUDIO: comments-XML im Namensraum urn:ordx:medium:1 – 18/18
+  ok      KA_VIDEO.VIDEO: SQLData = Attribute aus SQL – 8 Zeilen · 8 Objekte · 152 Werte
+  ok      KA_VIDEO.VIDEO: Inhalt gestreamt, SHA-256 = KA_MEDIUM.PRUEFSUMME – 8/8
+  ok      KA_VIDEO.VIDEO: comments-XML im Namensraum urn:ordx:medium:1 – 7/7
+  ok      KA_VIDEO.STANDBILD: SQLData = Attribute aus SQL – 8 Zeilen · 7 Objekte · 91 Werte
+  ok      KA_VIDEO.STANDBILD: Standbilder dekodiert, Größe wie die Attribute – 7/7
+  ok      KA_DOKUMENT.DOKUMENT: SQLData = Attribute aus SQL – 13 Zeilen · 13 Objekte · 130 Werte
+  ok      KA_DOKUMENT.DOKUMENT: Inhalt gestreamt, SHA-256 = KA_MEDIUM.PRUEFSUMME – 13/13
+  ok      KA_DOKUMENT.DOKUMENT: comments-XML im Namensraum urn:ordx:medium:1 – 12/12
+  info    Inhalte gelesen: 42,8 MB in 113 ms (378,4 MB/s)
+
+== 6 Relationale Spur KA_ROH
+  ok      KA_ROH.INHALT: SHA-256 = KA_MEDIUM.PRUEFSUMME – 92/92
+
+== 7 Objekt IN OUT: ordx_*.set_properties
+  ok      B01: ordx_image.set_properties(Kopie IN OUT) = Attribute im Archiv – Status OK · 79 ms
+  ok      A01: ordx_audio.set_properties(Kopie IN OUT) = Attribute im Archiv – Status OK · 7 ms
+  ok      V01: ordx_video.set_properties(Kopie IN OUT) = Attribute im Archiv – Status OK · 20 ms
+  ok      D09: ordx_doc.set_properties(Kopie IN OUT) = Attribute im Archiv – Status OK · 7 ms
+
+== 8 Objekt als Rückgabe: ordx_image.aus_blob
+  ok      aus_blob(B01, TRUE): Eigenschaften wie im Archiv – {HEIGHT=720, WIDTH=1280, CONTENTLENGTH=68876, FILEFORMAT=JFIF, CONTENTFORMAT=24BITRGB, COMPRESSIONFORMAT=JPEG, MIMETYPE=image/jpeg}
+  ok      aus_blob: Name als srcName – a0_probe.jpg
+  ok      aus_blob: Inhalt lokal – local=1
+
+== 9 Nichts verändert
+  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-20 16:31:52, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  info    ROLLBACK ausgeführt
+
+39 bestanden, 0 fehlgeschlagen, 10 Hinweise · 10502 ms

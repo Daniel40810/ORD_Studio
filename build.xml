@@ -70,4 +70,16 @@
     nbproject/build-impl.xml file. 
 
     -->
+    <!-- ORD_Studio: die ORDX-Engine kommt aus dem Nachbar-Repo ORD_DEMO
+         (Entscheidung 5 A). Vor dem Uebersetzen holt der Build
+         ../ORD_DEMO/java/ORDX_Engine/dist/ORDX_Engine.jar nach lib/, wenn es dort
+         neuer ist; fehlt ORD_DEMO, bleibt die Fassung in lib/. -->
+    <target name="-ordx-engine-suchen">
+        <property name="ordx.engine.quelle" location="../ORD_DEMO/java/ORDX_Engine/dist/ORDX_Engine.jar"/>
+        <available file="${ordx.engine.quelle}" property="ordx.engine.da"/>
+    </target>
+    <target name="-ordx-engine-holen" depends="-ordx-engine-suchen" if="ordx.engine.da">
+        <copy file="${ordx.engine.quelle}" tofile="lib/ORDX_Engine.jar" preservelastmodified="true"/>
+    </target>
+    <target name="-pre-compile" depends="-ordx-engine-holen"/>
 </project>

@@ -1,0 +1,66 @@
+ORD_Studio · A0 SmokeTest – Bausteine ohne Datenbank
+Lauf 20.12.2026 17:11:33 · Java 21.0.8 · ORD_Studio 0.0.1 (A0)
+
+== 1 Laufzeit und Bibliotheken
+  ok      Java 21 oder neuer – Java 21.0.8 (Oracle Corporation)
+  ok      lädt FFrame aus FStyle.jar – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\lib\FStyle.jar
+  ok      lädt FCodeEditor aus FStyle.jar – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\lib\FStyle.jar
+  ok      lädt Befehle aus Steuerhaus.jar – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\lib\Steuerhaus.jar
+  ok      lädt Menueleiste aus Steuerhaus.jar – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\lib\Steuerhaus.jar
+  ok      lädt Thema aus Steuerhaus.jar – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\lib\Steuerhaus.jar
+  ok      lädt OracleDriver aus ojdbc11.jar – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\lib\ojdbc11.jar
+  ok      lädt Ordx aus ORDX_Engine.jar – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_Studio\lib\ORDX_Engine.jar
+  ok      keine com.dan-Pakete doppelt in [FStyle.jar, ORDX_Engine.jar, Steuerhaus.jar, ojdbc11.jar] – 282 Pakete
+  ok      ORDX_Engine.jar ist Java-8-Bytecode (wie in der OJVM) – Klassenversion 52
+  ok      FStyle.jar ist Java-21-Bytecode – deshalb bleibt das Studio bei Java 21 – Klassenversion 65
+
+== 2 Steuerhaus-Hülle (FStyle + Steuerhaus, ohne Renderer)
+  ok      Tastenbelegung ohne Konflikte – []
+  ok      Gruppen der Befehle – [Datei, Ansicht/Thema, Ansicht, Hilfe]
+  ok      Menüleiste aus den Befehlen gebaut – 3 Menüs
+  ok      Befehlspalette findet „Thema“ – [Ansicht/Thema › Nautik]
+  ok      Thema Nautik aktiv, Wechsel gemeldet – Nautik, 1 Wechsel
+  ok      Befehl „Labor“ schaltet das Thema um – Labor
+  ok      Befehl ausgeführt – 1
+  ok      Strg+Q über die Tasten – 2
+  ok      Hülle gezeichnet – 880×520
+  ok      keine Ausnahme auf dem EDT
+
+== 3 ORDX-Engine im Studio
+  ok      Engine-Version im JAR = Version, für die A0 gebaut ist – 0.4.0
+  ok      Repo ORD_DEMO gefunden – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+  ok      Engine in lib/ ist so neu wie die Quelle in ORD_DEMO – JAR 0.4.0, Quelle 0.4.0
+  info    ORD_DEMO/java/ORDX_Engine/dist/ORDX_Engine.jar: 0.4.0
+  info    Manifest 3c · 134 Medien · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+  ok      Manifest-Abgleich, Tiefe VOLL mit Prüfsummen – 134/134 · 1895 Vergleiche · 1750 ms
+  info    je Art: AUDIO 30/30, BILD 71/71, DOKUMENT 19/19, VIDEO 14/14
+  info    1 Dublette(n) ohne Statusvergleich – erkennt erst das Laden in der Datenbank
+  info    erst in einer späteren ORD_DEMO-Stufe verglichen: {sprache (Stufe 7)=8}
+  ok      Einzelbild 1 jedes Archivfilms lesbar, Größe wie im Manifest – 6/6
+
+== 4 SQLData-Klassen der ORDSYS-Typen (ohne Datenbank)
+  ok      fünf Typen angemeldet – [ORDSYS.ORDSOURCE, ORDSYS.ORDIMAGE, ORDSYS.ORDAUDIO, ORDSYS.ORDVIDEO, ORDSYS.ORDDOC]
+  ok      ORDSOURCE: schreibt so viele Attribute, wie der Typ hat – 6
+  ok      ORDSOURCE: liest alle Attribute wieder
+  ok      ORDSOURCE: Werte nach Schreiben und Lesen – {SRCTYPE=FILE, SRCLOCATION=ORD_DEMO_MEDIEN, SRCNAME=bilder/b01_leuchtturm_westerhever_morgen.jpg, UPDATETIME=2026-12-20 16:31:00.0, LOCAL=1}
+  ok      ORDIMAGE: schreibt so viele Attribute, wie der Typ hat – 8
+  ok      ORDIMAGE: liest alle Attribute wieder
+  ok      ORDIMAGE: Werte nach Schreiben und Lesen – {HEIGHT=720, WIDTH=1280, CONTENTLENGTH=68876, FILEFORMAT=JFIF, CONTENTFORMAT=24BITRGB, COMPRESSIONFORMAT=JPEG, MIMETYPE=image/jpeg}
+  ok      ORDIMAGE: eingebettete Quelle – {SRCTYPE=FILE, SRCLOCATION=ORD_DEMO_MEDIEN, SRCNAME=bilder/b01_leuchtturm_westerhever_morgen.jpg, UPDATETIME=2026-12-20 16:31:00.0, LOCAL=1}
+  ok      ORDAUDIO: schreibt so viele Attribute, wie der Typ hat – 11
+  ok      ORDAUDIO: liest alle Attribute wieder
+  ok      ORDAUDIO: Werte nach Schreiben und Lesen – {DESCRIPTION=Brandung, FORMAT=WAVE, MIMETYPE=audio/x-wav, ENCODING=MS_PCM, NUMBEROFCHANNELS=2, SAMPLINGRATE=44100, SAMPLESIZE=16, COMPRESSIONTYPE=MS_PCM, AUDIODURATION=20}
+  ok      ORDAUDIO: eingebettete Quelle – {SRCTYPE=FILE, SRCLOCATION=ORD_DEMO_MEDIEN, SRCNAME=bilder/b01_leuchtturm_westerhever_morgen.jpg, UPDATETIME=2026-12-20 16:31:00.0, LOCAL=1}
+  ok      ORDVIDEO: schreibt so viele Attribute, wie der Typ hat – 14
+  ok      ORDVIDEO: liest alle Attribute wieder
+  ok      ORDVIDEO: Werte nach Schreiben und Lesen – {DESCRIPTION=Leuchtfeuer, FORMAT=AVI, MIMETYPE=video/x-msvideo, WIDTH=640, HEIGHT=360, FRAMERESOLUTION=null, FRAMERATE=12, VIDEODURATION=8, NUMBEROFFRAMES=96, COMPRESSIONTYPE=MJPG, NUMBEROFCOLORS=16777216, BITRATE=1508610}
+  ok      ORDVIDEO: eingebettete Quelle – {SRCTYPE=FILE, SRCLOCATION=ORD_DEMO_MEDIEN, SRCNAME=bilder/b01_leuchtturm_westerhever_morgen.jpg, UPDATETIME=2026-12-20 16:31:00.0, LOCAL=1}
+  ok      ORDDOC: schreibt so viele Attribute, wie der Typ hat – 5
+  ok      ORDDOC: liest alle Attribute wieder
+  ok      ORDDOC: Werte nach Schreiben und Lesen – {FORMAT=PDF, MIMETYPE=application/pdf, CONTENTLENGTH=4929}
+  ok      ORDDOC: eingebettete Quelle – {SRCTYPE=FILE, SRCLOCATION=ORD_DEMO_MEDIEN, SRCNAME=bilder/b01_leuchtturm_westerhever_morgen.jpg, UPDATETIME=2026-12-20 16:31:00.0, LOCAL=1}
+  ok      nurQuelle(): dieselbe Quelle, sonst leer
+  ok      NULL-Attribute bleiben null (auch Quelle)
+  ok      INTEGER als Zahl ohne Nachkommastellen geschrieben – 1280
+
+49 bestanden, 0 fehlgeschlagen, 5 Hinweise · 3754 ms

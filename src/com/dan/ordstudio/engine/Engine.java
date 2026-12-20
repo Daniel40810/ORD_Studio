@@ -1,0 +1,61 @@
+package com.dan.ordstudio.engine;
+
+import com.dan.ordx.Ergebnis;
+import com.dan.ordx.Optionen;
+import com.dan.ordx.Ordx;
+import com.dan.ordx.film.FilmLeser;
+import com.dan.ordx.quelle.ByteQuelle;
+import com.dan.ordx.quelle.DateiQuelle;
+import java.io.File;
+import java.io.IOException;
+
+/**
+ * Die ORDX-Engine im Studio (Entscheidung 5 A): dieselbe Java-Engine, die in der
+ * Datenbank in der OJVM läuft, hier als JAR aus {@code lib/ORDX_Engine.jar}.
+ *
+ * <p>Die Engine wirft nie; jedes Problem steht als Befund im {@link Ergebnis}.</p>
+ */
+public final class Engine {
+
+    private Engine() {
+    }
+
+    /** Version der eingebundenen Engine, z. B. {@code 0.4.0}. */
+    public static String version() {
+        return com.dan.ordx.Version.ENGINE;
+    }
+
+    /** Teilstufe der eingebundenen Engine, z. B. {@code 4a}. */
+    public static String teilstufe() {
+        return com.dan.ordx.Version.TEILSTUFE;
+    }
+
+    /** Optionen: STRUKTUR (Kopf, Blöcke) oder VOLL (dekodiert), jeweils mit SHA-256. */
+    public static Optionen optionen(boolean voll) {
+        return Optionen.standard().pruefsumme(true)
+                .tiefe(voll ? Optionen.Tiefe.VOLL : Optionen.Tiefe.STRUKTUR);
+    }
+
+    /** Analysiert eine Datei; der Name zählt für die Endungsregel. */
+    public static Ergebnis analysieren(File datei, String name, boolean voll) throws IOException {
+        try (DateiQuelle q = new DateiQuelle(datei)) {
+            return Ordx.analysieren(q, name, optionen(voll));
+        }
+    }
+
+    /** Analysiert einen Inhalt im Speicher (etwa einen geladenen BLOB). */
+    public static Ergebnis analysieren(byte[] inhalt, String name, boolean voll) {
+        return Ordx.analysieren(new ByteQuelle(inhalt), name, optionen(voll));
+    }
+
+    /**
+     * Ein Einzelbild aus einem Film: JPEG unverändert, sonst als BMP.
+     *
+     * @param nr Nummer ab 1
+     */
+    public static FilmLeser.Einzelbild einzelbild(File film, int nr) throws IOException {
+        try (DateiQuelle q = new DateiQuelle(film)) {
+            return FilmLeser.einzelbild(q, film.getName(), nr);
+        }
+    }
+}
