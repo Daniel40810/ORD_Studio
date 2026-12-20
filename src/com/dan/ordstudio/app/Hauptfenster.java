@@ -243,9 +243,16 @@ public final class Hauptfenster {
         ArchivModul ar = archivModul;
         BooleanSupplier offen = () -> dock.istOffen(ar.kennung());
         neu("archiv.suchen", "Archiv", "Im Archiv suchen", "ctrl F", () -> {
+            // Strg+F wirkt im vorderen Modul (C1-6): vorn ein Dokument im Betrachter, dann dort
+            com.dan.ordstudio.betrachter.dokument.DokumentAnsicht dok = dokumentVorn();
+            if (dok != null) {
+                dok.suchen();
+                return;
+            }
             modulOeffnen(ar.kennung());
             ar.suchen();
-        }).hilfe("Kennung, Titel, Beschreibung, Datei, Format, Schlagworte, Sammlung, Ort");
+        }).hilfe("Kennung, Titel, Beschreibung, Datei, Format, Schlagworte, Sammlung, Ort; "
+                + "ist im Betrachter ein Dokument vorn, sucht Strg+F darin");
         neu("archiv.zurueck", "Archiv", "Zurück", "alt LEFT", ar::zurueck,
                 () -> offen.getAsBoolean() && ar.kannZurueck());
         neu("archiv.vor", "Archiv", "Vor", "alt RIGHT", ar::vor, () -> offen.getAsBoolean() && ar.kannVor());
@@ -282,23 +289,42 @@ public final class Hauptfenster {
                 .hilfe("Liest den Inhalt als Strom und vergleicht die SHA-256 mit PRUEFSUMME");
     }
 
-    /** Die Befehle des Betrachters (Stufe C1): Reiter schließen, Zoom. */
+    /** Die Befehle des Betrachters (Stufe C1): Reiter schließen, Zoom, Suche im Dokument, Seiten. */
     private void betrachterBefehle() {
         BetrachterModul b = betrachterModul;
-        BooleanSupplier vorn = () -> {
-            Ansicht a = dock.vorne(Zone.MITTE);
-            return a != null && a.kennung().equals(b.kennung());
-        };
-        BooleanSupplier bild = () -> vorn.getAsBoolean() && b.bildVorn() != null;
+        BooleanSupplier vorn = this::betrachterVorn;
+        BooleanSupplier zoom = () -> vorn.getAsBoolean() && b.zoomVorn() != null;
+        BooleanSupplier treffer = () -> dokumentVorn() != null && dokumentVorn().hatSuche();
+        BooleanSupplier seiten = () -> dokumentVorn() != null && dokumentVorn().pdf() != null
+                && dokumentVorn().pdf().dokument().seitenzahl() > 1;
         neu("betrachter.schliessen", "Betrachter", "Reiter schließen", "ctrl W", b::schliessen,
                 () -> vorn.getAsBoolean() && b.anzahl() > 0);
-        neu("betrachter.einpassen", "Betrachter", "Einpassen", "ctrl 0", () -> b.bildVorn().flaeche().einpassen(), bild);
-        neu("betrachter.hundert", "Betrachter", "Originalgröße (100 %)", "ctrl 1",
-                () -> b.bildVorn().flaeche().setzeZoom(1), bild);
-        neu("betrachter.groesser", "Betrachter", "Vergrößern", "ctrl PLUS", () -> b.bildVorn().flaeche().groesser(),
-                bild);
-        neu("betrachter.kleiner", "Betrachter", "Verkleinern", "ctrl MINUS", () -> b.bildVorn().flaeche().kleiner(),
-                bild);
+        neu("betrachter.einpassen", "Betrachter", "Einpassen", "ctrl 0", () -> b.zoomVorn().einpassen(), zoom);
+        neu("betrachter.hundert", "Betrachter", "Originalgröße (100 %)", "ctrl 1", () -> b.zoomVorn().setzeZoom(1),
+                zoom);
+        neu("betrachter.groesser", "Betrachter", "Vergrößern", "ctrl PLUS", () -> b.zoomVorn().groesser(), zoom);
+        neu("betrachter.kleiner", "Betrachter", "Verkleinern", "ctrl MINUS", () -> b.zoomVorn().kleiner(), zoom);
+        neu("betrachter.weiter", "Betrachter", "Nächster Treffer", "F3", () -> dokumentVorn().weiter(), treffer)
+                .hilfe("Suche im Dokument mit Strg+F");
+        neu("betrachter.zurueck", "Betrachter", "Voriger Treffer", "shift F3", () -> dokumentVorn().zurueck(),
+                treffer);
+        neu("betrachter.seite.vor", "Betrachter", "Nächste Seite", null,
+                () -> dokumentVorn().pdf().zeigeSeite(dokumentVorn().pdf().seite() + 1), seiten)
+                .hilfe("im PDF auch Bild↓");
+        neu("betrachter.seite.zurueck", "Betrachter", "Vorige Seite", null,
+                () -> dokumentVorn().pdf().zeigeSeite(dokumentVorn().pdf().seite() - 1), seiten)
+                .hilfe("im PDF auch Bild↑");
+    }
+
+    /** Ist der Betrachter vorn in der Mitte? */
+    private boolean betrachterVorn() {
+        Ansicht a = dock.vorne(Zone.MITTE);
+        return a != null && a.kennung().equals(betrachterModul.kennung());
+    }
+
+    /** Das Dokument im vorderen Reiter, wenn der Betrachter vorn ist, sonst {@code null}. */
+    private com.dan.ordstudio.betrachter.dokument.DokumentAnsicht dokumentVorn() {
+        return betrachterVorn() ? betrachterModul.dokumentVorn() : null;
     }
 
     /** Das Detailblatt folgt dem vorderen Reiter des Betrachters. */

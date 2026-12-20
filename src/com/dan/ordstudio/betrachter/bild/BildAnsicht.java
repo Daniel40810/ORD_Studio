@@ -12,6 +12,7 @@ import com.dan.ordstudio.oberflaeche.Abschnitt;
 import com.dan.ordstudio.oberflaeche.Breitenhoehe;
 import com.dan.ordstudio.oberflaeche.Feldliste;
 import com.dan.ordstudio.oberflaeche.Look;
+import com.dan.ordstudio.oberflaeche.Pfeil;
 import com.dan.ordstudio.oberflaeche.Schalterleiste;
 import com.dan.ordstudio.oberflaeche.Stapel;
 import com.dan.ordstudio.oberflaeche.Umbruchleiste;
@@ -65,8 +66,8 @@ public class BildAnsicht extends JPanel {
     private final JLabel zoomText = new JLabel(" ");
     private final JLabel bildText = new JLabel(" ");
     private final JLabel info = new JLabel(" ");
-    private final FButton vorher = new FButton("◀");
-    private final FButton nachher = new FButton("▶");
+    private final FButton vorher = Pfeil.knopf(Pfeil.Richtung.LINKS, "voriges Einzelbild (←)");
+    private final FButton nachher = Pfeil.knopf(Pfeil.Richtung.RECHTS, "nächstes Einzelbild (→)");
     private final Histogrammflaeche histogramm = new Histogrammflaeche();
     private final Feldliste bildFelder = new Feldliste();
     private final Feldliste kennzahlen = new Feldliste();
@@ -117,10 +118,6 @@ public class BildAnsicht extends JPanel {
         kanaele.beobachten(() -> setzeKanal(Kanal.aus(kanaele.gewaehlt())));
         werkzeuge.add(kanaele);
         if (daten.bilder().size() > 1) {
-            vorher.setVariant(FButtonVariant.GHOST);
-            nachher.setVariant(FButtonVariant.GHOST);
-            vorher.setToolTipText("voriges Einzelbild");
-            nachher.setToolTipText("nächstes Einzelbild");
             vorher.addActionListener(e -> zeigeEinzelbild(einzelbild - 1));
             nachher.addActionListener(e -> zeigeEinzelbild(einzelbild + 1));
             werkzeuge.add(vorher);

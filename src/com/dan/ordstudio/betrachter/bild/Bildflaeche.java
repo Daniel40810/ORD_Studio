@@ -27,7 +27,7 @@ import javax.swing.JComponent;
  * Raster, ein Schachbrett unter Durchscheinendem. Zum Verkleinern hält sie halbierte
  * Stufen bereit, damit das Bild nicht flimmert.
  */
-public class Bildflaeche extends JComponent {
+public class Bildflaeche extends JComponent implements com.dan.ordstudio.betrachter.Zoombar {
 
     private static final long serialVersionUID = 1L;
     public static final double MIN = 1.0 / 32;
@@ -169,6 +169,7 @@ public class Bildflaeche extends JComponent {
         return bild;
     }
 
+    @Override
     public double zoom() {
         return zoom;
     }
@@ -187,6 +188,7 @@ public class Bildflaeche extends JComponent {
     }
 
     /** Passt das ganze Bild ein (vergrößert höchstens 8×). */
+    @Override
     public void einpassen() {
         einpassen = true;
         if (bild == null) {
@@ -202,6 +204,7 @@ public class Bildflaeche extends JComponent {
     }
 
     /** Setzt den Zoom um die Mitte des Fensters. */
+    @Override
     public void setzeZoom(double z) {
         zoomUm(getWidth() / 2, getHeight() / 2, z / zoom);
     }
@@ -225,10 +228,12 @@ public class Bildflaeche extends JComponent {
         beiZoom.run();
     }
 
+    @Override
     public void groesser() {
         setzeZoom(naechsteStufe(zoom, true));
     }
 
+    @Override
     public void kleiner() {
         setzeZoom(naechsteStufe(zoom, false));
     }

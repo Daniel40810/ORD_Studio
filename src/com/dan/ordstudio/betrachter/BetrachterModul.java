@@ -8,6 +8,10 @@ import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.bild.Bildleser;
 import com.dan.ordstudio.betrachter.bild.Bildmetadaten;
 import com.dan.ordstudio.betrachter.bild.Histogramm;
+import com.dan.ordstudio.betrachter.dokument.DokumentAnsicht;
+import com.dan.ordstudio.betrachter.dokument.Dokumentdaten;
+import com.dan.ordstudio.betrachter.dokument.Dokumentleser;
+import com.dan.ordstudio.betrachter.dokument.Verweisquelle;
 import com.dan.ordstudio.daten.Archiv;
 import com.dan.ordstudio.daten.Archivstand;
 import com.dan.ordstudio.daten.Art;
@@ -38,7 +42,8 @@ import javax.swing.SwingUtilities;
  * Der Betrachter (Stufe C1, Entscheidung C1-1 A): jedes geöffnete Medium ein Reiter in der
  * Mitte; Baum und Detailblatt des Archivs bleiben stehen und zeigen das Medium im vorderen
  * Reiter. Inhalte kommen über das Archiv (Inhaltsspeicher); Dekodieren, Metadaten und
- * Histogramm laufen auf einem eigenen Rechenfaden.
+ * Histogramm (C1a) sowie Engine-Analyse, Zerlegen und PDF-Text (C1b) laufen auf einem
+ * eigenen Rechenfaden.
  */
 public final class BetrachterModul implements Modul {
 
@@ -200,7 +205,7 @@ public final class BetrachterModul implements Modul {
             return;
         }
         if (m.art() == Art.DOKUMENT) {
-            r.zeigen(new Platzhalter(m, "Dokumente zeigt der Betrachter ab Stufe C1b"), false);
+            dokumentLaden(r);
             return;
         }
         Archiv a = archiv;
@@ -250,6 +255,79 @@ public final class BetrachterModul implements Modul {
             });
             return null;
         });
+    }
+
+    /** Ein Dokument (Stufe C1b): Inhalt holen, Engine und Leser auf dem Rechenfaden, dann die Ansicht. */
+    private void dokumentLaden(Reiter r) {
+        Medium m = r.medium();
+        Archiv a = archiv;
+        if (a == null) {
+            r.zeigen(new Hexansicht(m, null, List.of("nicht verbunden")), true);
+            return;
+        }
+        rechner.submit(() -> {
+            Supplier<JComponent> ui;
+            boolean fehler = false;
+            rechenfaden = Thread.currentThread().getName();
+            try {
+                long t0 = System.nanoTime();
+                Inhalt i = a.holen(m, Teil.HAUPT, (g, t) -> SwingUtilities.invokeLater(() -> r.fortschritt(g, t)));
+                byte[] d = i == null ? null : i.daten();
+                if (d == null || d.length == 0) {
+                    fehler = true;
+                    List<String> grund = List.of(d == null ? "kein Inhalt in der Datenbank" : "der Inhalt ist leer");
+                    ui = () -> new Hexansicht(m, d, grund);
+                } else {
+                    Dokumentdaten dd = Dokumentleser.lesen(m, d, verweisquelle(a));
+                    long ms = (System.nanoTime() - t0) / 1_000_000;
+                    Protokoll.info(m.kennung() + " im Betrachter: " + dd.art().text()
+                            + (dd.gewaehlt() == null ? "" : ", " + dd.gewaehlt())
+                            + (dd.pdf() == null ? "" : ", " + dd.pdf().seitenzahl() + " Seiten") + ", " + ms + " ms");
+                    ui = () -> new DokumentAnsicht(m, dd, this::oeffnen, melden);
+                }
+            } catch (CancellationException x) {
+                fehler = true;
+                ui = () -> new Hexansicht(m, null, List.of("Lesen abgebrochen"));
+            } catch (Exception x) {
+                fehler = true;
+                Protokoll.fehler(m.kennung() + " nicht geöffnet", x);
+                ui = () -> new Hexansicht(m, null, List.of(Protokoll.kurz(x)));
+            }
+            Supplier<JComponent> fertig = ui;
+            boolean f = fehler;
+            SwingUtilities.invokeLater(() -> {
+                if (offen.contains(r)) {
+                    r.zeigen(fertig.get(), f);
+                }
+            });
+            return null;
+        });
+    }
+
+    /** Bilder und Ziele einer HTML-Seite: nur aus dem Archiv, über den Dateinamen (C1b-4 A). */
+    private static Verweisquelle verweisquelle(Archiv a) {
+        return new Verweisquelle() {
+            @Override
+            public Medium finde(String dateiname) {
+                Archivstand s = a.stand();
+                if (s == null || dateiname == null || dateiname.isEmpty()) {
+                    return null;
+                }
+                Medium treffer = null;
+                for (Medium x : s.medien()) {
+                    if (x.name().equalsIgnoreCase(dateiname) && (treffer == null || treffer.istDublette())) {
+                        treffer = x;
+                    }
+                }
+                return treffer;
+            }
+
+            @Override
+            public byte[] inhalt(Medium x) throws Exception {
+                Inhalt i = a.holen(x, Teil.HAUPT);
+                return i == null ? null : i.daten();
+            }
+        };
     }
 
     /** Schließt den vorderen Reiter (Strg+W). */
@@ -315,6 +393,22 @@ public final class BetrachterModul implements Modul {
     public BildAnsicht bildVorn() {
         Reiter r = vorn();
         return r == null ? null : r.bild();
+    }
+
+    /** Die Dokumentansicht im vorderen Reiter oder {@code null}. */
+    public DokumentAnsicht dokumentVorn() {
+        Reiter r = vorn();
+        return r == null ? null : r.dokument();
+    }
+
+    /** Wohin die Zoom-Befehle wirken: Bildfläche oder PDF-Seiten im vorderen Reiter, sonst {@code null}. */
+    public Zoombar zoomVorn() {
+        BildAnsicht b = bildVorn();
+        if (b != null) {
+            return b.flaeche();
+        }
+        DokumentAnsicht d = dokumentVorn();
+        return d == null ? null : d.zoombar();
     }
 
     /** Der Text, wenn kein Reiter offen ist. */

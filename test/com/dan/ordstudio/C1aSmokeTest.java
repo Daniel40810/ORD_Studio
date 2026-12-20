@@ -142,7 +142,7 @@ public final class C1aSmokeTest {
             Throwable fe = edtFehler.get();
             p.pruefe("keine Ausnahme auf dem EDT", fe == null, fe == null ? null : fe.toString());
         }
-        p.gleich("Version", "0.4.0 · C1a", Version.STUDIO + " · " + Version.STUFE);
+        p.info("Version " + Version.STUDIO + " · Stufe " + Version.STUFE);
         return p.ende("c1a_smoketest.txt");
     }
 
@@ -729,7 +729,6 @@ public final class C1aSmokeTest {
         Map<String, String> platz = new LinkedHashMap<>();
         platz.put("A01", "C2");
         platz.put("V01", "C2");
-        platz.put("D01", "C1b");
         for (Map.Entry<String, String> e : platz.entrySet()) {
             edt(() -> b.oeffnen(ar.stand().medium(e.getKey())));
             Reiter r = geladen();
@@ -737,6 +736,11 @@ public final class C1aSmokeTest {
                     && r.ansicht() instanceof Platzhalter pl && pl.text().endsWith("ab Stufe " + e.getValue()),
                     r == null || !(r.ansicht() instanceof Platzhalter pl2) ? null : pl2.text());
         }
+        // seit C1b: Dokumente zeigt der Betrachter selbst
+        edt(() -> b.oeffnen(ar.stand().medium("D01")));
+        Reiter rd = geladen();
+        p.pruefe("D01: seit C1b ein Dokument statt der Karte", rd != null && rd.dokument() != null,
+                rd == null ? null : String.valueOf(rd.ansicht() == null ? null : rd.ansicht().getClass().getSimpleName()));
     }
 
     // ================================================================ 8 Reiter und Trennen

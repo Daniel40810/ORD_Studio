@@ -1,0 +1,44 @@
+ORD_Studio · C1b Check – Betrachter: Dokument gegen PDBORCL
+Lauf 20.12.2026 21:36:40 · Java 21.0.8 · ORD_Studio 0.4.0 (C1b)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c1bcheck-12149685404649019956
+  info    Manifest 3c für die Suchbegriffe
+
+== 1 Jedes Dokument im Betrachter, gegen Katalog und ORDX
+  ok      Dokumente im Archiv – 13
+  info    13 Dokumente geöffnet in 3291 ms
+  ok      jedes Dokument mit Dokumentansicht, ohne Ausnahme – []
+  ok      alle fertig – {FERTIG=13}
+  ok      Art je Kennung – {D01=Text, D02=Text, D03=CSV, D04=HTML, D05=HTML, D06=RTF, D07=XML, D08=GPX, D09=PDF, D10=PDF, F09=Text, F15=PDF, F19=XML}
+  ok      Inhalt gleich PRUEFSUMME – []
+  ok      Zeichensatz, BOM, Zeilenende gleich ORDX in der Datenbank – 9 verglichen []
+  ok      PDF: Seiten, Version, Fassungen gleich ORDX in der Datenbank – 3 verglichen []
+  ok      Befund-Codes (Warnung, Fehler) gleich ORDX in der Datenbank – []
+  ok      Suchbegriffe des Manifests im Text (alle der Archiv-Dokumente) – 28 von 28 Begriffen []
+
+== 2 Darstellungen mit echten Daten
+  ok      D03: Tabelle mit Kopfzeile, 8 Spalten, Summe der Seehunde wie gerechnet – 65 Zeilen, Σ 6179
+  ok      Detailblatt folgt dem Dokument – D03
+  ok      D04: Bild B01 aus der Datenbank gerendert, Verweise ins Archiv aufgelöst – 15 Verweise, 15 im Archiv
+  info    Bild: docs/pruefung/c1b_check_betrachter.png (D04)
+  ok      Klick auf den Verweis öffnet B02 – B02
+  ok      D06: RTF gerendert, Text ohne Steuerwörter
+  ok      D07: XML-Baum, 301 Elemente, wohlgeformt – 301
+  ok      D08: GPX-Spur, 79 Punkte, 2 Wegpunkte, 3,25 km – 3,25 km
+  ok      D10: PDF, 2 Seiten, Seite 1 mit Bild, nichts Unbekanntes – []
+  ok      D10: Suche über beide Seiten – 2 Treffer
+  info    Bild: docs/pruefung/c1b_check_pdf.png (D10)
+  ok      D10: Objektbaum mit 11 Objekten
+  ok      F09: als Text, Warnung, Befund ORDX-0112 – ORA-20702: ORDX-0112: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
+  ok      F15: PDF, Querverweise wiederhergestellt, Seite mit Text – wiederhergestellt (startxref fehlt)
+  ok      F19: Klartext vorn, Fehlerzeile 352 markiert – nein – Zeile 352, Spalte 3: Elementtyp "hinweis" muss mit dem entsprechenden Endtag "</hinweis>" beendet werden.
+  ok      Betrachter in der Mitte, Baum links, Detailblatt rechts
+
+== 3 Nichts verändert
+  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-20 16:31:52, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+== 4 Trennen
+  ok      Sitzung zu, alle Reiter geschlossen, „Nicht verbunden“ – 0 Reiter
+
+26 bestanden, 0 fehlgeschlagen, 6 Hinweise · 15057 ms

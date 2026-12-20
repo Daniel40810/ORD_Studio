@@ -2,9 +2,9 @@
 
 Stand 20.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md) („Entscheidungen zu C1“, alle zwölf A). C1 kommt in zwei Lieferungen (Entscheidung 12): **C1a Bild** (Punkte 1–5 und 11) jetzt, **C1b Dokument** (Punkte 6–10) danach.
 
-> **Gebaut, Prüfung steht aus.** Im Container: `C1aSmokeTest` 107 bestanden, 0 fehlgeschlagen; `A0SmokeTest` 49/0, `A1SmokeTest` 173/0, `A2SmokeTest` 112/0, `BSmokeTest` 113/0; Ant-Build sauber. `C1aCheck` braucht PDBORCL und läuft bei dir.
+> **Abgeschlossen (20.12.2026, 20:33):** `C1aSmokeTest` 107 bestanden, 0 fehlgeschlagen; `C1aCheck` 22 bestanden, 0 fehlgeschlagen; `A1SmokeTest` 176 bestanden, 0 fehlgeschlagen. Gebaut (`exe`) und gepusht.
 
-![Betrachter mit B01 (C1aSmokeTest)](c1a_betrachter.png)
+![Betrachter mit B01 aus PDBORCL (C1aCheck)](c1a_check_betrachter.png)
 
 ## Was C1a liefert
 
@@ -79,4 +79,16 @@ C1aSmokeTest (Container, 20.12.2026)
 == 8 Reitergrenze, Schließen, Trennen             6 ok
    dazu: keine Ausnahme auf dem EDT, Version 0.4.0 · C1a
 107 bestanden, 0 fehlgeschlagen
+```
+
+```
+Dein Lauf (20.12.2026 20:25–20:27, Java 21.0.8)
+C1aSmokeTest 107 bestanden, 0 fehlgeschlagen, 4 Hinweise ·  8270 ms   (71 Bilder mit Engine-Analyse in 1,6 s)
+C1aCheck      22 bestanden, 0 fehlgeschlagen, 5 Hinweise · 19631 ms
+  51 Bilder geöffnet in 8,9 s, ohne Ausnahme: 46 FERTIG, 5 FEHLER (Hex genau für F01, F05, F06, F11, F12)
+  Dekoder: ImageIO 38, ORDX 8; Maße gleich Katalog (45); Pixel-SHA-256 gleich Engine (23)
+  EXIF/XMP/GPS-Merker 51 von 51 gleich Engine; GPS am Ort des Mediums (31, ± 0,001°)
+  B01 mit GPS Westerhever, B08 12 Einzelbilder, B07 über die Pixel-Senke, F02 mit Warnung, A01-Karte
+  nichts verändert, keine offene Transaktion
+A1SmokeTest  176 bestanden, 0 fehlgeschlagen, 3 Hinweise ·  7656 ms
 ```
