@@ -9,6 +9,7 @@ import com.dan.ordstudio.ablage.Einstellungen;
 import com.dan.ordstudio.archiv.ArchivModul;
 import com.dan.ordstudio.archiv.Filterleiste;
 import com.dan.ordstudio.archiv.Gruppierung;
+import com.dan.ordstudio.betrachter.BetrachterModul;
 import com.dan.ordstudio.daten.Archiv;
 import com.dan.ordstudio.daten.Archivstand;
 import com.dan.ordstudio.daten.Inhaltsspeicher;
@@ -102,6 +103,7 @@ public final class Hauptfenster {
     private final Map<String, Modul> module = new LinkedHashMap<>();
     private final StartModul start;
     private final ArchivModul archivModul;
+    private final BetrachterModul betrachterModul;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
     private final Inhaltsspeicher speicher = new Inhaltsspeicher();
@@ -137,10 +139,17 @@ public final class Hauptfenster {
 
         // Erst die übrigen Module, damit die Startübersicht weiß, welche noch geplant sind
         archivModul = new ArchivModul(() -> archiv, vorschau, einstellungen, status::setzeMeldung, this::verbinden);
+        betrachterModul = new BetrachterModul(() -> archiv, status::setzeMeldung, this::betrachterVorn);
+        archivModul.setzeBetrachten(m -> {
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnen(m);
+        });
         Map<String, Modul> uebrige = new LinkedHashMap<>();
         for (Modulkatalog.Eintrag e : Modulkatalog.ALLE) {
             if (e.kennung().equals(archivModul.kennung())) {
                 uebrige.put(e.kennung(), archivModul);
+            } else if (e.kennung().equals(betrachterModul.kennung())) {
+                uebrige.put(e.kennung(), betrachterModul);
             } else if (!e.kennung().equals("start")) {
                 uebrige.put(e.kennung(), new GeplantesModul(e));
             }
@@ -225,6 +234,7 @@ public final class Hauptfenster {
         }
 
         archivBefehle();
+        betrachterBefehle();
         neu("hilfe.ueber", "Hilfe", "Über ORD_Studio", null, () -> new UeberDialog(frame).zeigen());
     }
 
@@ -257,7 +267,7 @@ public final class Hauptfenster {
         neu("archiv.filter.leeren", "Archiv", "Filter zurücksetzen", null, ar::filterLeeren,
                 () -> ar.stand() != null).hilfe("Wie Esc in Galerie oder Liste: Suche, Schalter und Baum auf „Alle“");
         neu("archiv.betrachter", "Archiv", "Im Betrachter öffnen", null, () -> ar.betrachten(ar.gewaehlt()),
-                () -> false).hilfe("kommt mit Stufe C1");
+                ar::hatWahl).hilfe("auch mit Doppelklick oder Enter in Galerie und Liste");
         neu("archiv.kopieren.kennung", "Archiv/Kopieren", "Kennung kopieren", null, () -> ar.kopieren("kennung"),
                 ar::hatWahl);
         neu("archiv.kopieren.sha", "Archiv/Kopieren", "SHA-256 kopieren", null, () -> ar.kopieren("sha"),
@@ -270,6 +280,33 @@ public final class Hauptfenster {
                 .hilfe("Schreibt den Inhalt in eine lokale Datei; die Datenbank bleibt unverändert");
         neu("archiv.pruefsumme", "Archiv", "Prüfsumme prüfen", null, ar::pruefsummePruefen, ar::kannPruefen)
                 .hilfe("Liest den Inhalt als Strom und vergleicht die SHA-256 mit PRUEFSUMME");
+    }
+
+    /** Die Befehle des Betrachters (Stufe C1): Reiter schließen, Zoom. */
+    private void betrachterBefehle() {
+        BetrachterModul b = betrachterModul;
+        BooleanSupplier vorn = () -> {
+            Ansicht a = dock.vorne(Zone.MITTE);
+            return a != null && a.kennung().equals(b.kennung());
+        };
+        BooleanSupplier bild = () -> vorn.getAsBoolean() && b.bildVorn() != null;
+        neu("betrachter.schliessen", "Betrachter", "Reiter schließen", "ctrl W", b::schliessen,
+                () -> vorn.getAsBoolean() && b.anzahl() > 0);
+        neu("betrachter.einpassen", "Betrachter", "Einpassen", "ctrl 0", () -> b.bildVorn().flaeche().einpassen(), bild);
+        neu("betrachter.hundert", "Betrachter", "Originalgröße (100 %)", "ctrl 1",
+                () -> b.bildVorn().flaeche().setzeZoom(1), bild);
+        neu("betrachter.groesser", "Betrachter", "Vergrößern", "ctrl PLUS", () -> b.bildVorn().flaeche().groesser(),
+                bild);
+        neu("betrachter.kleiner", "Betrachter", "Verkleinern", "ctrl MINUS", () -> b.bildVorn().flaeche().kleiner(),
+                bild);
+    }
+
+    /** Das Detailblatt folgt dem vorderen Reiter des Betrachters. */
+    private void betrachterVorn(com.dan.ordstudio.daten.Medium m) {
+        if (m != null && dock.istOffen(archivModul.kennung()) && archivModul.stand() != null
+                && (archivModul.gewaehlt() == null || archivModul.gewaehlt().id() != m.id())) {
+            archivModul.waehlen(m, true);
+        }
     }
 
     // ------------------------------------------------------------------ Aufbau
@@ -672,6 +709,7 @@ public final class Hauptfenster {
         }
         verbindungen.beenden();
         vorschau.beenden();
+        betrachterModul.beenden();
         if (tasten != null) {
             tasten.abmelden();
         }
@@ -712,6 +750,10 @@ public final class Hauptfenster {
 
     public ArchivModul archivModul() {
         return archivModul;
+    }
+
+    public BetrachterModul betrachterModul() {
+        return betrachterModul;
     }
 
     public ProtokollAnsicht protokollAnsicht() {

@@ -617,8 +617,9 @@ public final class A1SmokeTest {
         p.gleich("Abschnitte der Modulleiste", Arrays.asList(Hauptfenster.ABSCHNITT_STUDIO, Hauptfenster.ABSCHNITT_DB),
                 h.modulleiste().abschnitte());
         long geplant = h.module().stream().filter(Modul::geplant).count();
-        p.pruefe("Start und Archiv gebaut, neun geplant (seit B)", geplant == 9 && !h.modul("start").geplant()
-                && !h.modul("archiv").geplant(), geplant + " geplant");
+        p.pruefe("Start, Archiv und Betrachter gebaut, acht geplant (seit C1)", geplant == 8
+                && !h.modul("start").geplant() && !h.modul("archiv").geplant() && !h.modul("betrachter").geplant(),
+                geplant + " geplant");
 
         // Dock
         p.gleich("Mitte: Start", "[start]", kennungen(h.dock().ansichten(Zone.MITTE)));
@@ -631,8 +632,8 @@ public final class A1SmokeTest {
         p.gleich("Karte Medien ohne Verbindung", "–", start.karte("Medien").angezeigt());
         p.gleich("Umgebungscheck: Datenbank offen", Ampel.OFFEN, punkt(start.ampeln().punkte(), "Datenbank"));
         p.pruefe("Unterzeile: nicht verbunden", start.unterzeile().startsWith("Nicht verbunden"), start.unterzeile());
-        p.pruefe("zehn Kacheln, neun geplant (Archiv seit B gebaut)", start.kacheln().size() == 10
-                && start.kacheln().stream().filter(Kachel::geplant).count() == 9, null);
+        p.pruefe("zehn Kacheln, acht geplant (Archiv seit B, Betrachter seit C1)", start.kacheln().size() == 10
+                && start.kacheln().stream().filter(Kachel::geplant).count() == 8, null);
         p.pruefe("Statuszeile: JAR, nicht verbunden", h.statuszeile().ordx().contains("JAR " + Version.ORDX_ERWARTET)
                 && h.statuszeile().sitzung().isEmpty(), h.statuszeile().ordx());
 

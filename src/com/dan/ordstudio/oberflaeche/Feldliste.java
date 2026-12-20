@@ -1,7 +1,6 @@
-package com.dan.ordstudio.archiv;
+package com.dan.ordstudio.oberflaeche;
 
 import com.dan.fstyle.FFontRole;
-import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.steuerhaus.thema.Faerber;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -27,7 +26,7 @@ import javax.swing.JPopupMenu;
  * (in der Primärfarbe, unterstrichen unter der Maus) und einen Farbpunkt tragen. Ein
  * Rechtsklick kopiert den Wert.
  */
-class Feldliste extends JComponent implements Breitenhoehe {
+public class Feldliste extends JComponent implements Breitenhoehe {
 
     private static final long serialVersionUID = 1L;
     private static final int ZEILENABSTAND = 5;
@@ -37,12 +36,12 @@ class Feldliste extends JComponent implements Breitenhoehe {
      * @param farbe Farbe des Werts oder {@code null} (Text)
      * @param link  Sprung beim Klick oder {@code null}
      */
-    record Feld(String name, String wert, Color punkt, Color farbe, Runnable link, boolean mono) {
-        static Feld text(String name, String wert) {
+    public record Feld(String name, String wert, Color punkt, Color farbe, Runnable link, boolean mono) {
+        public static Feld text(String name, String wert) {
             return new Feld(name, wert, null, null, null, false);
         }
 
-        static Feld mono(String name, String wert) {
+        public static Feld mono(String name, String wert) {
             return new Feld(name, wert, null, null, null, true);
         }
     }
@@ -54,7 +53,7 @@ class Feldliste extends JComponent implements Breitenhoehe {
     private int ueber = -1;
     private int namenBreite = 128;
 
-    Feldliste() {
+    public Feldliste() {
         setOpaque(false);
         MouseAdapter maus = new MouseAdapter() {
             @Override
@@ -95,19 +94,19 @@ class Feldliste extends JComponent implements Breitenhoehe {
         addMouseMotionListener(maus);
     }
 
-    void setzen(List<Feld> neu) {
+    public void setzen(List<Feld> neu) {
         felder.clear();
         felder.addAll(neu);
         revalidate();
         repaint();
     }
 
-    List<Feld> felder() {
+    public List<Feld> felder() {
         return Collections.unmodifiableList(felder);
     }
 
     /** Der Wert zu einem Namen oder {@code null} (Prüfklassen). */
-    String wert(String name) {
+    public String wert(String name) {
         for (Feld f : felder) {
             if (f.name().equals(name)) {
                 return f.wert();
@@ -116,7 +115,7 @@ class Feldliste extends JComponent implements Breitenhoehe {
         return null;
     }
 
-    void setzeNamenBreite(int b) {
+    public void setzeNamenBreite(int b) {
         namenBreite = b;
     }
 
@@ -234,7 +233,7 @@ class Feldliste extends JComponent implements Breitenhoehe {
     }
 
     /** Bricht an Leerzeichen um; ein Wort, das allein zu breit ist, wird geteilt. */
-    static List<String> umbrechen(FontMetrics fm, String text, int breite) {
+    public static List<String> umbrechen(FontMetrics fm, String text, int breite) {
         List<String> l = new ArrayList<>();
         if (breite < 20) {
             l.add(text);

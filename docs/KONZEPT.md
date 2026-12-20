@@ -1,6 +1,6 @@
 # ORD_Studio – Konzept
 
-Stand: 20.12.2026 (Stufe B gebaut, deine Prüfläufe stehen aus)
+Stand: 20.12.2026 (Stufe B abgeschlossen)
 
 ## Ziel
 
@@ -111,6 +111,27 @@ Alle zehn wie empfohlen („1–10 A“).
 
 Festlegungen dazu: Paket `archiv`; Studio 0.3.0. Das Modul liest nur über das Archiv der Sitzung; das Detailblatt holt seine Datenbankteile mit einem Auftrag (`Detailsatz`, fünf Anweisungen), Kopfsatz, Befunde der Meldung und Dubletten kommen sofort aus dem Archivstand. Ein Sprung zu einem Medium außerhalb von Filter und Knoten setzt beides zurück. F5 heißt jetzt „Aktualisieren“: Startübersicht und Katalog werden neu gelesen, ohne das Modul zu wechseln; das Archiv behält Filter, Knoten und Auswahl. Neue Befehle im Menü „Archiv“ mit Strg+F (Suchen), Alt+← und Alt+→. Die Aufteilung der rechten Zone merkt das Dock jetzt unter `dock.rechts` (vorgegeben zwei Drittel für die Mitte).
 
+### Entscheidungen zu C1 (20.12.2026)
+
+Alle zwölf wie empfohlen („1–12 A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Aufbau | Modul „Betrachter“ in der Mitte, ein Reiter je Medium (Strg+W schließt); Baum und Detailblatt des Archivs bleiben stehen und folgen dem vorderen Reiter; Öffnen mit Doppelklick, Enter oder „Im Betrachter öffnen“ |
+| 2 | Bildansicht | Einpassen, 100 %, Mausrad zoomt um den Mauszeiger (1/32–32), Ziehen verschiebt; ab 100 % Nearest-Neighbour, ab 8-fach Pixelraster, Schachbrett unter Transparenz; Einzelbilder mehrteiliger GIFs blättern |
+| 3 | Pixelwert | Leiste mit x, y, Farbfeld, RGBA dezimal und hex, Palettenindex, Originalwerte bei 16 Bit; ein Klick legt eine Probe ab (bis 8, kopierbar) |
+| 4 | Kanäle, Histogramm | RGB · R · G · B · Alpha · Luminanz als Graustufen; Histogramm mit 256 Fächern, linear oder logarithmisch; Kennzahlen Min, Max, Mittel, Median, Anteil schwarz und weiß, Zahl der Farben; gerechnet auf einem Rechenfaden |
+| 5 | EXIF/XMP/GPS | kleiner Leser im Studio, nur lesend: EXIF aus IFD0, Exif-IFD und GPS-IFD (JPEG APP1, PNG eXIf, TIFF), XMP als Baum, GPS in Grad und dezimal; vorläufig – die Engine übernimmt mit H bzw. ORD_DEMO Stufe 7 |
+| 6 | Text | Zeichensatz aus der Engine (`zeichensatz`, `bom`, `zeilenende`), umschaltbar; Zeilennummern, sichtbare Steuerzeichen, Suche; Strg+F wirkt im vorderen Modul |
+| 7 | CSV | als Tabelle: Trenner und Anführungszeichen erkannt, Kopfzeile umschaltbar, sortierbar |
+| 8 | HTML, RTF | gerendert mit `HTMLEditorKit`/`RTFEditorKit`, ohne Nachladen von außen; Quelltext daneben |
+| 9 | XML, GPX | Baum und Klartext; GPX mit Kennzahlen und der Spur als Linie; bei F19 (nicht wohlgeformt) die Fehlerstelle markiert |
+| 10 | PDF | eigener Renderer: Text in Standardschriften, Linien, Rechtecke, Farben; Seitenwechsel und Zoom; Objektbaum und Infowörterbuch; ohne xref Objekte suchen (F15); Hinweis auf Nichtunterstütztes |
+| 11 | Fehlerfälle | trotzdem öffnen: Befund und was lesbar ist, sonst Hex der ersten Bytes |
+| 12 | Lieferung | zweigeteilt: zuerst **C1a Bild** (1–5, 11), dann **C1b Dokument** (6–10), jede mit eigenen Prüfklassen und Bericht |
+
+Festlegungen dazu: Pakete `betrachter`, `betrachter.bild` und (C1b) `betrachter.dokument`; Studio 0.4.0, Stufe C1a bzw. C1b; ORDX bleibt 0.4.0. Ton und Film zeigen bis C2 ihre Karte mit „ab Stufe C2“. Die Bausteine `Abschnitt`, `Feldliste`, `XmlAnsicht`, `Schalterleiste`, `Suchfeld`, `Stapel` und `Breitenhoehe` liegen seit C1a in `oberflaeche`, weil Archiv und Betrachter sie teilen. Der Betrachter merkt sich keine Reiter; höchstens 16 sind offen. Neues Menü „Betrachter“ mit Strg+W, Strg+0, Strg+1, Strg+Plus, Strg+Minus.
+
 ## Stufenplan
 
 ### Teil I – was heute in der Datenbank steht
@@ -170,9 +191,11 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio.modul` | `Modul`, `Modulkatalog` (alle Module mit Stufe und Umfang), `Modulleiste`, `GeplantesModul`; seit B `Nebenansicht` | A1 |
 | `com.dan.ordstudio.start` | `StartModul`, `Uebersicht`, `UebersichtLader`, `Umgebungscheck` | A1 |
 | `com.dan.ordstudio.daten` | `Archivstand`, `Archiv` (Stand, Stempelprüfung, Inhalte), `Katalog`, `Objekte`, `Laeufe`, `Spuren`, `OrdxXml`, `OrdImageXml`, `Eigenschaften`, `Inhaltsspeicher`, Records `Medium`, `Sammlung`, `Ort`, `Ladelauf` …; seit B `Detailsatz` und `XmlBaum` | A2 |
-| `com.dan.ordstudio.archiv` | `ArchivModul` (Auswahl, Filter, Sprünge, Befehle), `Navigator` (Baum), `Filterleiste`, `Galerie`, `Liste`, `Detailblatt` mit `Detailkopf`, `Abschnitt`, `Feldliste`, `XmlAnsicht`; `Knoten`, `Gruppierung`, `Verlauf`, `Anzeige`, `Schalterleiste`, `Suchfeld` | B |
+| `com.dan.ordstudio.archiv` | `ArchivModul` (Auswahl, Filter, Sprünge, Befehle), `Navigator` (Baum), `Filterleiste`, `Galerie`, `Liste`, `Detailblatt` mit `Detailkopf`; `Knoten`, `Gruppierung`, `Verlauf`, `Anzeige` | B |
+| `com.dan.ordstudio.betrachter` | `BetrachterModul` (Reiter, Rechenfaden, Grenze), `Reiter`, `Hexansicht`, `Platzhalter` | C1a |
+| `com.dan.ordstudio.betrachter.bild` | `BildAnsicht`, `Bildflaeche` (Zoom, Raster, Schachbrett), `Histogrammflaeche`, `Bildleser` (ImageIO, sonst ORDX; GIF zusammengesetzt), `Bilddaten`, `Einzelbild`, `Pixelwert`, `Histogramm`, `Kanal`, `Bildmetadaten` (EXIF, XMP, GPS) | C1a |
 | `com.dan.ordstudio.vorschau` | `VorschauDienst` (Rechenfaden, Vorrang), `Dekoder` (ImageIO und ORDX), `Filmbild`, `Karte`, `Vorschauablage`, `Vorschau` | A2 |
-| `com.dan.ordstudio.oberflaeche` | `Look` (Farben und Schriften des Themas), `Glyphe` (gemalte Symbole), `Befehlsleiste`, `Statuszeile`, `Kennzahl`, `Ampelliste`, `Ampel`, `Kachel` | A1 |
+| `com.dan.ordstudio.oberflaeche` | `Look` (Farben und Schriften des Themas), `Glyphe` (gemalte Symbole), `Befehlsleiste`, `Statuszeile`, `Kennzahl`, `Ampelliste`, `Ampel`, `Kachel`; seit C1a aus `archiv` `Abschnitt`, `Feldliste`, `XmlAnsicht`, `Schalterleiste`, `Suchfeld`, `Stapel`, `Breitenhoehe`, neu `Umbruchleiste` | A1 |
 
 ## Prüfen
 
@@ -188,9 +211,11 @@ Wie bei Oracle_Developer: Jede Prüfklasse läuft in NetBeans mit Rechtsklick �
 | `A2Check` | jeder Zugriff gegen eine eigene Abfrage, alle Objekte, XML, alle 92 Inhalte mit SHA-256, Abbruch eines Stroms, Vorschau aller Medien aus der Datenbank | PDBORCL, Benutzer ORD_DEMO; ändert nichts |
 | `BSmokeTest` | Archiv im Hauptfenster gegen den Stellvertreter: Nebenansichten, Baum in allen vier Gruppierungen, Filter und Suche, Galerie und Liste, Detailblatt für alle 92 Medien, Sprünge und Verlauf, Befehle und Kontextmenü, Kopieren, Speichern, Prüfsumme mit Abbruch, Thema, Trennen, Neustart mit allem Gemerkten | Bildschirm, ORD_DEMO daneben |
 | `BCheck` | Archiv im Hauptfenster gegen PDBORCL: jede Zahl im Baum gegen GROUP BY, Filter und Suche gegen eigene Abfragen, jedes Detailblatt gegen SQL, jedes XML gegen `XMLQUERY count(//*)`, Prüfsumme aller Inhalte, Sprünge, Bild mit den echten Daten | PDBORCL, Benutzer ORD_DEMO; Bildschirm; ändert nichts |
+| `C1aSmokeTest` | Bildleser an allen 71 Bildern aus ORD_DEMO (Pixel-SHA-256 gegen die Engine, Einzelbilder, Palette, 16 Bit, Fehlerfälle), Kanäle und Histogramm, EXIF/XMP/GPS gegen Engine und Manifest, Zoom-Rechnung; Betrachter im Hauptfenster gegen den Stellvertreter: Reiter, Detailblatt, Befehle, Proben, Kanäle, Fehlerfälle, Platzhalter, Grenze, Trennen | Bildschirm, ORD_DEMO daneben |
+| `C1aCheck` | jedes Bild aus PDBORCL im Betrachter: Ansicht oder Hex, Maße gegen den Katalog, Pixel-SHA-256 und Merker gegen die Engine, GPS gegen den Ort, Histogramm; Bildansicht mit B01, B08, B07, F02, F05; Trennen | PDBORCL, Benutzer ORD_DEMO; Bildschirm; ändert nichts |
 | `SymbolExport` | schreibt `packaging/ORD_Studio.ico` aus dem gemalten Symbol | – |
 
-Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md).
+Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md).
 
 ## Ablage
 
@@ -210,5 +235,8 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 - A0 abgeschlossen: `A0SmokeTest` 49/0, `A0Check` 39/0 ([pruefung/A0.md](pruefung/A0.md)).
 - A1 abgeschlossen: `A1SmokeTest` 176/0, `A1Check` 47/0 ([pruefung/A1.md](pruefung/A1.md)).
 - A2 abgeschlossen: `A2SmokeTest` 113/0, `A2Check` 51/0 ([pruefung/A2.md](pruefung/A2.md)).
-- B gebaut, im Container `BSmokeTest` 113/0; deine Läufe von `BSmokeTest` und `BCheck` stehen aus ([pruefung/B.md](pruefung/B.md)).
+- B abgeschlossen: `BSmokeTest` 113/0, `BCheck` 30/0 ([pruefung/B.md](pruefung/B.md)).
+- C1a gebaut, Prüfung steht aus: `C1aSmokeTest` im Container 107/0; `C1aCheck` läuft gegen PDBORCL ([pruefung/C1a.md](pruefung/C1a.md)). Danach C1b (Dokument).
+- EXIF/XMP/GPS: ORDX 0.4.0 meldet bei Bildern nur, *ob* sie da sind; die Felder liest bis H ein kleiner Leser im Studio (Entscheidung C1-5). Mit ORD_DEMO Stufe 7 übernimmt die Engine; dann fällt der Studio-Leser weg.
+- C2: Die GPS-Position in Filmen (MOV) liest der Bildleser nicht.
 - D: Ladeläufe über ein Abbruch-Kennzeichen abbrechen, das `KA_LADEN` zwischen zwei Medien prüft – der Abbruch der Anweisung allein reicht auf der Windows-Datenbank nicht immer.

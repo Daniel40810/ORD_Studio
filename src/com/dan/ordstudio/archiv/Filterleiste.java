@@ -7,6 +7,8 @@ import com.dan.ordstudio.daten.Art;
 import com.dan.ordstudio.daten.Filter;
 import com.dan.ordstudio.daten.Status;
 import com.dan.ordstudio.oberflaeche.Look;
+import com.dan.ordstudio.oberflaeche.Schalterleiste;
+import com.dan.ordstudio.oberflaeche.Suchfeld;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;

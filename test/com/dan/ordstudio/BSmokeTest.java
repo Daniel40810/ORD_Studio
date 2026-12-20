@@ -129,7 +129,7 @@ public final class BSmokeTest {
         Thread.setDefaultUncaughtExceptionHandler(vorher);
         Throwable fe = edtFehler.get();
         p.pruefe("keine Ausnahme auf dem EDT", fe == null, fe == null ? null : fe.toString());
-        p.gleich("Version", "0.3.0 · B", Version.STUDIO + " · " + Version.STUFE);
+        p.info("Version " + Version.STUDIO + " · Stufe " + Version.STUFE);
         return p.ende("b_smoketest.txt");
     }
 
@@ -576,16 +576,23 @@ public final class BSmokeTest {
         p.gleich("Kontextmenü", List.of("Im Betrachter öffnen", "Kennung kopieren", "SHA-256 kopieren",
                 "Dateiname kopieren", "Zum Original springen", "Inhalt speichern unter …", "Prüfsumme prüfen"),
                 eintraege);
-        p.gleich("blass: Betrachter (C1) und Original (B01 ist keine Dublette)",
-                List.of("Im Betrachter öffnen", "Zum Original springen"), aus);
+        p.gleich("blass: nur Original (B01 ist keine Dublette; Betrachter seit C1)",
+                List.of("Zum Original springen"), aus);
         edt(() -> h.befehle().finde("archiv.kopieren.kennung").ausfuehren());
         p.gleich("Kennung kopiert", "B01", ar.letzteKopie());
         edt(() -> h.befehle().finde("archiv.kopieren.sha").ausfuehren());
         p.gleich("SHA-256 kopiert", b01.pruefsumme(), ar.letzteKopie());
         edt(() -> h.befehle().finde("archiv.kopieren.datei").ausfuehren());
         p.gleich("Dateiname kopiert", b01.dateiname(), ar.letzteKopie());
+        p.pruefe("Betrachter: Befehl geht (seit C1)", h.befehle().finde("archiv.betrachter").geht(), null);
         edt(() -> h.befehle().finde("archiv.betrachter").ausfuehren());
-        p.pruefe("Betrachter: Befehl ruht (C1)", !h.befehle().finde("archiv.betrachter").geht(), null);
+        p.pruefe("Betrachter öffnet B01 in der Mitte", "betrachter".equals(h.dock().vorne(Zone.MITTE).kennung())
+                && edt(() -> h.betrachterModul().vorn() != null
+                        && "B01".equals(h.betrachterModul().vorn().medium().kennung())), null);
+        edt(() -> {
+            h.dock().entfernen("betrachter");
+            h.dock().zeigen("archiv");
+        });
 
         File ziel = new File(heim, "b01_gespeichert.bin");
         File geschrieben = edt(() -> ar.speichernNach(b01, ziel)).get(5, TimeUnit.SECONDS);

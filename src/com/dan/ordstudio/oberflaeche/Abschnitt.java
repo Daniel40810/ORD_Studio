@@ -1,7 +1,6 @@
-package com.dan.ordstudio.archiv;
+package com.dan.ordstudio.oberflaeche;
 
 import com.dan.fstyle.FFontRole;
-import com.dan.ordstudio.oberflaeche.Look;
 import java.awt.BasicStroke;
 import java.awt.Component;
 import java.awt.Container;
@@ -22,7 +21,7 @@ import javax.swing.JPanel;
  * Ein aufklappbarer Abschnitt des Detailblatts (Entscheidung B-6 A): Kopfzeile mit
  * Pfeil, Titel und einem Vermerk rechts, darunter der Inhalt.
  */
-class Abschnitt extends JPanel implements Breitenhoehe {
+public class Abschnitt extends JPanel implements Breitenhoehe {
 
     private static final long serialVersionUID = 1L;
     private static final int KOPF = 30;
@@ -34,7 +33,7 @@ class Abschnitt extends JPanel implements Breitenhoehe {
     private String vermerk = "";
     private boolean offen = true;
 
-    Abschnitt(String titel, JComponent inhalt) {
+    public Abschnitt(String titel, JComponent inhalt) {
         this.titel = titel;
         this.inhalt = inhalt;
         setOpaque(false);
@@ -43,31 +42,31 @@ class Abschnitt extends JPanel implements Breitenhoehe {
         add(inhalt);
     }
 
-    String titel() {
+    public String titel() {
         return titel;
     }
 
-    void setzeVermerk(String v) {
+    public void setzeVermerk(String v) {
         vermerk = v == null ? "" : v;
         kopf.repaint();
     }
 
-    String vermerk() {
+    public String vermerk() {
         return vermerk;
     }
 
-    boolean offen() {
+    public boolean offen() {
         return offen;
     }
 
-    void setzeOffen(boolean ja) {
+    public void setzeOffen(boolean ja) {
         offen = ja;
         inhalt.setVisible(ja);
         revalidate();
         repaint();
     }
 
-    JComponent inhalt() {
+    public JComponent inhalt() {
         return inhalt;
     }
 

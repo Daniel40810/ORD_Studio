@@ -1,0 +1,131 @@
+ORD_Studio · C1a SmokeTest – Betrachter: Bild
+Lauf 20.12.2026 20:25:53 · Java 21.0.8 · ORD_Studio 0.4.0 (C1a)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c1a-7417046497194801688
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 3c)
+
+== 1 Bildleser über alle Bilder aus ORD_DEMO
+  info    71 Bilder gelesen in 1577 ms (mit Engine-Analyse)
+  ok      Archiv: Dekoder je Bild – {ImageIO=38, ORDX=8, nichts=5}
+  ok      nicht lesbar: leer, CRC, unbekannt, nur Kopf, falsche Höhe – [F01, F05, F06, F11, F12]
+  ok      Prüfvarianten: alle 20 lesbar – 20
+  ok      Maße wie im Manifest – []
+  ok      Pixel-SHA-256 des ersten Bildes gleich der Engine (verlustfreie Formate) – 41 verglichen (davon 18 Varianten), abweichend []
+  ok      B08: GIF mit 12 Einzelbildern auf 320 × 240, Verzögerungen gelesen – 12 Bilder, 1440 ms
+  ok      B08: Einzelbilder verschieden (Leuchtfeuer dreht) – 12
+  ok      B08: Pixelwert mit Palettenindex – x 10 · y 10 · R 4 G 8 B 22 A 255 · #040816FF · Index 2
+  ok      P04: PNG 16 Bit – Originalwerte und 8-Bit-Anzeige (oberes Byte) – x 3 · y 3 · R 48 G 104 B 169 A 255 · #3068A9FF · Original 12432/26775/43422 (16 Bit)
+  ok      P13: TIFF 16-Bit-Graustufen – ein Originalwert – x 3 · y 3 · R 78 G 78 B 78 A 255 · #4E4E4EFF · Original 20028 (16 Bit)
+  ok      P05: Palette mit Transparenz – Index und Alpha – x 3 · y 3 · R 51 G 102 B 153 A 0 · #33669900 · Index 51
+  ok      P12: TIFF mit zwei Seiten, erste mit Alpha – 2 Seiten, RGB mit Alpha, 8 Bit je Kanal
+  ok      F02: abgeschnittenes JPEG trotzdem gezeigt, mit Warnung des Dekoders – [ImageIO: Truncated File - Missing EOI marker, ImageIO: Corrupt JPEG data: premature end of data segment]
+  ok      leerer Inhalt: keine Daten, Meldung – [kein Inhalt (0 Byte)]
+  ok      F06: unbekanntes Format – Meldungen beider Dekoder – [weder ImageIO noch die ORDX-Engine liefern Pixel]
+
+== 2 Kanäle und Histogramm
+  ok      Kanalwerte R G B A
+  ok      Luminanz nach Rec. 709 (2126·R + 7152·G + 722·B) – 150
+  ok      Luminanz: Schwarz 0, Weiß 255, Grau bleibt
+  ok      jeder Kanal zählt jedes Pixel einmal
+  ok      Kennzahlen: Min 0, Max 255, Mittel 102,1, Median 0, 50 % schwarz, 30 % weiß – Kennzahlen[min=0, max=255, mittel=102.1, median=0, anteilSchwarz=0.5, anteilWeiss=0.3]
+  ok      drei Farben – 3
+  ok      RGB-Ansicht zählt die Luminanz
+  ok      Alpha: alles deckend – 100
+  ok      Kanalbilder: deckendes Grau mit dem Kanalwert
+  ok      Kanalbild wird einmal gerechnet und gemerkt
+  ok      Transparenz erkannt
+  ok      RGBA-Bytes in Zeilenfolge (wie pixel_sha256 der Engine)
+  ok      B01: Summen je Kanal = 1280 × 720 – 31905 Farben
+
+== 3 EXIF, XMP und GPS
+  ok      EXIF-, XMP- und GPS-Merker gleich der Engine für alle 71 Bilder – 71 von 71 []
+  ok      XMP als Baum lesbar, wo vorhanden – 32 von 32
+  ok      GPS liegt am Ort des Manifests (± 0,001°) – 32 von 32
+  ok      EXIF- und XMP-Position stimmen überein, wo beide da sind – 24 von 24
+  ok      B01: Kamera und EXIF-Version – Kuestenarchiv · ORD_DEMO MedienGenerator · 0232
+  ok      B01: GPS aus dem GPS-IFD, Grad und dezimal – 54° 22′ 22,80″ N · 54.37300, 8.64100
+  ok      B04: PNG ohne EXIF, Position aus XMP – 53.96200, 10.87100
+  ok      P12: TIFF Big-Endian mit EXIF, GPS und XMP – 53.96200, 10.87100
+  ok      drei Bytes: nichts gefunden, keine Ausnahme
+
+== 4 Bildfläche: Zoom und Bildpunkt
+  ok      Einpassen: 1280 × 720 in 640 × 360 → 50 % – 0.5
+  ok      Bildpunkt in der Mitte – java.awt.Point[x=640,y=360]
+  ok      Bildpunkt außerhalb – null
+  ok      Zoom um den Mauszeiger: der Bildpunkt bleibt stehen – java.awt.Point[x=184,y=224] → java.awt.Point[x=184,y=224]
+  ok      Stufen 2^(1/4): + und − von 100 % – 1.189207115002721 / 0.8408964152537146
+  ok      Grenzen 1/32 und 32 – 0.03125 … 32.0
+  ok      Stufe der verkleinerten Vorlage bei 20 % – 2
+  ok      Stufe bei 100 %: Original – 0
+  ok      kleines Bild: höchstens 8-fach eingepasst – 8.0
+  ok      gleiche Größe (Kanal, Einzelbild): Zoom bleibt
+  ok      andere Größe: neu eingepasst
+
+== 5 Betrachter im Hauptfenster
+  ok      Betrachter gebaut, nicht mehr geplant
+  ok      Mitte: Betrachter vorn – betrachter
+  ok      ohne Verbindung: Hinweis – Nicht verbunden
+  ok      ohne Verbindung: Befehle ruhen
+  ok      Tasten Strg+W, Strg+0, Strg+1, Strg+Plus, Strg+Minus
+  ok      Tasten ohne Fehler und eindeutig – []
+  ok      verbunden: Archivstand da
+  ok      verbunden: Hinweis im leeren Betrachter – Kein Medium offen – im Archiv doppelklicken oder Enter drücken
+  ok      „Im Betrachter öffnen“ geht mit Wahl
+  ok      B01 im Betrachter: Reiter vorn, Bildansicht – FERTIG
+  ok      Mitte: Betrachter vorn – betrachter
+  ok      Baum und Detailblatt bleiben stehen
+  ok      dekodiert auf dem Rechenfaden – ordstudio-betrachter
+  ok      B01: Maße, Dekoder, EXIF, GPS in der Seitenleiste – 54.37300, 8.64100 · gleiche Position
+  ok      dasselbe Medium noch einmal: kein zweiter Reiter – 1
+  ok      Enter in der Galerie öffnet B08
+  ok      Enter in der Liste öffnet B04
+  ok      Reiter B01 nach vorn: Detailblatt folgt – B01
+  ok      … und das Detailblatt zeigt B01 – B01
+  ok      Reiter und Reihenfolge – [B01, B08, B04]
+
+== 6 Bildansicht: Befehle, Einzelbilder, Kanäle, Proben
+  ok      Befehle gehen mit Bild vorn
+  ok      anfangs eingepasst – 0.2546875
+  ok      Strg+1: 100 %
+  ok      Strg+Plus, Strg+Minus: eine Stufe – 1.189207115002721 / 0.8408964152537146
+  ok      Strg+0: eingepasst
+  ok      Pixelleiste zeigt den Wert unter der Maus – x 640 · y 358 · R 200 G 190 B 189 A 255 · #C8BEBDFF
+  ok      Proben: höchstens 8, neueste oben
+  ok      Proben als Text zum Kopieren: 8 Zeilen mit Kennung und Hex – B01 · x 550 · y 300 · R 170 G 182 B 204 A 255 · #AAB6CCFF
+  ok      Probe außerhalb des Bildes: keine
+  ok      Kanal Rot: Fläche zeigt den Rotwert als Grau – 200 / 200
+  ok      Kennzahlen folgen dem Kanal – Rot
+  ok      Kanal Luminanz – 192
+  ok      zurück auf RGB: Originalpixel
+  ok      Median in der Seitenleiste – 137
+  ok      Histogramm linear ↔ logarithmisch
+  ok      Hauptfenster mit Betrachter gezeichnet – 1500×950
+  info    Bild: docs/pruefung/c1a_betrachter.png
+  ok      →: nächstes Einzelbild, Fläche wechselt
+  ok      ←: vom ersten zum letzten (ringsum) – 11
+  ok      Histogramm je Einzelbild
+  ok      Betrachter las nur über die Sitzung (keine Änderung, kein COMMIT) – 0
+  ok      alle Anweisungen auf dem Faden der Sitzung – {ordstudio-db-Küstenarchiv=63}
+
+== 7 Fehlerfälle und Platzhalter
+  ok      B46 (F05, PNG mit falscher Prüfsumme): Hex-Ansicht mit Befund – FEHLER
+  ok      Hex: Versatz, Bytes und Zeichen der PNG-Signatur – 00000000  89 50 4E 47 0D 0A 1A 0A  00 00 00 0D 49 48 44 52  ·PNG········IHDR
+  ok      Befund aus dem Ladelauf und Meldung des Dekoders – Befund aus dem Ladelauf: ·   ORDX-0201: Inhalt nicht lesbar · Beim Öffnen: ·   ImageIO (png): Error reading PNG image data ·   weder ImageIO noch die ORDX-Engine liefern Pixel · Inhalt: 278.445 Byte; die ersten 512 in Hex (den ganzen Aufbau zeigt der Struktur-Inspektor ab C3).
+  ok      B43 (F01, leer): Hex-Ansicht ohne Bytes – FEHLER
+  ok      B44 (F02, abgeschnitten): Bild trotzdem, Warnung des Dekoders – [ImageIO: Truncated File - Missing EOI marker, ImageIO: Corrupt JPEG data: premature end of data segment]
+  ok      B50 (F13, im Stellvertreter mit Fehler): Bild und Befund – ORDX-0201: Inhalt nicht lesbar
+  ok      Fehlerfall vorn: Zoom-Befehle ruhen
+  ok      A01: Karte mit „ab Stufe C2“ – Töne zeigt der Betrachter ab Stufe C2
+  ok      V01: Karte mit „ab Stufe C2“ – Filme zeigt der Betrachter ab Stufe C2
+  ok      D01: Karte mit „ab Stufe C1b“ – Dokumente zeigt der Betrachter ab Stufe C1b
+
+== 8 Reitergrenze, Schließen, Trennen
+  ok      alle geschlossen – 0
+  ok      leer: Schließen ruht
+  ok      höchstens 16 Reiter: der älteste schließt – [A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12, A13, A14, A15, A16, A17]
+  ok      Strg+W schließt den vorderen Reiter
+  ok      getrennt: alle Reiter zu, Hinweis – 0 Reiter
+  ok      getrennt: Befehle ruhen
+  ok      keine Ausnahme auf dem EDT
+  ok      Version – 0.4.0 · C1a
+
+107 bestanden, 0 fehlgeschlagen, 4 Hinweise · 8270 ms

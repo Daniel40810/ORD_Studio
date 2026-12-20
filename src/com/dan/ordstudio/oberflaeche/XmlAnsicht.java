@@ -1,10 +1,9 @@
-package com.dan.ordstudio.archiv;
+package com.dan.ordstudio.oberflaeche;
 
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import com.dan.ftree.FTree;
 import com.dan.ordstudio.daten.XmlBaum;
-import com.dan.ordstudio.oberflaeche.Look;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
@@ -38,11 +37,11 @@ import javax.swing.tree.TreeCellRenderer;
  * {@code KA_ROH.EIGENSCHAFTEN} je ein Baum aus Elementen, Attributen und Text – Befunde
  * farbig nach Stufe – und der Klartext, eingerückt, ohne Hervorhebung, kopierbar.
  */
-class XmlAnsicht extends JPanel implements Breitenhoehe {
+public class XmlAnsicht extends JPanel implements Breitenhoehe {
 
     private static final long serialVersionUID = 1L;
-    static final String BAUM = "baum";
-    static final String KLARTEXT = "klartext";
+    public static final String BAUM = "baum";
+    public static final String KLARTEXT = "klartext";
     private static final int KOPF = 66;
 
     private final Schalterleiste quellen = new Schalterleiste(true);
@@ -58,7 +57,7 @@ class XmlAnsicht extends JPanel implements Breitenhoehe {
     private final Map<String, String> fehler = new LinkedHashMap<>();
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
 
-    XmlAnsicht() {
+    public XmlAnsicht() {
         setOpaque(false);
         setLayout(new Aufbau());
         darstellung.setzen(List.of(new Schalterleiste.Schalter(BAUM, "Baum"),
@@ -128,7 +127,7 @@ class XmlAnsicht extends JPanel implements Breitenhoehe {
      * Setzt die Quellen, z. B. {@code comments} und {@code Eigenschaften (KA_ROH)};
      * {@code null}-Werte fallen weg.
      */
-    void setzen(Map<String, String> neu) {
+    public void setzen(Map<String, String> neu) {
         String vorher = quellen.gewaehlt();
         roh.clear();
         gelesen.clear();
@@ -154,24 +153,24 @@ class XmlAnsicht extends JPanel implements Breitenhoehe {
     }
 
     /** Die gelesenen Bäume je Quelle (Prüfklassen). */
-    Map<String, XmlBaum> gelesen() {
+    public Map<String, XmlBaum> gelesen() {
         return gelesen;
     }
 
     /** Quellen, die sich nicht lesen ließen, mit der Meldung. */
-    Map<String, String> fehler() {
+    public Map<String, String> fehler() {
         return fehler;
     }
 
-    Schalterleiste quellen() {
+    public Schalterleiste quellen() {
         return quellen;
     }
 
-    Schalterleiste darstellung() {
+    public Schalterleiste darstellung() {
         return darstellung;
     }
 
-    String klartext() {
+    public String klartext() {
         String q = quellen.gewaehlt();
         if (q == null) {
             return null;
@@ -181,7 +180,7 @@ class XmlAnsicht extends JPanel implements Breitenhoehe {
     }
 
     /** Zeilen im Baum (Prüfklassen). */
-    int baumZeilen() {
+    public int baumZeilen() {
         return baum.getRowCount();
     }
 

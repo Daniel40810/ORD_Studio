@@ -2,7 +2,7 @@
 
 Studio für Oracle Multimedia (ORDSYS) auf Oracle 21c – Schaufenster und Prüfstand für das Beispielschema [ORD_DEMO](https://github.com/Daniel40810/ORD_DEMO) und seine Ersatz-Engine ORDX. Swing im F-Style, Java 21, NetBeans mit Ant.
 
-**Stand:** Stufe B (Archiv: Baum, Galerie, Liste, Filter, Detailblatt). Plan, Entscheidungen und Stufen: [docs/KONZEPT.md](docs/KONZEPT.md).
+**Stand:** Stufe C1a (Betrachter: Bild – Zoom, Pixelwert, Kanäle, Histogramm, EXIF/XMP/GPS); davor B (Archiv). Plan, Entscheidungen und Stufen: [docs/KONZEPT.md](docs/KONZEPT.md).
 
 ![Hauptfenster](docs/pruefung/a1_hauptfenster.png)
 
@@ -43,5 +43,7 @@ Rechtsklick → Run File (Umschalt+F6) auf
 | `A2Check` | Katalog, Objekte, XML, alle Inhalte mit SHA-256 und Vorschaubilder gegen PDBORCL; ändert nichts |
 | `BSmokeTest` | das Archiv im Hauptfenster gegen den Stellvertreter – ohne Datenbank |
 | `BCheck` | das Archiv im Hauptfenster gegen PDBORCL: Baum, Filter, jedes Detailblatt, XML, Prüfsummen; ändert nichts |
+| `C1aSmokeTest` | der Betrachter für Bilder: Bildleser an allen Bildern aus ORD_DEMO, Histogramm, EXIF/XMP/GPS, Zoom; im Hauptfenster gegen den Stellvertreter – ohne Datenbank |
+| `C1aCheck` | jedes Bild aus PDBORCL im Betrachter gegen Katalog und Engine; ändert nichts |
 
 Berichte: [docs/pruefung/](docs/pruefung/).

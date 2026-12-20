@@ -1,4 +1,4 @@
-package com.dan.ordstudio.archiv;
+package com.dan.ordstudio.oberflaeche;
 
 import java.awt.Component;
 import java.awt.Container;
@@ -15,20 +15,20 @@ import javax.swing.SwingConstants;
  * Senkrechter Stapel, der die Breite des Sichtfensters übernimmt und jedem Kind seine
  * Höhe bei dieser Breite gibt ({@link Breitenhoehe}); so brechen Texte richtig um.
  */
-class Stapel extends JPanel implements Scrollable {
+public class Stapel extends JPanel implements Scrollable {
 
     private static final long serialVersionUID = 1L;
 
     private final int luecke;
 
-    Stapel(int luecke, Insets rand) {
+    public Stapel(int luecke, Insets rand) {
         this.luecke = luecke;
         setLayout(new Aufbau());
         setBorder(javax.swing.BorderFactory.createEmptyBorder(rand.top, rand.left, rand.bottom, rand.right));
         setOpaque(false);
     }
 
-    static int hoehe(Component c, int breite) {
+    public static int hoehe(Component c, int breite) {
         if (!c.isVisible()) {
             return 0;
         }

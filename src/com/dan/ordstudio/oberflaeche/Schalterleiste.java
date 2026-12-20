@@ -1,8 +1,7 @@
-package com.dan.ordstudio.archiv;
+package com.dan.ordstudio.oberflaeche;
 
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
-import com.dan.ordstudio.oberflaeche.Look;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Cursor;

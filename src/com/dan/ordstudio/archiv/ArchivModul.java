@@ -118,6 +118,7 @@ public final class ArchivModul implements Modul {
     private Medium gewaehlt;
     private String ansicht = Filterleiste.GALERIE;
     private String letzteKopie;
+    private Consumer<Medium> betrachten;
 
     /**
      * @param archiv    liefert das Archiv der Sitzung oder {@code null} ohne Verbindung
@@ -542,9 +543,21 @@ public final class ArchivModul implements Modul {
         leiste.suchfeld().selectAll();
     }
 
-    /** Der Betrachter kommt mit C1; bis dahin nur eine Meldung. */
+    /** Wer „Im Betrachter öffnen“ ausführt (seit C1 das Hauptfenster mit dem Betrachter). */
+    public void setzeBetrachten(Consumer<Medium> c) {
+        betrachten = c;
+    }
+
+    /** Öffnet ein Medium im Betrachter (Doppelklick, Enter, Befehl). */
     public void betrachten(Medium m) {
-        melden.accept("Der Betrachter kommt mit Stufe C1 – " + (m == null ? "" : m.kennung()));
+        if (m == null) {
+            return;
+        }
+        if (betrachten == null) {
+            melden.accept("Kein Betrachter – " + m.kennung());
+        } else {
+            betrachten.accept(m);
+        }
     }
 
     // ------------------------------------------------------------------ Befehle

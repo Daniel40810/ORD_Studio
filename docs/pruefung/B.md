@@ -2,10 +2,9 @@
 
 Stand 20.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md) („Entscheidungen zu B“, alle zehn A).
 
-> **Gebaut, im Container geprüft** (Java 21.0.13, Xvfb): `BSmokeTest` 113 bestanden, 0 fehlgeschlagen. `A0SmokeTest` 49/0, `A1SmokeTest` 173/0 und `A2SmokeTest` 112/0 laufen weiter. Ant-Build `clean jar compile-test` fehlerfrei.
-> **Offen:** dein Lauf von `BSmokeTest` und `BCheck` (siehe „So prüfst du B“).
+> **Abgeschlossen (20.12.2026, 19:48):** `BSmokeTest` 113 bestanden, 0 fehlgeschlagen; `BCheck` 30 bestanden, 0 fehlgeschlagen. Gebaut (`exe`) und gepusht.
 
-![Archiv mit dem Stellvertreter](b_archiv.png)
+![Archiv mit den echten Daten (BCheck)](b_check_archiv.png)
 
 ## Was B liefert
 
@@ -77,4 +76,14 @@ BSmokeTest (Container, 20.12.2026)
 113 bestanden, 0 fehlgeschlagen
 ```
 
-Deine Läufe folgen.
+```
+Dein Lauf (20.12.2026 19:47, Java 21.0.8)
+BSmokeTest   113 bestanden, 0 fehlgeschlagen, 4 Hinweise · 15173 ms   (92 Detailblätter in 5,9 s)
+BCheck        30 bestanden, 0 fehlgeschlagen, 6 Hinweise · 28746 ms
+  Baum: Alle 92 · 6 Sammlungen · 8 Orte · 4 Arten · 2 Status – jede Zahl gleich GROUP BY
+  Filter: vier Arten, Bilder mit Fehler, Dubletten, Warnungen, Suche „leucht“, „b0“, „wav“, „hafen“ – gleich SQL
+  Detailblatt aller 92 gleich SQL; 120 XML-Dokumente, Elemente gleich XMLQUERY count(//*)
+  Vorschau im Kopf: 92; „Prüfsumme prüfen“: 91 von 91 gleich PRUEFSUMME (6,8 s)
+  Sprünge: F03, F04, F13, F14 → Original und zurück; Sammlung, Ort
+  nichts verändert, keine offene Transaktion
+```

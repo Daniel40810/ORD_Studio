@@ -149,6 +149,17 @@ public class Galerie extends JComponent implements Scrollable {
         taste("DOWN", 0, 1);
         taste("HOME", Integer.MIN_VALUE, 0);
         taste("END", Integer.MAX_VALUE, 0);
+        getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke("ENTER"), "galerie.oeffnen");
+        getActionMap().put("galerie.oeffnen", new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (gewaehlt != null) {
+                    beiDoppelklick.accept(gewaehlt);
+                }
+            }
+        });
     }
 
     private void taste(String name, int dx, int dy) {

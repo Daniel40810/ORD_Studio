@@ -1,6 +1,6 @@
-package com.dan.ordstudio.archiv;
+package com.dan.ordstudio.oberflaeche;
 
 /** Eine Fläche, deren Höhe von der Breite abhängt (umbrechender Text). */
-interface Breitenhoehe {
+public interface Breitenhoehe {
     int hoeheBei(int breite);
 }

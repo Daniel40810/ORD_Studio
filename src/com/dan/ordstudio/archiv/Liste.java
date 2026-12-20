@@ -180,6 +180,19 @@ public class Liste extends JPanel {
             }
         });
         tabelle.getTableHeader().setToolTipText("Rechtsklick: Spalten ein- und ausblenden");
+        tabelle.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
+                .put(javax.swing.KeyStroke.getKeyStroke("ENTER"), "liste.oeffnen");
+        tabelle.getActionMap().put("liste.oeffnen", new javax.swing.AbstractAction() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                Medium m = gewaehlt();
+                if (m != null) {
+                    beiDoppelklick.accept(m);
+                }
+            }
+        });
         rollen = new FScrollPane(tabelle);
         rollen.setBorder(BorderFactory.createEmptyBorder());
         add(rollen, BorderLayout.CENTER);

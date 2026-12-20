@@ -1,0 +1,358 @@
+package com.dan.ordstudio.betrachter;
+
+import com.dan.ficons.FIcon;
+import com.dan.fstyle.FFontRole;
+import com.dan.fstyle.FTheme;
+import com.dan.ftabpane.FTabPane;
+import com.dan.ordstudio.betrachter.bild.BildAnsicht;
+import com.dan.ordstudio.betrachter.bild.Bildleser;
+import com.dan.ordstudio.betrachter.bild.Bildmetadaten;
+import com.dan.ordstudio.betrachter.bild.Histogramm;
+import com.dan.ordstudio.daten.Archiv;
+import com.dan.ordstudio.daten.Archivstand;
+import com.dan.ordstudio.daten.Art;
+import com.dan.ordstudio.daten.Inhalt;
+import com.dan.ordstudio.daten.Medium;
+import com.dan.ordstudio.daten.Teil;
+import com.dan.ordstudio.modul.Modul;
+import com.dan.ordstudio.modul.Modulkatalog;
+import com.dan.ordstudio.oberflaeche.Look;
+import com.dan.ordstudio.protokoll.Protokoll;
+import com.dan.ordstudio.verbindung.Sitzung;
+import java.awt.CardLayout;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import javax.swing.JComponent;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+
+/**
+ * Der Betrachter (Stufe C1, Entscheidung C1-1 A): jedes geöffnete Medium ein Reiter in der
+ * Mitte; Baum und Detailblatt des Archivs bleiben stehen und zeigen das Medium im vorderen
+ * Reiter. Inhalte kommen über das Archiv (Inhaltsspeicher); Dekodieren, Metadaten und
+ * Histogramm laufen auf einem eigenen Rechenfaden.
+ */
+public final class BetrachterModul implements Modul {
+
+    private static final Modulkatalog.Eintrag EINTRAG = Modulkatalog.eintrag("betrachter");
+    /** Höchstens so viele Reiter; der älteste schließt. */
+    public static final int REITER = 16;
+    private static final String LEER = "leer";
+    private static final String REITERKARTE = "reiter";
+
+    private final Supplier<Archiv> archivQuelle;
+    private final Consumer<String> melden;
+    private final Consumer<Medium> beiVorn;
+    private final CardLayout karten = new CardLayout();
+    private final JPanel mitte = new JPanel(karten);
+    private final Leer leer = new Leer();
+    private final Leiste leiste = new Leiste();
+    private final List<Reiter> offen = new ArrayList<>();
+    private final ExecutorService rechner = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "ordstudio-betrachter");
+        t.setDaemon(true);
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        return t;
+    });
+    private final Archiv.Beobachter beobachter = new Archiv.Beobachter() {
+        @Override
+        public void standGelesen(Archivstand s) {
+            standUebernehmen(s);
+        }
+    };
+    private Archiv archiv;
+    private boolean still;
+    private volatile String rechenfaden;
+
+    /**
+     * @param archiv liefert das Archiv der Sitzung oder {@code null}
+     * @param beiVorn das Medium im vorderen Reiter (das Detailblatt folgt ihm)
+     */
+    public BetrachterModul(Supplier<Archiv> archiv, Consumer<String> melden, Consumer<Medium> beiVorn) {
+        this.archivQuelle = archiv;
+        this.melden = melden;
+        this.beiVorn = beiVorn;
+        leiste.setCloseable(true);
+        leiste.setScrollableTabs(true);
+        leiste.addChangeListener(e -> {
+            if (!still) {
+                Reiter r = vorn();
+                if (r != null) {
+                    this.beiVorn.accept(r.medium());
+                }
+            }
+        });
+        mitte.setOpaque(true);
+        mitte.add(leer, LEER);
+        mitte.add(leiste, REITERKARTE);
+        karten.show(mitte, LEER);
+        FTheme.getInstance().addThemeListener(t -> mitte.setBackground(Look.grund()));
+        mitte.setBackground(Look.grund());
+    }
+
+    // ------------------------------------------------------------------ Modul
+
+    @Override
+    public String kennung() {
+        return EINTRAG.kennung();
+    }
+
+    @Override
+    public String titel() {
+        return EINTRAG.titel();
+    }
+
+    @Override
+    public FIcon glyphe() {
+        return EINTRAG.glyphe();
+    }
+
+    @Override
+    public String stufe() {
+        return EINTRAG.stufe();
+    }
+
+    @Override
+    public boolean geplant() {
+        return false;
+    }
+
+    @Override
+    public JComponent ansicht() {
+        return mitte;
+    }
+
+    @Override
+    public void sitzungGeaendert(Sitzung s) {
+        Archiv a = s == null ? null : archivQuelle.get();
+        if (a != archiv) {
+            if (archiv != null) {
+                archiv.nichtMehrBeobachten(beobachter);
+            }
+            schliessenAlle();
+            archiv = a;
+            if (a != null) {
+                a.beobachten(beobachter);
+            }
+        }
+        leer.repaint();
+    }
+
+    @Override
+    public void gezeigt() {
+        Reiter r = vorn();
+        if (r != null) {
+            beiVorn.accept(r.medium());
+        }
+    }
+
+    /** Hält den Rechenfaden an (beim Beenden). */
+    public void beenden() {
+        rechner.shutdownNow();
+    }
+
+    // ------------------------------------------------------------------ Reiter
+
+    /** Öffnet ein Medium oder holt seinen Reiter nach vorn. */
+    public void oeffnen(Medium m) {
+        if (m == null) {
+            return;
+        }
+        for (Reiter r : offen) {
+            if (r.medium().id() == m.id()) {
+                leiste.setSelectedComponent(r);
+                return;
+            }
+        }
+        if (offen.size() >= REITER) {
+            Reiter alt = offen.get(0);
+            schliessen(alt);
+            melden.accept(alt.medium().kennung() + " geschlossen (höchstens " + REITER + " Reiter)");
+        }
+        Reiter r = new Reiter(m);
+        offen.add(r);
+        still = true;
+        try {
+            leiste.addTab(m.kennung(), null, r);
+            int i = leiste.indexOfComponent(r);
+            leiste.setToolTipTextAt(i, m.kennung() + " · " + (m.titel() == null ? "" : m.titel()));
+            leiste.setSelectedIndex(i);
+        } finally {
+            still = false;
+        }
+        karten.show(mitte, REITERKARTE);
+        beiVorn.accept(m);
+        laden(r);
+    }
+
+    private void laden(Reiter r) {
+        Medium m = r.medium();
+        if (m.art() == Art.AUDIO || m.art() == Art.VIDEO) {
+            r.zeigen(new Platzhalter(m, m.art().mehrzahl() + " zeigt der Betrachter ab Stufe C2"), false);
+            return;
+        }
+        if (m.art() == Art.DOKUMENT) {
+            r.zeigen(new Platzhalter(m, "Dokumente zeigt der Betrachter ab Stufe C1b"), false);
+            return;
+        }
+        Archiv a = archiv;
+        if (a == null) {
+            r.zeigen(new Hexansicht(m, null, List.of("nicht verbunden")), true);
+            return;
+        }
+        rechner.submit(() -> {
+            Supplier<JComponent> ui;
+            boolean fehler = false;
+            rechenfaden = Thread.currentThread().getName();
+            try {
+                long t0 = System.nanoTime();
+                Inhalt i = a.holen(m, Teil.HAUPT, (g, t) -> SwingUtilities.invokeLater(() -> r.fortschritt(g, t)));
+                byte[] d = i == null ? null : i.daten();
+                if (d == null) {
+                    fehler = true;
+                    ui = () -> new Hexansicht(m, null, List.of("kein Inhalt in der Datenbank"));
+                } else {
+                    Bildleser.Ergebnis e = Bildleser.lesen(d, m.name());
+                    if (e.daten() == null) {
+                        fehler = true;
+                        ui = () -> new Hexansicht(m, d, e.meldungen());
+                    } else {
+                        Bildmetadaten md = Bildmetadaten.lesen(d);
+                        Histogramm h = Histogramm.von(e.daten().erstes().pixel());
+                        long ms = (System.nanoTime() - t0) / 1_000_000;
+                        Protokoll.info(m.kennung() + " im Betrachter: " + e.daten().dekoder() + ", "
+                                + e.daten().breite() + " × " + e.daten().hoehe() + ", " + ms + " ms");
+                        ui = () -> new BildAnsicht(m, e.daten(), md, h);
+                    }
+                }
+            } catch (CancellationException x) {
+                fehler = true;
+                ui = () -> new Hexansicht(m, null, List.of("Lesen abgebrochen"));
+            } catch (Exception x) {
+                fehler = true;
+                Protokoll.fehler(m.kennung() + " nicht geöffnet", x);
+                ui = () -> new Hexansicht(m, null, List.of(Protokoll.kurz(x)));
+            }
+            Supplier<JComponent> fertig = ui;
+            boolean f = fehler;
+            SwingUtilities.invokeLater(() -> {
+                if (offen.contains(r)) {
+                    r.zeigen(fertig.get(), f);
+                }
+            });
+            return null;
+        });
+    }
+
+    /** Schließt den vorderen Reiter (Strg+W). */
+    public void schliessen() {
+        Reiter r = vorn();
+        if (r != null) {
+            schliessen(r);
+        }
+    }
+
+    private void schliessen(Reiter r) {
+        int i = leiste.indexOfComponent(r);
+        if (i >= 0) {
+            leiste.removeTabAt(i);
+        } else {
+            entfernt(r);
+        }
+    }
+
+    public void schliessenAlle() {
+        while (!offen.isEmpty()) {
+            schliessen(offen.get(offen.size() - 1));
+        }
+    }
+
+    private void entfernt(Reiter r) {
+        offen.remove(r);
+        if (offen.isEmpty()) {
+            karten.show(mitte, LEER);
+        }
+    }
+
+    private void standUebernehmen(Archivstand s) {
+        for (Reiter r : new ArrayList<>(offen)) {
+            Medium neu = s.medium(r.medium().kennung());
+            if (neu == null) {
+                schliessen(r);
+            } else {
+                r.setzeMedium(neu);
+            }
+        }
+    }
+
+    public List<Reiter> reiter() {
+        return Collections.unmodifiableList(offen);
+    }
+
+    /** Der Faden, auf dem zuletzt dekodiert wurde (für die Prüfung). */
+    public String rechenfaden() {
+        return rechenfaden;
+    }
+
+    public int anzahl() {
+        return offen.size();
+    }
+
+    /** Der vordere Reiter oder {@code null}. */
+    public Reiter vorn() {
+        return leiste.getSelectedComponent() instanceof Reiter r ? r : null;
+    }
+
+    /** Die Bildansicht im vorderen Reiter oder {@code null}. */
+    public BildAnsicht bildVorn() {
+        Reiter r = vorn();
+        return r == null ? null : r.bild();
+    }
+
+    /** Der Text, wenn kein Reiter offen ist. */
+    public String leertext() {
+        return archiv == null ? "Nicht verbunden" : "Kein Medium offen – im Archiv doppelklicken oder Enter drücken";
+    }
+
+    /** Die Reiterleiste: schließt der Anwender einen Reiter, verschwindet er auch aus der Liste. */
+    private final class Leiste extends FTabPane {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public void removeTabAt(int index) {
+            java.awt.Component c = index >= 0 && index < getTabCount() ? getComponentAt(index) : null;
+            super.removeTabAt(index);
+            if (c instanceof Reiter r) {
+                entfernt(r);
+            }
+        }
+    }
+
+    private final class Leer extends JComponent {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            try {
+                Look.glatt(g2);
+                g2.setColor(Look.grund());
+                g2.fillRect(0, 0, getWidth(), getHeight());
+                g2.setFont(Look.schrift(FFontRole.BODY).deriveFont(14f));
+                g2.setColor(Look.leise());
+                String t = leertext();
+                g2.drawString(t, (getWidth() - g2.getFontMetrics().stringWidth(t)) / 2, getHeight() / 2);
+            } finally {
+                g2.dispose();
+            }
+        }
+    }
+}
