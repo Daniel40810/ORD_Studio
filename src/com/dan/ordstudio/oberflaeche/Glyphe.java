@@ -18,7 +18,7 @@ import java.awt.geom.RoundRectangle2D;
 public enum Glyphe implements FIcon {
     START, ARCHIV, BETRACHTER, TON, FILM, LADEN, LABOR, PRUEFSTAND,
     WERKSTATT, AEHNLICH, KARTE, MIGRATION, DASHBOARD,
-    PROTOKOLL, VERBINDEN, TRENNEN, PROFILE, THEMA, EXPORT, UEBER, ABBRECHEN, AKTUALISIEREN;
+    PROTOKOLL, VERBINDEN, TRENNEN, PROFILE, THEMA, EXPORT, UEBER, ABBRECHEN, AKTUALISIEREN, BAUM, DETAIL;
 
     @Override
     public void paintGlyph(Graphics2D g0, int size) {
@@ -265,6 +265,32 @@ public enum Glyphe implements FIcon {
                 spitze.lineTo(s * 0.80, s * 0.26);
                 spitze.lineTo(s * 0.60, s * 0.34);
                 g.draw(spitze);
+                break;
+            }
+            case BAUM: {
+                // Wurzel oben, drei Äste mit Knoten; der gewählte in Gold
+                g.draw(new Line2D.Float(s * 0.26f, s * 0.24f, s * 0.26f, s * 0.80f));
+                for (int i = 0; i < 3; i++) {
+                    float y = s * (0.38f + i * 0.21f);
+                    g.draw(new Line2D.Float(s * 0.26f, y, s * 0.44f, y));
+                    g.setColor(i == 1 ? gold : linie);
+                    g.fill(new Ellipse2D.Float(s * 0.48f, y - s * 0.05f, s * 0.10f, s * 0.10f));
+                    g.draw(new Line2D.Float(s * 0.64f, y, s * 0.86f, y));
+                    g.setColor(linie);
+                }
+                g.fill(new RoundRectangle2D.Float(s * 0.18f, s * 0.14f, s * 0.16f, s * 0.12f, s * 0.04f, s * 0.04f));
+                break;
+            }
+            case DETAIL: {
+                // Blatt mit Bildfläche oben und Zeilen darunter
+                g.draw(new RoundRectangle2D.Float(s * 0.20f, s * 0.12f, s * 0.60f, s * 0.76f, s * 0.08f, s * 0.08f));
+                g.setColor(gold);
+                g.fill(new RoundRectangle2D.Float(s * 0.30f, s * 0.22f, s * 0.40f, s * 0.20f, s * 0.04f, s * 0.04f));
+                g.setColor(linie);
+                for (int i = 0; i < 3; i++) {
+                    float y = s * (0.54f + i * 0.11f);
+                    g.draw(new Line2D.Float(s * 0.30f, y, s * (i == 2 ? 0.56f : 0.70f), y));
+                }
                 break;
             }
             default:

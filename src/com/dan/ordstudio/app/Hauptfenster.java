@@ -6,6 +6,9 @@ import com.dan.foptionpane.FOptionPane;
 import com.dan.ordstudio.Version;
 import com.dan.ordstudio.ablage.Ablage;
 import com.dan.ordstudio.ablage.Einstellungen;
+import com.dan.ordstudio.archiv.ArchivModul;
+import com.dan.ordstudio.archiv.Filterleiste;
+import com.dan.ordstudio.archiv.Gruppierung;
 import com.dan.ordstudio.daten.Archiv;
 import com.dan.ordstudio.daten.Archivstand;
 import com.dan.ordstudio.daten.Inhaltsspeicher;
@@ -17,6 +20,7 @@ import com.dan.ordstudio.modul.GeplantesModul;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
 import com.dan.ordstudio.modul.Modulleiste;
+import com.dan.ordstudio.modul.Nebenansicht;
 import com.dan.ordstudio.oberflaeche.Ampel;
 import com.dan.ordstudio.oberflaeche.Befehlsleiste;
 import com.dan.ordstudio.oberflaeche.Glyphe;
@@ -64,8 +68,8 @@ import javax.swing.SwingUtilities;
 
 /**
  * Das Hauptfenster: Menüleiste und Befehlsleiste oben, die Modulleiste links,
- * das Dock in der Mitte (Module in der Mitte, Protokoll unten; Navigator und
- * Detailblatt kommen ab Stufe B), die Statuszeile unten.
+ * das Dock in der Mitte (Module in der Mitte, Protokoll unten, ab Stufe B der Baum
+ * des Archivs links und das Detailblatt rechts), die Statuszeile unten.
  *
  * <p>Befehle, Tasten, Befehlspalette, Menüleiste und Themen kommen aus dem
  * Steuerhaus-Kern wie in Oracle_Developer; solange ein modaler Dialog offen
@@ -97,6 +101,7 @@ public final class Hauptfenster {
     private final ProtokollAnsicht protokoll = new ProtokollAnsicht();
     private final Map<String, Modul> module = new LinkedHashMap<>();
     private final StartModul start;
+    private final ArchivModul archivModul;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
     private final Inhaltsspeicher speicher = new Inhaltsspeicher();
@@ -131,9 +136,12 @@ public final class Hauptfenster {
         Thema.zu(einstellungen.text("thema", Thema.NAUTIK.schluessel())).anwenden();
 
         // Erst die übrigen Module, damit die Startübersicht weiß, welche noch geplant sind
+        archivModul = new ArchivModul(() -> archiv, vorschau, einstellungen, status::setzeMeldung, this::verbinden);
         Map<String, Modul> uebrige = new LinkedHashMap<>();
         for (Modulkatalog.Eintrag e : Modulkatalog.ALLE) {
-            if (!e.kennung().equals("start")) {
+            if (e.kennung().equals(archivModul.kennung())) {
+                uebrige.put(e.kennung(), archivModul);
+            } else if (!e.kennung().equals("start")) {
                 uebrige.put(e.kennung(), new GeplantesModul(e));
             }
         }
@@ -143,6 +151,7 @@ public final class Hauptfenster {
         module.putAll(uebrige);
         start.beiGeladen(this::uebersichtGeladen);
         befehleAnlegen();
+        archivModul.befehleSetzen(befehle);
         bauen();
         verdrahten();
     }
@@ -192,10 +201,8 @@ public final class Hauptfenster {
         neu("verbindung.abbrechen", "Verbindung", "Laufende Anweisung abbrechen", null, this::abbrechen,
                 () -> sitzung != null && sitzung.beschaeftigt());
 
-        neu("ansicht.aktualisieren", "Ansicht", "Startübersicht aktualisieren", "F5", () -> {
-            modulOeffnen(start.kennung());
-            start.aktualisieren();
-        });
+        neu("ansicht.aktualisieren", "Ansicht", "Aktualisieren", "F5", start::aktualisieren)
+                .hilfe("Startübersicht und Katalog neu lesen; das Archiv behält Filter und Auswahl");
         neu("ansicht.protokoll", "Ansicht", "Protokoll", "alt 0", this::protokollZeigen);
         neu("thema.labor", "Ansicht/Thema", "Labor", null, () -> themaSetzen(Thema.LABOR))
                 .schalter(() -> Thema.aktuell() == Thema.LABOR);
@@ -217,7 +224,52 @@ public final class Hauptfenster {
                     .hilfe("Stufe " + m.stufe() + (m.geplant() ? " · geplant" : ""));
         }
 
+        archivBefehle();
         neu("hilfe.ueber", "Hilfe", "Über ORD_Studio", null, () -> new UeberDialog(frame).zeigen());
+    }
+
+    /** Die Befehle des Archivs (Stufe B): Suche, Verlauf, Ansicht, Gruppierung, Kontextmenü. */
+    private void archivBefehle() {
+        ArchivModul ar = archivModul;
+        BooleanSupplier offen = () -> dock.istOffen(ar.kennung());
+        neu("archiv.suchen", "Archiv", "Im Archiv suchen", "ctrl F", () -> {
+            modulOeffnen(ar.kennung());
+            ar.suchen();
+        }).hilfe("Kennung, Titel, Beschreibung, Datei, Format, Schlagworte, Sammlung, Ort");
+        neu("archiv.zurueck", "Archiv", "Zurück", "alt LEFT", ar::zurueck,
+                () -> offen.getAsBoolean() && ar.kannZurueck());
+        neu("archiv.vor", "Archiv", "Vor", "alt RIGHT", ar::vor, () -> offen.getAsBoolean() && ar.kannVor());
+        neu("archiv.galerie", "Archiv/Ansicht", "Galerie", null, () -> {
+            modulOeffnen(ar.kennung());
+            ar.ansichtWaehlen(Filterleiste.GALERIE);
+        }).schalter(() -> Filterleiste.GALERIE.equals(ar.aktiveAnsicht()));
+        neu("archiv.liste", "Archiv/Ansicht", "Liste", null, () -> {
+            modulOeffnen(ar.kennung());
+            ar.ansichtWaehlen(Filterleiste.LISTE);
+        }).schalter(() -> Filterleiste.LISTE.equals(ar.aktiveAnsicht()));
+        for (Gruppierung g : Gruppierung.values()) {
+            neu("archiv.gruppe." + g.name().toLowerCase(java.util.Locale.ROOT), "Archiv/Gruppieren", g.text(), null,
+                    () -> {
+                        modulOeffnen(ar.kennung());
+                        ar.gruppierungSetzen(g);
+                    }).schalter(() -> ar.navigator().gruppierung() == g);
+        }
+        neu("archiv.filter.leeren", "Archiv", "Filter zurücksetzen", null, ar::filterLeeren,
+                () -> ar.stand() != null).hilfe("Wie Esc in Galerie oder Liste: Suche, Schalter und Baum auf „Alle“");
+        neu("archiv.betrachter", "Archiv", "Im Betrachter öffnen", null, () -> ar.betrachten(ar.gewaehlt()),
+                () -> false).hilfe("kommt mit Stufe C1");
+        neu("archiv.kopieren.kennung", "Archiv/Kopieren", "Kennung kopieren", null, () -> ar.kopieren("kennung"),
+                ar::hatWahl);
+        neu("archiv.kopieren.sha", "Archiv/Kopieren", "SHA-256 kopieren", null, () -> ar.kopieren("sha"),
+                ar::hatWahl);
+        neu("archiv.kopieren.datei", "Archiv/Kopieren", "Dateiname kopieren", null, () -> ar.kopieren("datei"),
+                ar::hatWahl);
+        neu("archiv.original", "Archiv", "Zum Original springen", null, ar::zumOriginal,
+                ar::gewaehltIstDublette);
+        neu("archiv.speichern", "Archiv", "Inhalt speichern unter …", null, ar::inhaltSpeichern, ar::kannSpeichern)
+                .hilfe("Schreibt den Inhalt in eine lokale Datei; die Datenbank bleibt unverändert");
+        neu("archiv.pruefsumme", "Archiv", "Prüfsumme prüfen", null, ar::pruefsummePruefen, ar::kannPruefen)
+                .hilfe("Liest den Inhalt als Strom und vergleicht die SHA-256 mit PRUEFSUMME");
     }
 
     // ------------------------------------------------------------------ Aufbau
@@ -314,6 +366,12 @@ public final class Hauptfenster {
 
             @Override
             public void geschlossen(Ansicht a, Zone zone) {
+                Modul zu = module.get(a.kennung());
+                if (zu != null) {
+                    for (Nebenansicht n : zu.nebenansichten()) {
+                        dock.entfernen(n.kennung());
+                    }
+                }
                 status.setzeMeldung(a.titel() + " geschlossen");
                 Ansicht vorn = dock.vorne(Zone.MITTE);
                 if (vorn != null && module.containsKey(vorn.kennung())) {
@@ -384,11 +442,17 @@ public final class Hauptfenster {
     }
 
     private void modulAnzeigen(String kennung) {
+        Modul m = module.get(kennung);
         if (!dock.istOffen(kennung)) {
-            Modul m = module.get(kennung);
             dock.hinzufuegen(ansicht(m), Zone.MITTE);
-            if (sitzung != null && m != start) {
+            if (m != start) {
                 m.sitzungGeaendert(sitzung);
+            }
+        }
+        for (Nebenansicht n : m.nebenansichten()) {
+            if (!dock.istOffen(n.kennung())) {
+                dock.hinzufuegen(new Ansicht(n.kennung(), n.titel(), n.inhalt(), n.glyphe(), false),
+                        Dock.gemerkteZone(einstellungen, n.kennung(), n.zone()));
             }
         }
     }
@@ -582,6 +646,7 @@ public final class Hauptfenster {
             return;
         }
         try {
+            archivModul.merken();
             dock.merken(einstellungen);
             List<String> offen = new ArrayList<>();
             for (Modul m : module.values()) {
@@ -643,6 +708,10 @@ public final class Hauptfenster {
 
     public StartModul start() {
         return start;
+    }
+
+    public ArchivModul archivModul() {
+        return archivModul;
     }
 
     public ProtokollAnsicht protokollAnsicht() {

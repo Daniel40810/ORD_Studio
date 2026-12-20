@@ -37,6 +37,16 @@ final class Pruefverbindung {
 
     /** @return {@code null}, wenn der Anwender abbricht */
     static Offen oeffnen(String name) throws Exception {
+        return oeffnen(name, new Verbindungen());
+    }
+
+    /**
+     * Wie {@link #oeffnen(String)}, aber über gegebene {@link Verbindungen} – etwa die eines
+     * schon gezeigten Hauptfensters, das die Sitzung so mitbekommt (ab B).
+     *
+     * @return {@code null}, wenn der Anwender abbricht
+     */
+    static Offen oeffnen(String name, Verbindungen v) throws Exception {
         File datei = new File(new File(System.getProperty("user.home"), ".ordstudio"), "pruefung.properties");
         Properties gemerkt = new Properties();
         if (datei.isFile()) {
@@ -79,7 +89,6 @@ final class Pruefverbindung {
             Connection ref = DriverManager.getConnection(profil.url(), props);
             props.remove("password");
             ref.setAutoCommit(false);
-            Verbindungen v = new Verbindungen();
             Sitzung s = v.oeffnen(profil, pw);
             return new Offen(profil, v, s, ref);
         } finally {

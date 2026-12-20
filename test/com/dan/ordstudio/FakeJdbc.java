@@ -129,6 +129,16 @@ final class FakeJdbc {
         // Spuren
         antwort("FROM ka_dubletten", (s, b) -> k.dubletten());
         antwort("FROM ka_roh_vergleich", (s, b) -> k.vergleich());
+        antwort("FROM ka_roh_vergleich WHERE medium_id", (s, b) -> {
+            long id = ((Number) b.get(0)).longValue();
+            List<Object[]> l = new ArrayList<>();
+            for (Object[] z : k.vergleich()) {
+                if (((Number) z[0]).longValue() == id) {
+                    l.add(z);
+                }
+            }
+            return l;
+        });
         antwort("r.inhalt IS NULL", (s, b) -> {
             Kuestenarchiv.Eintrag e = k.nachId.get(((Number) b.get(0)).longValue());
             return e == null ? new ArrayList<>() : zeilen(k.roh(e));

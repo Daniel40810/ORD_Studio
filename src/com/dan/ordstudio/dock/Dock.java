@@ -62,7 +62,8 @@ public class Dock extends JPanel {
     private FSplitPane rightSplit;
     private double leftRatio = 0.20;
     private double bottomRatio = 0.74;
-    private double rightRatio = 0.55;
+    /** Anteil der Mitte neben der rechten Zone; seit B das Detailblatt des Archivs (Schlüssel {@code dock.rechts}). */
+    private double rightRatio = 0.66;
 
     private boolean internalChange;
     private transient Schliesswaechter waechter;
@@ -447,7 +448,7 @@ public class Dock extends JPanel {
         captureRatios();
         s.setzeZahl("dock.left", leftRatio);
         s.setzeZahl("dock.bottom", bottomRatio);
-        s.setzeZahl("dock.rightzone", rightRatio);
+        s.setzeZahl("dock.rechts", rightRatio);
         for (Map.Entry<String, Zone> e : zoneOf.entrySet()) {
             if (e.getKey().indexOf(':') >= 0) {
                 continue; // Kennungen mit Doppelpunkt sind flüchtig und werden nicht gemerkt
@@ -480,7 +481,7 @@ public class Dock extends JPanel {
     public void wiederherstellen(Einstellungen s) {
         leftRatio = clampRatio(s.zahl("dock.left", leftRatio), leftRatio);
         bottomRatio = clampRatio(s.zahl("dock.bottom", bottomRatio), bottomRatio);
-        rightRatio = clampRatio(s.zahl("dock.rightzone", rightRatio), rightRatio);
+        rightRatio = clampRatio(s.zahl("dock.rechts", rightRatio), rightRatio);
         if (leftSplit != null) {
             leftSplit.setDividerPosition(leftRatio);
         }

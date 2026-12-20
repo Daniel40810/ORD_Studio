@@ -1,6 +1,6 @@
 # ORD_Studio – Konzept
 
-Stand: 20.12.2026 (Stufe A2 gebaut, deine Prüfläufe stehen aus)
+Stand: 20.12.2026 (Stufe B gebaut, deine Prüfläufe stehen aus)
 
 ## Ziel
 
@@ -92,6 +92,25 @@ Alle zehn wie empfohlen („1–10 A“, auch 7 A).
 
 Festlegungen dazu: Pakete `daten` und `vorschau`; Studio 0.2.0. Die Startübersicht liest ihre Kennzahlen aus dem Archivstand (12 statt 10 Anweisungen). Sichtbar neu: der Hinweis „Archiv geändert – F5“ in der Statuszeile und im Umgebungscheck die Zeile „Vorschau-Ablage“. Nach jeder Lieferung werden alle gelieferten Quellen neu gestempelt (Befund A1, „Compile on Save“).
 
+### Entscheidungen zu B (20.12.2026)
+
+Alle zehn wie empfohlen („1–10 A“).
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Aufbau | Baum links, Galerie oder Liste in der Mitte, Detailblatt rechts – alle drei folgen derselben Auswahl. Baum und Detailblatt sind Nebenansichten des Moduls: sie öffnen und schließen mit ihm, die Zone kann man wechseln, das Dock merkt sie sich |
+| 2 | Baum | eine Gruppierung, umschaltbar nach Sammlung, Ort, Art oder Status; oben „Alle“, jeder Knoten mit Zahl; Sammlungen in ihrer Kennfarbe; Medien stehen nicht im Baum |
+| 3 | Galerie | eigene gemalte Kachelfläche: Vorschaubild, Kennung, Titel, Ampel, Streifen in der Sammlungsfarbe, Marken für Fehler, Warnung, Dublette; drei Größen (Strg+Mausrad); Vorschaubilder nur für sichtbare Kacheln |
+| 4 | Liste | `FTable` mit Kennung, Titel, Art, Format, Maße oder Dauer, Größe, Status, Sammlung, Ort, Aufnahmedatum; sortierbar, Spalten per Rechtsklick auf die Kopfzeile ein- und ausblendbar |
+| 5 | Filter | Leiste über Galerie und Liste: Suchfeld (sofort), Schalter für Art und Status, „nur Dubletten“, „nur mit Warnung“, Zähler „n von 92“; die Baumauswahl filtert zusätzlich; Esc leert |
+| 6 | Detailblatt | oben die Vorschau, darunter aufklappbare Abschnitte: Kopfsatz, ORDSYS-Attribute, Inhalt mit „Prüfsumme prüfen“ (Strom mit Fortschritt, abbrechbar), Befunde, Dublette mit Sprung, relationale Spur kurz |
+| 7 | XML | `comments` und `KA_ROH.EIGENSCHAFTEN` je als Baum (Befunde farbig nach Stufe) und als eingerückter Klartext ohne Hervorhebung, kopierbar |
+| 8 | Sprünge, Verlauf | zum Original, zu den Dubletten, zum Knoten von Sammlung und Ort; Zurück/Vor mit Alt+←/Alt+→; die Auswahl bleibt bei F5 |
+| 9 | Befehle | Kontextmenü und Befehlspalette: Kennung, SHA-256, Dateiname kopieren; „Inhalt speichern unter …“ (nur lokal); „Im Betrachter öffnen“ blass bis C1 |
+| 10 | Gemerkt | Ansicht, Gruppierung, Kachelgröße, Spalten und Breiten, Breite des Detailblatts; Filter und Auswahl beginnen leer |
+
+Festlegungen dazu: Paket `archiv`; Studio 0.3.0. Das Modul liest nur über das Archiv der Sitzung; das Detailblatt holt seine Datenbankteile mit einem Auftrag (`Detailsatz`, fünf Anweisungen), Kopfsatz, Befunde der Meldung und Dubletten kommen sofort aus dem Archivstand. Ein Sprung zu einem Medium außerhalb von Filter und Knoten setzt beides zurück. F5 heißt jetzt „Aktualisieren“: Startübersicht und Katalog werden neu gelesen, ohne das Modul zu wechseln; das Archiv behält Filter, Knoten und Auswahl. Neue Befehle im Menü „Archiv“ mit Strg+F (Suchen), Alt+← und Alt+→. Die Aufteilung der rechten Zone merkt das Dock jetzt unter `dock.rechts` (vorgegeben zwei Drittel für die Mitte).
+
 ## Stufenplan
 
 ### Teil I – was heute in der Datenbank steht
@@ -148,9 +167,10 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio.dock` | `Dock` mit den Zonen links, Mitte, unten, rechts; `Ansicht`, `Zone`, `DockBeobachter` (aus Oracle_Developer) | A1 |
 | `com.dan.ordstudio.verbindung` | `Profil`, `ProfilAblage`, `Tresor` (`DpapiTresor`, `SpeicherTresor`), `Verbindungen`, `Sitzung` (ein Faden, Aufträge, Abbrechen), `Abfrage` (jede Anweisung ins Protokoll), Dialoge `ProfilWahl`, `ProfilDialog`, `ProfilMaske`, `PasswortAbfrage` | A1 |
 | `com.dan.ordstudio.protokoll` | `Protokoll` (Speicher, Tagesdatei, SQL-Skript), `ProtokollAnsicht` | A1 |
-| `com.dan.ordstudio.modul` | `Modul`, `Modulkatalog` (alle Module mit Stufe und Umfang), `Modulleiste`, `GeplantesModul` | A1 |
+| `com.dan.ordstudio.modul` | `Modul`, `Modulkatalog` (alle Module mit Stufe und Umfang), `Modulleiste`, `GeplantesModul`; seit B `Nebenansicht` | A1 |
 | `com.dan.ordstudio.start` | `StartModul`, `Uebersicht`, `UebersichtLader`, `Umgebungscheck` | A1 |
-| `com.dan.ordstudio.daten` | `Archivstand`, `Archiv` (Stand, Stempelprüfung, Inhalte), `Katalog`, `Objekte`, `Laeufe`, `Spuren`, `OrdxXml`, `OrdImageXml`, `Eigenschaften`, `Inhaltsspeicher`, Records `Medium`, `Sammlung`, `Ort`, `Ladelauf` … | A2 |
+| `com.dan.ordstudio.daten` | `Archivstand`, `Archiv` (Stand, Stempelprüfung, Inhalte), `Katalog`, `Objekte`, `Laeufe`, `Spuren`, `OrdxXml`, `OrdImageXml`, `Eigenschaften`, `Inhaltsspeicher`, Records `Medium`, `Sammlung`, `Ort`, `Ladelauf` …; seit B `Detailsatz` und `XmlBaum` | A2 |
+| `com.dan.ordstudio.archiv` | `ArchivModul` (Auswahl, Filter, Sprünge, Befehle), `Navigator` (Baum), `Filterleiste`, `Galerie`, `Liste`, `Detailblatt` mit `Detailkopf`, `Abschnitt`, `Feldliste`, `XmlAnsicht`; `Knoten`, `Gruppierung`, `Verlauf`, `Anzeige`, `Schalterleiste`, `Suchfeld` | B |
 | `com.dan.ordstudio.vorschau` | `VorschauDienst` (Rechenfaden, Vorrang), `Dekoder` (ImageIO und ORDX), `Filmbild`, `Karte`, `Vorschauablage`, `Vorschau` | A2 |
 | `com.dan.ordstudio.oberflaeche` | `Look` (Farben und Schriften des Themas), `Glyphe` (gemalte Symbole), `Befehlsleiste`, `Statuszeile`, `Kennzahl`, `Ampelliste`, `Ampel`, `Kachel` | A1 |
 
@@ -166,9 +186,11 @@ Wie bei Oracle_Developer: Jede Prüfklasse läuft in NetBeans mit Rechtsklick �
 | `A1Check` | Verbindung über den Studio-Code, jede Kennzahl der Startübersicht gegen eine eigene Abfrage, Umgebungscheck, Protokoll, Abbrechen mit ORA-01013 | PDBORCL, Benutzer ORD_DEMO; ändert nichts |
 | `A2SmokeTest` | Katalog, Filter, Läufe, Spuren, Objekte und Inhalte gegen den Stellvertreter (`FakeJdbc` mit `Kuestenarchiv`); XML-Leser an allen 92 Archivmedien (ORDX) und allen lesbaren Bildern (ordimage); Vorschau aus den Dateien von ORD_DEMO; Hauptfenster mit Archiv und Hinweis | Bildschirm, ORD_DEMO daneben |
 | `A2Check` | jeder Zugriff gegen eine eigene Abfrage, alle Objekte, XML, alle 92 Inhalte mit SHA-256, Abbruch eines Stroms, Vorschau aller Medien aus der Datenbank | PDBORCL, Benutzer ORD_DEMO; ändert nichts |
+| `BSmokeTest` | Archiv im Hauptfenster gegen den Stellvertreter: Nebenansichten, Baum in allen vier Gruppierungen, Filter und Suche, Galerie und Liste, Detailblatt für alle 92 Medien, Sprünge und Verlauf, Befehle und Kontextmenü, Kopieren, Speichern, Prüfsumme mit Abbruch, Thema, Trennen, Neustart mit allem Gemerkten | Bildschirm, ORD_DEMO daneben |
+| `BCheck` | Archiv im Hauptfenster gegen PDBORCL: jede Zahl im Baum gegen GROUP BY, Filter und Suche gegen eigene Abfragen, jedes Detailblatt gegen SQL, jedes XML gegen `XMLQUERY count(//*)`, Prüfsumme aller Inhalte, Sprünge, Bild mit den echten Daten | PDBORCL, Benutzer ORD_DEMO; Bildschirm; ändert nichts |
 | `SymbolExport` | schreibt `packaging/ORD_Studio.ico` aus dem gemalten Symbol | – |
 
-Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md).
+Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md).
 
 ## Ablage
 
@@ -177,7 +199,7 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 | Datei oder Ordner | Inhalt | seit |
 |---|---|:---:|
 | `pruefung.properties` | Verbindung und Benutzer der Prüfklassen, ohne Passwort | A0 |
-| `einstellungen.properties` | Thema, Fenstergröße, offene Module, Aufteilung des Docks, zuletzt benutztes Profil | A1 |
+| `einstellungen.properties` | Thema, Fenstergröße, offene Module, Aufteilung des Docks, zuletzt benutztes Profil; seit B `archiv.ansicht`, `archiv.gruppe`, `archiv.kachel`, `archiv.spalten`, `archiv.spalte.<SPALTE>.breite` und `dock.rechts` | A1 |
 | `verbindungen.properties` | Verbindungsprofile, ohne Passwörter | A1 |
 | `tresor.properties` | gemerkte Passwörter, mit DPAPI verschlüsselt (nur Windows, nur auf Wunsch) | A1 |
 | `protokoll/ordstudio-JJJJ-MM-TT.log` | Tagesprotokoll aller Meldungen und Anweisungen | A1 |
@@ -187,5 +209,6 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 
 - A0 abgeschlossen: `A0SmokeTest` 49/0, `A0Check` 39/0 ([pruefung/A0.md](pruefung/A0.md)).
 - A1 abgeschlossen: `A1SmokeTest` 176/0, `A1Check` 47/0 ([pruefung/A1.md](pruefung/A1.md)).
-- A2: dein erster `A2Check` 47/1 (Bild-XML in `KA_ROH` nach Schema ordimage); nachgebessert, im Container `A2SmokeTest` 113/0; dein zweiter Lauf steht aus ([pruefung/A2.md](pruefung/A2.md)).
+- A2 abgeschlossen: `A2SmokeTest` 113/0, `A2Check` 51/0 ([pruefung/A2.md](pruefung/A2.md)).
+- B gebaut, im Container `BSmokeTest` 113/0; deine Läufe von `BSmokeTest` und `BCheck` stehen aus ([pruefung/B.md](pruefung/B.md)).
 - D: Ladeläufe über ein Abbruch-Kennzeichen abbrechen, das `KA_LADEN` zwischen zwei Medien prüft – der Abbruch der Anweisung allein reicht auf der Windows-Datenbank nicht immer.

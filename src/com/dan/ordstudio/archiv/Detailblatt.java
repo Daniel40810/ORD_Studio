@@ -1,0 +1,694 @@
+package com.dan.ordstudio.archiv;
+
+import com.dan.fbutton.FButton;
+import com.dan.fbutton.FButtonVariant;
+import com.dan.fscrollpane.FScrollPane;
+import com.dan.fstyle.FTheme;
+import com.dan.ordstudio.daten.Archiv;
+import com.dan.ordstudio.daten.Archivstand;
+import com.dan.ordstudio.daten.Art;
+import com.dan.ordstudio.daten.Detailsatz;
+import com.dan.ordstudio.daten.Inhalt;
+import com.dan.ordstudio.daten.Medienobjekt;
+import com.dan.ordstudio.daten.Medium;
+import com.dan.ordstudio.daten.OrdxXml;
+import com.dan.ordstudio.daten.Ort;
+import com.dan.ordstudio.daten.RohVergleich;
+import com.dan.ordstudio.daten.RohZeile;
+import com.dan.ordstudio.daten.Sammlung;
+import com.dan.ordstudio.daten.Status;
+import com.dan.ordstudio.daten.Teil;
+import com.dan.ordstudio.db.ordsys.OrdImage;
+import com.dan.ordstudio.db.ordsys.OrdMedium;
+import com.dan.ordstudio.oberflaeche.Look;
+import com.dan.ordstudio.protokoll.Protokoll;
+import com.dan.ordstudio.vorschau.VorschauDienst;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Insets;
+import java.sql.Timestamp;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import javax.swing.BorderFactory;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+
+/**
+ * Das Detailblatt rechts (Entscheidung B-6 A): oben die Vorschau, darunter aufklappbare
+ * Abschnitte – Kopfsatz, ORDSYS-Attribute, Inhalt mit „Prüfsumme prüfen“, Befunde,
+ * Dublette, relationale Spur kurz und das XML. Kopfsatz, Befunde der Meldung und Dubletten
+ * kommen sofort aus dem Archivstand, der Rest mit einem Auftrag ({@link Detailsatz}).
+ */
+public class Detailblatt extends JPanel {
+
+    private static final long serialVersionUID = 1L;
+    private static final Pattern BEFUND = Pattern.compile("^(ORDX-\\d{4}):\\s*(.*)$");
+    private static final DateTimeFormatter ZEIT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
+
+    /** Sprünge aus dem Detailblatt; auf dem EDT. */
+    public interface Spruenge {
+        void zuMedium(Medium m);
+
+        void zuSammlung(long id);
+
+        void zuOrt(long id);
+    }
+
+    private final Supplier<Archiv> archiv;
+    private final VorschauDienst vorschau;
+    private final Spruenge spruenge;
+    private final Stapel stapel = new Stapel(8, new Insets(12, 12, 16, 12));
+    private final FScrollPane rollen = new FScrollPane(stapel);
+    private final Detailkopf kopf = new Detailkopf();
+    private final Feldliste kopfsatz = new Feldliste();
+    private final Feldliste attribute = new Feldliste();
+    private final Feldliste inhalt = new Feldliste();
+    private final Feldliste befunde = new Feldliste();
+    private final Feldliste dublette = new Feldliste();
+    private final Feldliste spur = new Feldliste();
+    private final XmlAnsicht xml = new XmlAnsicht();
+    private final FButton pruefen = new FButton("Prüfsumme prüfen");
+    private final FButton abbrechen = new FButton("Abbrechen");
+    private final Map<Long, String> pruefungen = new ConcurrentHashMap<>();
+    private final List<Abschnitt> abschnitte = new ArrayList<>();
+    private final FTheme.ThemeListener themenBeobachter = t -> faerben();
+    private final Abschnitt aKopfsatz;
+    private final Abschnitt aAttribute;
+    private final Abschnitt aInhalt;
+    private final Abschnitt aBefunde;
+    private final Abschnitt aDublette;
+    private final Abschnitt aSpur;
+    private final Abschnitt aXml;
+
+    private Medium medium;
+    private Archivstand stand;
+    private Detailsatz satz;
+    private volatile long ladeNr;
+    private volatile boolean prueftGerade;
+    private String fortschritt;
+
+    public Detailblatt(Supplier<Archiv> archiv, VorschauDienst vorschau, Spruenge spruenge) {
+        super(new BorderLayout());
+        this.archiv = archiv;
+        this.vorschau = vorschau;
+        this.spruenge = spruenge;
+        kopfsatz.setzeNamenBreite(116);
+        attribute.setzeNamenBreite(150);
+        inhalt.setzeNamenBreite(116);
+        befunde.setzeNamenBreite(140);
+        dublette.setzeNamenBreite(116);
+        spur.setzeNamenBreite(116);
+        pruefen.setVariant(FButtonVariant.PRIMARY);
+        pruefen.addActionListener(e -> pruefsummePruefen());
+        abbrechen.setVariant(FButtonVariant.GHOST);
+        abbrechen.addActionListener(e -> pruefungAbbrechen());
+        abbrechen.setVisible(false);
+        stapel.add(kopf);
+        aKopfsatz = abschnitt("Kopfsatz", kopfsatz);
+        aAttribute = abschnitt("ORDSYS-Attribute", attribute);
+        aInhalt = abschnitt("Inhalt", new InhaltBlock());
+        aBefunde = abschnitt("Befunde", befunde);
+        aDublette = abschnitt("Dublette", dublette);
+        aSpur = abschnitt("Relationale Spur", spur);
+        aXml = abschnitt("XML", xml);
+        rollen.setBorder(BorderFactory.createEmptyBorder());
+        rollen.getVerticalScrollBar().setUnitIncrement(24);
+        add(rollen, BorderLayout.CENTER);
+        leer("Kein Medium gewählt");
+        faerben();
+    }
+
+    private Abschnitt abschnitt(String titel, javax.swing.JComponent inhaltKomponente) {
+        Abschnitt a = new Abschnitt(titel, inhaltKomponente);
+        abschnitte.add(a);
+        stapel.add(a);
+        return a;
+    }
+
+    /** Der Inhalt-Abschnitt: Feldliste und darunter die Knöpfe, Höhe nach Breite. */
+    private final class InhaltBlock extends JPanel implements Breitenhoehe {
+        private static final long serialVersionUID = 1L;
+        private final JPanel knoepfe = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+
+        InhaltBlock() {
+            super(null);
+            setOpaque(false);
+            knoepfe.setOpaque(false);
+            knoepfe.add(pruefen);
+            knoepfe.add(javax.swing.Box.createHorizontalStrut(8));
+            knoepfe.add(abbrechen);
+            add(inhalt);
+            add(knoepfe);
+        }
+
+        @Override
+        public int hoeheBei(int breite) {
+            return inhalt.hoeheBei(breite) + 6 + knoepfe.getPreferredSize().height;
+        }
+
+        @Override
+        public void doLayout() {
+            int w = getWidth();
+            int h = inhalt.hoeheBei(w);
+            inhalt.setBounds(0, 0, w, h);
+            knoepfe.setBounds(0, h + 6, w, knoepfe.getPreferredSize().height);
+        }
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        FTheme.getInstance().addThemeListener(themenBeobachter);
+        faerben();
+    }
+
+    @Override
+    public void removeNotify() {
+        FTheme.getInstance().removeThemeListener(themenBeobachter);
+        super.removeNotify();
+    }
+
+    private void faerben() {
+        setBackground(Look.grund());
+        rollen.getViewport().setBackground(Look.grund());
+        rollen.setBodyColor(Look.grund());
+        repaint();
+    }
+
+    // ------------------------------------------------------------------ Zeigen
+
+    /** Ohne Medium: nur ein Satz (z. B. „Nicht verbunden“). */
+    public void leer(String text) {
+        medium = null;
+        satz = null;
+        ladeNr++;
+        kopf.setzeLeer(text);
+        for (Abschnitt a : abschnitte) {
+            a.setVisible(false);
+        }
+        stapel.revalidate();
+        stapel.repaint();
+    }
+
+    /** Zeigt ein Medium: sofort, was der Stand weiß; der Rest kommt mit einem Auftrag. */
+    public void zeigen(Medium m, Archivstand s) {
+        boolean gleich = medium != null && m != null && medium.id() == m.id() && stand == s;
+        medium = m;
+        stand = s;
+        if (m == null) {
+            leer("Kein Medium gewählt");
+            return;
+        }
+        if (gleich && satz != null) {
+            return;
+        }
+        long nr = ++ladeNr;
+        satz = null;
+        for (Abschnitt a : abschnitte) {
+            a.setVisible(true);
+        }
+        kopf.setzen(m, s);
+        if (vorschau != null && archiv.get() != null) {
+            vorschau.anfordern(m, true, b -> {
+                if (ladeNr == nr && b != null) {
+                    kopf.setzeBild(b.bild());
+                }
+            });
+        }
+        kopfsatzFuellen();
+        inhaltFuellen();
+        befundeFuellen(null);
+        dubletteFuellen();
+        attribute.setzen(List.of(Feldliste.Feld.text("", "wird gelesen …")));
+        aAttribute.setzeVermerk("");
+        spur.setzen(List.of(Feldliste.Feld.text("", "wird gelesen …")));
+        aSpur.setzeVermerk("");
+        xml.setzen(Map.of());
+        aXml.setzeVermerk("");
+        Archiv a = archiv.get();
+        if (a != null && !a.sitzung().geschlossen()) {
+            a.sitzung().auftrag("Detailblatt " + m.kennung(), q -> ladeNr == nr ? Detailsatz.lesen(q, m) : null,
+                    d -> {
+                        if (d != null && ladeNr == nr) {
+                            satzFuellen(d);
+                        }
+                    }, x -> {
+                        if (ladeNr == nr) {
+                            attribute.setzen(List.of(new Feldliste.Feld("Fehler", Protokoll.kurz(x), null,
+                                    Look.fehler(), null, false)));
+                            spur.setzen(List.of());
+                        }
+                        Protokoll.fehler("Detailblatt " + m.kennung() + " nicht gelesen", x);
+                    });
+        }
+        stapel.revalidate();
+        stapel.repaint();
+        SwingUtilities.invokeLater(() -> rollen.getVerticalScrollBar().setValue(0));
+    }
+
+    private void kopfsatzFuellen() {
+        Medium m = medium;
+        List<Feldliste.Feld> l = new ArrayList<>();
+        l.add(Feldliste.Feld.mono("Kennung", m.kennung()));
+        l.add(Feldliste.Feld.text("Titel", m.titel()));
+        if (m.beschreibung() != null && !m.beschreibung().isBlank()) {
+            l.add(Feldliste.Feld.text("Beschreibung", m.beschreibung()));
+        }
+        l.add(new Feldliste.Feld("Art", m.art().text(), Anzeige.farbe(m.art()), null, null, false));
+        Sammlung sa = stand == null ? null : stand.sammlung(m.sammlungId());
+        if (sa != null) {
+            l.add(new Feldliste.Feld("Sammlung", sa.name() + " (" + sa.kuerzel() + ")", Anzeige.farbe(sa), null,
+                    () -> spruenge.zuSammlung(sa.id()), false));
+        }
+        Ort o = stand == null || m.ortId() == null ? null : stand.ort(m.ortId());
+        if (o != null) {
+            l.add(new Feldliste.Feld("Ort", o.name() + (o.region() == null ? "" : ", " + o.region()), null, null,
+                    () -> spruenge.zuOrt(o.id()), false));
+            if (o.hatPosition()) {
+                l.add(Feldliste.Feld.mono("Position", String.format(Locale.ROOT, "%.5f° N, %.5f° O", o.breite(),
+                        o.laenge())));
+            }
+        } else {
+            l.add(new Feldliste.Feld("Ort", "–", null, Look.leise(), null, false));
+        }
+        l.add(Feldliste.Feld.text("Aufgenommen", Anzeige.datum(m.aufgenommenAm())));
+        l.add(Feldliste.Feld.mono("Datei", m.dateiname()));
+        if (!m.schlagworte().isEmpty()) {
+            l.add(Feldliste.Feld.text("Schlagworte", String.join(" · ", m.schlagworte())));
+        }
+        l.add(new Feldliste.Feld("Status", Anzeige.status(m), Anzeige.statusFarbe(m), null, null, false));
+        l.add(Feldliste.Feld.text("Angelegt", Anzeige.datum(m.angelegtAm())));
+        if (m.geaendertAm() != null) {
+            l.add(Feldliste.Feld.text("Geändert", Anzeige.datum(m.geaendertAm())));
+        }
+        l.add(Feldliste.Feld.mono("MEDIUM_ID", Long.toString(m.id())));
+        kopfsatz.setzen(l);
+        aKopfsatz.setzeVermerk("KA_MEDIUM");
+    }
+
+    private void inhaltFuellen() {
+        Medium m = medium;
+        List<Feldliste.Feld> l = new ArrayList<>();
+        l.add(Feldliste.Feld.text("Größe", m.groesseBytes() == null ? "kein Inhalt"
+                : Anzeige.groesse(m.groesseBytes()) + " (" + String.format(Locale.GERMANY, "%,d", m.groesseBytes())
+                        + " Byte)"));
+        l.add(Feldliste.Feld.text("MIME", m.mimeType() == null ? "–" : m.mimeType()));
+        l.add(Feldliste.Feld.text("Quelle", m.quelle() == null ? "–" : m.quelle()));
+        l.add(Feldliste.Feld.mono("SHA-256", m.pruefsumme() == null ? "–" : m.pruefsumme()));
+        String p = prueftGerade && fortschritt != null ? fortschritt : pruefungen.get(m.id());
+        if (p != null) {
+            boolean gut = p.startsWith("gleich");
+            boolean schlecht = p.startsWith("abweichend") || p.startsWith("Fehler");
+            l.add(new Feldliste.Feld("Prüfung", p, gut ? Look.ok() : schlecht ? Look.fehler() : null,
+                    gut ? Look.ok() : schlecht ? Look.fehler() : null, null, false));
+        }
+        inhalt.setzen(l);
+        aInhalt.setzeVermerk(m.pruefsumme() == null ? "" : "PRUEFSUMME");
+        pruefen.setEnabled(!prueftGerade && archiv.get() != null && m.hatInhalt());
+        abbrechen.setVisible(prueftGerade);
+        stapel.revalidate();
+        stapel.repaint();
+    }
+
+    private void befundeFuellen(Detailsatz d) {
+        Medium m = medium;
+        List<Feldliste.Feld> l = new ArrayList<>();
+        List<String> codes = new ArrayList<>();
+        if (m.meldung() != null) {
+            for (String zeile : m.meldung().split("\n")) {
+                if (zeile.isBlank()) {
+                    continue;
+                }
+                Matcher x = BEFUND.matcher(zeile.trim());
+                String code = x.matches() ? x.group(1) : "Meldung";
+                String text = x.matches() ? x.group(2) : zeile.trim();
+                boolean fehler = m.status() == Status.FEHLER;
+                l.add(new Feldliste.Feld(code + (fehler ? " · Fehler" : " · Warnung"), text,
+                        fehler ? Look.fehler() : Look.warnung(), null, null, false));
+                codes.add(code);
+            }
+        }
+        if (d != null && d.kommentar() != null) {
+            try {
+                for (OrdxXml.Befund b : OrdxXml.lesen(d.kommentar()).befunde()) {
+                    if (codes.contains(b.code())) {
+                        continue;
+                    }
+                    Color c = b.istFehler() ? Look.fehler() : b.istWarnung() ? Look.warnung() : Look.leise();
+                    l.add(new Feldliste.Feld(b.code() + " · " + b.stufe().toLowerCase(Locale.GERMANY), b.text(), c,
+                            null, null, false));
+                }
+            } catch (IllegalArgumentException x) {
+                // kein ORDX-XML in comments – die XML-Ansicht zeigt den Grund
+            }
+        }
+        if (l.isEmpty()) {
+            l.add(new Feldliste.Feld("", "keine Befunde", null, Look.leise(), null, false));
+        }
+        befunde.setzen(l);
+        long n = l.stream().filter(f -> !f.name().isEmpty()).count();
+        aBefunde.setzeVermerk(n == 0 ? "" : n + (n == 1 ? " Befund" : " Befunde"));
+    }
+
+    private void dubletteFuellen() {
+        Medium m = medium;
+        List<Feldliste.Feld> l = new ArrayList<>();
+        if (m.istDublette() && stand != null) {
+            Medium o = stand.original(m);
+            if (o != null) {
+                l.add(new Feldliste.Feld("Original", o.kennung() + " · " + o.titel(), null, null,
+                        () -> spruenge.zuMedium(o), false));
+                boolean gleich = o.pruefsumme() != null && o.pruefsumme().equals(m.pruefsumme());
+                l.add(new Feldliste.Feld("Prüfsumme", gleich ? "gleich der des Originals" : "verschieden",
+                        gleich ? Look.ok() : Look.warnung(), null, null, false));
+            }
+        }
+        List<Medium> dubletten = stand == null ? List.of() : stand.dublettenVon(m);
+        for (Medium d : dubletten) {
+            l.add(new Feldliste.Feld("Dublette", d.kennung() + " · " + d.titel(), null, null,
+                    () -> spruenge.zuMedium(d), false));
+        }
+        if (l.isEmpty()) {
+            l.add(new Feldliste.Feld("", "keine Dublette", null, Look.leise(), null, false));
+        }
+        dublette.setzen(l);
+        aDublette.setzeVermerk(m.istDublette() ? "ist Dublette" : dubletten.isEmpty() ? ""
+                : dubletten.size() + (dubletten.size() == 1 ? " Dublette" : " Dubletten"));
+    }
+
+    private void satzFuellen(Detailsatz d) {
+        satz = d;
+        attributeFuellen(d);
+        spurFuellen(d);
+        befundeFuellen(d);
+        Map<String, String> q = new LinkedHashMap<>();
+        q.put("comments", d.kommentar());
+        q.put("KA_ROH.EIGENSCHAFTEN", d.eigenschaften());
+        xml.setzen(q);
+        int n = (d.kommentar() == null ? 0 : 1) + (d.eigenschaften() == null ? 0 : 1);
+        aXml.setzeVermerk(n == 0 ? "kein XML" : n == 1 ? "1 Dokument" : "2 Dokumente");
+        stapel.revalidate();
+        stapel.repaint();
+    }
+
+    private void attributeFuellen(Detailsatz d) {
+        List<Feldliste.Feld> l = new ArrayList<>();
+        Medienobjekt o = d.objekt();
+        if (o == null || o.haupt() == null) {
+            l.add(new Feldliste.Feld("", "keine Objektzeile in " + medium.art().tabelle().toUpperCase(Locale.ROOT),
+                    null, Look.fehler(), null, false));
+            attribute.setzen(l);
+            return;
+        }
+        OrdMedium h = o.haupt();
+        for (Map.Entry<String, Object> e : h.werte().entrySet()) {
+            l.add(Feldliste.Feld.mono(e.getKey(), wert(e.getValue())));
+        }
+        if (h.source() != null) {
+            for (Map.Entry<String, Object> e : h.source().werte().entrySet()) {
+                l.add(Feldliste.Feld.mono("source." + e.getKey(), wert(e.getValue())));
+            }
+        }
+        if (medium.art() != Art.BILD) {
+            l.add(Feldliste.Feld.mono("comments", d.kommentar() == null ? "NULL"
+                    : "XML, " + d.kommentar().length() + " Zeichen (unten)"));
+        }
+        if (medium.art() == Art.BILD) {
+            l.add(new Feldliste.Feld("vorschau", zusatz(o.zusatz(), "bis ORD_DEMO Stufe 5"), null,
+                    o.zusatz() == null ? Look.leise() : null, null, true));
+            l.add(new Feldliste.Feld("stillimage", o.stillimage() ? "belegt" : "NULL (ab ORD_DEMO Stufe 6)", null,
+                    o.stillimage() ? null : Look.leise(), null, true));
+        } else if (medium.art() == Art.VIDEO) {
+            l.add(new Feldliste.Feld("standbild", zusatz(o.zusatz(), "kein Standbild"), null,
+                    o.zusatz() == null ? Look.leise() : null, null, true));
+        }
+        attribute.setzen(l);
+        aAttribute.setzeVermerk(h.typ());
+    }
+
+    private static String zusatz(OrdImage z, String sonst) {
+        if (z == null) {
+            return "NULL (" + sonst + ")";
+        }
+        String m = Anzeige.masse(z.width(), z.height());
+        return "ORDImage" + (m.isEmpty() ? "" : " · " + m) + (z.fileFormat() == null ? "" : " · " + z.fileFormat())
+                + (z.contentLength() == null ? "" : " · " + Anzeige.groesse(z.contentLength()));
+    }
+
+    private static String wert(Object v) {
+        if (v == null) {
+            return "NULL";
+        }
+        if (v instanceof Timestamp t) {
+            return ZEIT.format(t.toLocalDateTime());
+        }
+        return v.toString();
+    }
+
+    private void spurFuellen(Detailsatz d) {
+        List<Feldliste.Feld> l = new ArrayList<>();
+        RohZeile r = d.roh();
+        if (r == null) {
+            l.add(new Feldliste.Feld("", "keine Zeile in KA_ROH", null, Look.leise(), null, false));
+            spur.setzen(l);
+            aSpur.setzeVermerk("");
+            return;
+        }
+        RohVergleich v = d.vergleich();
+        if (v != null) {
+            l.add(new Feldliste.Feld("Vergleich", v.gleich() ? "gleich der Objektspur" : v.abweichung(),
+                    v.gleich() ? Look.ok() : Look.warnung(), v.gleich() ? Look.ok() : Look.warnung(), null, false));
+        }
+        l.add(Feldliste.Feld.text("MIME", r.mimeType() == null ? "–" : r.mimeType()));
+        l.add(Feldliste.Feld.text("Format", r.format() == null ? "–" : r.format()));
+        String m = Anzeige.masse(r.breite(), r.hoehe());
+        if (!m.isEmpty()) {
+            l.add(Feldliste.Feld.text("Maße", m));
+        }
+        if (r.dauer() != null) {
+            l.add(Feldliste.Feld.text("Dauer", Anzeige.dauer(r.dauer())));
+        }
+        l.add(Feldliste.Feld.text("Bytes", r.bytes() == null ? "–" : String.format(Locale.GERMANY, "%,d", r.bytes())));
+        l.add(Feldliste.Feld.text("Inhalt, XML", (r.hatInhalt() ? "BLOB" : "kein BLOB") + " · "
+                + (r.hatEigenschaften() ? "XML vorhanden" : "kein XML")));
+        if (r.fehler() != null) {
+            l.add(new Feldliste.Feld("Fehler", r.fehler(), Look.fehler(), Look.fehler(), null, false));
+        }
+        l.add(new Feldliste.Feld("", "Den vollen Vergleich nebeneinander bringt Stufe D.", null, Look.leise(), null,
+                false));
+        spur.setzen(l);
+        aSpur.setzeVermerk(v == null ? "KA_ROH" : v.gleich() ? "KA_ROH · gleich" : "KA_ROH · Abweichung");
+    }
+
+    // ------------------------------------------------------------------ Prüfsumme
+
+    /** Liest den Inhalt als Strom und vergleicht die SHA-256 mit {@code PRUEFSUMME}. */
+    public void pruefsummePruefen() {
+        Medium m = medium;
+        Archiv a = archiv.get();
+        if (m == null || a == null || prueftGerade || !m.hatInhalt()) {
+            return;
+        }
+        prueftGerade = true;
+        fortschritt = "lese …";
+        inhaltFuellen();
+        Thread t = new Thread(() -> {
+            String ergebnis;
+            try {
+                Inhalt i = a.holen(m, Teil.HAUPT, (gelesen, gesamt) -> {
+                    String f = Anzeige.groesse(gelesen) + " von " + Anzeige.groesse(gesamt);
+                    SwingUtilities.invokeLater(() -> {
+                        fortschritt = f;
+                        if (medium == m) {
+                            inhaltFuellen();
+                        }
+                    });
+                });
+                if (i == null) {
+                    ergebnis = "Fehler: kein Inhalt in der Datenbank";
+                } else if (i.pruefsummeGleich() == null) {
+                    ergebnis = "gelesen, keine PRUEFSUMME zum Vergleich · " + i.sha256();
+                } else {
+                    ergebnis = (i.pruefsummeGleich() ? "gleich" : "abweichend: " + i.sha256()) + " · "
+                            + Anzeige.groesse((long) i.laenge()) + " in " + i.ms() + " ms"
+                            + (i.ausSpeicher() ? " (aus dem Speicher)" : "");
+                }
+                if (i != null && Boolean.FALSE.equals(i.pruefsummeGleich())) {
+                    Protokoll.warnung("Prüfsumme " + m.kennung() + " weicht ab: " + i.sha256());
+                } else if (i != null) {
+                    Protokoll.ok("Prüfsumme " + m.kennung() + " geprüft: " + ergebnis);
+                }
+            } catch (CancellationException x) {
+                ergebnis = "abgebrochen";
+            } catch (Exception x) {
+                ergebnis = x instanceof CancellationException || (x.getCause() instanceof CancellationException)
+                        ? "abgebrochen" : "Fehler: " + Protokoll.kurz(x);
+            }
+            String e = ergebnis;
+            SwingUtilities.invokeLater(() -> {
+                pruefungen.put(m.id(), e);
+                prueftGerade = false;
+                fortschritt = null;
+                if (medium != null && medium.id() == m.id()) {
+                    inhaltFuellen();
+                } else if (medium != null) {
+                    pruefen.setEnabled(archiv.get() != null && medium.hatInhalt());
+                    abbrechen.setVisible(false);
+                }
+            });
+        }, "ordstudio-pruefsumme");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void pruefungAbbrechen() {
+        Archiv a = archiv.get();
+        if (prueftGerade && a != null) {
+            a.sitzung().abbrechen();
+        }
+    }
+
+    // ------------------------------------------------------------------ Zugriff (Prüfklassen)
+
+    public Medium medium() {
+        return medium;
+    }
+
+    /** Ist der Detailsatz des gezeigten Mediums da? */
+    public boolean geladen() {
+        return satz != null;
+    }
+
+    public Detailsatz satz() {
+        return satz;
+    }
+
+    public boolean prueftGerade() {
+        return prueftGerade;
+    }
+
+    /** Das Ergebnis der letzten Prüfung eines Mediums oder {@code null}. */
+    public String pruefung(long mediumId) {
+        return pruefungen.get(mediumId);
+    }
+
+    /** Ein Wert aus einem Abschnitt: {@code kopfsatz}, {@code attribute}, {@code inhalt}, {@code befunde},
+     * {@code dublette}, {@code spur}. */
+    public String wert(String abschnitt, String name) {
+        Feldliste f = liste(abschnitt);
+        return f == null ? null : f.wert(name);
+    }
+
+    /** Alle Namen eines Abschnitts in Reihenfolge. */
+    public List<String> namen(String abschnitt) {
+        Feldliste f = liste(abschnitt);
+        List<String> l = new ArrayList<>();
+        if (f != null) {
+            f.felder().forEach(x -> l.add(x.name()));
+        }
+        return l;
+    }
+
+    /** Löst den Sprung eines Feldes aus (wie ein Klick); {@code false} ohne Sprung. */
+    public boolean klicken(String abschnitt, String name) {
+        Feldliste f = liste(abschnitt);
+        if (f == null) {
+            return false;
+        }
+        for (Feldliste.Feld x : f.felder()) {
+            if (x.name().equals(name) && x.link() != null) {
+                x.link().run();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Feldliste liste(String abschnitt) {
+        switch (abschnitt) {
+            case "kopfsatz":
+                return kopfsatz;
+            case "attribute":
+                return attribute;
+            case "inhalt":
+                return inhalt;
+            case "befunde":
+                return befunde;
+            case "dublette":
+                return dublette;
+            case "spur":
+                return spur;
+            default:
+                return null;
+        }
+    }
+
+    /** Vermerke rechts in den Kopfzeilen der Abschnitte, nach Titel. */
+    public Map<String, String> vermerke() {
+        Map<String, String> m = new LinkedHashMap<>();
+        for (Abschnitt a : abschnitte) {
+            m.put(a.titel(), a.vermerk());
+        }
+        return m;
+    }
+
+    /** Klappt einen Abschnitt auf oder zu. */
+    public void aufklappen(String titel, boolean offen) {
+        for (Abschnitt a : abschnitte) {
+            if (a.titel().equals(titel)) {
+                a.setzeOffen(offen);
+            }
+        }
+        stapel.revalidate();
+    }
+
+    XmlAnsicht xml() {
+        return xml;
+    }
+
+    /** XML-Ansicht: gelesene Bäume je Quelle (Prüfklassen). */
+    public Map<String, com.dan.ordstudio.daten.XmlBaum> xmlBaeume() {
+        return xml.gelesen();
+    }
+
+    /** XML-Ansicht: Quellen, die sich nicht lesen ließen. */
+    public Map<String, String> xmlFehler() {
+        return xml.fehler();
+    }
+
+    /** Stellt die XML-Ansicht um (Quelle und Darstellung, {@code baum} oder {@code klartext}). */
+    public void xmlZeigen(String quelle, String darstellung) {
+        xml.quellen().umschalten(quelle);
+        xml.darstellung().umschalten(darstellung);
+    }
+
+    /** Der Klartext der gewählten XML-Quelle. */
+    public String xmlKlartext() {
+        return xml.klartext();
+    }
+
+    /** Zeilen im XML-Baum. */
+    public int xmlBaumZeilen() {
+        return xml.baumZeilen();
+    }
+
+    /** Text, wenn kein Medium gezeigt wird. */
+    public String leertext() {
+        return kopf.leer();
+    }
+
+    /** Ist das Vorschaubild im Kopf da? */
+    public boolean bildDa() {
+        return kopf.bild() != null;
+    }
+}

@@ -2,6 +2,7 @@ package com.dan.ordstudio.modul;
 
 import com.dan.ficons.FIcon;
 import com.dan.ordstudio.verbindung.Sitzung;
+import java.util.List;
 import javax.swing.JComponent;
 
 /**
@@ -31,5 +32,10 @@ public interface Modul {
 
     /** Das Modul kam nach vorn; auf dem EDT. */
     default void gezeigt() {
+    }
+
+    /** Weitere Ansichten in Randzonen des Docks; sie öffnen und schließen mit dem Modul. */
+    default List<Nebenansicht> nebenansichten() {
+        return List.of();
     }
 }

@@ -617,12 +617,13 @@ public final class A1SmokeTest {
         p.gleich("Abschnitte der Modulleiste", Arrays.asList(Hauptfenster.ABSCHNITT_STUDIO, Hauptfenster.ABSCHNITT_DB),
                 h.modulleiste().abschnitte());
         long geplant = h.module().stream().filter(Modul::geplant).count();
-        p.pruefe("nur Start gebaut, zehn geplant", geplant == 10 && !h.modul("start").geplant(), geplant + " geplant");
+        p.pruefe("Start und Archiv gebaut, neun geplant (seit B)", geplant == 9 && !h.modul("start").geplant()
+                && !h.modul("archiv").geplant(), geplant + " geplant");
 
         // Dock
         p.gleich("Mitte: Start", "[start]", kennungen(h.dock().ansichten(Zone.MITTE)));
         p.gleich("unten: Protokoll", "[protokoll]", kennungen(h.dock().ansichten(Zone.UNTEN)));
-        p.pruefe("links und rechts leer (ab Stufe B)", h.dock().ansichten(Zone.LINKS).isEmpty()
+        p.pruefe("links und rechts leer, solange das Archiv zu ist", h.dock().ansichten(Zone.LINKS).isEmpty()
                 && h.dock().ansichten(Zone.RECHTS).isEmpty(), null);
 
         // Start ohne Datenbank
@@ -630,15 +631,15 @@ public final class A1SmokeTest {
         p.gleich("Karte Medien ohne Verbindung", "–", start.karte("Medien").angezeigt());
         p.gleich("Umgebungscheck: Datenbank offen", Ampel.OFFEN, punkt(start.ampeln().punkte(), "Datenbank"));
         p.pruefe("Unterzeile: nicht verbunden", start.unterzeile().startsWith("Nicht verbunden"), start.unterzeile());
-        p.pruefe("zehn Kacheln, alle geplant", start.kacheln().size() == 10
-                && start.kacheln().stream().allMatch(Kachel::geplant), null);
+        p.pruefe("zehn Kacheln, neun geplant (Archiv seit B gebaut)", start.kacheln().size() == 10
+                && start.kacheln().stream().filter(Kachel::geplant).count() == 9, null);
         p.pruefe("Statuszeile: JAR, nicht verbunden", h.statuszeile().ordx().contains("JAR " + Version.ORDX_ERWARTET)
                 && h.statuszeile().sitzung().isEmpty(), h.statuszeile().ordx());
 
         // Module wechseln
         SwingUtilities.invokeAndWait(() -> h.befehle().finde("modul.archiv").ausfuehren());
         p.pruefe("Befehl „Archiv“ öffnet das Modul", vorn(h).equals("archiv")
-                && "archiv".equals(h.modulleiste().gewaehlt()) && h.statuszeile().meldung().contains("Stufe B"),
+                && "archiv".equals(h.modulleiste().gewaehlt()) && h.statuszeile().meldung().startsWith("Archiv"),
                 vorn(h) + " · " + h.statuszeile().meldung());
         SwingUtilities.invokeAndWait(() -> start.kacheln().stream().filter(k -> k.titel().equals("ORDX-Labor"))
                 .findFirst().get().klicken());

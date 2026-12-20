@@ -1,0 +1,139 @@
+ORD_Studio · B SmokeTest – Archiv: Baum, Galerie, Liste, Filter, Detailblatt
+Lauf 20.12.2026 19:47:00 · Java 21.0.8 · ORD_Studio 0.3.0 (B)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-b-16740870904288677019
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 3c)
+
+== 1 Bausteine
+  ok      Größe – 68,9 KB
+  ok      Größe MB – 3,4 MB
+  ok      Dauer
+  ok      Maße
+  ok      Datum – 03.09.2026 12:00
+  ok      Verlauf: zurück, vor, Neues schneidet ab – [A, B, D]
+  ok      Verlauf hält höchstens 100 – 100
+  ok      XML-Baum: Elemente, Attribute, Text – 8 Elemente
+  ok      Klartext eingerückt und wieder lesbar (gleicher Baum)
+  ok      Präfix bleibt im Namen, lokaler Name ohne
+  ok      XML-Baum: DOCTYPE abgelehnt
+  ok      Knoten nach Sammlung: Alle 92, Gruppen ergeben 92 – [Alle (92), Leuchttürme (15), Robben (14), Häfen (13), Strände (13), Wetter (13), Vögel (13), Küste (11)]
+  ok      Knoten nach Ort: Alle 92, Gruppen ergeben 92 – [Alle (92), Ort 1 (9), Ort 10 (3), Ort 11 (5), Ort 12 (6), Ort 2 (8), Ort 3 (7), Ort 4 (7), Ort 5 (4), Ort 6 (7), Ort 7 (8), Ort 8 (6), Ort 9 (5), ohne Ort (17)]
+  ok      Knoten nach Art: Alle 92, Gruppen ergeben 92 – [Alle (92), Bilder (51), Töne (20), Filme (8), Dokumente (13)]
+  ok      Knoten nach Status: Alle 92, Gruppen ergeben 92 – [Alle (92), analysiert (82), Fehler (10)]
+  ok      Status: nur vorhandene (analysiert, Fehler) – [Alle (92), analysiert (82), Fehler (10)]
+  ok      Ort: „ohne Ort“ am Ende – ohne Ort (17)
+  ok      mit Filter: Zahl je Knoten aus der Vorauswahl, Gesamt bleibt – [Alle (51), Leuchttürme (8), Robben (8), Häfen (7), Strände (7), Wetter (7), Vögel (7), Küste (7)]
+
+== 2 Archiv im Hauptfenster
+  ok      Archiv gebaut, nicht mehr geplant
+  ok      vor dem Öffnen: links und rechts leer
+  ok      Mitte: Archiv vorn – archiv
+  ok      links: Baum – [archiv.baum]
+  ok      rechts: Detailblatt – [archiv.detail]
+  ok      Nebenansichten lassen sich nicht einzeln schließen
+  ok      ohne Verbindung: Hinweis und leeres Detailblatt – Nicht verbunden
+  ok      ohne Verbindung: Kopieren und Speichern ruhen
+  ok      verbunden: Archivstand aus der Startübersicht
+  ok      Zähler – 92 Medien
+  ok      Baum: erste Zeile – Alle (92)
+  ok      Baum: Sammlungen – 8
+  ok      Galerie zeigt alle – 92
+  ok      Detailblatt wartet auf eine Wahl – Kein Medium gewählt
+  ok      Galerie: Vorschaubilder für die sichtbaren Kacheln – 6 Bilder für 6 sichtbare Kacheln
+  ok      Galerie: nicht mehr als sichtbar angefordert – 6 bei 6 sichtbaren
+
+== 3 Filter, Suche und Baum
+  ok      Suche „B4“ wie Filter.passt – [B40, B41, B42, B43, B44, B45, B46, B47, B48, B49]
+  ok      Zähler mit Suche – 10 von 92
+  ok      Baum zählt die Treffer: Alle 10 von 92
+  ok      Schalter Bilder – 51
+  ok      Bilder mit Fehler – [B46, B47, B48, B49, B50, B51]
+  ok      Baum: Gruppen zählen die 6 – 6
+  ok      nur Dubletten – [A15, B40, B41, B42]
+  ok      nur mit Warnung – 8
+  ok      Töne mit Warnung – [A01, A02]
+  ok      Knoten Sammlung 2: nur ihre Medien – 14 Medien
+  ok      Knoten und Schalter zusammen – 2 Dokumente
+  ok      Filter zurücksetzen (Esc): alle, Knoten Alle – 92 Medien
+  ok      Baum nach Sammlung – [Alle (92), Leuchttürme (15), Robben (14), Häfen (13), Strände (13), Wetter (13), Vögel (13), Küste (11)]
+  ok      Baum nach Ort – [Alle (92), Ort 1 (9), Ort 10 (3), Ort 11 (5), Ort 12 (6), Ort 2 (8), Ort 3 (7), Ort 4 (7), Ort 5 (4), Ort 6 (7), Ort 7 (8), Ort 8 (6), Ort 9 (5), ohne Ort (17)]
+  ok      Baum nach Art – [Alle (92), Bilder (51), Töne (20), Filme (8), Dokumente (13)]
+  ok      Baum nach Status – [Alle (92), analysiert (82), Fehler (10)]
+  ok      Befehl „Gruppieren/Ort“ ist Schalter
+  ok      zurück auf Sammlung – SAMMLUNG
+
+== 4 Galerie und Liste
+  ok      Galerie und Liste zeigen dieselben Medien in derselben Reihenfolge – [B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11, B12, B13, B14, B15, B16, B17, B18, B19, B20, B21, B22, B23, B24, B25, B26, B27, B28, B29, B30, B31, B32, B33, B34, B35, B36, B37, B38, B39, B40, B41, B42, B43, B44, B45, B46, B47, B48, B49, B50, B51, A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, V01, V02, V03, V04, V05, V06, V07, V08, D01, D02, D03, D04, D05, D06, D07, D08, D09, D10, D11, D12, D13]
+  ok      Wahl in Galerie und Liste
+  ok      Pfeil rechts in der Galerie – B08
+  ok      Pfeil runter: eine Zeile (3 Spalten) – B11
+  ok      Befehl „Liste“ – liste
+  ok      Schalter Liste an, Galerie aus
+  ok      Klick in der Liste wählt – D03
+  ok      … und die Galerie folgt – D03
+  ok      nach Größe absteigend sortiert – A01 zuerst
+  ok      Spalte Ort ausgeblendet
+  ok      … und gemerkt – KENNUNG,TITEL,ART,FORMAT,MASSE,GROESSE,STATUS,SAMMLUNG,AUFGENOMMEN
+  ok      Kennung bleibt immer
+  ok      drei Kachelgrößen: klein mehr Spalten, groß weniger – 4 / 3 / 2 Spalten
+
+== 5 Detailblatt für alle Medien
+  ok      Detailblatt für alle 92 vollständig – 92
+  info    92 Detailblätter in 5940 ms (je fünf Anweisungen)
+  ok      Abschnitte – [Kopfsatz, ORDSYS-Attribute, Inhalt, Befunde, Dublette, Relationale Spur, XML]
+  ok      XML: Klartext von comments – <medium ordx="0.4.0" status="WARNUNG" xmlns="urn:ordx:medium:1">
+  ok      XML: Baum der Eigenschaften – 12 Zeilen
+  ok      Vorschau im Kopf
+  ok      Befunde von A01 (Meldung) – ORDX-0302 · Warnung
+
+== 6 Sprünge und Verlauf
+  ok      A15 ist Dublette: Befehl „Zum Original“ geht
+  ok      Sprung zum Original – A01
+  ok      A01 kennt seine Dublette
+  ok      Befehl „Zurück“ geht, „Vor“ nicht
+  ok      Alt+← zurück – A15
+  ok      Alt+→ vor – A01
+  ok      Filter „nur Dubletten“ ohne B02
+  ok      Sprung aus dem Filter heraus setzt ihn zurück
+  ok      Sprung zur Sammlung: Gruppierung und Knoten, Wahl bleibt – Robben (14)
+  ok      Sprung zum Ort – Ort 2 (8)
+
+== 7 Befehle, Kontextmenü, Kopieren, Speichern, Prüfsumme
+  ok      siebzehn Befehle im Menü „Archiv“
+  ok      Tasten Strg+F, Alt+←, Alt+→
+  ok      Tasten ohne Fehler und eindeutig – []
+  ok      Kontextmenü – [Im Betrachter öffnen, Kennung kopieren, SHA-256 kopieren, Dateiname kopieren, Zum Original springen, Inhalt speichern unter …, Prüfsumme prüfen]
+  ok      blass: Betrachter (C1) und Original (B01 ist keine Dublette) – [Im Betrachter öffnen, Zum Original springen]
+  ok      Kennung kopiert – B01
+  ok      SHA-256 kopiert – d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b
+  ok      Dateiname kopiert – bilder/b01_leuchtturm_westerhever_morgen.jpg
+  ok      Betrachter: Befehl ruht (C1)
+  ok      Inhalt speichern: Datei mit gleicher SHA-256 – 68876 Byte
+  ok      Prüfsumme prüfen: gleich – gleich · 67,3 KB in 0 ms
+  ok      im Detailblatt sichtbar
+  ok      zweites Mal aus dem Speicher – gleich · 67,3 KB in 0 ms (aus dem Speicher)
+  ok      Fortschritt beim Lesen – 64,0 KB von 300,0 KB
+  ok      Abbrechen beendet die Prüfung – abgebrochen
+  ok      Sitzung danach frei
+  ok      Strg+F öffnet das Archiv
+  ok      … mit dem Suchfeld im Fokus
+
+== 8 Thema, Bild, Trennen
+  ok      Hauptfenster mit Archiv gezeichnet – 1440×900
+  info    Bild: docs/pruefung/b_archiv.png
+  ok      Thema Labor: Archiv folgt
+  ok      F5: neuer Stand, Archiv bleibt vorn, Auswahl und Filter bleiben
+  ok      alle Anweisungen auf dem Faden der Sitzung – {ordstudio-db-Küstenarchiv=565}
+  ok      keine Änderung an der Datenbank (kein COMMIT)
+  ok      getrennt: Hinweis, Detailblatt leer, Baum leer – Nicht verbunden
+  ok      Nebenansichten bleiben offen
+
+== 9 Gemerkt: Neustart
+  ok      Detailblatt nach links verschoben – LINKS
+  ok      gemerkt: Ansicht, Gruppierung, Kachelgröße, Spalten – KENNUNG,TITEL,ART,FORMAT,MASSE,GROESSE,STATUS,SAMMLUNG,AUFGENOMMEN
+  ok      nach Neustart: Archiv mit Baum, Detailblatt in der gemerkten Zone – LINKS
+  ok      nach Neustart: Liste, Ort, große Kacheln, ohne Spalte Ort
+  ok      nach Neustart verbunden: Liste vorn, Filter leer – liste
+  ok      keine Ausnahme auf dem EDT
+  ok      Version – 0.3.0 · B
+
+113 bestanden, 0 fehlgeschlagen, 4 Hinweise · 15173 ms

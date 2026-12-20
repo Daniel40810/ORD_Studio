@@ -1,0 +1,56 @@
+ORD_Studio · B Check – Archiv gegen PDBORCL
+Lauf 20.12.2026 19:47:51 · Java 21.0.8 · ORD_Studio 0.3.0 (B)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-bcheck-17934070887614978454
+
+== 1 Baum gegen GROUP BY
+  ok      Alle – 92
+  ok      Baum nach Sammlung (6 Knoten) – {sammlung:1=21, sammlung:4=12, sammlung:5=14, sammlung:2=14, sammlung:3=16, sammlung:6=15}
+  ok      Baum nach Ort (8 Knoten) – {ort:2=9, ort:1=17, ort:4=13, ort:3=14, ort:6=12, ort:5=12, ort:8=9, ort:7=6}
+  ok      Baum nach Art (4 Knoten) – {art:DOKUMENT=13, art:AUDIO=20, art:VIDEO=8, art:BILD=51}
+  ok      Baum nach Status (2 Knoten) – {status:ANALYSIERT=82, status:FEHLER=10}
+  info    Baum nach Sammlung: [Alle (92), Leuchttürme (21), Robben (14), Hafen und Schiffe (16), Strand und Dünen (12), Wetter und Himmel (14), Möwen und Seevögel (15)]
+
+== 2 Filter und Suche
+  ok      Schalter Bilder – [B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11, B12, B13, B14, B15, B16, B17, B18, B19, B20, B21, B22, B23, B24, B25, B26, B27, B28, B29, B30, B31, B32, B33, B34, B35, B36, B37, B38, B39, B40, B41, B42, F01, F02, F03, F05, F06, F11, F12, F13, F14]
+  ok      Schalter Töne – [A01, A02, A03, A04, A05, A06, A07, A08, A09, A10, A11, A12, A13, A14, A15, F04, F07, F08, F17, F18]
+  ok      Schalter Filme – [F10, F16, V01, V02, V03, V04, V05, V06]
+  ok      Schalter Dokumente – [D01, D02, D03, D04, D05, D06, D07, D08, D09, D10, F09, F15, F19]
+  ok      Bilder mit Fehler – [F01, F02, F05, F06, F11, F12]
+  ok      nur Dubletten – [F03, F04, F13, F14]
+  ok      nur mit Warnung – [F03, F04, F08, F10, F13, F14, F15, F19]
+  ok      Suche „leucht“ – [A01, A04, A05, A08, A11, B01, B02, B03, B04, B05, B06, B07, B08, B26, B30, B32, B36, B38, B39, D04, D08, D09, F01, F02, F03, F07, F10, F14, F15, F17, V01, V02]
+  ok      Suche „b0“ – [B01, B02, B03, B04, B05, B06, B07, B08, B09, F14]
+  ok      Suche „wav“ – [A01, A03, A06, A08, A09, A11, A13, F04, F08]
+  ok      Suche „hafen“ – [A03, A06, A11, A12, A13, B16, B17, B18, B19, B20, B21, B22, B34, B35, B37, B42, D01, D02, D10, F04, F06, F09, F12, F16, V03, V04]
+  ok      Filter zurückgesetzt – 92
+
+== 3 Detailblatt für alle Medien
+  ok      Detailblatt aller Medien gleich SQL (Kennung, Datei, Typ, MIMETYPE, Spur, Original, XML, Befund) – 92
+  ok      XML-Dokumente gelesen (comments und KA_ROH.EIGENSCHAFTEN) – 120
+  ok      Elemente im XML-Baum gleich XMLQUERY count(//*) – 120
+  ok      Vorschau im Kopf des Detailblatts – 92
+  info    92 Detailblätter in 8859 ms
+
+== 4 Prüfsumme aller Inhalte
+  ok      Medien mit Inhalt und Prüfsumme – 91
+  ok      „Prüfsumme prüfen“: SHA-256 gleich PRUEFSUMME – 91
+  info    91 Inhalte über das Detailblatt geprüft in 6768 ms
+
+== 5 Sprünge
+  ok      Dublette → Original und zurück ([F03, F04, F13, F14]) – 4
+  ok      Sprung zur Sammlung: Knoten und Treffer – Strand und Dünen (12)
+  ok      Sprung zum Ort: Knoten und Treffer – Leuchtturm Westerheversand (17)
+
+== 6 Bild
+  info    Bild: docs/pruefung/b_check_archiv.png (B01)
+  ok      Archiv vorn, Baum links, Detailblatt rechts
+
+== 7 Nichts verändert
+  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-20 16:31:52, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+== 8 Trennen
+  ok      Sitzung und Verbindung zu, Archiv zeigt „Nicht verbunden“
+
+30 bestanden, 0 fehlgeschlagen, 6 Hinweise · 28746 ms

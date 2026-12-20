@@ -868,7 +868,7 @@ public final class A2SmokeTest {
         Thread.setDefaultUncaughtExceptionHandler(vorher);
         Throwable fe = edtFehler.get();
         p.pruefe("keine Ausnahme auf dem EDT", fe == null, fe == null ? null : fe.toString());
-        p.gleich("Version", "0.2.0 · A2", Version.STUDIO + " · " + Version.STUFE);
+        p.info("Version " + Version.STUDIO + " · Stufe " + Version.STUFE);
     }
 
     // ================================================================ Hilfen
