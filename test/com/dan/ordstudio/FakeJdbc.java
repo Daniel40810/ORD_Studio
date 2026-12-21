@@ -52,6 +52,11 @@ final class FakeJdbc {
     private volatile String dbaWert = "FALSE";
     private final AtomicInteger geoeffnet = new AtomicInteger();
 
+    private static final AtomicInteger SITZUNGEN = new AtomicInteger();
+    /** Die Verbindung und der Abbruch der Anweisung, die gerade auf diesem Faden ausgeführt wird. */
+    private static final ThreadLocal<Verbindung> AKTUELL = new ThreadLocal<>();
+    private static final ThreadLocal<CountDownLatch> ABBRUCH = new ThreadLocal<>();
+
     /** Zustand einer Verbindung. */
     static final class Verbindung {
         final String url;
@@ -63,6 +68,8 @@ final class FakeJdbc {
         final AtomicInteger rollbacks = new AtomicInteger();
         volatile Map<String, Class<?>> typen = new HashMap<>();
         Connection proxy;
+        /** {@code DBMS_SESSION.UNIQUE_SESSION_ID} dieser Verbindung. */
+        final String sitzungId = "FAKE" + SITZUNGEN.incrementAndGet();
 
         Verbindung(String url, Properties e) {
             this.url = url;
@@ -75,6 +82,8 @@ final class FakeJdbc {
 
     /** Das künstliche Archiv hinter den Antworten. */
     final Kuestenarchiv archiv;
+    /** KA_LADEN 4d: Läufe Schritt für Schritt (Stufe D). */
+    final Ladesimulation lader;
     private final Map<Long, Integer> langsam = new java.util.concurrent.ConcurrentHashMap<>();
 
     FakeJdbc() {
@@ -84,6 +93,8 @@ final class FakeJdbc {
     /** @param medienOrdner ORD_DEMO/media für echte Inhalte, sonst {@code null} */
     FakeJdbc(java.io.File medienOrdner) {
         archiv = new Kuestenarchiv(medienOrdner);
+        lader = new Ladesimulation(archiv);
+        lader.leben(this::lebt);
         archiv(null);
     }
 
@@ -95,7 +106,9 @@ final class FakeJdbc {
 
     /** Setzt die Antworten des Küstenarchivs; {@code manifest} wird als Manifestversion des Laufs gemeldet. */
     FakeJdbc archiv(String manifest) {
-        antworten.clear();
+        synchronized (antworten) {
+            antworten.clear();
+        }
         Kuestenarchiv k = archiv;
         antwort("FROM dual", (s, b) -> zeilen(new Object[] {new BigDecimal(1)}));
         antwort("SYS_CONTEXT('USERENV','CON_NAME')", (s, b) -> zeilen(new Object[] {"ORD_DEMO", "PDBORCL", dbaWert, "ORCL"}));
@@ -126,6 +139,22 @@ final class FakeJdbc {
         antwort("FROM ka_ladeprotokoll WHERE lauf_id", (s, b) -> ((Number) b.get(0)).longValue() == 1
                 ? k.schritte() : new ArrayList<>());
         antwort("FROM ka_ladestand", (s, b) -> k.ladestand());
+        // KA_LADEN 4d (Stufe D)
+        lader.manifest(manifest);
+        antwort("manifest_version, ordx_version, status, anzahl", (s, b) -> lader.laufZeilen(s, b));
+        antwort("TO_CHAR(gestartet_am", (s, b) -> lader.uebersicht());
+        antwort("FROM ka_ladeprotokoll WHERE lauf_id", (s, b) -> lader.schritte(s, b));
+        antwort("object_name = 'KA_LADEN'", (s, b) -> zeilen(new Object[] {new BigDecimal(
+                "4d".equals(lader.stand) ? 1 : 0)}));
+        antwort("ka_laden.stand FROM dual", (s, b) -> zeilen(new Object[] {lader.stand}));
+        antwort("herkunft = 'HINZUGEFUEGT'", (s, b) -> zeilen(new Object[] {new BigDecimal(0)}));
+        antwort("ka_laden.auswahl", (s, b) -> lader.auswahlZeile(b));
+        antwort("ka_laden.laden(", (s, b) -> lader.laden(b, AKTUELL.get() == null ? null : AKTUELL.get().sitzungId,
+                ABBRUCH.get()));
+        antwort("ka_laden.abbrechen", (s, b) -> lader.abbrechen(b));
+        antwort("IS_SESSION_ALIVE", (s, b) -> lader.lebt(b));
+        antwort("UNIQUE_SESSION_ID FROM dual", (s, b) -> zeilen(new Object[] {AKTUELL.get() == null ? null
+                : AKTUELL.get().sitzungId}));
         // Spuren
         antwort("FROM ka_dubletten", (s, b) -> k.dubletten());
         antwort("FROM ka_roh_vergleich", (s, b) -> k.vergleich());
@@ -229,13 +258,34 @@ final class FakeJdbc {
     /** Antwort für SQL, das {@code teil} enthält (ohne Groß-/Kleinschreibung); spätere gehen vor. */
     FakeJdbc antwort(String teil, Antwort a) {
         String k = teil.toLowerCase(Locale.ROOT);
-        antworten.remove(k);
-        Map<String, Antwort> neu = new LinkedHashMap<>();
-        neu.put(k, a);
-        neu.putAll(antworten);
-        antworten.clear();
-        antworten.putAll(neu);
+        synchronized (antworten) {
+            antworten.remove(k);
+            Map<String, Antwort> neu = new LinkedHashMap<>();
+            neu.put(k, a);
+            neu.putAll(antworten);
+            antworten.clear();
+            antworten.putAll(neu);
+        }
         return this;
+    }
+
+    /** Lebt die Datenbanksitzung (eine offene Verbindung mit dieser Kennung)? */
+    boolean lebt(String sitzungId) {
+        synchronized (verbindungen) {
+            for (Verbindung v : verbindungen) {
+                if (v.sitzungId.equals(sitzungId) && !v.zu) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Alle Verbindungen, die geöffnet wurden. */
+    List<Verbindung> verbindungen() {
+        synchronized (verbindungen) {
+            return new ArrayList<>(verbindungen);
+        }
     }
 
     /** Lässt eine Anweisung mit {@code teil} scheitern. */
@@ -369,10 +419,10 @@ final class FakeJdbc {
                     });
                 case "prepareStatement":
                     pruefeOffen();
-                    return proxy(PreparedStatement.class, new AnweisungsHandler((String) a[0]));
+                    return proxy(PreparedStatement.class, new AnweisungsHandler((String) a[0], v));
                 case "prepareCall":
                     pruefeOffen();
-                    return proxy(CallableStatement.class, new AnweisungsHandler((String) a[0]));
+                    return proxy(CallableStatement.class, new AnweisungsHandler((String) a[0], v));
                 case "commit":
                     v.commits.incrementAndGet();
                     return null;
@@ -414,9 +464,11 @@ final class FakeJdbc {
         private final CountDownLatch abgebrochen = new CountDownLatch(1);
         /** Antwort des letzten execute (für OUT-Parameter eines Aufrufs). */
         private List<Object[]> letzte = Collections.emptyList();
+        private final Verbindung v;
 
-        AnweisungsHandler(String sql) {
+        AnweisungsHandler(String sql, Verbindung v) {
             this.sql = sql;
+            this.v = v;
         }
 
         @Override
@@ -439,6 +491,13 @@ final class FakeJdbc {
                     // OUT-Parameter eines Aufrufs: erste Spalte der Antwort (Stufe C2a: ordx_audio.pruefen)
                     return letzte.isEmpty() || letzte.get(0).length == 0 || letzte.get(0)[0] == null ? null
                             : letzte.get(0)[0].toString();
+                case "getInt":
+                case "getLong": {
+                    // OUT-Parameter als Zahl (Stufe D: Lebt die Sitzung eines Laufs?)
+                    Object o = letzte.isEmpty() || letzte.get(0).length == 0 ? null : letzte.get(0)[0];
+                    long w = o == null ? 0L : ((Number) o).longValue();
+                    return n.equals("getInt") ? (Object) (int) w : (Object) w;
+                }
                 case "cancel":
                     abgebrochen.countDown();
                     return null;
@@ -472,9 +531,20 @@ final class FakeJdbc {
                 }
                 return Collections.emptyList();
             }
-            for (Map.Entry<String, Antwort> e : antworten.entrySet()) {
+            List<Map.Entry<String, Antwort>> liste;
+            synchronized (antworten) {
+                liste = new ArrayList<>(antworten.entrySet());
+            }
+            for (Map.Entry<String, Antwort> e : liste) {
                 if (klein.contains(e.getKey())) {
-                    return e.getValue().zeilen(sql, b);
+                    AKTUELL.set(v);
+                    ABBRUCH.set(abgebrochen);
+                    try {
+                        return e.getValue().zeilen(sql, b);
+                    } finally {
+                        AKTUELL.remove();
+                        ABBRUCH.remove();
+                    }
                 }
             }
             if (klein.startsWith("select")) {

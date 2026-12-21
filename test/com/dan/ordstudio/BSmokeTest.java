@@ -551,8 +551,9 @@ public final class BSmokeTest {
                 p.pruefe("Befehl " + k, false, "fehlt");
             }
         }
-        p.pruefe("achtzehn Befehle im Menü „Archiv“ (seit C3 mit „Im Struktur-Inspektor öffnen“)", h.befehle().alle()
-                .stream().filter(b -> b.gruppe.startsWith("Archiv")).count() == 18 && h.befehle().gruppen().contains("Archiv"),
+        p.pruefe("neunzehn Befehle im Menü „Archiv“ (C3: „Im Struktur-Inspektor öffnen“, D1: „Neu laden …“)", h.befehle()
+                .alle().stream().filter(b -> b.gruppe.startsWith("Archiv")).count() == 19
+                && h.befehle().gruppen().contains("Archiv"),
                 null);
         p.pruefe("Tasten Strg+F, Alt+←, Alt+→", "ctrl F".equals(h.befehle().finde("archiv.suchen").taste)
                 && "alt LEFT".equals(h.befehle().finde("archiv.zurueck").taste)
@@ -576,8 +577,8 @@ public final class BSmokeTest {
         }
         p.gleich("Kontextmenü", List.of("Im Betrachter öffnen", "Im Struktur-Inspektor öffnen", "Kennung kopieren",
                 "SHA-256 kopieren",
-                "Dateiname kopieren", "Zum Original springen", "Inhalt speichern unter …", "Prüfsumme prüfen"),
-                eintraege);
+                "Dateiname kopieren", "Zum Original springen", "Inhalt speichern unter …", "Prüfsumme prüfen",
+                "Neu laden …"), eintraege);
         p.gleich("blass: nur Original (B01 ist keine Dublette; Betrachter seit C1)",
                 List.of("Zum Original springen"), aus);
         edt(() -> h.befehle().finde("archiv.kopieren.kennung").ausfuehren());

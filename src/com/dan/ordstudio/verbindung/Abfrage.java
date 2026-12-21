@@ -51,6 +51,33 @@ public final class Abfrage {
         this.verbindung = verbindung;
     }
 
+    /** Eine Arbeit ohne Protokoll. */
+    public interface Leise<T> {
+        T tun() throws SQLException;
+    }
+
+    private int leise;
+
+    /**
+     * Führt {@code arbeit} aus, ohne gelungene Anweisungen ins Protokoll zu schreiben (Fehler
+     * schon) – für das Nachlesen eines laufenden Ladelaufs, das alle 500 ms dieselben zwei
+     * Abfragen stellt. Nur auf dem Faden der Abfrage.
+     */
+    public <T> T leise(Leise<T> arbeit) throws SQLException {
+        leise++;
+        try {
+            return arbeit.tun();
+        } finally {
+            leise--;
+        }
+    }
+
+    private void gut(String sql, List<?> binde, long ms, long zeilen) {
+        if (leise == 0) {
+            Protokoll.sql(sql, binde, ms, zeilen, null);
+        }
+    }
+
     /** Alle Zeilen, gelesen mit {@code leser}. */
     public <T> List<T> liste(String sql, Zeilenleser<T> leser, Object... binde) throws SQLException {
         long t0 = System.nanoTime();
@@ -63,7 +90,7 @@ public final class Abfrage {
                     aus.add(leser.lesen(rs));
                 }
             }
-            Protokoll.sql(sql, Arrays.asList(binde), ms(t0), aus.size(), null);
+            gut(sql, Arrays.asList(binde), ms(t0), aus.size());
             return aus;
         } catch (SQLException | RuntimeException x) {
             Protokoll.sql(sql, Arrays.asList(binde), ms(t0), -1, x);
@@ -112,7 +139,7 @@ public final class Abfrage {
             binden(ps, binde);
             laufend = ps;
             int n = ps.executeUpdate();
-            Protokoll.sql(sql, Arrays.asList(binde), ms(t0), Math.max(0, n), null);
+            gut(sql, Arrays.asList(binde), ms(t0), Math.max(0, n));
             return n;
         } catch (SQLException | RuntimeException x) {
             Protokoll.sql(sql, Arrays.asList(binde), ms(t0), -1, x);
@@ -132,7 +159,7 @@ public final class Abfrage {
         try (CallableStatement cs = verbindung.prepareCall(sql)) {
             laufend = cs;
             T t = aufrufer.mit(cs);
-            Protokoll.sql(sql, Arrays.asList(protokollWerte), ms(t0), -1, null);
+            gut(sql, Arrays.asList(protokollWerte), ms(t0), -1);
             return t;
         } catch (SQLException | RuntimeException x) {
             Protokoll.sql(sql, Arrays.asList(protokollWerte), ms(t0), -1, x);

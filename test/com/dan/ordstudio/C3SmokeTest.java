@@ -62,7 +62,7 @@ import javax.swing.SwingUtilities;
  *   <li>Im Hauptfenster gegen den Stellvertreter: Strg+I in jeder Art, Archiv „Im Struktur-Inspektor
  *       öffnen“, Fehlerfälle gleich im Inspektor, Befehle (Strg+F, F3, Strg+G, Zoom, Abspielen),
  *       ein Film hält beim Umschalten an, Thema, Trennen.</li>
- *   <li>Version 0.6.0 · C3, ORDX 0.4.1, Umgebungscheck und Ladelauf, PDF-Leser aus der Engine.</li>
+ *   <li>Version (C3 kam mit 0.6.0), ORDX 0.4.1, Umgebungscheck und Ladelauf, PDF-Leser aus der Engine.</li>
  * </ol>
  *
  * <p>Start in NetBeans: Rechtsklick → Run File (Umschalt+F6). Protokoll
@@ -704,7 +704,7 @@ public final class C3SmokeTest {
     // ================================================================ 5 Version
 
     private void version() throws Exception {
-        p.gleich("Version", "0.6.0 · C3", Version.STUDIO + " · " + Version.STUFE);
+        p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (C3 kam mit 0.6.0)");
         p.gleich("ORDX erwartet 0.4.1 = Engine im JAR", Version.ORDX_ERWARTET, Engine.version());
         p.gleich("Teilstufe der Engine", "4c", Engine.teilstufe());
         p.pruefe("PDF-Leser aus der Engine (zusammengeführt): keine Kopie im Studio",

@@ -219,7 +219,7 @@ public final class A1Check {
             return;
         }
         List<Punkt> punkte = Umgebungscheck.pruefen(Umgebungscheck.lokal(), u);
-        p.gleich("elf Prüfpunkte (seit A2 mit der Vorschau-Ablage)", 11, punkte.size());
+        p.gleich("zwölf Prüfpunkte (A2: Vorschau-Ablage, D1: Lader)", 12, punkte.size());
         for (Punkt q : punkte) {
             p.pruefe(q.name() + ": " + q.ampel().text(), q.ampel() == Ampel.OK, q.hinweis());
         }
@@ -232,7 +232,7 @@ public final class A1Check {
         Uebersicht zweit = s.jetzt("Startübersicht", a -> UebersichtLader.laden(a, s));
         List<Protokoll.Eintrag> l = Protokoll.eintraege();
         long sql = l.stream().filter(Protokoll.Eintrag::istSql).count();
-        p.gleich("zwölf Anweisungen protokolliert (seit A2 mit Katalog und Stempel)", 12L, sql);
+        p.gleich("15 Anweisungen protokolliert (A2: Katalog und Stempel, D1: Stand von KA_LADEN)", 15L, sql);
         p.pruefe("alle ohne Fehler, mit Dauer und Zeilen", l.stream().filter(Protokoll.Eintrag::istSql)
                 .allMatch(e -> e.fehler == null && e.dauerMs >= 0 && e.zeilen >= 0), null);
         p.pruefe("Bindewerte der Directories", l.stream().anyMatch(e -> e.istSql()

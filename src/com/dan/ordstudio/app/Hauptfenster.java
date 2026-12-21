@@ -17,6 +17,7 @@ import com.dan.ordstudio.dock.Ansicht;
 import com.dan.ordstudio.dock.Dock;
 import com.dan.ordstudio.dock.DockBeobachter;
 import com.dan.ordstudio.dock.Zone;
+import com.dan.ordstudio.laden.LadenModul;
 import com.dan.ordstudio.modul.GeplantesModul;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
@@ -56,6 +57,7 @@ import java.awt.Window;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowFocusListener;
+import java.util.function.Predicate;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -104,6 +106,7 @@ public final class Hauptfenster {
     private final StartModul start;
     private final ArchivModul archivModul;
     private final BetrachterModul betrachterModul;
+    private final LadenModul ladenModul;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
     private final Inhaltsspeicher speicher = new Inhaltsspeicher();
@@ -124,6 +127,8 @@ public final class Hauptfenster {
     private Befehlspalette palette;
     private Tasten tasten;
     private Sitzung sitzung;
+    /** Rückfrage vor schreibenden Befehlen (D-11 A); Prüfklassen setzen eine Antwort ein. */
+    private Predicate<String> rueckfrage = this::fragen;
 
     public Hauptfenster(Einstellungen einstellungen, ProfilAblage ablage, Tresor tresor, Verbindungen verbindungen) {
         this.einstellungen = einstellungen;
@@ -144,12 +149,27 @@ public final class Hauptfenster {
             modulOeffnen(betrachterModul.kennung());
             betrachterModul.oeffnen(m);
         });
+        ladenModul = new LadenModul(() -> archiv, verbindungen, vorschau, status::setzeMeldung);
+        ladenModul.rueckfrage(t -> rueckfrage.test(t));
+        ladenModul.beiMedium(this::betrachterVorn);
+        ladenModul.beiBetrachten(m -> {
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnen(m);
+        });
+        ladenModul.beiArchiv(m -> {
+            modulOeffnen(archivModul.kennung());
+            if (archivModul.stand() != null) {
+                archivModul.waehlen(m, true);
+            }
+        });
         Map<String, Modul> uebrige = new LinkedHashMap<>();
         for (Modulkatalog.Eintrag e : Modulkatalog.ALLE) {
             if (e.kennung().equals(archivModul.kennung())) {
                 uebrige.put(e.kennung(), archivModul);
             } else if (e.kennung().equals(betrachterModul.kennung())) {
                 uebrige.put(e.kennung(), betrachterModul);
+            } else if (e.kennung().equals(ladenModul.kennung())) {
+                uebrige.put(e.kennung(), ladenModul);
             } else if (!e.kennung().equals("start")) {
                 uebrige.put(e.kennung(), new GeplantesModul(e));
             }
@@ -159,6 +179,8 @@ public final class Hauptfenster {
         module.put(start.kennung(), start);
         module.putAll(uebrige);
         start.beiGeladen(this::uebersichtGeladen);
+        // nach einem Lauf: Startübersicht und Katalog neu (das Archiv behält Filter und Auswahl)
+        ladenModul.nachLauf(start::aktualisieren);
         befehleAnlegen();
         archivModul.befehleSetzen(befehle);
         bauen();
@@ -194,11 +216,7 @@ public final class Hauptfenster {
                 .hilfe("Jede protokollierte Anweisung mit Zeit, Dauer, Zeilen und Bindewerten als ausführbares Skript");
         neu("datei.ablage", "Datei", "Ablageordner öffnen", null, this::ablageOeffnen)
                 .hilfe("Einstellungen, Profile, Tresor und Tagesprotokolle in " + Ablage.ordner());
-        neu("datei.beenden", "Datei", "Beenden", "ctrl Q", () -> {
-            beenden();
-            frame.dispose();
-            System.exit(0);
-        });
+        neu("datei.beenden", "Datei", "Beenden", "ctrl Q", this::fensterSchliessen);
 
         neu("verbindung.verbinden", "Verbindung", "Verbinden …", "ctrl shift C", this::verbinden)
                 .hilfe("Profil wählen, anlegen oder bearbeiten und verbinden");
@@ -235,6 +253,7 @@ public final class Hauptfenster {
 
         archivBefehle();
         betrachterBefehle();
+        ladenBefehle();
         neu("hilfe.ueber", "Hilfe", "Über ORD_Studio", null, () -> new UeberDialog(frame).zeigen());
     }
 
@@ -298,6 +317,29 @@ public final class Hauptfenster {
                 .hilfe("Schreibt den Inhalt in eine lokale Datei; die Datenbank bleibt unverändert");
         neu("archiv.pruefsumme", "Archiv", "Prüfsumme prüfen", null, ar::pruefsummePruefen, ar::kannPruefen)
                 .hilfe("Liest den Inhalt als Strom und vergleicht die SHA-256 mit PRUEFSUMME");
+        neu("archiv.neuladen", "Archiv", "Neu laden …", null, () -> {
+            com.dan.ordstudio.daten.Medium m = ar.gewaehlt();
+            modulOeffnen(ladenModul.kennung());
+            ladenModul.neuerLauf(frame, m.kennung(), m.kennung());
+        }, () -> offen.getAsBoolean() && ar.gewaehlt() != null && ladenModul.kannStarten())
+                .hilfe("Das gewählte Medium mit KA_LADEN neu laden – Filter, Tiefe und Vorschau im Dialog (Stufe D1)");
+    }
+
+    /** Die Befehle des Lade-Leitstands (Stufe D1). */
+    private void ladenBefehle() {
+        LadenModul l = ladenModul;
+        neu("laden.neu", "Laden", "Neuer Lauf …", "ctrl L", () -> {
+            // ist im Archiv ein Medium gewählt, bietet der Dialog es als Schnellweg an
+            com.dan.ordstudio.daten.Medium m = dock.istOffen(archivModul.kennung()) ? archivModul.gewaehlt() : null;
+            modulOeffnen(l.kennung());
+            l.neuerLauf(frame, null, m == null ? null : m.kennung());
+        }, l::kannStarten).hilfe("KA_LADEN mit Filter und Tiefe auf einer zweiten Verbindung (braucht ORD_DEMO 4d)");
+        neu("laden.abbrechen", "Laden", "Lauf abbrechen", null, l::abbrechenFragen, () -> l.laufendId() != null)
+                .hilfe("Abbruchwunsch: der Lauf endet vor dem nächsten Medium, Geladenes bleibt");
+        neu("laden.aktualisieren", "Laden", "Läufe neu lesen", null, () -> {
+            modulOeffnen(l.kennung());
+            l.aktualisieren();
+        }, () -> sitzung != null);
     }
 
     /**
@@ -388,6 +430,8 @@ public final class Hauptfenster {
     private void bauen() {
         frame.setLogoType(FIconType.HARBOR);
         frame.setIconImages(Programmsymbol.bilder());
+        // schließen geht über fensterSchliessen (Rückfrage, wenn ein Lauf läuft)
+        frame.setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
 
         leiste.hinzufuegen(befehle.finde("verbindung.verbinden"), Glyphe.VERBINDEN, "Verbinden");
         leiste.hinzufuegen(befehle.finde("verbindung.trennen"), Glyphe.TRENNEN, "Trennen");
@@ -511,7 +555,7 @@ public final class Hauptfenster {
         frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                beenden();
+                fensterSchliessen();
             }
         });
         frame.addWindowFocusListener(new WindowFocusListener() {
@@ -640,10 +684,55 @@ public final class Hauptfenster {
     }
 
     public void trennen() {
-        if (sitzung != null) {
-            status.setzeMeldung("Trenne " + sitzung.beschreibung() + " …");
-            verbindungen.schliessenImHintergrund();
+        if (sitzung == null) {
+            return;
         }
+        if (!laufBeenden("trennen")) {
+            return;
+        }
+        status.setzeMeldung("Trenne " + sitzung.beschreibung() + " …");
+        ladenModul.beenden(verbindungen::schliessenImHintergrund);
+    }
+
+    /**
+     * Vor Trennen oder Beenden (D-11 A): läuft ein Lauf dieses Studios, fragt es, ob er
+     * abbrechen soll. {@code false} = „nein“, alles bleibt.
+     */
+    private boolean laufBeenden(String was) {
+        if (!ladenModul.eigenerLaeuft()) {
+            return true;
+        }
+        Long id = ladenModul.laufendId();
+        String n = ladenModul.kopf().fortschritt().text();
+        return rueckfrage.test("Es läuft ein Ladelauf" + (id == null ? "" : " (Lauf " + id + (n == null ? ""
+                : ", " + n) + ")") + ".\n\nAbbrechen und " + was + "? Was schon geladen ist, bleibt; der Lauf heißt "
+                + "dann ABGEBROCHEN.");
+    }
+
+    /** Fenster schließen und Datei → Beenden: fragt bei einem Lauf nach, bricht ihn sauber ab, beendet. */
+    public void fensterSchliessen() {
+        if (!laufBeenden("beenden")) {
+            return;
+        }
+        ladenModul.beenden(() -> {
+            beenden();
+            frame.dispose();
+            System.exit(0);
+        });
+    }
+
+    /** Die Rückfrage im Dialog. */
+    private boolean fragen(String text) {
+        if (GraphicsEnvironment.isHeadless()) {
+            return false;
+        }
+        return FOptionPane.showConfirmDialog(frame, text, "ORD_Studio", JOptionPane.YES_NO_OPTION)
+                == JOptionPane.YES_OPTION;
+    }
+
+    /** Setzt die Rückfrage (Prüfklassen: eine feste Antwort oder ein Zähler). */
+    public void rueckfrageSetzen(Predicate<String> r) {
+        rueckfrage = r == null ? this::fragen : r;
     }
 
     private void abbrechen() {
@@ -678,7 +767,8 @@ public final class Hauptfenster {
             status.setzeMeldung("Verbunden: " + s.beschreibung());
         }
         for (Modul m : module.values()) {
-            if (m == start || dock.istOffen(m.kennung())) {
+            // der Leitstand hört immer zu: ein Lauf läuft weiter, auch wenn sein Reiter zu ist
+            if (m == start || m == ladenModul || dock.istOffen(m.kennung())) {
                 m.sitzungGeaendert(s);
             }
         }
@@ -699,6 +789,7 @@ public final class Hauptfenster {
         status.setzeOrdx(jarText(u.ordxVersion), u.ordxVersion == null ? Ampel.FEHLER
                 : gleich ? Ampel.OK : Ampel.WARNUNG);
         status.setzeMeldung("Startübersicht gelesen in " + u.dauerMs + " ms");
+        ladenModul.standSetzen(u.ladenStand);
     }
 
     private String jarText(String db) {
@@ -784,6 +875,7 @@ public final class Hauptfenster {
         if (sitzung != null) {
             sitzung.nichtMehrBeobachten(fadenBeobachter);
         }
+        ladenModul.notbremse();
         verbindungen.beenden();
         vorschau.beenden();
         betrachterModul.beenden();
@@ -836,6 +928,10 @@ public final class Hauptfenster {
 
     public BetrachterModul betrachterModul() {
         return betrachterModul;
+    }
+
+    public LadenModul ladenModul() {
+        return ladenModul;
     }
 
     public ProtokollAnsicht protokollAnsicht() {

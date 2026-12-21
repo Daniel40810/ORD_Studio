@@ -2,7 +2,9 @@
 
 Studio für Oracle Multimedia (ORDSYS) auf Oracle 21c – Schaufenster und Prüfstand für das Beispielschema [ORD_DEMO](https://github.com/Daniel40810/ORD_DEMO) und seine Ersatz-Engine ORDX. Swing im F-Style, Java 21, NetBeans mit Ant.
 
-**Stand:** Stufe C3 (Struktur-Inspektor: Hex-Ansicht mit Blockbaum, Befunde an ihrer Stelle, Gehe zu, Suche, Werte am Cursor; erwartet ORDX 0.4.1); davor C2b (Film), C2a (Ton), C1b (Dokument), C1a (Bild) und B (Archiv).
+**Stand:** Stufe D1 (Lade-Leitstand: Läufe mit Zeitleiste, Schritten, Dubletten und Spuren; neuer Lauf mit Filter und Tiefe auf einer zweiten Verbindung, live verfolgt und abbrechbar; erwartet ORD_DEMO 4d); davor C3 (Struktur-Inspektor), C2 (Ton und Film), C1 (Bild und Dokument) und B (Archiv).
+
+![Lade-Leitstand](docs/pruefung/d1_leitstand.png)
 
 ![Struktur-Inspektor](docs/pruefung/c3_fuer_sich_b01.png)
 
@@ -18,7 +20,7 @@ Das Studio startet ohne Datenbank; „Verbinden …“ (Strg+Umschalt+C) wählt 
 ## Voraussetzungen
 
 - JDK 21 und NetBeans (Ant)
-- Oracle 21c mit ORD_DEMO und ORDX (Installation siehe ORD_DEMO), PDB `PDBORCL`; seit C3 ORDX 0.4.1 – eine Datenbank mit 0.4.0 erneuert in ORD_DEMO als SYS `@install/ordx_aktualisieren.sql`, ohne Neuinstallation (der Umgebungscheck weist darauf hin)
+- Oracle 21c mit ORD_DEMO und ORDX (Installation siehe ORD_DEMO), PDB `PDBORCL`; seit C3 ORDX 0.4.1 – eine Datenbank mit 0.4.0 erneuert in ORD_DEMO als SYS `@install/ordx_aktualisieren.sql`, ohne Neuinstallation (der Umgebungscheck weist darauf hin); seit D1 KA_LADEN mit Stand 4d – in ORD_DEMO als ORD_DEMO `@install/stufe4d_aktualisieren.sql` (ohne 4d zeigt der Leitstand die Läufe nur)
 - das Repo ORD_DEMO als Nachbarordner (`NetBeansProjects/ORD_DEMO`) – von dort kommen die ORDX-Engine und die Medien für die Prüfläufe
 
 **Bibliotheken** in `lib/`:
@@ -55,5 +57,7 @@ Rechtsklick → Run File (Umschalt+F6) auf
 | `C2bCheck` | jeder Film aus PDBORCL im Betrachter gegen `comments`, Manifest und `ordx_video.pruefen`; V01 mit Lautstärke 0; ändert nichts |
 | `C3SmokeTest` | der Struktur-Inspektor: Aufbau aller Medien aus ORD_DEMO, Befunde der Fehlerfälle an ihrer Stelle, Bedienung für sich und im Hauptfenster gegen den Stellvertreter – ohne Datenbank |
 | `C3Check` | jedes Medium aus PDBORCL im Inspektor; die lokale Analyse gegen die Engine der Datenbank, `comments` und die Meldung des Ladelaufs; braucht ORDX 0.4.1 in der Datenbank; ändert nichts |
+| `DSmokeTest` | der Lade-Leitstand gegen einen Stellvertreter, der KA_LADEN 4d Schritt für Schritt spielt: Läufe, Zeitleiste, Dialog „Neuer Lauf“, Lauf live, Abbrechen, fremder Lauf, Trennen und Beenden während eines Laufs – ohne Datenbank |
+| `DCheck` | der Leitstand gegen PDBORCL mit KA_LADEN 4d: ein kleiner Lauf `F1%`, ein abgebrochener Lauf über alle Medien, ein fremder Lauf (mitlesen, ORA-20805, Abbruchwunsch); löscht am Ende seine Läufe wieder (die Medien sind danach wie vorher) |
 
 Berichte: [docs/pruefung/](docs/pruefung/).

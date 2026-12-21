@@ -193,6 +193,38 @@ Festlegungen beim Bau:
 - **Hex-Fläche:** 16 Byte je Zeile, virtuell gemalt (auch große Filme); Geschwister wechseln die Helligkeit, damit Nachbarblöcke unterscheidbar bleiben. Klick wählt den innersten Block, Ziehen oder Umschalt+Pfeil wählt Byte; Enter wählt den Block am Cursor, Esc hebt die Auswahl auf. „Gehe zu“ versteht dezimal, `0x…`, `…h`, `+n`/`-n` und Blockkennungen. Die Suche nimmt Hex-Paare oder `0x…` als Byte, sonst Text in UTF-8.
 - **Im Betrachter:** der Aufbau wird beim ersten Umschalten auf dem Rechenfaden gelesen und bleibt am Reiter; das Umschalten hält einen spielenden Ton oder Film an. Solange der Inspektor vorn steht, ruhen Zoom-, Seiten- und Abspielbefehle; Strg+F, F3 und Strg+G wirken im Inspektor. Ohne Inhalt bleibt die Hex-Ansicht mit Grund.
 
+### Entscheidungen zu D (21.12.2026)
+
+Zum Plan D zwölf Entscheidungen, alle wie empfohlen („1–12 A“):
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | zwei Teile mit eigenen Prüfklassen und Berichten: **D1** Leitstand und Läufe, **D2** Hinzufügen, Entfernen, Exportieren. ORD_DEMO bekommt zu Beginn **einen** Nachtrag **4d** mit allem, was D1 und D2 in der Datenbank brauchen; Studio 0.7.0; ORDX bleibt 0.4.1 |
+| 2 | 4d in `KA_LADEN` | `KA_LADELAUF` mit `geplant` und `abbruch_am`; `abbrechen(lauf)`, geprüft vor jedem Medium → ABGEBROCHEN „nach n von m“; `auswahl(filter)` für die Vorschau; `hinzufuegen(BLOB, …)` mit denselben Schritten ohne Manifest; `entfernen(kennung)`. Einspielen mit `@install/stufe4d_aktualisieren.sql` als ORD_DEMO (kein SYS); `install.sql` legt gleich 4d an |
+| 3 | Lauf aus dem Studio | zweite Verbindung mit demselben Profil (Passwort aus dem Speicher des Programmlaufs) auf eigenem Faden; die Sitzung liest alle 0,5 s nach; nur ein Lauf zur Zeit; „Abbrechen“ ruft `ka_laden.abbrechen`; danach liest das Studio den Archivstand neu |
+| 4 | Dialog „Neuer Lauf“ | Filter als LIKE-Muster mit Vorschau aus der Datenbank („n Medien: B01, B02 …“), Tiefe Struktur oder Voll, Hinweis „ersetzt n Medien gleicher Kennung“; Schnellwege „Alle Medien“, „Nur Fehlerfälle“, „Auswahl im Archiv“ |
+| 5 | Leitstand | links die Läufe (Ampel, Zeit, Filter, Tiefe, Zahlen), in der Mitte der gewählte Lauf mit Kennzahlen, Zeitleiste und den Reitern „Schritte“ (Filter nach Status, Schritt, Code), „Warnungen und Fehler“, „Dubletten“, „Spuren“; rechts das Detailblatt wie im Archiv |
+| 6 | Zeitleiste | selbst gemalt: eine Zeile je Medium, x = Zeit seit Laufbeginn, je Schritt ein Abschnitt in seiner Farbe, Rand nach Status, Mausrad zoomt, Tooltip; wächst während des Laufs mit „n von geplant“ |
+| 7 | Dubletten und Spuren | Dubletten: Original und Dublette nebeneinander mit Vorschau und SHA-256, Sprung ins Archiv. Spuren: `KA_ROH_VERGLEICH` je Eigenschaft nebeneinander, Abweichungen hervorgehoben und erklärt, beide XML nebeneinander |
+| 8 | Hinzufügen (D2) | Dateien wählen oder hineinziehen, Vorprüfung mit der lokalen Engine, Dialog für Titel, Sammlung (vorhandene), Ort, Aufnahmedatum, Schlagworte; Upload als BLOB, `hinzufuegen` in einem eigenen Lauf, Kennung `M<id>` von der Datenbank |
+| 9 | Entfernen (D2) | nur hinzugefügte Medien, mit Rückfrage |
+| 10 | Exportieren (D2) | über ORDX nach `ORD_DEMO_EXPORT` (`export(BLOB, Ort, Name)`, das Objekt bleibt unverändert), für die Auswahl im Archiv, Name = Dateiname, Rückfrage bei vorhandener Datei; „Inhalt speichern unter …“ bleibt |
+| 11 | Schreiben | das Studio schreibt nur über `KA_LADEN` und den ORDX-Export; jeder schreibende Befehl fragt nach und steht im Protokoll; Trennen und Beenden während eines Laufs fragen und brechen sauber ab; Selbsttest Teil 96 angepasst (Teil- und abgebrochene Läufe, hinzugefügte Medien stören nicht), neuer Teil 97 für 4d |
+| 12 | Prüfen | `DSmokeTest` gegen einen Stellvertreter, der Läufe Schritt für Schritt spielt (auch den Abbruch); `DCheck` gegen PDBORCL verändert etwas und am Ende nichts (kleiner Lauf mit Vergleich vorher/nachher, ein Abbruch; in D2 Hinzufügen, Prüfen, Entfernen, Export nach `export/` und Aufräumen) |
+
+Festlegungen beim Bau von D1:
+
+- **Fortschritt aus dem Protokoll:** `KA_LADELAUF` zählt erst am Ende. Während eines Laufs rechnet der Leitstand die Zahlen aus den Schritten (`Laufbilanz`): ein Medium ist erledigt mit SPEICHERN oder einem FEHLER im KOPF; FEHLER aus KOPF, LADEN, ANALYSE, VOLL oder SPEICHERN zählt als Fehler, sonst ANALYSIERT (mit Warnung, wenn ein Schritt warnte); eine Dublette meldet PRUEFSUMME („Dublette von …“). Nachgelesen werden nur die Schritte nach der höchsten bekannten Protokollnummer.
+- **Den eigenen Lauf finden:** die zweite Verbindung liest vor dem Aufruf `DBMS_SESSION.UNIQUE_SESSION_ID`; KA_LADEN vermerkt dieselbe Kennung in `KA_LADELAUF.sitzung`. Daran (und an einer Laufnummer über der höchsten bekannten) erkennt der Leitstand den neuen Lauf.
+- **Fremde Läufe:** läuft ein Lauf aus SQL*Plus oder einem zweiten Studio, liest der Leitstand ihn mit, solange seine Sitzung lebt (`DBMS_SESSION.IS_SESSION_ALIVE`); Strg+L ist dann gesperrt. Ein verwaister Lauf auf LAEUFT (Sitzung beendet) gilt nicht als laufend – der nächste Lauf schließt ihn als ABGEBROCHEN ab.
+- **Nachlesen leise:** `Abfrage.leise(…)` – die beiden Abfragen alle 0,5 s stehen nicht im Protokoll (Fehler schon); der Aufruf des Laufs selbst und alles andere wie gewohnt.
+- **Filter groß:** KA_LADEN vergleicht mit `LIKE UPPER(filter)`, vermerkt den Filter aber wie gegeben; das Studio schickt ihn groß geschrieben.
+- **Rückfragen:** Der Dialog „Neuer Lauf“ ist die Rückfrage vor dem Start („ersetzt n Medien gleicher Kennung“). „Lauf abbrechen“ fragt. Trennen, Datei → Beenden und das Schließen des Fensters fragen während eines eigenen Laufs, schicken dann den Abbruchwunsch und warten bis zu 20 s, danach brechen sie die Anweisung ab. Das Fenster schließt deshalb nicht mehr von selbst (`DO_NOTHING_ON_CLOSE`), sondern über `fensterSchliessen`.
+- **Startübersicht:** neuer Punkt „Lader (KA_LADEN)“ – Stand 4d OK, sonst Warnung mit dem Hinweis auf `stufe4d_aktualisieren.sql`. „Letzter Ladelauf“ ist ab 4d der letzte Lauf über das Manifest; ein Teil-Lauf warnt nicht mehr für sich (fehlt ein Medium, warnt die Zahl gegen das Manifest), hinzugefügte Medien zählen nicht gegen das Manifest, ein laufender Lauf ist Info „siehe Laden“. Die Startübersicht liest dafür drei Anweisungen mehr (15).
+- **Befehle:** Menü Laden mit „Neuer Lauf …“ (Strg+L), „Lauf abbrechen“, „Läufe neu lesen“; im Archiv (Menü und Kontextmenü) „Neu laden …“ für das gewählte Medium. Strg+L bietet ein im Archiv gewähltes Medium als Schnellweg an. Beides geht, sobald die Startübersicht den Stand 4d kennt – auch bevor der Leitstand einmal offen war.
+- **Leitstand und Sitzung:** der Leitstand hört auf jede Sitzung, auch wenn sein Reiter zu ist (ein Lauf läuft weiter), liest aber erst, wenn er gezeigt wird. Die Kennzahlen brechen in einer schmalen Mitte in zwei Reihen um.
+- **Ohne 4d** zeigt der Leitstand die Läufe; Starten ist gesperrt, der Grund nennt `stufe4d_aktualisieren.sql`.
+
 ## Stufenplan
 
 ### Teil I – was heute in der Datenbank steht
@@ -206,7 +238,7 @@ Festlegungen beim Bau:
 | **C1** Bild und Dokument | Bild: Zoom, Pixelwert, Kanäle, Histogramm, EXIF/XMP/GPS über die lokale Engine. Dokument: Text mit Zeichensatz/BOM/Zeilenende, CSV als Tabelle, HTML und RTF gerendert, XML/GPX als Baum, PDF |
 | **C2** Ton und Film | Ton: Wiedergabe über die ORDX-Dekoder (PCM, Gleitkomma, µ-law, A-law), Wellenform, Spektrogramm, Zoom. Film: Abspieler mit Tonspur, Bildleiste, Einzelbild |
 | **C3** Struktur-Inspektor | Hex-Ansicht mit Blockbaum (JPEG-Segmente, PNG-Chunks, TIFF-IFDs, RIFF, Atome, PDF-Objekte); Befunde an ihrer Stelle; ORDX 0.4.1 |
-| **D** Laden | Lade-Leitstand: Läufe, Schritte je Medium als Zeitleiste, Warnungen, ABGEBROCHEN; neuer Lauf mit Filter und Tiefe; Dubletten; Objekt- und relationale Spur nebeneinander; Medien hinzufügen und exportieren |
+| **D** Laden | **D1** Lade-Leitstand: Läufe, Schritte je Medium als Zeitleiste, Warnungen, ABGEBROCHEN; neuer Lauf mit Filter und Tiefe auf einer zweiten Verbindung, Abbrechen; Dubletten; Objekt- und relationale Spur nebeneinander (ORD_DEMO 4d). **D2** Medien hinzufügen, entfernen und exportieren |
 | **E1** ORDX-Labor | Methode wählen, auf ein Medium anwenden, Ergebnis und JSON; daneben die ORDSYS-Methode, die wirft; Engine-Vergleich DB gegen lokal |
 | **E2** Prüfstand | Formatkatalog `ORDX_FORMATE` gegen SQL/MM, Selbsttest starten und auswerten, Kompatibilitätsmatrix live, kleine SQL-Konsole |
 
@@ -247,7 +279,7 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio.app` | `OrdStudio` (Start), `Hauptfenster` (Befehle, Aufbau, Verbinden, Thema, Beenden), `Programmsymbol`, `UeberDialog`; seit C2a `Fensterzustand` (Start maximiert) | A1 |
 | `com.dan.ordstudio.ablage` | `Ablage` (`~/.ordstudio`, umlenkbar mit `-Dordstudio.home`), `Einstellungen` | A1 |
 | `com.dan.ordstudio.dock` | `Dock` mit den Zonen links, Mitte, unten, rechts; `Ansicht`, `Zone`, `DockBeobachter` (aus Oracle_Developer) | A1 |
-| `com.dan.ordstudio.verbindung` | `Profil`, `ProfilAblage`, `Tresor` (`DpapiTresor`, `SpeicherTresor`), `Verbindungen`, `Sitzung` (ein Faden, Aufträge, Abbrechen), `Abfrage` (jede Anweisung ins Protokoll), Dialoge `ProfilWahl`, `ProfilDialog`, `ProfilMaske`, `PasswortAbfrage` | A1 |
+| `com.dan.ordstudio.verbindung` | `Profil`, `ProfilAblage`, `Tresor` (`DpapiTresor`, `SpeicherTresor`), `Verbindungen`, `Sitzung` (ein Faden, Aufträge, Abbrechen), `Abfrage` (jede Anweisung ins Protokoll; seit D1 `leise`), Dialoge `ProfilWahl`, `ProfilDialog`, `ProfilMaske`, `PasswortAbfrage`; seit D1 `Nebenverbindung` (zweite Verbindung für einen Lauf; das Passwort hält `Verbindungen` bis zum Trennen) | A1 |
 | `com.dan.ordstudio.protokoll` | `Protokoll` (Speicher, Tagesdatei, SQL-Skript), `ProtokollAnsicht` | A1 |
 | `com.dan.ordstudio.modul` | `Modul`, `Modulkatalog` (alle Module mit Stufe und Umfang), `Modulleiste`, `GeplantesModul`; seit B `Nebenansicht` | A1 |
 | `com.dan.ordstudio.start` | `StartModul`, `Uebersicht`, `UebersichtLader`, `Umgebungscheck` | A1 |
@@ -260,6 +292,7 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio.betrachter.dokument` | `DokumentAnsicht` (Darstellungen, Seitenleiste, Suche), `Dokumentleser` (Engine, Zeichensatz, Zerlegen), `Dokumentdaten`, `Dokumentart`, `Klartext`, `Textflaeche`, `CsvDaten`/`CsvTabelle`, `XmlDokument`/`XmlBaumflaeche`, `GpxDaten`/`GpxAnsicht`, `HtmlAnsicht` (HTML und RTF ohne Nachladen), `Verweis`, `Verweisquelle`, `Durchsuchbar`, `Treffer` | C1b |
 | `com.dan.ordstudio.betrachter.dokument.pdf` | `PdfDokument` (seit C3 auf `PdfDatei` und `PdfParser` der Engine), `PdfSeite`, `PdfMaler` (Renderer), `PdfSchrift`, `Glyphen` (Standard-14, Kodierungen), `PdfBild`, `Textlauf`, `Seitentext`, `PdfAnsicht`, `PdfObjektbaum` | C1b |
 | `com.dan.ordstudio.betrachter.bild` | `BildAnsicht`, `Bildflaeche` (Zoom, Raster, Schachbrett), `Histogrammflaeche`, `Bildleser` (ImageIO, sonst ORDX; GIF zusammengesetzt), `Bilddaten`, `Einzelbild`, `Pixelwert`, `Histogramm`, `Kanal`, `Bildmetadaten` (EXIF, XMP, GPS) | C1a |
+| `com.dan.ordstudio.laden` | `LadenModul` (Leitstand: Läufe lesen, Lauf starten, nachlesen, abbrechen, fremde Läufe, Rückfragen), `Lader` (Lauf auf der `Nebenverbindung`, eigener Faden), `Laufbilanz` (Zahlen aus den Schritten), `Laufliste`, `Laufkopf` (Kennzahlen, Fortschritt), `Zeitleiste`, `Tafel` (Tabelle für die Reiter), `Schrittansicht`, `Dublettenansicht`, `Spurenansicht`, `Laufwahl` (Dialog „Neuer Lauf“) | D1 |
 | `com.dan.ordstudio.vorschau` | `VorschauDienst` (Rechenfaden, Vorrang), `Dekoder` (ImageIO und ORDX), `Filmbild`, `Karte`, `Vorschauablage`, `Vorschau` | A2 |
 | `com.dan.ordstudio.oberflaeche` | `Look` (Farben und Schriften des Themas), `Glyphe` (gemalte Symbole), `Befehlsleiste`, `Statuszeile`, `Kennzahl`, `Ampelliste`, `Ampel`, `Kachel`; seit C1a aus `archiv` `Abschnitt`, `Feldliste`, `XmlAnsicht`, `Schalterleiste`, `Suchfeld`, `Stapel`, `Breitenhoehe`, neu `Umbruchleiste` | A1 |
 
@@ -287,9 +320,11 @@ Wie bei Oracle_Developer: Jede Prüfklasse läuft in NetBeans mit Rechtsklick �
 | `C2bCheck` | jeder Film aus PDBORCL im Betrachter: Ansicht oder Hex, Prüfsumme, jede Eigenschaft aus `comments`, Befund-Codes, jedes Einzelbild, Tonspur und Bild 1 gegen Manifest und `ordx_video.pruefen`, Position gegen den Ort; V01 über die Tonausgabe (Lautstärke 0), V02 nach der Uhr; Trennen | PDBORCL, Benutzer ORD_DEMO; Bildschirm, Tonausgabe; ändert nichts |
 | `C3SmokeTest` | Struktur-Inspektor: alle 134 Medien aus ORD_DEMO (JSON wie ohne Beobachter, Baum, innerster Block je Byte, Lückenlosigkeit, jeder Befund an seinem Block), die Befunde der Fehlerfälle an ihrer Stelle; der Inspektor für sich (Baum, Hex-Fläche, Werte, Gehe zu, Suche, Tasten, Kopieren, Block speichern, F05 mit Befund); im Hauptfenster gegen den Stellvertreter: Strg+I in jeder Art, Archivbefehl, Fehlerfall gleich im Inspektor, alle Medien über das Archiv, Befehle, Film hält an; Version, Umgebungscheck, PDF aus der Engine | Bildschirm, ORD_DEMO daneben |
 | `C3Check` | ORDX 0.4.1 in PDBORCL; jedes Medium: lokale STRUKTUR-Analyse gleich `ordx_format.analysieren` in der Datenbank, Codes gleich `comments`, Codes der Meldung enthalten; jedes Medium im Inspektor des Hauptfensters über das Archiv (Blöcke, Befunde, Abgleich); V03 mit `stco`; Trennen | PDBORCL mit ORDX 0.4.1 (`ordx_aktualisieren.sql`), Benutzer ORD_DEMO; Bildschirm; ändert nichts |
+| `DSmokeTest` | Lade-Leitstand gegen den Stellvertreter mit `Ladesimulation` (KA_LADEN 4d, Läufe Schritt für Schritt): Laufbilanz, Umgebungscheck „Lader“ und Teil-Läufe; Datenschicht (Stand, Auswahl, zweite Verbindung, Lauf, Abbruchwunsch, ORA-20805, ORA-01013, verwaister Lauf, Passwort vergessen); im Hauptfenster Lauf 1 mit Zeitleiste und Reitern, Detailblatt und Betrachter, Dialog „Neuer Lauf“, Lauf live, Abbrechen mit Rückfrage, fremder Lauf, Trennen und Beenden während eines Laufs, KA_LADEN vor 4d | Bildschirm |
+| `DCheck` | gegen PDBORCL mit KA_LADEN 4d: Lauf `F1%` aus dem Leitstand (Zahlen, Schritte, die Medien danach wie vorher, Nachlesen leise, Startübersicht), Lauf über alle Medien mit Abbruchwunsch, sobald der Leitstand ihn sieht; ein fremder Lauf (Zeile auf LAEUFT mit der Sitzung der Vergleichsverbindung): mitgelesen, Start gesperrt, ORA-20805, Abbruchwunsch, Ende bemerkt; löscht am Ende seine Läufe, Zählung wie vorher | PDBORCL mit 4d (`stufe4d_aktualisieren.sql`), Benutzer ORD_DEMO; Bildschirm; verändert etwas und am Ende nichts |
 | `SymbolExport` | schreibt `packaging/ORD_Studio.ico` aus dem gemalten Symbol | – |
 
-Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md), [pruefung/C2a.md](pruefung/C2a.md), [pruefung/C2b.md](pruefung/C2b.md), [pruefung/C3.md](pruefung/C3.md).
+Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md), [pruefung/C2a.md](pruefung/C2a.md), [pruefung/C2b.md](pruefung/C2b.md), [pruefung/C3.md](pruefung/C3.md), [pruefung/D1.md](pruefung/D1.md).
 
 ## Ablage
 
@@ -314,9 +349,10 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 - C1b abgeschlossen: `C1bSmokeTest` 97/0, `C1bCheck` 26/0 ([pruefung/C1b.md](pruefung/C1b.md)).
 - C2a abgeschlossen: `C2aSmokeTest` 100/0, `C2aCheck` 18/0 ([pruefung/C2a.md](pruefung/C2a.md)).
 - C2b abgeschlossen: `C2bSmokeTest` 70/0, `C2bCheck` 20/0 ([pruefung/C2b.md](pruefung/C2b.md)). Damit ist C2 (Ton und Film) fertig.
-- C3 gebaut: `C3SmokeTest` 106/0, alle älteren SmokeTests grün ([pruefung/C3.md](pruefung/C3.md)). `C3Check` braucht ORDX 0.4.1 in der Datenbank: vorher in ORD_DEMO als SYS `@install/ordx_aktualisieren.sql`. Damit ist Teil I bis C fertig; als Nächstes D (Laden).
+- C3 abgeschlossen: `C3SmokeTest` 106/0, `C3Check` 15/0 nach ORDX 0.4.1 in der Datenbank ([pruefung/C3.md](pruefung/C3.md)). Damit ist Teil I bis C fertig; als Nächstes D (Laden).
 - Seit dem Nachtrag zu C2a startet das Hauptfenster maximiert – über den Knopf des rahmenlosen `FFrame` (`app/Fensterzustand`), weil `setExtendedState(MAXIMIZED_BOTH)` ohne Rahmen die Taskleiste verdeckt und der Knopf danach nicht wiederherstellt. Seit C2b löst `Fensterzustand` den Knopf über seine ActionListener aus (Feld `actionListeners` von `FIconComponent`), nicht mehr mit einem nachgebauten `MouseEvent` – das konnte unter X11 beim Start verklemmen. Bietet FStyle ein `FFrame.setMaximized` oder `FIconComponent.doClick`, fällt der Umweg weg.
 - PDF: Seit C3 benutzt das Studio den Objektleser der Engine (`com.dan.ordx.dokument.PdfDatei`, `PdfParser`); die Kopie aus C1b ist entfallen. Der Renderer vermerkt Nichtunterstütztes (Verläufe, Muster, Type3-Glyphen, weiche Masken, JPX, CCITT, JBIG2, LZW) unter „Nicht unterstützt“; im Küstenarchiv kommt davon nichts vor.
 - EXIF/XMP/GPS: ORDX 0.4.0 meldet bei Bildern nur, *ob* sie da sind; die Felder liest bis H ein kleiner Leser im Studio (Entscheidung C1-5). Mit ORD_DEMO Stufe 7 übernimmt die Engine; dann fällt der Studio-Leser weg.
 - Die GPS-Position in Filmen (QuickTime `©xyz`) zeigt seit C2b die Seitenleiste Film, mit dem Abstand zum Ort.
-- D: Ladeläufe über ein Abbruch-Kennzeichen abbrechen, das `KA_LADEN` zwischen zwei Medien prüft – der Abbruch der Anweisung allein reicht auf der Windows-Datenbank nicht immer.
+- D1 gebaut (0.7.0): `DSmokeTest` 103/0, alle älteren SmokeTests grün ([pruefung/D1.md](pruefung/D1.md)); ORD_DEMO 4d eingespielt (Selbsttest 0 Fehler, Teil 97 22/22); offen: `DCheck`. Danach D2 (Hinzufügen, Entfernen, Exportieren).
+- Der Abbruch eines Laufs geht über den Abbruchwunsch, den `KA_LADEN` (4d) vor jedem Medium prüft; den Abbruch der Anweisung (ORA-01013) braucht das Studio nur noch als letzten Ausweg beim Beenden.

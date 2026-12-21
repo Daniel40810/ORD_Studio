@@ -506,7 +506,7 @@ public final class A1SmokeTest {
                 && u.verzeichnisse.get(UebersichtLader.EXPORT).schreiben(), u.verzeichnisse.values().toString());
         List<FakeJdbc.Anweisung> anw = fake.ausgefuehrt();
         long imProtokoll = Protokoll.eintraege().stream().filter(Protokoll.Eintrag::istSql).count();
-        p.gleich("zwölf Anweisungen (seit A2 mit Katalog und Stempel)", 12, anw.size());
+        p.gleich("15 Anweisungen (seit A2 mit Katalog und Stempel, seit D1 mit KA_LADEN-Stand)", 15, anw.size());
         p.gleich("alle im Protokoll", (long) anw.size(), imProtokoll);
         p.pruefe("Bindewerte der Directories im Protokoll", Protokoll.eintraege().stream()
                 .anyMatch(e -> e.istSql() && e.bindewerte.contains("'ORD_DEMO_EXPORT'")), null);
@@ -514,7 +514,7 @@ public final class A1SmokeTest {
         Umgebungscheck.Lokal gut = new Umgebungscheck.Lokal(21, "21.0.8 (Oracle)", Version.ORDX_ERWARTET, null,
                 new File("ORD_DEMO/media"), "3c", 92, null);
         List<Punkt> punkte = Umgebungscheck.pruefen(gut, u);
-        p.gleich("zehn Prüfpunkte", 10, punkte.size());
+        p.gleich("elf Prüfpunkte (seit D1 mit dem Lader)", 11, punkte.size());
         p.pruefe("alle OK", punkte.stream().allMatch(q -> q.ampel() == Ampel.OK), text(punkte));
 
         // Störfälle
@@ -621,8 +621,9 @@ public final class A1SmokeTest {
         p.gleich("Abschnitte der Modulleiste", Arrays.asList(Hauptfenster.ABSCHNITT_STUDIO, Hauptfenster.ABSCHNITT_DB),
                 h.modulleiste().abschnitte());
         long geplant = h.module().stream().filter(Modul::geplant).count();
-        p.pruefe("Start, Archiv und Betrachter gebaut, acht geplant (seit C1)", geplant == 8
-                && !h.modul("start").geplant() && !h.modul("archiv").geplant() && !h.modul("betrachter").geplant(),
+        p.pruefe("Start, Archiv, Betrachter und Laden gebaut, sieben geplant (seit D1)", geplant == 7
+                && !h.modul("start").geplant() && !h.modul("archiv").geplant() && !h.modul("betrachter").geplant()
+                && !h.modul("laden").geplant(),
                 geplant + " geplant");
 
         // Dock
@@ -636,8 +637,8 @@ public final class A1SmokeTest {
         p.gleich("Karte Medien ohne Verbindung", "–", start.karte("Medien").angezeigt());
         p.gleich("Umgebungscheck: Datenbank offen", Ampel.OFFEN, punkt(start.ampeln().punkte(), "Datenbank"));
         p.pruefe("Unterzeile: nicht verbunden", start.unterzeile().startsWith("Nicht verbunden"), start.unterzeile());
-        p.pruefe("zehn Kacheln, acht geplant (Archiv seit B, Betrachter seit C1)", start.kacheln().size() == 10
-                && start.kacheln().stream().filter(Kachel::geplant).count() == 8, null);
+        p.pruefe("zehn Kacheln, sieben geplant (Archiv seit B, Betrachter seit C1, Laden seit D1)",
+                start.kacheln().size() == 10 && start.kacheln().stream().filter(Kachel::geplant).count() == 7, null);
         p.pruefe("Statuszeile: JAR, nicht verbunden", h.statuszeile().ordx().contains("JAR " + Version.ORDX_ERWARTET)
                 && h.statuszeile().sitzung().isEmpty(), h.statuszeile().ordx());
 
@@ -704,7 +705,8 @@ public final class A1SmokeTest {
             ab++;
         }
         List<Punkt> db = alle.subList(ab, alle.size());
-        p.pruefe("Umgebungscheck: Datenbankteil OK", db.size() == 7 && db.stream().allMatch(q -> q.ampel() == Ampel.OK),
+        p.pruefe("Umgebungscheck: Datenbankteil OK (seit D1 acht Punkte)", db.size() == 8
+                && db.stream().allMatch(q -> q.ampel() == Ampel.OK),
                 text(db));
         p.info("Umgebungscheck lokal: " + text(alle.subList(0, ab)));
         p.gleich("Statuszeile: ORDX und JAR", "ORDX 0.4.1 · JAR " + Version.ORDX_ERWARTET, h.statuszeile().ordx());

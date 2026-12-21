@@ -171,6 +171,7 @@ public final class Umgebungscheck {
         p.add(verzeichnis(u, UebersichtLader.MEDIEN, true));
         p.add(verzeichnis(u, UebersichtLader.EXPORT, false));
         p.add(lauf(u, l));
+        p.add(lader(u));
         p.add(platz(u));
         return p;
     }
@@ -193,10 +194,13 @@ public final class Umgebungscheck {
                     "noch keiner – install/laden.sql ausführen" + problem(u, "Ladelauf"));
         }
         StringBuilder t = new StringBuilder("Lauf " + r.id() + " vom " + r.gestartet() + ": " + r.status());
-        Ampel a = "FERTIG".equals(r.status()) ? Ampel.OK : Ampel.WARNUNG;
+        Ampel a = "FERTIG".equals(r.status()) ? Ampel.OK : "LAEUFT".equals(r.status()) ? Ampel.INFO : Ampel.WARNUNG;
+        if ("LAEUFT".equals(r.status())) {
+            t.append(" – siehe Laden");
+        }
         if (!r.vollstaendig()) {
-            a = Ampel.schlechter(a, Ampel.WARNUNG);
-            t.append(", nur Filter ").append(r.filter());
+            // ein Teil-Lauf (Stufe D: „Neu laden“) ersetzt nur seine Medien; fehlt eins, warnt die Zahl unten
+            t.append(", Filter ").append(r.filter());
         }
         if (r.ordxVersion() != null && u.ordxVersion != null && !r.ordxVersion().equals(u.ordxVersion)) {
             if (stand(r.ordxVersion()).equals(stand(u.ordxVersion))) {
@@ -212,11 +216,27 @@ public final class Umgebungscheck {
             a = Ampel.schlechter(a, Ampel.WARNUNG);
             t.append(", Manifest ").append(r.manifestVersion()).append(" statt ").append(l.manifestVersion());
         }
-        if (l.manifestVersion() != null && u.anzahl != l.manifestArchiv()) {
+        long ausManifest = u.anzahl - u.hinzugefuegt;
+        if (l.manifestVersion() != null && ausManifest != l.manifestArchiv()) {
             a = Ampel.schlechter(a, Ampel.WARNUNG);
-            t.append(", ").append(u.anzahl).append(" Medien statt ").append(l.manifestArchiv());
+            t.append(", ").append(ausManifest).append(" Medien statt ").append(l.manifestArchiv());
+        }
+        if (u.hinzugefuegt > 0) {
+            t.append(" · ").append(u.hinzugefuegt).append(" hinzugefügt");
         }
         return new Punkt("Letzter Ladelauf", a, t.toString());
+    }
+
+    /** Stand von KA_LADEN: Läufe aus dem Studio brauchen 4d (Stufe D). */
+    private static Punkt lader(Uebersicht u) {
+        if (u.ladenStand == null) {
+            return new Punkt("Lader (KA_LADEN)", Ampel.FEHLER, "nicht lesbar" + problem(u, "Lader"));
+        }
+        if ("4d".equals(u.ladenStand)) {
+            return new Punkt("Lader (KA_LADEN)", Ampel.OK, "Stand 4d – Läufe aus dem Studio (Laden, Strg+L)");
+        }
+        return new Punkt("Lader (KA_LADEN)", Ampel.WARNUNG, "Stand " + u.ladenStand
+                + " – für den Lade-Leitstand in ORD_DEMO als ORD_DEMO: @install/stufe4d_aktualisieren.sql");
     }
 
     /** „0.4“ aus „0.4.1“: Hauptversion und Stufe; die dritte Stelle ändert keine Ergebnisse. */

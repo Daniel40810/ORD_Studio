@@ -53,7 +53,14 @@ public final class Uebersicht {
     public long orte;
     public final Map<String, Long> jeArt = new LinkedHashMap<>();
     public final Map<String, Long> fehlerJeArt = new LinkedHashMap<>();
+    /** Der letzte Lauf über das Manifest (ab 4d ohne die Läufe von {@code ka_laden.hinzufuegen}). */
     public Ladelauf lauf;
+
+    // Lader
+    /** Stand von KA_LADEN ({@code 4b} oder {@code 4d}); {@code null}, wenn nicht lesbar. */
+    public String ladenStand;
+    /** Medien aus {@code ka_laden.hinzufuegen} (ab 4d; sie zählen nicht gegen das Manifest). */
+    public long hinzugefuegt;
 
     // Platz
     public long belegtBytes;

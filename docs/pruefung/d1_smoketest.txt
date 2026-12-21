@@ -1,0 +1,118 @@
+ORD_Studio · D1 SmokeTest – Lade-Leitstand
+Lauf 21.12.2026 02:17:53 · Java 21.0.8 · ORD_Studio 0.7.0 (D1)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d1-8959320303383456675
+
+== 1 Bausteine
+  ok      Version 0.7.0 · D1 – 0.7.0 · D1
+  ok      Modulkatalog: Laden in Stufe D
+  ok      Laufbilanz: 4 erledigt (B01, B40, B46, X01), B02 lädt noch – 4/5 · B02
+  ok      Laufbilanz: 2 analysiert, 1 mit Warnung, 2 Fehler, 1 Dublette – 2 · 1 · 2 · 1
+  ok      Laufbilanz: höchste Protokollnummer – 28
+  ok      Ladelauf: hinzugefügt ist kein vollständiger Lauf
+  ok      Ladelauf alt (16 Spalten): Quelle MANIFEST, vollständig, läuft, Dauer seit Start – 3001
+  ok      Vorschau: 0 Medien – 0 Medien
+  ok      Vorschau: 1 Medium – 1 Medium: B07
+  ok      Vorschau: 20 Medien – 14 genannt, dann … das letzte – 20 Medien: B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11, B12, B13, B14 … B20
+  ok      LIKE wie KA_LADEN: B0% und _01
+  ok      Kopfzeile eines hinzugefügten Laufs – Lauf 5 · FERTIG · hinzugefügt: foto.jpg · Tiefe struktur · ORDX 0.4.1 · ORD_DEMO
+  ok      Dauern: 2166 ms, 23 s, 2 min – 2,17 s · 23,4 s · 2:05 min
+  ok      Lader 4d: OK – OK
+  ok      Lader 4b: Warnung mit Hinweis auf stufe4d_aktualisieren.sql – Stand 4b – für den Lade-Leitstand in ORD_DEMO als ORD_DEMO: @install/stufe4d_aktualisieren.sql
+  ok      Lader nicht lesbar: Fehler – FEHLER
+  ok      Teil-Lauf (Filter B07) bei vollständigem Archiv: OK mit Filter im Text – Lauf 7 vom 21.12.2026 10:00: FERTIG, Filter B07
+  ok      Teil-Lauf, aber ein Medium fehlt: Warnung – WARNUNG
+  ok      94 Medien, davon 2 hinzugefügt: OK, „2 hinzugefügt“ – Lauf 7 vom 21.12.2026 10:00: FERTIG, Filter B07 · 2 hinzugefügt
+  ok      Lauf läuft: Info „siehe Laden“ – Lauf 8 vom 21.12.2026 10:05: LAEUFT – siehe Laden · 2 hinzugefügt
+
+== 2 Datenschicht gegen die Ladesimulation
+  ok      verbunden
+  ok      Stand von KA_LADEN – 4d
+  ok      vor 4d: Stand 4b ohne Fehler im Protokoll – 4b
+  ok      vor 4d: nur das Dictionary gefragt, nicht ka_laden.stand
+  ok      ein Lauf, Quelle MANIFEST, ohne Plan – [Ladelauf[id=1, gestartetAm=2026-12-20T16:31:49, beendetAm=2026-12-20T16:31:52, dauerMs=2166, benutzer=ORD_DEMO, filter=null, tiefe=STRUKTUR, manifestVersion=3c, ordxVersion=0.4.0, status=FERTIG, anzahl=92, analysiert=82, mitWarnung=8, fehler=10, dubletten=4, meldung=null, quelle=MANIFEST, geplant=null, abbruchAm=null]]
+  ok      Auswahl b0% (klein geschrieben): B01 … B09 – [B01, B02, B03, B04, B05, B06, B07, B08, B09]
+  ok      Auswahl ohne Filter: alle 92 – 92
+  ok      Auswahl ohne Treffer – 0
+  ok      Lauf 1 ohne Sitzungsvermerk: unbekannt
+  ok      zweite Verbindung: Programm „ORD_Studio (Lauf)“, Passwort aus dem Programmlauf, AUTOCOMMIT aus – {v$session.program=ORD_Studio (Lauf), oracle.net.CONNECT_TIMEOUT=8000, user=ORD_DEMO}
+  ok      eigene Datenbanksitzung – FAKE1 / FAKE2
+  ok      schließen: Rollback und zu
+  ok      nebenverbindung() auf dem EDT abgelehnt
+  ok      Lauf A0%: fertig auf eigenem Faden – Ende[ok=true, meldung=null, ms=853]
+  ok      Lauf 2: FERTIG, 9 geplant, 9 Medien, Filter A0%, Sitzung der zweiten Verbindung – Ladelauf[id=2, gestartetAm=2026-12-21T02:17:54.065039900, beendetAm=2026-12-21T02:17:54.913636100, dauerMs=848, benutzer=ORD_DEMO, filter=A0%, tiefe=STRUKTUR, manifestVersion=3c, ordxVersion=0.4.1, status=FERTIG, anzahl=9, analysiert=9, mitWarnung=2, fehler=0, dubletten=0, meldung=null, quelle=MANIFEST, geplant=9, abbruchAm=null]
+  ok      Lauf 2: 1 + 9 × 6 Schritte – 55
+  ok      Schritte ab einer Nummer – 34
+  ok      Lauf über die Sitzung gefunden
+  ok      zweite Verbindung danach zu
+  ok      Lauf 3 läuft, 51 geplant – Ladelauf[id=3, gestartetAm=2026-12-21T02:17:54.932686400, beendetAm=null, dauerMs=null, benutzer=ORD_DEMO, filter=B%, tiefe=VOLL, manifestVersion=3c, ordxVersion=0.4.1, status=LAEUFT, anzahl=0, analysiert=0, mitWarnung=0, fehler=0, dubletten=0, meldung=null, quelle=MANIFEST, geplant=51, abbruchAm=null]
+  ok      Sitzung des laufenden Laufs lebt – true
+  ok      zweiter Lauf gleichzeitig: ORA-20805 – ORA-20805: KA_LADEN: Lauf 3 laeuft noch in einer anderen Sitzung - abwarten oder ka_laden.abbrechen(3)
+  ok      Abbruchwunsch: der Aufruf endet ohne Fehler – Ende[ok=true, meldung=null, ms=327]
+  ok      Lauf 3 ABGEBROCHEN „nach n von 51“, Zahlen bis dahin – Ladelauf[id=3, gestartetAm=2026-12-21T02:17:54.932686400, beendetAm=2026-12-21T02:17:55.256363700, dauerMs=323, benutzer=ORD_DEMO, filter=B%, tiefe=VOLL, manifestVersion=3c, ordxVersion=0.4.1, status=ABGEBROCHEN, anzahl=3, analysiert=3, mitWarnung=3, fehler=0, dubletten=0, meldung=vom Benutzer abgebrochen nach 3 von 51 Medien, quelle=MANIFEST, geplant=51, abbruchAm=2026-12-21T02:17:55.226538100]
+  ok      Sitzung danach tot – false
+  ok      Anweisung abbrechen
+  ok      ORA-01013, Lauf 4 bleibt LAEUFT, seine Sitzung ist tot – Ende[ok=false, meldung=ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert, ms=134]
+  ok      der nächste Lauf schließt den verwaisten ab – Ladelauf[id=4, gestartetAm=2026-12-21T02:17:55.263687400, beendetAm=2026-12-21T02:17:55.402242, dauerMs=null, benutzer=ORD_DEMO, filter=V%, tiefe=STRUKTUR, manifestVersion=3c, ordxVersion=0.4.1, status=ABGEBROCHEN, anzahl=0, analysiert=0, mitWarnung=0, fehler=0, dubletten=0, meldung=Lauf ohne Abschluss: die Sitzung endete vorher, quelle=MANIFEST, geplant=8, abbruchAm=null]
+  ok      SQL des Laufs im Protokoll (mit Bindewerten)
+  ok      nach dem Trennen keine zweite Verbindung mehr (Passwort vergessen)
+
+== 3 Leitstand im Hauptfenster
+  ok      Befehle: Strg+L „Neuer Lauf …“, „Lauf abbrechen“, Archiv „Neu laden …“
+  ok      ohne Verbindung: kein Lauf – Nicht verbunden
+  ok      Startübersicht: Lader 4d OK – Stand 4d – Läufe aus dem Studio (Laden, Strg+L)
+  ok      Strg+L geht schon vor dem ersten Öffnen des Leitstands (Stand aus der Startübersicht)
+  ok      der Leitstand las noch nichts – 0
+  ok      Leitstand: ein Lauf, gewählt, Stand 4d – 1 Lauf · KA_LADEN Stand 4d · Läufe laufen auf einer zweiten Verbindung, der Leitstand liest alle 500 ms nach
+  ok      Kopf: 92 Medien, 82 analysiert, 10 Fehler, 4 Dubletten – [Medien, Analysiert, Mit Warnung, Fehler, Dubletten, Dauer] · 2,17 s
+  ok      Kopfzeile: Lauf 1, Filter (alle), Tiefe struktur, Manifest 3c – Lauf 1 · FERTIG · 20.12.2026 16:31:49 · Filter (alle) · Tiefe struktur · Manifest 3c · ORDX 0.4.0 · ORD_DEMO
+  ok      Zeitleiste: Stammdaten + 92 Medien – 93
+  ok      Zeitleiste: eingepasst, Stammdaten oben
+  ok      Schritte: alle 553 – 553
+  ok      Warnungen und Fehler: 18 – 18
+  ok      Dubletten: 4 – 4
+  ok      Spuren: 92 – 92
+  ok      Reiter – [Schritte, Warnungen und Fehler, Dubletten, Spuren]
+  ok      Schritte nach Status FEHLER: 10 – 10
+  ok      Schritt von D13 gewählt: Detailblatt des Archivs folgt, Zeitleiste markiert – D13
+  ok      Doppelklick: D13 im Betrachter
+  ok      Dialog „Neuer Lauf“ offen
+  ok      Vorschau ohne Filter: 92 Medien – 92 Medien: B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11, B12, B13, B14 … D13
+  ok      Hinweis: ersetzt 92 Medien gleicher Kennung – Der Lauf ersetzt 92 Medien gleicher Kennung; Läufe, Protokoll und andere Medien bleiben
+  ok      F% (im Stellvertreter keine): 0 Medien, Start gesperrt – 0 Medien
+  ok      v0%: 8 Medien V01 … V08, Start frei – 8 Medien: V01, V02, V03, V04, V05, V06, V07, V08
+  info    Bild: docs/pruefung/d1_neuer_lauf.png
+  ok      Lauf 2 läuft (eigener Lauf, Abbrechen sichtbar, Strg+L gesperrt) – Es läuft schon ein Lauf (2)
+  ok      live: Zeitleiste wächst, Fortschritt „n von 8 · lädt …“ – 7 · 5 von 8 · lädt V06
+  ok      live: Lauf oben in der Liste, „läuft“
+  info    Bild: docs/pruefung/d1_leitstand_lauf.png
+  ok      Lauf 2 FERTIG: 8 Medien, Tiefe VOLL, Filter V0% – Ladelauf[id=2, gestartetAm=2026-12-21T02:18:01.691746300, beendetAm=2026-12-21T02:18:03.215391500, dauerMs=1523, benutzer=ORD_DEMO, filter=V0%, tiefe=VOLL, manifestVersion=3c, ordxVersion=0.4.1, status=FERTIG, anzahl=8, analysiert=7, mitWarnung=1, fehler=1, dubletten=0, meldung=null, quelle=MANIFEST, geplant=8, abbruchAm=null]
+  ok      Kopf nach dem Lauf: 8 Medien, Fortschritt weg – 8
+  ok      Zeitleiste: Stammdaten + 8 – 9
+  ok      Startübersicht neu gelesen: Lauf 2 – Lauf 2 · 21.12.2026 02:18 · FERTIG · VOLL · 1,5 s · Filter V0% | 8 Medien: 7 analysiert (1 mit Warnung), 1 Fehler, 0 Dubletten · ORDX 0.4.1 · Manifest 3c
+  ok      Statuszeile meldet das Ende – Startübersicht gelesen in 8 ms
+  ok      Nachlesen leise: 4 Abfragen, keine im Protokoll – 0 im Protokoll
+  info    Bild: docs/pruefung/d1_leitstand.png
+  ok      Starten ohne Dialog – null
+  ok      Rückfrage „Lauf 3 abbrechen?“ – nein: läuft weiter – Lauf 3 abbrechen?
+
+Er endet vor dem nächsten Medium; die 2 von 51 schon geladenen Medien bleiben, der Lauf heißt dann ABGEBROCHEN.
+  ok      zweiter Start während des Laufs: abgelehnt
+  ok      Lauf 3 ABGEBROCHEN nach n von 51 – Ladelauf[id=3, gestartetAm=2026-12-21T02:18:04.099095100, beendetAm=2026-12-21T02:18:04.665753100, dauerMs=565, benutzer=ORD_DEMO, filter=B%, tiefe=STRUKTUR, manifestVersion=3c, ordxVersion=0.4.1, status=ABGEBROCHEN, anzahl=3, analysiert=3, mitWarnung=3, fehler=0, dubletten=0, meldung=vom Benutzer abgebrochen nach 3 von 51 Medien, quelle=MANIFEST, geplant=51, abbruchAm=2026-12-21T02:18:04.644554]
+  ok      Kopf zeigt die Meldung – vom Benutzer abgebrochen nach 3 von 51 Medien
+  ok      fremder Lauf 4 wird mitgelesen (nicht eigener, Strg+L gesperrt)
+  ok      fremder Lauf: Zahlen aus den Schritten – 3
+  ok      fremder Lauf fertig: der Leitstand merkt es
+  ok      Lauf für das Trennen – null
+  ok      Trennen: Rückfrage – nein: verbunden, Lauf läuft – Es läuft ein Ladelauf (Lauf 5, 2 von 51 · lädt B03).
+
+Abbrechen und trennen? Was schon geladen ist, bleibt; der Lauf heißt dann ABGEBROCHEN.
+  ok      Trennen – ja: Lauf 5 ABGEBROCHEN, dann getrennt – ABGEBROCHEN · vom Benutzer abgebrochen nach 3 von 51 Medien
+  ok      Leitstand leer nach dem Trennen – null
+  ok      4b: Startübersicht warnt mit Hinweis – Stand 4b – für den Lade-Leitstand in ORD_DEMO als ORD_DEMO: @install/stufe4d_aktualisieren.sql
+  ok      4b: Läufe sichtbar, Start gesperrt mit Grund – KA_LADEN hat Stand 4b – erst in ORD_DEMO als ORD_DEMO: @install/stufe4d_aktualisieren.sql
+  ok      Lauf für das Beenden – null
+  ok      Beenden: die Anweisung wird abgebrochen (ORA-01013) – ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  ok      alle Verbindungen zu
+  ok      keine Ausnahme auf dem EDT
+
+100 bestanden, 0 fehlgeschlagen, 4 Hinweise · 16732 ms

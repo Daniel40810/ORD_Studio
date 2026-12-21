@@ -3,6 +3,7 @@ package com.dan.ordstudio.start;
 import com.dan.ordstudio.daten.Art;
 import com.dan.ordstudio.daten.Katalog;
 import com.dan.ordstudio.daten.Kennzahlen;
+import com.dan.ordstudio.daten.Laeufe;
 import com.dan.ordstudio.protokoll.Protokoll;
 import com.dan.ordstudio.verbindung.Abfrage;
 import com.dan.ordstudio.verbindung.Sitzung;
@@ -33,6 +34,7 @@ public final class UebersichtLader {
         u.dba = s.dba();
         teil(u, "ORDX", () -> ordx(a, u));
         teil(u, "Archiv", () -> archiv(a, u));
+        teil(u, "Lader", () -> lader(a, u));
         teil(u, "Ladelauf", () -> lauf(a, u));
         teil(u, "Platz", () -> platz(a, u));
         teil(u, "Directories", () -> verzeichnisse(a, u));
@@ -80,10 +82,20 @@ public final class UebersichtLader {
         }
     }
 
+    /** Stand von KA_LADEN; ab 4d auch, wie viele Medien hinzugefügt sind (Stufe D). */
+    private static void lader(Abfrage a, Uebersicht u) throws SQLException {
+        u.ladenStand = Laeufe.stand(a);
+        if (Laeufe.STAND_4D.equals(u.ladenStand)) {
+            u.hinzugefuegt = a.zahl("SELECT COUNT(*) FROM ka_medium WHERE herkunft = 'HINZUGEFUEGT'");
+        }
+    }
+
     private static void lauf(Abfrage a, Uebersicht u) throws SQLException {
+        boolean mit4d = Laeufe.STAND_4D.equals(u.ladenStand);
         List<Object[]> l = a.zeilen("SELECT lauf_id, status, TO_CHAR(gestartet_am, 'DD.MM.YYYY HH24:MI'), dauer_ms,"
                 + " tiefe, filter, ordx_version, manifest_version, anzahl, analysiert, mit_warnung, fehler, dubletten"
-                + " FROM ka_ladelauf ORDER BY lauf_id DESC FETCH FIRST 1 ROW ONLY");
+                + " FROM ka_ladelauf" + (mit4d ? " WHERE quelle = 'MANIFEST'" : "")
+                + " ORDER BY lauf_id DESC FETCH FIRST 1 ROW ONLY");
         if (l.isEmpty()) {
             return;
         }

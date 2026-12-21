@@ -45,6 +45,8 @@ public final class Verbindungen {
     private final Fabrik fabrik;
     private final List<Beobachter> beobachter = new CopyOnWriteArrayList<>();
     private volatile Sitzung aktiv;
+    /** Passwort der aktiven Sitzung, nur für den Programmlauf – für die zweite Verbindung (Stufe D). */
+    private volatile char[] aktivPasswort;
     private int zeitlimitMs = 8000;
 
     public Verbindungen() {
@@ -72,6 +74,9 @@ public final class Verbindungen {
     }
 
     /** JDBC-Eigenschaften eines Profils; öffentlich, damit sie prüfbar bleiben. */
+    /** {@code v$session.program} der zweiten Verbindung für einen Ladelauf (Stufe D1). */
+    public static final String PROGRAMM_LAUF = "ORD_Studio-Lauf";
+
     public Properties eigenschaften(Profil p, char[] passwort) {
         Properties e = new Properties();
         e.setProperty("user", p.benutzer());
@@ -120,6 +125,7 @@ public final class Verbindungen {
             throw x;
         }
         aktiv = s;
+        aktivPasswort = passwort == null ? null : passwort.clone();
         Protokoll.ok("Verbunden: " + s.beschreibung() + " · " + (System.nanoTime() - t0) / 1_000_000L + " ms"
                 + (s.dba() ? " · WARNUNG: mit DBA-Rolle" : ""));
         aufEdt(() -> {
@@ -171,6 +177,47 @@ public final class Verbindungen {
         }
     }
 
+    /**
+     * Öffnet eine zweite Verbindung mit Profil und Passwort der aktiven Sitzung (für einen
+     * Ladelauf, Stufe D). Nicht auf dem EDT rufen; schließen mit {@link Nebenverbindung#close()}.
+     */
+    public Nebenverbindung nebenverbindung() throws SQLException {
+        if (SwingUtilities.isEventDispatchThread()) {
+            throw new IllegalStateException("nebenverbindung() blockiert und darf nicht auf dem EDT laufen");
+        }
+        Sitzung s = aktiv;
+        char[] pw = aktivPasswort;
+        if (s == null || s.geschlossen()) {
+            throw new SQLException("Nicht verbunden");
+        }
+        Profil p = s.profil();
+        Properties e = eigenschaften(p, pw);
+        // der Name geht in den Verbindungsdeskriptor (PROGRAM=…): Klammern und Leerzeichen bringen den Listener
+        // dazu, die Verbindung abzuweisen (ORA-18958 im Treiber) – also nur Buchstaben, Ziffern, _ und -
+        e.setProperty("v$session.program", PROGRAMM_LAUF);
+        Connection c;
+        try {
+            c = fabrik.oeffnen(p.url(), e);
+        } finally {
+            e.remove("password");
+        }
+        if (c == null) {
+            throw new SQLException("Kein Treiber für " + p.url());
+        }
+        try {
+            Nebenverbindung n = new Nebenverbindung(c, p.kurz());
+            Protokoll.info("Zweite Verbindung für einen Lauf: " + p.kurz());
+            return n;
+        } catch (SQLException | RuntimeException x) {
+            try {
+                c.close();
+            } catch (SQLException ignoriert) {
+                // schon zu
+            }
+            throw x;
+        }
+    }
+
     /** Schließt die aktive Sitzung (ROLLBACK) und meldet es. */
     public void schliessen() {
         Sitzung s = aktiv;
@@ -178,6 +225,7 @@ public final class Verbindungen {
             return;
         }
         aktiv = null;
+        passwortVergessen();
         s.schliessen();
         Protokoll.info("Getrennt: " + s.beschreibung());
         aufEdt(() -> {
@@ -198,8 +246,17 @@ public final class Verbindungen {
     public void beenden() {
         Sitzung s = aktiv;
         aktiv = null;
+        passwortVergessen();
         if (s != null) {
             s.schliessen();
+        }
+    }
+
+    private void passwortVergessen() {
+        char[] pw = aktivPasswort;
+        aktivPasswort = null;
+        if (pw != null) {
+            Arrays.fill(pw, '\0');
         }
     }
 
