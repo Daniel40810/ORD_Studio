@@ -205,6 +205,19 @@ public final class Laufliste extends JPanel {
         return new Dimension(250, super.getPreferredSize().height);
     }
 
+    /** Kürzt {@code s} mit „…“ auf {@code breite} Pixel in der Schrift von {@code g2}. */
+    public static String kuerzen(Graphics2D g2, String s, int breite) {
+        FontMetrics fm = g2.getFontMetrics();
+        if (s == null || fm.stringWidth(s) <= breite) {
+            return s;
+        }
+        String t = s;
+        while (t.length() > 1 && fm.stringWidth(t + "…") > breite) {
+            t = t.substring(0, t.length() - 1);
+        }
+        return t + "…";
+    }
+
     private final class Karte extends JComponent implements ListCellRenderer<Ladelauf> {
         private static final long serialVersionUID = 1L;
         private Ladelauf lauf;
@@ -236,19 +249,20 @@ public final class Laufliste extends JPanel {
                 g2.setColor(a);
                 g2.fillRect(0, 6, 4, h - 12);
                 g2.fillOval(12, 11, 9, 9);
-                g2.setFont(Look.schrift(FFontRole.BODY).deriveFont(java.awt.Font.BOLD, 12.5f));
-                g2.setColor(Look.text());
-                FontMetrics fm = g2.getFontMetrics();
-                g2.drawString(titel(lauf), 28, 19);
+                // erst der Status rechts, dann der Titel davor – gekürzt, falls die Liste schmal ist
                 String st = lauf.laeuft() ? "läuft" : lauf.abgebrochen() ? "abgebrochen" : "fertig";
                 g2.setFont(Look.schrift(FFontRole.CAPTION).deriveFont(11f));
-                fm = g2.getFontMetrics();
+                FontMetrics fm = g2.getFontMetrics();
+                int stx = w - 10 - fm.stringWidth(st);
                 g2.setColor(a);
-                g2.drawString(st, w - 10 - fm.stringWidth(st), 19);
+                g2.drawString(st, stx, 19);
+                g2.setFont(Look.schrift(FFontRole.BODY).deriveFont(java.awt.Font.BOLD, 12.5f));
+                g2.setColor(Look.text());
+                g2.drawString(kuerzen(g2, titel(lauf), stx - 6 - 28), 28, 19);
                 g2.setColor(Look.leise());
                 g2.setFont(Look.schrift(FFontRole.BODY).deriveFont(12f));
-                g2.drawString(was(lauf), 28, 35);
-                g2.drawString(zahlen(lauf), 28, 50);
+                g2.drawString(kuerzen(g2, was(lauf), w - 36), 28, 35);
+                g2.drawString(kuerzen(g2, zahlen(lauf), w - 36), 28, 50);
                 if (lauf.laeuft() && lauf.geplant() != null && lauf.geplant() > 0) {
                     int bw = w - 40;
                     g2.setColor(Look.alpha(Look.haarlinie(), 160));

@@ -314,6 +314,13 @@ public final class Zeitleiste extends JComponent implements Scrollable {
                     if (eingepasst) {
                         einpassen();
                     }
+                    // die Legende bricht in schmaler Breite um: die Achse wird höher
+                    int r = achse.reihen();
+                    if (r != achse.reihenZuletzt) {
+                        achse.reihenZuletzt = r;
+                        achse.revalidate();
+                        rollen.revalidate();
+                    }
                 }
             });
         }
@@ -604,13 +611,68 @@ public final class Zeitleiste extends JComponent implements Scrollable {
 
     // ------------------------------------------------------------------ Achse und Namen
 
-    /** Die Zeitachse über der Fläche (Kopf der Rollfläche). */
+    /** Höhe einer weiteren Legendenzeile, wenn die Legende umbricht. */
+    static final int LEGENDE_ZEILE = 14;
+
+    /** Die Zeitachse über der Fläche (Kopf der Rollfläche); oben die Legende, unten die Zeitmarken. */
     private final class Achse extends JComponent {
         private static final long serialVersionUID = 1L;
+        int reihenZuletzt = 1;
+
+        private java.awt.Font legendenSchrift() {
+            return Look.schrift(FFontRole.CAPTION).deriveFont(10.5f);
+        }
+
+        /** Sichtbare Breite (die des Kopf-Viewports), sonst die eigene. */
+        private int sichtbreite() {
+            if (rollen != null && rollen.getViewport().getWidth() > 0) {
+                return rollen.getViewport().getWidth();
+            }
+            return getVisibleRect().width > 0 ? getVisibleRect().width : getWidth();
+        }
+
+        /** Die Legende in Zeilen, jede so breit, wie sie in {@code breite} passt. */
+        List<List<String>> zeilen(FontMetrics fm, int breite) {
+            List<List<String>> l = new ArrayList<>();
+            List<String> z = new ArrayList<>();
+            int frei = breite - 16;
+            int x = 0;
+            for (String s : SCHRITTE) {
+                int w = 12 + fm.stringWidth(text(s)) + 8;
+                if (!z.isEmpty() && x + w > frei) {
+                    l.add(z);
+                    z = new ArrayList<>();
+                    x = 0;
+                }
+                z.add(s);
+                x += w;
+            }
+            if (!z.isEmpty()) {
+                l.add(z);
+            }
+            return l;
+        }
+
+        private String text(String s) {
+            return s.charAt(0) + s.substring(1).toLowerCase(Locale.ROOT);
+        }
+
+        /** Wie viele Zeilen die Legende in der sichtbaren Breite braucht. */
+        int reihen() {
+            int b = sichtbreite();
+            if (b <= 0) {
+                return 1;
+            }
+            return Math.max(1, zeilen(getFontMetrics(legendenSchrift()), b).size());
+        }
+
+        int hoehe() {
+            return ACHSE + (reihen() - 1) * LEGENDE_ZEILE;
+        }
 
         @Override
         public Dimension getPreferredSize() {
-            return new Dimension(Zeitleiste.this.getPreferredSize().width, ACHSE);
+            return new Dimension(Zeitleiste.this.getPreferredSize().width, hoehe());
         }
 
         @Override
@@ -618,41 +680,55 @@ public final class Zeitleiste extends JComponent implements Scrollable {
             Graphics2D g2 = (Graphics2D) g.create();
             try {
                 Look.glatt(g2);
+                int h = getHeight();
                 g2.setColor(Look.flaeche());
-                g2.fillRect(0, 0, getWidth(), getHeight());
+                g2.fillRect(0, 0, getWidth(), h);
                 g2.setFont(Look.mono(10.5f));
-                FontMetrics fm = g2.getFontMetrics();
                 for (long t : teilung()) {
                     int x = (int) Math.round(RAND + t * pxJeMs);
                     g2.setColor(Look.haarlinie());
-                    g2.drawLine(x, ACHSE - 6, x, ACHSE);
+                    g2.drawLine(x, h - 6, x, h);
                     g2.setColor(Look.leise());
                     String s = ms(t);
-                    g2.drawString(s, x + 3, ACHSE - 9);
+                    g2.drawString(s, x + 3, h - 9);
                 }
                 g2.setColor(Look.haarlinie());
-                g2.drawLine(0, ACHSE - 1, getWidth(), ACHSE - 1);
-                // Legende rechts im sichtbaren Teil
+                g2.drawLine(0, h - 1, getWidth(), h - 1);
+                // Legende rechtsbündig im sichtbaren Teil, in schmaler Breite in mehreren Zeilen
                 Rectangle sicht = getVisibleRect();
-                int x = sicht.x + sicht.width - 8;
-                g2.setFont(Look.schrift(FFontRole.CAPTION).deriveFont(10.5f));
-                fm = g2.getFontMetrics();
-                for (int i = SCHRITTE.size() - 1; i >= 0; i--) {
-                    String s = SCHRITTE.get(i);
-                    String text = s.charAt(0) + s.substring(1).toLowerCase(Locale.ROOT);
-                    int w = fm.stringWidth(text);
-                    x -= w;
-                    g2.setColor(Look.leise());
-                    g2.drawString(text, x, 13);
-                    x -= 12;
-                    g2.setColor(farbe(s));
-                    g2.fillRoundRect(x, 4, 9, 9, 3, 3);
-                    x -= 8;
+                g2.setFont(legendenSchrift());
+                FontMetrics fm = g2.getFontMetrics();
+                List<List<String>> zl = zeilen(fm, sichtbreite());
+                for (int r = 0; r < zl.size(); r++) {
+                    int x = sicht.x + sicht.width - 8;
+                    int y = 13 + r * LEGENDE_ZEILE;
+                    List<String> z = zl.get(r);
+                    for (int i = z.size() - 1; i >= 0; i--) {
+                        String s = z.get(i);
+                        String text = text(s);
+                        x -= fm.stringWidth(text);
+                        g2.setColor(Look.leise());
+                        g2.drawString(text, x, y);
+                        x -= 12;
+                        g2.setColor(farbe(s));
+                        g2.fillRoundRect(x, y - 9, 9, 9, 3, 3);
+                        x -= 8;
+                    }
                 }
             } finally {
                 g2.dispose();
             }
         }
+    }
+
+    /** Zeilen der Legende bei der aktuellen Breite (für Prüfklassen). */
+    public int legendenzeilen() {
+        return achse.reihen();
+    }
+
+    /** Die Höhe der Achse (für Prüfklassen). */
+    public int achsenhoehe() {
+        return achse.getHeight();
     }
 
     /** Die Kennungen links (Zeilenkopf der Rollfläche) mit dem Status-Punkt. */

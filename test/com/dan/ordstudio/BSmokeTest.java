@@ -551,9 +551,9 @@ public final class BSmokeTest {
                 p.pruefe("Befehl " + k, false, "fehlt");
             }
         }
-        p.pruefe("22 Befehle im Menü „Archiv“ (C3: Struktur-Inspektor, D1: Neu laden, D2: Exportieren, Treffer "
-                + "exportieren, Entfernen)", h.befehle()
-                .alle().stream().filter(b -> b.gruppe.startsWith("Archiv")).count() == 22
+        p.pruefe("23 Befehle im Menü „Archiv“ (C3: Struktur-Inspektor, D1: Neu laden, D2: Exportieren, Treffer "
+                + "exportieren, Entfernen, E1: Im Labor öffnen)", h.befehle()
+                .alle().stream().filter(b -> b.gruppe.startsWith("Archiv")).count() == 23
                 && h.befehle().gruppen().contains("Archiv"),
                 null);
         p.pruefe("Tasten Strg+F, Alt+←, Alt+→", "ctrl F".equals(h.befehle().finde("archiv.suchen").taste)
@@ -576,7 +576,8 @@ public final class BSmokeTest {
                 }
             }
         }
-        p.gleich("Kontextmenü", List.of("Im Betrachter öffnen", "Im Struktur-Inspektor öffnen", "Kennung kopieren",
+        p.gleich("Kontextmenü", List.of("Im Betrachter öffnen", "Im Struktur-Inspektor öffnen", "Im Labor öffnen",
+                "Kennung kopieren",
                 "SHA-256 kopieren",
                 "Dateiname kopieren", "Zum Original springen", "Inhalt speichern unter …", "Prüfsumme prüfen",
                 "Neu laden …", "Nach ORD_DEMO_EXPORT exportieren …", "Entfernen …"), eintraege);

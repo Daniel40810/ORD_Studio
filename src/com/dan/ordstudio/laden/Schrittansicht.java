@@ -3,6 +3,7 @@ package com.dan.ordstudio.laden;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import com.dan.ordstudio.daten.Ladeschritt;
+import com.dan.ordstudio.oberflaeche.Auswahlpille;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Schalterleiste;
 import com.dan.ordstudio.oberflaeche.Suchfeld;
@@ -38,7 +39,7 @@ public final class Schrittansicht extends JPanel {
     private final boolean nurAuffaellig;
     private final Tafel<Ladeschritt> tafel;
     private final Schalterleiste status = new Schalterleiste(true);
-    private final Schalterleiste schritte = new Schalterleiste(true);
+    private final Auswahlpille schritte = new Auswahlpille("Schritt");
     private final Suchfeld suche = new Suchfeld("Kennung, Code oder Meldung");
     private final JLabel zahl = new JLabel(" ");
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
@@ -67,17 +68,20 @@ public final class Schrittansicht extends JPanel {
                 new Schalterleiste.Schalter(WARNUNG, "Warnung"), new Schalterleiste.Schalter(FEHLER, "Fehler")));
         status.setzeAn(Set.of(ALLE));
         List<Schalterleiste.Schalter> sch = new ArrayList<>();
-        sch.add(new Schalterleiste.Schalter(ALLE, "Alle Schritte"));
+        sch.add(new Schalterleiste.Schalter(ALLE, "alle"));
         for (String s : Zeitleiste.SCHRITTE) {
             sch.add(new Schalterleiste.Schalter(s, s.charAt(0) + s.substring(1).toLowerCase(Locale.ROOT),
                     Zeitleiste.farbe(s), -1));
         }
         schritte.setzen(sch);
-        schritte.setzeAn(Set.of(ALLE));
+        schritte.waehle(ALLE);
         status.beobachten(this::filtern);
         schritte.beobachten(this::filtern);
         suche.beiAenderung(this::filtern);
 
+        // Status, Schritt (als Auswahl) und Suche in einer Zeile, damit die Tabelle auch in einer
+        // niedrigen Mitte Zeilen zeigt (E1); die Leiste bricht erst in sehr schmaler Breite um
+        suche.setPreferredSize(new java.awt.Dimension(200, suche.getPreferredSize().height));
         Umbruchleiste kopf = new Umbruchleiste(8, 4, new Insets(6, 8, 4, 8));
         if (!nurAuffaellig) {
             kopf.add(status);
@@ -138,8 +142,13 @@ public final class Schrittansicht extends JPanel {
 
     /** Setzt den Schrittfilter ({@link #ALLE} oder ein Schritt wie {@code ANALYSE}). */
     public void schrittFilter(String s) {
-        schritte.setzeAn(Set.of(s));
+        schritte.waehle(s);
         filtern();
+    }
+
+    /** Die Auswahl der Schritte (für Prüfklassen). */
+    public Auswahlpille schrittwahl() {
+        return schritte;
     }
 
     public void suchen(String text) {

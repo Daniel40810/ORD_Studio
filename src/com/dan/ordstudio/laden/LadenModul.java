@@ -248,6 +248,10 @@ public final class LadenModul implements Modul {
         FSplitPane teilung = FSplitPane.horizontalSplit(laufliste, mitte);
         teilung.setResizeWeight(0.0);
         teilung.setDividerPositionPixel(260);
+        // E1: in schmaler und niedriger Mitte (1536×816 mit Archiv, Detailblatt und Protokoll) wird die
+        // Laufliste schmaler und die Schritte bekommen Höhe – bis der Anwender selbst verschiebt
+        anpassen(teilung, () -> lauflistenbreite(teilung.getWidth()));
+        anpassen(unten, () -> unten.getHeight() - reiterhoehe(unten.getHeight()));
 
         JPanel inhalt = new JPanel(new BorderLayout());
         inhalt.setOpaque(false);
@@ -1090,6 +1094,34 @@ public final class LadenModul implements Modul {
             }
         }
         return l;
+    }
+
+    /** Breite der Laufliste: 30 % des Leitstands, zwischen 200 und 260 px. */
+    static int lauflistenbreite(int breite) {
+        return Math.max(200, Math.min(260, Math.round(breite * 0.3f)));
+    }
+
+    /** Höhe der Reiter unter der Zeitleiste: 55 %, in niedriger Mitte bis 240 px (die Zeitleiste behält 90). */
+    static int reiterhoehe(int hoehe) {
+        return Math.max(Math.round(hoehe * 0.55f), Math.min(240, hoehe - 90));
+    }
+
+    /** Setzt die Teilung bei jeder Größenänderung neu, solange der Anwender sie nicht selbst gezogen hat. */
+    private static void anpassen(FSplitPane t, java.util.function.IntSupplier lage) {
+        boolean[] gezogen = {false};
+        t.addDividerListener((sp, px, anteil) -> {
+            if (sp.isDividerMouseOver()) {
+                gezogen[0] = true;
+            }
+        });
+        t.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                if (!gezogen[0] && t.getWidth() > 0 && t.getHeight() > 0) {
+                    t.setDividerPositionPixel(lage.getAsInt());
+                }
+            }
+        });
     }
 
     private final class Leer extends JComponent {

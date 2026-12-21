@@ -1,0 +1,427 @@
+package com.dan.ordstudio.labor;
+
+import com.dan.fscrollpane.FScrollPane;
+import com.dan.fstyle.FFontRole;
+import com.dan.fstyle.FTheme;
+import com.dan.ordstudio.betrachter.Hexansicht;
+import com.dan.ordstudio.laden.Tafel;
+import com.dan.ordstudio.oberflaeche.Feldliste;
+import com.dan.ordstudio.oberflaeche.Look;
+import com.dan.ordstudio.oberflaeche.Schalterleiste;
+import com.dan.ordstudio.oberflaeche.XmlAnsicht;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.FlowLayout;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import javax.imageio.ImageIO;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextArea;
+import javax.swing.SwingConstants;
+
+/**
+ * Eine Seite des Labors: ORDSYS links, ORDX rechts (Entscheidungen E-6 und E-7 A). Oben was
+ * aufgerufen wurde und wie es ausging, darunter die Reiter „Ergebnis“ (Ausgaben; JSON als Baum,
+ * XML als Baum, BLOB als Bild oder Hex, CLOB als Text), „Objekt“ (Attribute vorher → nachher),
+ * „Aufruf“ (das SQL-Skript) und auf der ORDX-Seite „Vergleich“ (Datenbank gegen lokale Engine).
+ */
+public final class Seitenansicht extends JPanel {
+
+    private static final long serialVersionUID = 1L;
+    private static final String JSON = "json";
+    private static final String TEXT = "text";
+    private static final String XML = "xml";
+    private static final String BILD = "bild";
+    private static final String NICHTS = "nichts";
+
+    private final boolean ordx;
+    private final JLabel titel = new JLabel(" ");
+    private final JLabel status = new JLabel(" ");
+    /** Die Reiter als schmale Schalter (E1: Höhe für das Ergebnis bei 1536×816). */
+    private final Schalterleiste reiter = new Schalterleiste(true);
+    private final CardLayout reiterKarten = new CardLayout();
+    private final JPanel reiterFlaeche = new JPanel(reiterKarten);
+    private final Feldliste ausgaben = new Feldliste();
+    private final CardLayout karten = new CardLayout();
+    private final JPanel detail = new JPanel(karten);
+    private final JsonAnsicht json = new JsonAnsicht();
+    private final JTextArea text = new JTextArea();
+    private final XmlAnsicht xml = new XmlAnsicht();
+    private final JLabel bild = new JLabel();
+    private final Feldliste objekt = new Feldliste();
+    private final JTextArea aufruf = new JTextArea();
+    private final JLabel kopieren = new JLabel("Kopieren");
+    private final JLabel aufrufHinweis = new JLabel(" ");
+    private final JLabel vergleichKopf = new JLabel(" ");
+    private final Schalterleiste nurAnders = new Schalterleiste(false);
+    private final Tafel<Vergleich.Zeile> vergleich;
+    private final FTheme.ThemeListener themenBeobachter = t -> faerben();
+    private Laborergebnis ergebnis;
+    private String zeigt = NICHTS;
+
+    public Seitenansicht(boolean ordx) {
+        super(new BorderLayout(0, 4));
+        this.ordx = ordx;
+        setOpaque(false);
+        setBorder(BorderFactory.createEmptyBorder(6, 8, 4, 8));
+        // Titel und Status in einer Zeile (Höhe gehört dem Ergebnis); beide ganz im Tooltip
+        JPanel kopf = new JPanel(new BorderLayout(10, 0));
+        kopf.setOpaque(false);
+        kopf.add(titel, BorderLayout.WEST);
+        kopf.add(status, BorderLayout.CENTER);
+        add(kopf, BorderLayout.NORTH);
+
+        text.setEditable(false);
+        text.setLineWrap(true);
+        text.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        bild.setHorizontalAlignment(SwingConstants.CENTER);
+        detail.setOpaque(false);
+        detail.add(new JLabel(" "), NICHTS);
+        detail.add(json, JSON);
+        detail.add(new FScrollPane(text), TEXT);
+        detail.add(new FScrollPane(xml), XML);
+        detail.add(new FScrollPane(bild), BILD);
+        JPanel erg = new JPanel(new BorderLayout(0, 6));
+        erg.setOpaque(false);
+        erg.setBorder(BorderFactory.createEmptyBorder(6, 2, 2, 2));
+        erg.add(ausgaben, BorderLayout.NORTH);
+        erg.add(detail, BorderLayout.CENTER);
+
+        aufruf.setEditable(false);
+        aufruf.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        kopieren.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        kopieren.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (ergebnis != null) {
+                    Toolkit.getDefaultToolkit().getSystemClipboard().setContents(
+                            new StringSelection(ergebnis.block().skript()), null);
+                    aufrufHinweis.setText("kopiert – läuft so in SQL*Plus oder SQL Developer");
+                }
+            }
+        });
+        JPanel aufrufKopf = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 2));
+        aufrufKopf.setOpaque(false);
+        aufrufKopf.add(kopieren);
+        aufrufKopf.add(aufrufHinweis);
+        JPanel auf = new JPanel(new BorderLayout());
+        auf.setOpaque(false);
+        auf.add(aufrufKopf, BorderLayout.NORTH);
+        auf.add(new FScrollPane(aufruf), BorderLayout.CENTER);
+
+        FScrollPane obj = new FScrollPane(objekt);
+        reiterFlaeche.setOpaque(false);
+        reiterFlaeche.add(erg, "Ergebnis");
+        reiterFlaeche.add(obj, "Objekt");
+        reiterFlaeche.add(auf, "Aufruf");
+        if (ordx) {
+            vergleich = new Tafel<>(List.of(
+                    new Tafel.Spalte<Vergleich.Zeile>("Schlüssel", 170, Vergleich.Zeile::schluessel).mono(),
+                    new Tafel.Spalte<Vergleich.Zeile>("Datenbank", 200, Vergleich.Zeile::db).mono(),
+                    new Tafel.Spalte<Vergleich.Zeile>("lokal", 200, Vergleich.Zeile::lokal).mono(),
+                    new Tafel.Spalte<Vergleich.Zeile>("", 100, Vergleich.Zeile::urteil)
+                            .punkt(z -> z.gleich() ? Look.ok() : Look.fehler())));
+            nurAnders.setzen(List.of(new Schalterleiste.Schalter("anders", "nur Unterschiede")));
+            nurAnders.beobachten(this::vergleichFiltern);
+            JPanel vk = new JPanel(new BorderLayout(10, 0));
+            vk.setOpaque(false);
+            vk.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
+            vk.add(vergleichKopf, BorderLayout.CENTER);
+            vk.add(nurAnders, BorderLayout.EAST);
+            JPanel v = new JPanel(new BorderLayout());
+            v.setOpaque(false);
+            v.add(vk, BorderLayout.NORTH);
+            v.add(vergleich, BorderLayout.CENTER);
+            reiterFlaeche.add(v, "Vergleich");
+        } else {
+            vergleich = null;
+        }
+        List<Schalterleiste.Schalter> r = new ArrayList<>();
+        for (String t : ordx ? List.of("Ergebnis", "Objekt", "Aufruf", "Vergleich") : List.of("Ergebnis", "Objekt",
+                "Aufruf")) {
+            r.add(new Schalterleiste.Schalter(t, t));
+        }
+        reiter.setzen(r);
+        reiter.setzeAn(Set.of("Ergebnis"));
+        reiter.beobachten(() -> reiterKarten.show(reiterFlaeche, reiter.gewaehlt()));
+        JPanel mitte = new JPanel(new BorderLayout(0, 4));
+        mitte.setOpaque(false);
+        JPanel rz = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        rz.setOpaque(false);
+        rz.add(reiter);
+        mitte.add(rz, BorderLayout.NORTH);
+        mitte.add(reiterFlaeche, BorderLayout.CENTER);
+        add(mitte, BorderLayout.CENTER);
+        leeren(ordx ? "ORDX" : "ORDSYS", " ");
+        faerben();
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        FTheme.getInstance().addThemeListener(themenBeobachter);
+        faerben();
+    }
+
+    @Override
+    public void removeNotify() {
+        FTheme.getInstance().removeThemeListener(themenBeobachter);
+        super.removeNotify();
+    }
+
+    private void faerben() {
+        titel.setFont(Look.mono(13f).deriveFont(java.awt.Font.BOLD));
+        titel.setForeground(Look.text());
+        status.setFont(Look.schrift(FFontRole.BODY).deriveFont(12.5f));
+        text.setFont(Look.mono(12f));
+        text.setForeground(Look.text());
+        text.setBackground(Look.flaeche());
+        aufruf.setFont(Look.mono(11.5f));
+        aufruf.setForeground(Look.text());
+        aufruf.setBackground(Look.flaeche());
+        kopieren.setFont(Look.schrift(FFontRole.CAPTION).deriveFont(12f));
+        kopieren.setForeground(Look.primaer());
+        aufrufHinweis.setFont(Look.schrift(FFontRole.CAPTION).deriveFont(12f));
+        aufrufHinweis.setForeground(Look.leise());
+        vergleichKopf.setFont(Look.schrift(FFontRole.BODY).deriveFont(12.5f));
+        vergleichKopf.setForeground(Look.text());
+    }
+
+    /** Leer: was hier stünde, und warum nichts. */
+    public void leeren(String t, String grund) {
+        ergebnis = null;
+        titel.setText(t);
+        titel.setToolTipText(t);
+        status.setText(grund == null ? " " : grund);
+        status.setToolTipText(grund == null || grund.isBlank() ? null : grund);
+        status.setForeground(Look.leise());
+        ausgaben.setzen(List.of());
+        ausgaben.setVisible(true);
+        objekt.setzen(List.of());
+        aufruf.setText("");
+        aufrufHinweis.setText(" ");
+        if (grund != null && grund.length() > 40) {
+            // lange Gründe (kein Gegenstück, nicht ausgeführt) lesbar im Ergebnis
+            text.setText(grund);
+            text.setCaretPosition(0);
+            zeigen(TEXT);
+        } else {
+            zeigen(NICHTS);
+        }
+        if (vergleich != null) {
+            vergleich.setzen(List.of());
+            vergleichKopf.setText("kein Vergleich");
+        }
+        reiterWaehlen("Ergebnis");
+    }
+
+    /** Zeigt ein Ergebnis; {@code v} ist der Vergleich mit der lokalen Engine oder {@code null}. */
+    public void zeigen(String t, Laborergebnis e, Vergleich.Ergebnis v, String ohneVergleich) {
+        ergebnis = e;
+        titel.setText(t);
+        titel.setToolTipText(t);
+        status.setToolTipText(e.wirft() ? e.fehlerzeile() : null);
+        if (e.wirft()) {
+            status.setText("wirft " + e.fehlerzeile() + (e.ms() == null ? "" : " · nach " + ms(e.ms())));
+            status.setForeground(ordx ? Look.fehler() : Look.gold());
+        } else {
+            status.setText("läuft · " + (e.ms() == null ? "–" : ms(e.ms())) + " in der Datenbank · " + e.gesamtMs()
+                    + " ms im Studio");
+            status.setForeground(ordx ? Look.ok() : Look.fehler());
+        }
+        List<Feldliste.Feld> f = new ArrayList<>();
+        if (e.wirft()) {
+            f.add(new Feldliste.Feld("Fehler", e.fehlernummer(), Look.fehler(), Look.fehler(), null, true));
+        }
+        for (Laborergebnis.Ausgabe a : e.ausgaben()) {
+            String n = Aufrufbauer.RUECKGABE.equals(a.name()) ? "Rückgabe" : a.name();
+            String w = a.wert() == null ? "NULL" : a.json() ? "JSON · " + Vergleich.flach(a.wert()).size()
+                    + " Werte, unten als Baum" : kurz(a.wert(), 200);
+            f.add(new Feldliste.Feld(n + " (" + a.typ() + ")", w, null, a.wert() == null ? Look.leise() : null, null,
+                    true));
+        }
+        if (f.isEmpty()) {
+            f.add(Feldliste.Feld.text("Ausgaben", "keine (Prozedur ohne OUT-Parameter)"));
+        }
+        ausgaben.setzen(f);
+        // nur eine JSON-Ausgabe: sie steht unten als Baum, die Zeile darüber spart Höhe
+        ausgaben.setVisible(!(f.size() == 1 && !e.wirft() && e.ausgaben().size() == 1 && e.ausgaben().get(0).json()));
+        // die Hauptausgabe im Detail
+        String js = e.json();
+        if (e.wirft() && js == null) {
+            text.setText(e.benutzerdefiniert() ? e.text() + "\n\nBenutzerdefinierte Ausnahme (SQLCODE 1): so melden die "
+                    + "ORDSYS-Methoden in Oracle 21c, dass sie abgeschaltet sind. Ohne Handler meldet die Datenbank "
+                    + "ORA-06510." : e.text());
+            text.setCaretPosition(0);
+            zeigen(TEXT);
+        } else if (js != null) {
+            json.setzen(js);
+            zeigen(JSON);
+        } else if (e.blob() != null) {
+            BufferedImage bi = bild(e.blob());
+            if (bi != null) {
+                bild.setIcon(new ImageIcon(bi));
+                bild.setText(null);
+                zeigen(BILD);
+            } else {
+                text.setText(e.blob().length + " Byte\n\n" + Hexansicht.hex(e.blob(), 4096));
+                text.setCaretPosition(0);
+                zeigen(TEXT);
+            }
+        } else if (e.clob() != null) {
+            String c = e.clob().trim();
+            if (c.startsWith("<")) {
+                xml.setzen(Map.of("Ergebnis", c));
+                zeigen(XML);
+            } else {
+                text.setText(e.clob());
+                text.setCaretPosition(0);
+                zeigen(TEXT);
+            }
+        } else {
+            zeigen(NICHTS);
+        }
+        // Objekt vorher → nachher
+        List<Feldliste.Feld> o = new ArrayList<>();
+        Map<String, String> vor = Laborergebnis.attribute(e.vorher());
+        Map<String, String> nach = Laborergebnis.attribute(e.nachher());
+        for (Map.Entry<String, String> x : nach.entrySet()) {
+            String a = vor.get(x.getKey());
+            boolean anders = a == null ? x.getValue() != null : !a.equals(x.getValue());
+            String w = anders ? (a == null || a.isEmpty() ? "NULL" : a) + "  →  " + (x.getValue().isEmpty() ? "NULL"
+                    : x.getValue()) : x.getValue().isEmpty() ? "NULL" : x.getValue();
+            Color farbe = anders ? Look.gold() : x.getValue().isEmpty() ? Look.leise() : null;
+            o.add(new Feldliste.Feld(x.getKey(), w, anders ? Look.gold() : null, farbe, null, true));
+        }
+        if (o.isEmpty()) {
+            o.add(Feldliste.Feld.text("Objekt", "die Methode nimmt kein Objekt"));
+        }
+        objekt.setzen(o);
+        aufruf.setText(e.block().skript());
+        aufruf.setCaretPosition(0);
+        aufrufHinweis.setText(e.block().rein().size() + " Bindewerte · " + e.gesamtMs() + " ms");
+        if (vergleich != null) {
+            if (v == null) {
+                vergleich.setzen(List.of());
+                vergleichKopf.setText(ohneVergleich == null ? "kein Vergleich" : ohneVergleich);
+            } else {
+                vergleich.setzen(v.zeilen());
+                vergleichFiltern();
+                vergleichKopf.setText((v.gleich() ? "Datenbank = lokal: " : "Datenbank ≠ lokal: ") + v.kurz()
+                        + " · OJVM " + (v.msDb() == null ? "–" : ms(v.msDb())) + ", lokal " + v.msLokal() + " ms"
+                        + (v.optionen() == null ? "" : " · " + v.optionen()));
+                vergleichKopf.setForeground(v.gleich() ? Look.ok() : Look.fehler());
+            }
+        }
+    }
+
+    private void vergleichFiltern() {
+        if (vergleich != null) {
+            boolean nur = nurAnders.istAn("anders");
+            vergleich.filtern(z -> !nur || !z.gleich());
+        }
+    }
+
+    private void zeigen(String k) {
+        zeigt = k;
+        karten.show(detail, k);
+    }
+
+    static String ms(double ms) {
+        return ms < 10 ? String.format(java.util.Locale.GERMANY, "%.1f ms", ms) : Math.round(ms) + " ms";
+    }
+
+    private static String kurz(String s, int n) {
+        String t = s.replace('\n', ' ');
+        return t.length() > n ? t.substring(0, n - 1) + "…" : t;
+    }
+
+    private static BufferedImage bild(byte[] d) {
+        try {
+            return ImageIO.read(new ByteArrayInputStream(d));
+        } catch (java.io.IOException | RuntimeException x) {
+            return null;
+        }
+    }
+
+    // ------------------------------------------------------------------ für Prüfklassen
+
+    public String titelText() {
+        return titel.getText();
+    }
+
+    public String statusText() {
+        return status.getText();
+    }
+
+    /** Was das Detail gerade zeigt: json, text, xml, bild, nichts. */
+    public String detailArt() {
+        return zeigt;
+    }
+
+    public JsonAnsicht json() {
+        return json;
+    }
+
+    public Feldliste ausgaben() {
+        return ausgaben;
+    }
+
+    public Feldliste objekt() {
+        return objekt;
+    }
+
+    public String aufrufText() {
+        return aufruf.getText();
+    }
+
+    public String detailText() {
+        return text.getText();
+    }
+
+    public Tafel<Vergleich.Zeile> vergleich() {
+        return vergleich;
+    }
+
+    public String vergleichText() {
+        return vergleichKopf.getText();
+    }
+
+    public Schalterleiste nurAnders() {
+        return nurAnders;
+    }
+
+    /** Der vordere Reiter („Ergebnis“, „Objekt“, „Aufruf“, „Vergleich“). */
+    public String vordererReiter() {
+        return reiter.gewaehlt();
+    }
+
+    public Laborergebnis ergebnis() {
+        return ergebnis;
+    }
+
+    /** Den Reiter mit diesem Titel nach vorn. */
+    public void reiterWaehlen(String t) {
+        reiter.setzeAn(Set.of(t));
+        reiterKarten.show(reiterFlaeche, t);
+    }
+
+    /** Schaltet „nur Unterschiede“ (Prüfklassen). */
+    public void nurUnterschiede(boolean ja) {
+        nurAnders.setzeAn(ja ? Set.of("anders") : Set.of());
+        vergleichFiltern();
+    }
+}

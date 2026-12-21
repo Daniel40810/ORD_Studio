@@ -2,7 +2,9 @@
 
 Studio für Oracle Multimedia (ORDSYS) auf Oracle 21c – Schaufenster und Prüfstand für das Beispielschema [ORD_DEMO](https://github.com/Daniel40810/ORD_DEMO) und seine Ersatz-Engine ORDX. Swing im F-Style, Java 21, NetBeans mit Ant.
 
-**Stand:** Stufe D2 (Medien hinzufügen mit Vorprüfung, hinzugefügte entfernen, Inhalte über ORDX nach `ORD_DEMO_EXPORT` exportieren; kompakter Kopf im Leitstand); davor D1 (Lade-Leitstand: Läufe mit Zeitleiste, Schritten, Dubletten und Spuren; neuer Lauf mit Filter und Tiefe auf einer zweiten Verbindung, live verfolgt und abbrechbar; erwartet ORD_DEMO 4d), C3 (Struktur-Inspektor), C2 (Ton und Film), C1 (Bild und Dokument) und B (Archiv).
+**Stand:** Stufe E1 (ORDX-Labor: jede ORDX-Methode auf ein Medium anwenden – auf einer Kopie, mit ROLLBACK –, daneben das ORDSYS-Original, das wirft; Ergebnis als JSON-Baum, Objekt vorher/nachher, der Block als SQL-Skript; Vergleich Datenbank gegen lokale Engine, auch als Lauf über alle Medien; Laborbuch); davor D2 (Medien hinzufügen, entfernen, exportieren), D1 (Lade-Leitstand: Läufe mit Zeitleiste, Schritten, Dubletten und Spuren; neuer Lauf mit Filter und Tiefe auf einer zweiten Verbindung, live verfolgt und abbrechbar; erwartet ORD_DEMO 4d), C3 (Struktur-Inspektor), C2 (Ton und Film), C1 (Bild und Dokument) und B (Archiv).
+
+![ORDX-Labor](docs/pruefung/e1_labor.png)
 
 ![Lade-Leitstand](docs/pruefung/d1_leitstand.png)
 
@@ -61,5 +63,8 @@ Rechtsklick → Run File (Umschalt+F6) auf
 | `DCheck` | der Leitstand gegen PDBORCL mit KA_LADEN 4d: ein kleiner Lauf `F1%`, ein abgebrochener Lauf über alle Medien, ein fremder Lauf (mitlesen, ORA-20805, Abbruchwunsch); löscht am Ende seine Läufe wieder (die Medien sind danach wie vorher) |
 | `D2SmokeTest` | Hinzufügen (Vorprüfung, Dialog, je Datei ein Lauf, Anhalten, Dateien hineinziehen), Entfernen und Export nach `ORD_DEMO_EXPORT` gegen den Stellvertreter; kompakter Kopf des Leitstands – ohne Datenbank |
 | `D2Check` | dasselbe gegen PDBORCL mit KA_LADEN 4d: ein PNG und eine Textdatei hinzufügen, das PNG exportieren (auch überschreiben), beide entfernen; löscht am Ende Läufe und exportierte Datei (Zählung wie vorher) |
+
+| `E1SmokeTest` | das ORDX-Labor gegen einen Stellvertreter (Katalog aus den Paketspezifikationen von ORD_DEMO, ORDSYS wirft, ORDX über die lokale Engine): Katalog, Gegenstücke, Blöcke, Ausführen, Vergleich, Laborbuch, Vergleichslauf; die Leitstand-Stellen bei 1536 × 816 – ohne Datenbank |
+| `E1Check` | das Labor gegen PDBORCL: Katalog vollständig, je Art ein Satz Aufrufe, jede ORDX-Fassung einmal, jedes ORDSYS-Gegenstück wirft, Vergleichslauf aller Medien; ändert nichts (Prüfwerte der Tabellen vorher/nachher, keine offene Transaktion) |
 
 Berichte: [docs/pruefung/](docs/pruefung/).

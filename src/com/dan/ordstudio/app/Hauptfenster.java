@@ -18,6 +18,7 @@ import com.dan.ordstudio.dock.Dock;
 import com.dan.ordstudio.dock.DockBeobachter;
 import com.dan.ordstudio.dock.Zone;
 import com.dan.ordstudio.laden.LadenModul;
+import com.dan.ordstudio.labor.LaborModul;
 import com.dan.ordstudio.modul.GeplantesModul;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
@@ -107,6 +108,7 @@ public final class Hauptfenster {
     private final ArchivModul archivModul;
     private final BetrachterModul betrachterModul;
     private final LadenModul ladenModul;
+    private final LaborModul laborModul;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
     private final Inhaltsspeicher speicher = new Inhaltsspeicher();
@@ -166,6 +168,9 @@ public final class Hauptfenster {
                 archivModul.waehlen(m, true);
             }
         });
+        laborModul = new LaborModul(() -> archiv, archivModul::gewaehlt, archivModul::treffer, status::setzeMeldung);
+        archivModul.beiWahl(laborModul::archivGewaehlt);
+        laborModul.beiMedium(m -> betrachterVorn(m));
         Map<String, Modul> uebrige = new LinkedHashMap<>();
         for (Modulkatalog.Eintrag e : Modulkatalog.ALLE) {
             if (e.kennung().equals(archivModul.kennung())) {
@@ -174,6 +179,8 @@ public final class Hauptfenster {
                 uebrige.put(e.kennung(), betrachterModul);
             } else if (e.kennung().equals(ladenModul.kennung())) {
                 uebrige.put(e.kennung(), ladenModul);
+            } else if (e.kennung().equals(laborModul.kennung())) {
+                uebrige.put(e.kennung(), laborModul);
             } else if (!e.kennung().equals("start")) {
                 uebrige.put(e.kennung(), new GeplantesModul(e));
             }
@@ -258,6 +265,7 @@ public final class Hauptfenster {
         archivBefehle();
         betrachterBefehle();
         ladenBefehle();
+        laborBefehle();
         neu("hilfe.ueber", "Hilfe", "Über ORD_Studio", null, () -> new UeberDialog(frame).zeigen());
     }
 
@@ -309,6 +317,11 @@ public final class Hauptfenster {
             betrachterModul.oeffnenStruktur(ar.gewaehlt());
         }, () -> ar.hatWahl() && ar.gewaehlt().hatInhalt())
                 .hilfe("Blöcke, Hex und Befunde an ihrer Stelle (Stufe C3); im Betrachter Strg+I");
+        neu("archiv.labor", "Archiv", "Im Labor öffnen", null, () -> {
+            com.dan.ordstudio.daten.Medium m = ar.gewaehlt();
+            modulOeffnen(laborModul.kennung());
+            laborModul.oeffnen(m);
+        }, ar::hatWahl).hilfe("ORDX-Methoden auf dieses Medium anwenden, daneben ORDSYS (Stufe E1)");
         neu("archiv.kopieren.kennung", "Archiv/Kopieren", "Kennung kopieren", null, () -> ar.kopieren("kennung"),
                 ar::hatWahl);
         neu("archiv.kopieren.sha", "Archiv/Kopieren", "SHA-256 kopieren", null, () -> ar.kopieren("sha"),
@@ -336,6 +349,27 @@ public final class Hauptfenster {
         neu("archiv.entfernen", "Archiv", "Entfernen …", null, () -> ladenModul.entfernen(ar.gewaehlt(), null),
                 () -> offen.getAsBoolean() && ladenModul.kannEntfernen(ar.gewaehlt()))
                 .hilfe("Nur hinzugefügte Medien (Kennung M…); Medien des Manifests lädt ein Lauf neu (Stufe D2)");
+    }
+
+    /** Die Befehle des ORDX-Labors (Stufe E1). */
+    private void laborBefehle() {
+        LaborModul l = laborModul;
+        BooleanSupplier vorn = () -> {
+            Ansicht a = dock.vorne(Zone.MITTE);
+            return a != null && a.kennung().equals(l.kennung());
+        };
+        neu("labor.ausfuehren", "Labor", "Ausführen", "ctrl ENTER", l::ausfuehren,
+                () -> vorn.getAsBoolean() && l.kannAusfuehren())
+                .hilfe("Die gewählte ORDX-Methode auf das Medium anwenden, vorher das ORDSYS-Gegenstück; "
+                        + "beide auf einer Kopie mit ROLLBACK");
+        neu("labor.vergleichslauf", "Labor", "Vergleichslauf starten", null, () -> {
+            modulOeffnen(l.kennung());
+            l.vergleichslaufStarten();
+        }, l::kannVergleichslauf).hilfe("Je Medium ordx_format.analysieren in der Datenbank gegen die lokale Engine");
+        neu("labor.anhalten", "Labor", "Vergleichslauf anhalten", null, l::vergleichslaufAnhalten,
+                l::vergleichslaufAktiv);
+        neu("labor.skript", "Labor", "Laborbuch als SQL-Skript …", null, l::skriptSichernFragen, l::kannSkript)
+                .hilfe("Alle Aufrufe dieser Sitzung als Blöcke mit ROLLBACK – läuft in SQL*Plus oder SQL Developer");
     }
 
     /** Die Befehle des Lade-Leitstands (Stufe D1). */
@@ -535,6 +569,13 @@ public final class Hauptfenster {
                 Modul m = module.get(a.kennung());
                 if (m != null) {
                     modulleiste.markieren(m.kennung());
+                    // die Nebenansichten des vorderen Moduls nach vorn in ihrer Zone (E1: Methodenbaum
+                    // des Labors und Baum des Archivs teilen sich links den Platz)
+                    if (zone == Zone.MITTE) {
+                        for (Nebenansicht n : m.nebenansichten()) {
+                            dock.zeigen(n.kennung());
+                        }
+                    }
                     m.gezeigt();
                 }
             }
@@ -954,6 +995,10 @@ public final class Hauptfenster {
 
     public LadenModul ladenModul() {
         return ladenModul;
+    }
+
+    public LaborModul laborModul() {
+        return laborModul;
     }
 
     public ProtokollAnsicht protokollAnsicht() {

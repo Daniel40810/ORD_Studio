@@ -84,7 +84,11 @@ final class FakeJdbc {
     final Kuestenarchiv archiv;
     /** KA_LADEN 4d: Läufe Schritt für Schritt (Stufe D). */
     final Ladesimulation lader;
+    /** Die Blöcke des ORDX-Labors (Stufe E1). */
+    final Laborsimulation labor;
     private final Map<Long, Integer> langsam = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Verzögerung je Medium im Vergleichslauf des Labors (ms; zum Anhalten im SmokeTest). */
+    volatile int langsamLabor;
 
     FakeJdbc() {
         this(null);
@@ -95,6 +99,7 @@ final class FakeJdbc {
         archiv = new Kuestenarchiv(medienOrdner);
         lader = new Ladesimulation(archiv);
         lader.leben(this::lebt);
+        labor = new Laborsimulation(archiv);
         archiv(null);
     }
 
@@ -156,6 +161,20 @@ final class FakeJdbc {
         antwort("UNIQUE_SESSION_ID FROM dual", (s, b) -> zeilen(new Object[] {AKTUELL.get() == null ? null
                 : AKTUELL.get().sitzungId}));
         // D2: hinzufügen, entfernen, exportieren
+        // E1: Methodenkatalog und die Blöcke des Labors (zuletzt angemeldet, damit sie vor allem anderen greifen)
+        antwort("FROM all_procedures p LEFT JOIN all_arguments", (s, b) -> Ordxkatalog.ordx());
+        antwort("FROM all_arguments a WHERE a.owner = 'ORDSYS'", (s, b) -> Ordxkatalog.ordsys());
+        antwort("/* ORD_Studio Labor", (s, b) -> labor.block(s, b));
+        antwort("/* ORD_Studio Vergleichslauf", (s, b) -> {
+            if (langsamLabor > 0) {
+                try {
+                    Thread.sleep(langsamLabor);
+                } catch (InterruptedException x) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+            return labor.vergleich(s, b);
+        });
         antwort("ka_laden.hinzufuegen(", (s, b) -> lader.hinzufuegen(b, AKTUELL.get() == null ? null
                 : AKTUELL.get().sitzungId, ABBRUCH.get()));
         antwort("ka_laden.entfernen(", (s, b) -> {
@@ -477,6 +496,8 @@ final class FakeJdbc {
         private final CountDownLatch abgebrochen = new CountDownLatch(1);
         /** Antwort des letzten execute (für OUT-Parameter eines Aufrufs). */
         private List<Object[]> letzte = Collections.emptyList();
+        /** Die Stellen der OUT-Parameter in Reihenfolge der Anmeldung (Spalte k der Antwort = k-ter OUT). */
+        private final List<Integer> raus = new ArrayList<>();
         private final Verbindung v;
 
         AnweisungsHandler(String sql, Verbindung v) {
@@ -500,24 +521,43 @@ final class FakeJdbc {
                 case "execute":
                     letzte = ausfuehren();
                     return false;
-                case "getString":
-                    // OUT-Parameter eines Aufrufs: erste Spalte der Antwort (Stufe C2a: ordx_audio.pruefen)
-                    return letzte.isEmpty() || letzte.get(0).length == 0 || letzte.get(0)[0] == null ? null
-                            : letzte.get(0)[0].toString();
+                case "getString": {
+                    // OUT-Parameter eines Aufrufs: Spalte nach der Reihenfolge der OUT-Anmeldungen
+                    // (ohne Anmeldung die erste – Stufe C2a: ordx_audio.pruefen)
+                    Object o = raus(a);
+                    return o == null ? null : o instanceof byte[] ? null : o.toString();
+                }
                 case "getInt":
                 case "getLong": {
                     // OUT-Parameter als Zahl (Stufe D: Lebt die Sitzung eines Laufs?)
-                    Object o = letzte.isEmpty() || letzte.get(0).length == 0 ? null : letzte.get(0)[0];
+                    Object o = raus(a);
                     long w = o == null ? 0L : ((Number) o).longValue();
                     return n.equals("getInt") ? (Object) (int) w : (Object) w;
                 }
+                case "getBigDecimal": {
+                    Object o = raus(a);
+                    return o == null ? null : o instanceof java.math.BigDecimal bd ? bd
+                            : new java.math.BigDecimal(o.toString());
+                }
+                case "getClob": {
+                    Object o = raus(a);
+                    return o == null ? null : new javax.sql.rowset.serial.SerialClob(o.toString().toCharArray());
+                }
+                case "getBlob": {
+                    Object o = raus(a);
+                    return o == null ? null : new javax.sql.rowset.serial.SerialBlob((byte[]) o);
+                }
+                case "getObject":
+                    return raus(a);
                 case "cancel":
                     abgebrochen.countDown();
                     return null;
                 case "getConnection":
                     return v.proxy;
-                case "close":
                 case "registerOutParameter":
+                    raus.add((Integer) a[0]);
+                    return null;
+                case "close":
                     return null;
                 case "toString":
                     return "FakeJdbc-Anweisung " + sql;
@@ -528,6 +568,17 @@ final class FakeJdbc {
                 default:
                     return leer(m.getReturnType());
             }
+        }
+
+        private Object raus(Object[] a) {
+            if (letzte.isEmpty() || letzte.get(0).length == 0) {
+                return null;
+            }
+            int k = a != null && a.length > 0 && a[0] instanceof Integer i ? raus.indexOf(i) : -1;
+            if (k < 0) {
+                k = 0;
+            }
+            return k < letzte.get(0).length ? letzte.get(0)[k] : null;
         }
 
         private List<Object[]> ausfuehren() throws SQLException {

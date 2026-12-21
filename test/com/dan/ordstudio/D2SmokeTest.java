@@ -168,7 +168,7 @@ public final class D2SmokeTest {
     }
 
     private void bausteine() throws Exception {
-        p.gleich("Version 0.7.0 · D2", "0.7.0 · D2", Version.STUDIO + " · " + Version.STUFE);
+        p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (D2 kam mit 0.7.0)");
         dateien();
         p.gleich("Titel aus dem Dateinamen", "leuchtturm westerhever", Zugang.titelAus(png));
         Zugang z = new Zugang(png, "Leuchtturm", "LEUCHTTURM", null, null, List.of("Leuchtturm", "Test"), null, null);

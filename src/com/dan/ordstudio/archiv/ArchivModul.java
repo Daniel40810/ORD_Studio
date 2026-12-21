@@ -122,6 +122,7 @@ public final class ArchivModul implements Modul {
     private String ansicht = Filterleiste.GALERIE;
     private String letzteKopie;
     private Consumer<Medium> betrachten;
+    private final List<Consumer<Medium>> wahlBeobachter = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     /**
      * @param archiv    liefert das Archiv der Sitzung oder {@code null} ohne Verbindung
@@ -450,6 +451,14 @@ public final class ArchivModul implements Modul {
         liste.markieren(m);
         detail.zeigen(m, stand);
         melden.accept(m.kennung() + " · " + (m.titel() == null ? "" : m.titel()));
+        for (Consumer<Medium> c : wahlBeobachter) {
+            c.accept(m);
+        }
+    }
+
+    /** Meldet jede Wahl eines Mediums (das Labor folgt ihr, E-5 A). */
+    public void beiWahl(Consumer<Medium> c) {
+        wahlBeobachter.add(c);
     }
 
     /** Wählt ein Medium über die Kennung; {@code false}, wenn es sie im Stand nicht gibt. */
@@ -793,7 +802,8 @@ public final class ArchivModul implements Modul {
     }
 
     /** Die Befehle des Kontextmenüs, in Reihenfolge; {@code null} ist ein Trenner. */
-    static final List<String> KONTEXT = java.util.Arrays.asList("archiv.betrachter", "archiv.struktur", null,
+    static final List<String> KONTEXT = java.util.Arrays.asList("archiv.betrachter", "archiv.struktur",
+            "archiv.labor", null,
             "archiv.kopieren.kennung", "archiv.kopieren.sha", "archiv.kopieren.datei", null, "archiv.original",
             "archiv.speichern", "archiv.pruefsumme", null, "archiv.neuladen", "archiv.exportieren", "archiv.entfernen");
 
