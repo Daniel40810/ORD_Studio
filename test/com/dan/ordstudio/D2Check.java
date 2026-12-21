@@ -436,8 +436,9 @@ public final class D2Check {
     // ================================================================ 5 Aufräumen
 
     private void aufraeumen() throws Exception {
+        // nur eigene Testdateien und ihre Läufe: was sonst während des Checks dazukam, bleibt stehen
         List<String> uebrig = zeilen("SELECT kennung FROM ka_medium WHERE herkunft = 'HINZUGEFUEGT' AND medium_id > ?"
-                + " ORDER BY medium_id", mediumVorher);
+                + " AND dateiname LIKE 'd2check%' ORDER BY medium_id", mediumVorher);
         for (String k : uebrig) {
             try (CallableStatement cs = ref.prepareCall("BEGIN ka_laden.entfernen(?); END;")) {
                 cs.setString(1, k);
@@ -448,7 +449,8 @@ public final class D2Check {
             p.info("übrig gebliebene Medien dieses Checks entfernt: " + uebrig);
         }
         int weg;
-        try (PreparedStatement ps = ref.prepareStatement("DELETE FROM ka_ladelauf WHERE lauf_id > ?")) {
+        try (PreparedStatement ps = ref.prepareStatement("DELETE FROM ka_ladelauf WHERE lauf_id > ?"
+                + " AND quelle = 'HINZUGEFUEGT' AND LOWER(filter) LIKE 'd2check%'")) {
             ps.setLong(1, laufVorher);
             weg = ps.executeUpdate();
         }

@@ -137,7 +137,7 @@ public final class DCheck {
         }
         try {
             p.abschnitt("5 Aufräumen – am Ende nichts verändert");
-            int weg = loeschen("DELETE FROM ka_ladelauf WHERE lauf_id > ?", laufVorher);
+            int weg = loeschen("DELETE FROM ka_ladelauf WHERE lauf_id > ? AND quelle = 'MANIFEST'", laufVorher);
             ref.commit();
             p.info(weg + " Läufe dieses Checks gelöscht (ihr Protokoll mit ON DELETE CASCADE)");
             if (vorher != null) {

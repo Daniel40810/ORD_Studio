@@ -42,7 +42,8 @@ public record Methode(String besitzer, String paket, String name, String ueberla
         if ("ORDX".equals(besitzer)) {
             return "ordx." + paket.toLowerCase(Locale.ROOT) + "." + name.toLowerCase(Locale.ROOT);
         }
-        return "ORDSYS." + Methodenkatalog.typAnzeige(paket) + "." + Methodenkatalog.methodenAnzeige(name);
+        return "ORDSYS." + (Methodenkatalog.SQLMM.equals(paket) ? "" : Methodenkatalog.typAnzeige(paket) + ".")
+                + Methodenkatalog.methodenAnzeige(name);
     }
 
     /** Der Name zum Lesen ({@code set_properties}, {@code setProperties}). */

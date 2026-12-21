@@ -42,6 +42,9 @@ final class Aehnlichsimulation {
     volatile int gelesen;
     volatile int gesucht;
     volatile int gerechnet;
+    /** Wie viele BLOBs für zu_bild kamen. */
+    volatile int bilder;
+    final Farbarchiv farben = new Farbarchiv();
 
     Aehnlichsimulation(Kuestenarchiv k) {
         this.k = k;
@@ -55,7 +58,10 @@ final class Aehnlichsimulation {
             return FakeJdbc.zeilen(new Object[] {stand});
         });
         f.antwort("FROM ka_bildmerkmale x ORDER BY x.kennung", (s, b) -> lesen());
-        f.antwort("TABLE(ka_aehnlich.zu_medium(", (s, b) -> suchen(b));
+        f.antwort("TABLE(ka_aehnlich.zu_medium(", (s, b) -> zuMedium(b));
+        f.antwort("TABLE(ka_aehnlich.zu_bild(", (s, b) -> zuBild(b));
+        f.antwort("TABLE(ka_aehnlich.zu_farbe(", (s, b) -> zuFarbe(b));
+        farben.anmelden(f, k -> saetze.get(medium(k).id).text);
         f.antwort("BEGIN ka_aehnlich.rechnen(", (s, b) -> {
             rechnen(b.get(0).toString());
             return new ArrayList<>();
@@ -146,14 +152,48 @@ final class Aehnlichsimulation {
         return l;
     }
 
-    private synchronized List<Object[]> suchen(List<Object> b) throws SQLException {
+    private synchronized List<Object[]> zuMedium(List<Object> b) throws SQLException {
         fuellen();
-        gesucht++;
         Kuestenarchiv.Eintrag e = medium(b.get(0).toString());
         Satz g = e == null ? null : saetze.get(e.id);
         if (g == null) {
             throw new SQLException("ORA-20821: KA_AEHNLICH: " + b.get(0) + " hat keine Merkmale", "72000", 20821);
         }
+        return suchen(g.merkmale, e, b);
+    }
+
+    /** Wie zu_bild: rechnet die Merkmale aus dem BLOB. */
+    private synchronized List<Object[]> zuBild(List<Object> b) throws SQLException {
+        fuellen();
+        bilder++;
+        java.sql.Blob x = (java.sql.Blob) b.get(0);
+        Ergebnis r = Merkmalsrechner.ergebnis(new ByteQuelle(x.getBytes(1, (int) x.length())), null);
+        if (r.wert("farbe") == null) {
+            throw new SQLException("ORA-20702: ORDX: kein Bild", "72000", 20702);
+        }
+        try {
+            return suchen(Merkmale.lesen(r.wert("farbe") + "|" + r.wert("histogramm") + "|" + r.wert("positionen") + "|"
+                    + r.wert("textur")), null, b);
+        } catch (com.dan.ordx.bearbeitung.Bearbeitungsfehler y) {
+            throw new SQLException(y);
+        }
+    }
+
+    /** Wie zu_farbe: Farbe, Anteil oder NULL, Sammlung. */
+    private synchronized List<Object[]> zuFarbe(List<Object> b) throws SQLException {
+        fuellen();
+        String f = b.get(0).toString();
+        try {
+            boolean mittel = b.get(1) == null;
+            return suchen(Merkmale.lesen(mittel ? f + "|||" : "|" + f + ":" + b.get(1) + "||"), null, java.util.Arrays
+                    .asList(f, mittel ? 1 : 0, mittel ? 0 : 1, 0, 0, b.get(2)));
+        } catch (com.dan.ordx.bearbeitung.Bearbeitungsfehler y) {
+            throw new SQLException("ORA-20823: KA_AEHNLICH: Farbe " + f, "72000", 20823);
+        }
+    }
+
+    private List<Object[]> suchen(Merkmale gesuchte, Kuestenarchiv.Eintrag e, List<Object> b) throws SQLException {
+        gesucht++;
         BigDecimal[] w = new BigDecimal[4];
         BigDecimal ganz = BigDecimal.ZERO;
         for (int i = 0; i < 4; i++) {
@@ -174,16 +214,23 @@ final class Aehnlichsimulation {
             if (s == null || x == e || sammlung != null && !sammlung.equals(kuerzel[(int) x.sammlung])) {
                 continue;
             }
-            int[] v = Aehnlichkeit.alle(g.merkmale, s.merkmale);
+            int[] v = Aehnlichkeit.alle(gesuchte, s.merkmale);
             BigDecimal summe = BigDecimal.ZERO;
             Object[] zeile = new Object[7];
+            BigDecimal teiler = BigDecimal.ZERO;
             for (int i = 0; i < 4; i++) {
-                BigDecimal p = BigDecimal.valueOf(v[i], 4);
-                zeile[3 + i] = p;
-                summe = summe.add(p.multiply(w[i]));
+                if (v[i] >= 0) {
+                    BigDecimal p = BigDecimal.valueOf(v[i], 4);
+                    zeile[3 + i] = p;
+                    summe = summe.add(p.multiply(w[i]));
+                    teiler = teiler.add(w[i]);
+                }
+            }
+            if (teiler.signum() == 0) {
+                continue;
             }
             zeile[1] = x.kennung;
-            zeile[2] = summe.divide(ganz, 4, RoundingMode.HALF_UP).add(anders && x.nr % 9 == 0 ? BigDecimal.ONE
+            zeile[2] = summe.divide(teiler, 4, RoundingMode.HALF_UP).add(anders && x.nr % 9 == 0 ? BigDecimal.ONE
                     : BigDecimal.ZERO);
             l.add(zeile);
         }

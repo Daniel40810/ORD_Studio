@@ -33,7 +33,7 @@ public record Gegenstueck(Methode ordsys, String art, Map<String, Parameter> zuo
     /** Art der Zuordnung für {@code ORDX_SI}: das Vorbild ist eine SQL/MM-Funktion. */
     static final String SQLMM = "SQL/MM";
 
-    /** Ersetzt die Methode eine SQL/MM-Funktion von ORDSYS, die das Labor (noch) nicht aufrufen kann? */
+    /** Ersetzt die Methode eine SQL/MM-Funktion von ORDSYS, die sich mit diesen Angaben nicht rufen lässt? */
     public boolean sqlmm() {
         return SQLMM.equals(art);
     }
@@ -81,8 +81,7 @@ public record Gegenstueck(Methode ordsys, String art, Map<String, Parameter> zuo
             return neu(x.anzeigeName() + " ist neu in ORDX (" + SQLMM_NEU.get(x.name()) + ")");
         }
         if ("ORDX_SI".equals(p)) {
-            return new Gegenstueck(null, SQLMM, Map.of(), "ersetzt ORDSYS." + sqlmmName(x.name())
-                    + "; das Original nimmt SI_StillImage, den Typ kann das Labor noch nicht bilden (Stufe G)");
+            return sqlmm(k, x);
         }
         if (NEU.contains(x.name())) {
             return neu(x.anzeigeName() + " ist neu in ORDX (" + switch (x.name()) {
@@ -128,6 +127,45 @@ public record Gegenstueck(Methode ordsys, String art, Map<String, Parameter> zuo
             }
         }
         return best;
+    }
+
+    /**
+     * Das Original einer {@code ORDX_SI}-Methode: die Funktion {@code SI_…}, sonst die Methode oder der Konstruktor
+     * des Typs. Fassungen für BLOB, BFILE und ORDImage gibt es nur in ORDX; das Original nimmt SI_StillImage.
+     */
+    private static Gegenstueck sqlmm(Methodenkatalog k, Methode x) {
+        String schluessel = Parameter.schluessel(x.name());
+        String n = sqlmmName(x.name());
+        List<Methode> kandidaten = new ArrayList<>(k.ordsys(Methodenkatalog.SQLMM, schluessel));
+        if (kandidaten.isEmpty()) {
+            Parameter o = Aufrufbauer.objektParameter(x);
+            if (SiWerte.kennt(o)) {
+                kandidaten.addAll(k.ordsys(o.ordsysTyp(), schluessel));
+            }
+            if (SiWerte.TYPEN.contains(typZuName(schluessel))) {
+                kandidaten.addAll(k.ordsys(typZuName(schluessel), typZuName(schluessel).replace("_", "")));
+            }
+        }
+        boolean nimmtBild = SiWerte.kommtVor(x);
+        Gegenstueck best = null;
+        int bestWert = Integer.MIN_VALUE;
+        for (Methode c : kandidaten) {
+            Map<String, Parameter> z = new LinkedHashMap<>();
+            int w = bewerten(x, c, z);
+            if (w > bestWert && nimmtBild) {
+                bestWert = w;
+                best = new Gegenstueck(c, c.konstruktor() ? "Konstruktor (SQL/MM)" : c.selbst() != null
+                        ? "Methode von " + Methodenkatalog.typAnzeige(c.paket()) + " (SQL/MM)" : "SQL/MM-Funktion", z, null);
+            }
+        }
+        return best != null ? best : new Gegenstueck(null, SQLMM, Map.of(), "ersetzt ORDSYS." + n + (nimmtBild
+                ? "; im ORDSYS-Katalog steht sie nicht" : "; das Original nimmt nur SI_StillImage – daneben läuft es bei "
+                        + "der Fassung mit SI_StillImage"));
+    }
+
+    /** {@code SISTILLIMAGE} → {@code SI_STILLIMAGE}: der Typ, dessen Konstruktor so heißt. */
+    private static String typZuName(String schluessel) {
+        return schluessel.startsWith("SI") ? "SI_" + schluessel.substring(2) : schluessel;
     }
 
     /** Wie gut passt {@code c} zu {@code x}; füllt die Zuordnung der Parameter. */
@@ -186,7 +224,7 @@ public record Gegenstueck(Methode ordsys, String art, Map<String, Parameter> zuo
                 continue;
             }
             for (Parameter p : frei) {
-                if (p.sorte() == cp.sorte()) {
+                if (p.sorte() == cp.sorte() && (!SiWerte.kennt(cp) || cp.typName().equals(p.typName()))) {
                     treffer = p;
                     break;
                 }

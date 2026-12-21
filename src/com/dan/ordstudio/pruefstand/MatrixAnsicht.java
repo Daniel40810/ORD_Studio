@@ -64,9 +64,10 @@ public final class MatrixAnsicht extends Flaeche {
     private Sitzung sitzung;
     private Kompatibilitaet matrix;
     private String quelleFilter;
-    private boolean laeuft;
+    private volatile boolean laeuft;
     private volatile boolean anhaltenGewuenscht;
-    private int geprueft;
+    private volatile int geprueft;
+    private volatile String gerade = "";
     private long t0;
     private String stand;
     private File letzteDatei;
@@ -272,7 +273,8 @@ public final class MatrixAnsicht extends Flaeche {
                 .append(" später oder fehlend");
         int umbruch = s.length();
         if (laeuft) {
-            s.append(" · prüft ").append(geprueft).append(" von ").append(matrix.zeilen().size()).append(" …");
+            s.append(" · prüft ").append(geprueft).append(" von ").append(matrix.zeilen().size())
+                    .append(gerade.isEmpty() ? "" : " · " + gerade).append(" …");
         } else if (matrix.geprueft()) {
             Kompatibilitaet.Live o = Kompatibilitaet.Live.LEER;
             Kompatibilitaet.Live x = Kompatibilitaet.Live.LEER;
@@ -316,8 +318,7 @@ public final class MatrixAnsicht extends Flaeche {
             s.append("  ").append(m.signatur()).append('\n');
         }
         if (o.isEmpty()) {
-            s.append(mm ? "  (SQL/MM Still Image – das Studio ruft sie noch nicht auf, siehe Teil 100)\n"
-                    : "  (nicht im Katalog des Labors)\n");
+            s.append("  (nicht im Katalog des Labors)\n");
         }
         s.append("\nOracle 21c: ").append(z.ordsys().text()).append('\n');
         if (z.ordsys().beispiel() != null) {
@@ -382,7 +383,9 @@ public final class MatrixAnsicht extends Flaeche {
         }
         Kompatibilitaet k = matrix;
         Kompatibilitaet.Zeile z = k.zeilen().get(i);
-        s.auftrag("Matrix " + z.quelleAnzeige() + "." + z.anzeige(), a -> Matrixlauf.pruefen(a, k, z, medien), r -> {
+        gerade = z.quelleAnzeige() + "." + z.anzeige();
+        summeSetzen();
+        s.auftrag("Matrix " + gerade, a -> Matrixlauf.pruefen(a, k, z, medien), r -> {
             if (s != sitzung || matrix != k) {
                 return;
             }
@@ -399,11 +402,11 @@ public final class MatrixAnsicht extends Flaeche {
             if (gew != null) {
                 tafel.waehle(x -> x.quelle().equals(gew.quelle()) && x.name().equals(gew.name()));
             }
-            summeSetzen();
             naechste(s, medien, i + 1);
         }, x -> {
             Protokoll.fehler("Matrix: " + z.quelle() + "." + z.name(), x);
             matrix = k.mitLive(z, new Kompatibilitaet.Live(0, 0, 0, 0, 1, 0, Protokoll.kurz(x)), z.ordx());
+            geprueft = i + 1;
             naechste(s, medien, i + 1);
         });
     }
@@ -477,6 +480,16 @@ public final class MatrixAnsicht extends Flaeche {
 
     public Kompatibilitaet matrix() {
         return matrix;
+    }
+
+    /** Wie viele Zeilen schon geprüft sind; von jedem Faden lesbar. */
+    public int fortschritt() {
+        return geprueft;
+    }
+
+    /** Welche ORDSYS-Methode gerade an der Reihe ist; von jedem Faden lesbar. */
+    public String gerade() {
+        return gerade;
     }
 
     public Auswahlpille quelle() {

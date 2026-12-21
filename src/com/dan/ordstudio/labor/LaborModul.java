@@ -694,7 +694,12 @@ public final class LaborModul implements Modul {
             zeigen(ein, (String) x[3]);
             buch.dazu(ein);
             if (os != null && !os.wirft()) {
-                Protokoll.warnung("Befund: ORDSYS " + os.block().methode().vollName() + " lief ohne Fehler");
+                String w = "ORDSYS " + os.block().methode().vollName() + " lief ohne Fehler";
+                if (ein.ohneWirkung()) {
+                    Protokoll.info(w + ", aber ohne Wirkung (NULL)");
+                } else {
+                    Protokoll.warnung("Befund: " + w);
+                }
             }
             melden.accept(m.vollName() + (ox.wirft() ? " wirft " + ox.fehlernummer() : " · "
                     + (ox.ms() == null ? "" : Seitenansicht.ms(ox.ms()))) + (v == null ? "" : v.gleich()

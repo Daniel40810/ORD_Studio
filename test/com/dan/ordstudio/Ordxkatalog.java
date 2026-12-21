@@ -199,6 +199,127 @@ final class Ordxkatalog {
         // ORDSource
         m(l, sub, "ORDSOURCE", "GETSOURCENAME", null, "VARCHAR2", "SELF IN ORDSYS.ORDSOURCE");
         m(l, sub, "ORDSOURCE", "ISLOCAL", null, "PL/SQL BOOLEAN", "SELF IN ORDSYS.ORDSOURCE");
+        // SQL/MM Still Image wie in PDBORCL (G2Check): 39 Funktionen für sich (PACKAGE_NAME ist dort NULL), dazu die
+        // Konstruktoren und Methoden der sieben Typen
+        String bild = "ORDSYS.SI_STILLIMAGE";
+        String farbe = "ORDSYS.SI_COLOR";
+        String mittel = "ORDSYS.SI_AVERAGECOLOR";
+        String hist = "ORDSYS.SI_COLORHISTOGRAM";
+        String pos = "ORDSYS.SI_POSITIONALCOLOR";
+        String tex = "ORDSYS.SI_TEXTURE";
+        String liste = "ORDSYS.SI_FEATURELIST";
+        m(l, sub, "SQLMM", "SI_MKSTILLIMAGE1", null, bild, "CONTENT IN BLOB");
+        m(l, sub, "SQLMM", "SI_MKSTILLIMAGE2", null, bild, "CONTENT IN BLOB", "EXPLICITFORMAT IN VARCHAR2");
+        m(l, sub, "SQLMM", "ORA_SI_MKSTILLIMAGE", null, bild, "CONTENT IN BLOB", "EXPLICITFORMAT IN VARCHAR2",
+                "HEIGHT IN NUMBER", "WIDTH IN NUMBER");
+        m(l, sub, "SQLMM", "SI_GETCONTENT", null, "BLOB", "IMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_GETCONTENTLNGTH", null, "NUMBER", "IMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_GETFORMAT", null, "VARCHAR2", "IMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_GETHEIGHT", null, "NUMBER", "IMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_GETWIDTH", null, "NUMBER", "IMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_CHGCONTENT", null, null, "IMAGE IN/OUT " + bild, "CONTENT IN BLOB");
+        m(l, sub, "SQLMM", "SI_CONVERTFORMAT", null, null, "IMAGE IN/OUT " + bild, "TARGETFORMAT IN VARCHAR2");
+        m(l, sub, "SQLMM", "SI_GETTHMBNL", null, bild, "IMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_GETSIZEDTHMBNL", null, bild, "IMAGE IN " + bild, "HEIGHT IN NUMBER",
+                "WIDTH IN NUMBER");
+        m(l, sub, "SQLMM", "SI_MKRGBCLR", null, farbe, "REDVALUE IN NUMBER", "GREENVALUE IN NUMBER",
+                "BLUEVALUE IN NUMBER");
+        m(l, sub, "SQLMM", "SI_FINDAVGCLR", null, mittel, "SOURCEIMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_MKAVGCLR", null, mittel, "AVGCLR IN " + farbe);
+        m(l, sub, "SQLMM", "SI_FINDCLRHSTGR", null, hist, "SOURCEIMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_MKCLRHSTGR", null, hist, "FIRSTCOLOR IN " + farbe, "FREQUENCY IN FLOAT");
+        m(l, sub, "SQLMM", "SI_ARRAYCLRHSTGR", null, hist, "COLORS IN ORDSYS.COLORSLIST",
+                "FREQUENCIES IN ORDSYS.COLORFREQUENCIESLIST");
+        m(l, sub, "SQLMM", "SI_APPENDCLRHSTGR", null, null, "FEATURE IN/OUT " + hist, "COLOR IN " + farbe,
+                "FREQUENCY IN FLOAT");
+        m(l, sub, "SQLMM", "SI_FINDPSTNLCLR", null, pos, "SOURCEIMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_FINDTEXTURE", null, tex, "SOURCEIMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_MKFTRLIST", null, liste, "AVERAGECOLORFEATURE IN " + mittel,
+                "AVERAGECOLORFEATUREWEIGHT IN FLOAT", "COLORHISTOGRAMFEATURE IN " + hist,
+                "COLORHISTOGRAMFEATUREWEIGHT IN FLOAT", "POSITIONALCOLORFEATURE IN " + pos,
+                "POSITIONALCOLORFEATUREWEIGHT IN FLOAT", "TEXTUREFEATURE IN " + tex,
+                "TEXTUREFEATUREWEIGHT IN FLOAT");
+        m(l, sub, "SQLMM", "SI_SETAVGCLRFTR", null, null, "FEATURELIST IN/OUT " + liste,
+                "AVERAGECOLORFEATURE IN " + mittel, "AVERAGECOLORFEATUREWEIGHT IN FLOAT");
+        m(l, sub, "SQLMM", "SI_SETCLRHSTGRFTR", null, null, "FEATURELIST IN/OUT " + liste,
+                "COLORHISTOGRAMFEATURE IN " + hist, "COLORHISTOGRAMFEATUREWEIGHT IN FLOAT");
+        m(l, sub, "SQLMM", "SI_SETPSTNLCLRFTR", null, null, "FEATURELIST IN/OUT " + liste,
+                "POSITIONALCOLORFEATURE IN " + pos, "POSITIONALCOLORFEATUREWEIGHT IN FLOAT");
+        m(l, sub, "SQLMM", "SI_SETTEXTUREFTR", null, null, "FEATURELIST IN/OUT " + liste, "TEXTUREFEATURE IN " + tex,
+                "TEXTUREFEATUREWEIGHT IN FLOAT");
+        m(l, sub, "SQLMM", "SI_GETAVGCLRFTR", null, mittel, "FEATURELIST IN " + liste);
+        m(l, sub, "SQLMM", "SI_GETAVGCLRFTRW", null, "FLOAT", "FEATURELIST IN " + liste);
+        m(l, sub, "SQLMM", "SI_GETCLRHSTGRFTR", null, hist, "FEATURELIST IN " + liste);
+        m(l, sub, "SQLMM", "SI_GETCLRHSTGRFTRW", null, "FLOAT", "FEATURELIST IN " + liste);
+        m(l, sub, "SQLMM", "SI_GETPSTNLCLRFTR", null, pos, "FEATURELIST IN " + liste);
+        m(l, sub, "SQLMM", "SI_GETPSTNLCLRFTRW", null, "FLOAT", "FEATURELIST IN " + liste);
+        m(l, sub, "SQLMM", "SI_GETTEXTUREFTR", null, tex, "FEATURELIST IN " + liste);
+        m(l, sub, "SQLMM", "SI_GETTEXTUREFTRW", null, "FLOAT", "FEATURELIST IN " + liste);
+        m(l, sub, "SQLMM", "SI_SCOREBYAVGCLR", null, "FLOAT", "FEATURE IN " + mittel, "IMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_SCOREBYCLRHSTGR", null, "FLOAT", "FEATURE IN " + hist, "IMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_SCOREBYPSTNLCLR", null, "FLOAT", "FEATURE IN " + pos, "IMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_SCOREBYTEXTURE", null, "FLOAT", "FEATURE IN " + tex, "IMAGE IN " + bild);
+        m(l, sub, "SQLMM", "SI_SCOREBYFTRLIST", null, "FLOAT", "FEATURELIST IN " + liste, "IMAGE IN " + bild);
+        m(l, sub, "SI_STILLIMAGE", "SI_STILLIMAGE", "1", bild, "SELF IN/OUT " + bild, "CONTENT IN BLOB");
+        m(l, sub, "SI_STILLIMAGE", "SI_STILLIMAGE", "2", bild, "SELF IN/OUT " + bild, "CONTENT IN BLOB",
+                "EXPLICITFORMAT IN VARCHAR2");
+        m(l, sub, "SI_STILLIMAGE", "SI_STILLIMAGE", "3", bild, "SELF IN/OUT " + bild, "CONTENT IN BLOB",
+                "EXPLICITFORMAT IN VARCHAR2", "HEIGHT IN NUMBER", "WIDTH IN NUMBER");
+        m(l, sub, "SI_STILLIMAGE", "SI_CONTENT", null, "BLOB", "SELF IN " + bild);
+        m(l, sub, "SI_STILLIMAGE", "SI_CONTENTLENGTH", null, "NUMBER", "SELF IN " + bild);
+        m(l, sub, "SI_STILLIMAGE", "SI_FORMAT", null, "VARCHAR2", "SELF IN " + bild);
+        m(l, sub, "SI_STILLIMAGE", "SI_HEIGHT", null, "NUMBER", "SELF IN " + bild);
+        m(l, sub, "SI_STILLIMAGE", "SI_WIDTH", null, "NUMBER", "SELF IN " + bild);
+        m(l, sub, "SI_STILLIMAGE", "SI_SETCONTENT", null, null, "SELF IN/OUT " + bild, "CONTENT IN BLOB");
+        m(l, sub, "SI_STILLIMAGE", "SI_CHANGEFORMAT", null, null, "SELF IN/OUT " + bild, "TARGETFORMAT IN VARCHAR2");
+        m(l, sub, "SI_STILLIMAGE", "SI_INITFEATURES", null, null, "SELF IN/OUT " + bild);
+        m(l, sub, "SI_STILLIMAGE", "SI_CLEARFEATURES", null, null, "SELF IN/OUT " + bild);
+        m(l, sub, "SI_STILLIMAGE", "SI_RETAINFEATURES", null, "PL/SQL BOOLEAN", "SELF IN " + bild);
+        m(l, sub, "SI_STILLIMAGE", "SI_THUMBNAIL", "1", bild, "SELF IN " + bild);
+        m(l, sub, "SI_STILLIMAGE", "SI_THUMBNAIL", "2", bild, "SELF IN " + bild, "HEIGHT IN NUMBER",
+                "WIDTH IN NUMBER");
+        m(l, sub, "SI_COLOR", "SI_RGBCOLOR", null, null, "SELF IN/OUT " + farbe, "REDVALUE IN NUMBER",
+                "GREENVALUE IN NUMBER", "BLUEVALUE IN NUMBER");
+        m(l, sub, "SI_AVERAGECOLOR", "SI_AVERAGECOLOR", "1", mittel, "SELF IN/OUT " + mittel,
+                "SOURCEIMAGE IN " + bild);
+        m(l, sub, "SI_AVERAGECOLOR", "SI_AVERAGECOLOR", "2", mittel, "SELF IN/OUT " + mittel, "AVGCLR IN " + farbe);
+        m(l, sub, "SI_COLORHISTOGRAM", "SI_COLORHISTOGRAM", "1", hist, "SELF IN/OUT " + hist,
+                "SOURCEIMAGE IN " + bild);
+        m(l, sub, "SI_COLORHISTOGRAM", "SI_COLORHISTOGRAM", "2", hist, "SELF IN/OUT " + hist,
+                "FIRSTCOLOR IN " + farbe, "FREQUENCY IN FLOAT");
+        m(l, sub, "SI_COLORHISTOGRAM", "SI_COLORHISTOGRAM", "3", hist, "SELF IN/OUT " + hist,
+                "COLORS IN ORDSYS.COLORSLIST", "FREQUENCIES IN ORDSYS.COLORFREQUENCIESLIST");
+        m(l, sub, "SI_COLORHISTOGRAM", "SI_APPEND", null, null, "SELF IN/OUT " + hist, "COLOR IN " + farbe,
+                "FREQUENCY IN FLOAT");
+        m(l, sub, "SI_POSITIONALCOLOR", "SI_POSITIONALCOLOR", null, pos, "SELF IN/OUT " + pos,
+                "SOURCEIMAGE IN " + bild);
+        m(l, sub, "SI_TEXTURE", "SI_TEXTURE", null, tex, "SELF IN/OUT " + tex, "SOURCEIMAGE IN " + bild);
+        m(l, sub, "SI_FEATURELIST", "SI_FEATURELIST", null, liste, "SELF IN/OUT " + liste,
+                "AVERAGECOLORFEATURE IN " + mittel, "AVERAGECOLORFEATUREWEIGHT IN FLOAT",
+                "COLORHISTOGRAMFEATURE IN " + hist, "COLORHISTOGRAMFEATUREWEIGHT IN FLOAT",
+                "POSITIONALCOLORFEATURE IN " + pos, "POSITIONALCOLORFEATUREWEIGHT IN FLOAT",
+                "TEXTUREFEATURE IN " + tex, "TEXTUREFEATUREWEIGHT IN FLOAT");
+        m(l, sub, "SI_FEATURELIST", "SI_SETFEATURE", "1", null, "SELF IN/OUT " + liste,
+                "AVERAGECOLORFEATURE IN " + mittel, "AVERAGECOLORFEATUREWEIGHT IN FLOAT");
+        m(l, sub, "SI_FEATURELIST", "SI_SETFEATURE", "2", null, "SELF IN/OUT " + liste,
+                "COLORHISTOGRAMFEATURE IN " + hist, "COLORHISTOGRAMFEATUREWEIGHT IN FLOAT");
+        m(l, sub, "SI_FEATURELIST", "SI_SETFEATURE", "3", null, "SELF IN/OUT " + liste,
+                "POSITIONALCOLORFEATURE IN " + pos, "POSITIONALCOLORFEATUREWEIGHT IN FLOAT");
+        m(l, sub, "SI_FEATURELIST", "SI_SETFEATURE", "4", null, "SELF IN/OUT " + liste, "TEXTUREFEATURE IN " + tex,
+                "TEXTUREFEATUREWEIGHT IN FLOAT");
+        m(l, sub, "SI_FEATURELIST", "SI_AVGCLRFTR", null, mittel, "SELF IN " + liste);
+        m(l, sub, "SI_FEATURELIST", "SI_AVGCLRFTRWGHT", null, "FLOAT", "SELF IN " + liste);
+        m(l, sub, "SI_FEATURELIST", "SI_CLRHSTGRFTR", null, hist, "SELF IN " + liste);
+        m(l, sub, "SI_FEATURELIST", "SI_CLRHSTGRFTRWGHT", null, "FLOAT", "SELF IN " + liste);
+        m(l, sub, "SI_FEATURELIST", "SI_PSTNLCLRFTR", null, pos, "SELF IN " + liste);
+        m(l, sub, "SI_FEATURELIST", "SI_PSTNLCLRFTRWGHT", null, "FLOAT", "SELF IN " + liste);
+        m(l, sub, "SI_FEATURELIST", "SI_TEXTUREFTR", null, tex, "SELF IN " + liste);
+        m(l, sub, "SI_FEATURELIST", "SI_TEXTUREFTRWGHT", null, "FLOAT", "SELF IN " + liste);
+        m(l, sub, "SI_AVERAGECOLOR", "SI_SCORE", null, "FLOAT", "SELF IN " + mittel, "IMAGE IN " + bild);
+        m(l, sub, "SI_COLORHISTOGRAM", "SI_SCORE", null, "FLOAT", "SELF IN " + hist, "IMAGE IN " + bild);
+        m(l, sub, "SI_POSITIONALCOLOR", "SI_SCORE", null, "FLOAT", "SELF IN " + pos, "IMAGE IN " + bild);
+        m(l, sub, "SI_TEXTURE", "SI_SCORE", null, "FLOAT", "SELF IN " + tex, "IMAGE IN " + bild);
+        m(l, sub, "SI_FEATURELIST", "SI_SCORE", null, "FLOAT", "SELF IN " + liste, "IMAGE IN " + bild);
         return l;
     }
 

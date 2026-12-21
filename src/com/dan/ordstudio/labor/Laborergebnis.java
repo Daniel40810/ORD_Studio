@@ -123,6 +123,15 @@ public record Laborergebnis(Aufrufbauer.Block block, Long code, String text, Dou
         return l;
     }
 
+    /**
+     * Lief ohne Fehler, aber ohne Wirkung: jede Ausgabe ist NULL (oder ein leeres Objekt) und am Objekt hat sich nichts
+     * geändert. So verhalten sich manche SQL/MM-Originale in Oracle 21c.
+     */
+    public boolean wirkungslos() {
+        return !wirft() && geaendert().isEmpty() && ausgaben.stream().allMatch(a -> a.wert() == null || "NULL".equals(a
+                .wert()));
+    }
+
     /** Liest die Ausgaben aus dem CLOB des Blocks (Felder und Zeilen mit Steuerzeichen getrennt). */
     static List<Ausgabe> ausgaben(String s) {
         List<Ausgabe> l = new ArrayList<>();
@@ -135,7 +144,10 @@ public record Laborergebnis(Aufrufbauer.Block block, Long code, String text, Dou
                 continue;
             }
             boolean nul = "N".equals(f[2]);
-            l.add(new Ausgabe(f[0], f[1], nul ? null : f.length > 3 ? f[3] : ""));
+            String w = f.length > 3 ? f[3] : "";
+            // TO_CHAR(…, 'TM9') lässt die 0 vor dem Punkt weg: .2264
+            l.add(new Ausgabe(f[0], f[1], nul ? null : w.matches("-?\\.\\d+") && !f[1].contains("CHAR") ? w.replace(".",
+                    "0.") : w));
         }
         return l;
     }

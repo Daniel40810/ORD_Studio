@@ -37,6 +37,8 @@ final class Laborsimulation {
             Methodenkatalog.bauen("ORDSYS", Ordxkatalog.ordsys()));
     /** ORDSYS-Methoden, die hier wider Erwarten laufen (für den Befund im SmokeTest). */
     final Set<String> ordsysLaeuft = ConcurrentHashMap.newKeySet();
+    /** Methoden, die nicht fertig werden: Das Zeitlimit bricht sie mit ORA-01013 ab. */
+    final Set<String> haengt = ConcurrentHashMap.newKeySet();
     /** Schlüssel, die die „Datenbank“ anders meldet als die lokale Engine (Vergleich „anders“). */
     final Map<String, String> abweichung = new ConcurrentHashMap<>();
     /** Wie viele Labor-Blöcke liefen. */
@@ -44,8 +46,11 @@ final class Laborsimulation {
     /** Wie oft die Datenbank zurückgerollt wurde (zählt FakeJdbc). */
     volatile int analysen;
 
+    private final Stillbildsimulation still;
+
     Laborsimulation(Kuestenarchiv k) {
         this.k = k;
+        this.still = new Stillbildsimulation(k);
     }
 
     Methodenkatalog katalog() {
@@ -53,7 +58,7 @@ final class Laborsimulation {
     }
 
     /** Antwort auf einen Labor-Block: eine Zeile mit den acht OUT-Werten. */
-    List<Object[]> block(String sql, List<Object> b) {
+    List<Object[]> block(String sql, List<Object> b) throws java.sql.SQLException {
         bloecke++;
         Matcher mk = MARKE.matcher(sql);
         if (!mk.find()) {
@@ -61,17 +66,34 @@ final class Laborsimulation {
         }
         boolean ordsys = "ORDSYS".equals(mk.group(1));
         Methode m = finden(ordsys, mk.group(2));
+        if (haengt.contains(m.kennung())) {
+            throw new java.sql.SQLException("ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert", "72000",
+                    1013);
+        }
         Map<String, Object> rein = eingaben(sql, b);
         Long id = rein.get("medium_id") instanceof Number n ? n.longValue() : null;
         Kuestenarchiv.Eintrag e = id == null ? null : k.nachId.get(id);
         Parameter objekt = Aufrufbauer.objektParameter(m);
         Map<String, String> vor = objekt == null || e == null ? null : attribute(e, objekt.ordsysTyp());
+        boolean si = Stillbildsimulation.kennt(m);
+        if (si) {
+            try {
+                vor = still.objekt(objekt, rein);
+            } catch (Wurf x) {
+                // beim Bilden der Eingaben: der Block selbst scheitert, nicht die Methode
+                throw new java.sql.SQLException(String.format("ORA-%05d: %s%nORA-06512: in Zeile 98", -x.code, x
+                        .getMessage()), "72000", -x.code);
+            }
+        }
         Map<String, String> nach = vor == null ? null : new LinkedHashMap<>(vor);
         Map<String, Object> aus = new LinkedHashMap<>();
         Long code = null;
         String text = null;
         double ms = 3.5;
-        if (ordsys && !ordsysLaeuft.contains(m.kennung())) {
+        if (ordsys && si && Stillbildsimulation.OHNE_WIRKUNG.contains(m.name()) && Stillbildsimulation.ohneAngaben(m,
+                rein)) {
+            ms = 0.2;    // 21c: mit NULL läuft sie und liefert NULL (Inventar 6, Teil D), sonst wirft sie (G2Check)
+        } else if (ordsys && !ordsysLaeuft.contains(m.kennung())) {
             // wie in PDBORCL (E1Check): im Handler des Blocks SQLCODE 1, SQLERRM „User-Defined Exception“
             code = 1L;
             text = "User-Defined Exception\nORA-06512: in \"ORDSYS." + m.paket() + "\", Zeile 1\nORA-06512: in Zeile 120";
@@ -80,7 +102,7 @@ final class Laborsimulation {
             aus.put(Aufrufbauer.RUECKGABE, "TRUE");
         } else {
             try {
-                ms = ordx(m, rein, e, nach, aus);
+                ms = si ? still.ordx(m, rein, e, nach, aus) : ordx(m, rein, e, nach, aus);
             } catch (IllegalStateException x) {
                 code = -20704L;
                 text = "ORA-20704: " + x.getMessage() + "\nORA-06512: in \"ORDX.ORDX_FEHLER\", Zeile 40";
@@ -102,6 +124,9 @@ final class Laborsimulation {
             if (p.raus() && !"SELF".equals(p.name()) && p != objekt) {
                 l.add(new String[] {p.name().toLowerCase(Locale.ROOT), p.typ()});
             }
+        }
+        if (si && objekt != null && aus.get(objekt.name().toLowerCase(Locale.ROOT)) instanceof byte[] d) {
+            blob = d;
         }
         for (String[] a : l) {
             Object w = aus.get(a[0]);

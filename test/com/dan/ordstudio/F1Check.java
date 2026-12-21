@@ -450,8 +450,9 @@ public final class F1Check {
     // ================================================================ 6 Aufräumen
 
     private void aufraeumen() throws Exception {
+        // nur eigene Testdateien und ihre Läufe: was sonst während des Checks dazukam, bleibt stehen
         List<String> uebrig = zeilen("SELECT kennung FROM ka_medium WHERE herkunft = 'HINZUGEFUEGT' AND medium_id > ?"
-                + " ORDER BY medium_id", mediumVorher);
+                + " AND dateiname LIKE 'f1check%' ORDER BY medium_id", mediumVorher);
         for (String k : uebrig) {
             try (CallableStatement cs = ref.prepareCall("BEGIN ka_laden.entfernen(?); END;")) {
                 cs.setString(1, k);
@@ -459,7 +460,8 @@ public final class F1Check {
             }
         }
         int weg;
-        try (PreparedStatement ps = ref.prepareStatement("DELETE FROM ka_ladelauf WHERE lauf_id > ?")) {
+        try (PreparedStatement ps = ref.prepareStatement("DELETE FROM ka_ladelauf WHERE lauf_id > ?"
+                + " AND quelle = 'HINZUGEFUEGT' AND LOWER(filter) LIKE 'f1check%'")) {
             ps.setLong(1, laufVorher);
             weg = ps.executeUpdate();
         }

@@ -33,6 +33,7 @@ final class Pruefer {
     private int bestanden;
     private int fehlgeschlagen;
     private int hinweise;
+    private volatile boolean zuEnde;
 
     Pruefer(String titel) {
         zeile(titel);
@@ -93,6 +94,14 @@ final class Pruefer {
         return fehlgeschlagen;
     }
 
+    /** Beim Beenden des Programms: Wurde der Lauf vorher abgebrochen, steht das Protokoll bis dahin trotzdem da. */
+    void abgebrochen(String datei) {
+        if (!zuEnde) {
+            pruefe("Lauf bis zum Ende", false, "das Programm wurde vorher beendet");
+            ende(datei);
+        }
+    }
+
     /**
      * Schließt den Lauf ab und schreibt das Protokoll.
      *
@@ -100,6 +109,7 @@ final class Pruefer {
      * @return Exit-Code (0 = alles bestanden)
      */
     int ende(String datei) {
+        zuEnde = true;
         long ms = (System.nanoTime() - start) / 1_000_000L;
         zeile("");
         zeile(bestanden + " bestanden, " + fehlgeschlagen + " fehlgeschlagen"

@@ -1,0 +1,64 @@
+ORD_Studio · G2 Check – Datei, Farbe, Übersicht, SQL/MM im Labor
+Lauf 21.12.2026 20:56:00 · Java 21.0.8 · ORD_Studio 0.13.0 (G2)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Stand
+  ok      KA_AEHNLICH vorhanden (sonst als SYS @install/stufe6b_aktualisieren.sql) – 6b
+  ok      ORDX in der Datenbank wie im Studio – 0.6.0
+  ok      Merkmale da und aktuell (sonst als ORD_DEMO @install/merkmale.sql) – 52 Sätze, 0 veraltet
+  ok      COLOR_ADMIN: CSS_Named ist da; Paletten und benannte Farben so viele wie in der Datenbank – [CSS_Named 141, Heatmap_Classic 14, Viridis 10, Magma 9, Plasma 9, Elevation 8, Water_Depth 7, Urban_Classes 10, Test 6, Hallo 9, Start 3, PERIODIC_CATEGORY 10], 266 benannte Farben []
+  info    vorher: 92 Medien (Summe 168212016192), 52 Merkmalsätze (Summen 110991850081 und 103245793810), 15325885 Byte Bilder, 71 Ableitungen, 1 Läufe, 92 KA_ROH
+
+== 2 Farben und Paletten
+  ok      Farben mit Anteil, Name und Abstand und Paletten mit Score, Deckung und Nutzung wie KA_AEHNLICH – 52 Medien, 916 Farben, 624 Palettenvergleiche []
+  info    beste Palette je Medium: {Elevation=4, Hallo=9, Urban_Classes=35, Water_Depth=4}
+  info    Durchschnittsfarben nach CSS_Named: {Black=3, CadetBlue=6, DarkGray=12, DarkSlateGray=4, DimGray=9, Gray=3, LightSlateGray=8, LightSteelBlue=1, MidnightBlue=1, Silver=4, SlateGray=1}
+
+== 3 Eigene Dateien und Farben
+  ok      eigene Dateien: Merkmale, Reihenfolge und Scores rechnet die Datenbank genauso (zu_bild) – 24 Dateien, 1248 Treffer, je 77 ms []
+  ok      jede verkleinerte oder komprimierte Fassung: das Original vorn und als Fast-Dublette erkannt – []
+  ok      Farbsuche im Mittel und mit Mindestanteil wie zu_farbe – 36 Suchen, 1872 Treffer []
+
+== 4 Fast-Dubletten und Karte
+  info    B01 – F14: gleicher Inhalt, Farbe 0, Histogramm 0 (Leuchtturm Westerheversand im Morgenlicht / Dublette von B01)
+  info    B04 – F03: gleicher Inhalt, Farbe 0, Histogramm 0 (Alter Leuchtturm Travemünde am Mittag / PNG mit Endung .jpg)
+  info    B41 – F13: gleicher Inhalt, Farbe 0, Histogramm 0 (Möwe (Miniatur) / JPEG ohne Endung)
+  info    F10 – V02: gleiche Merkmale, Farbe 0, Histogramm 0 (AVI ohne Index / Brandung am Westerheversand)
+  info    B08 – V01: fast gleich, Farbe 0,2264, Histogramm 0,4396 (Drehendes Leuchtfeuer (animiert) / Leuchtfeuer Westerheversand bei Nacht)
+  info    B37 – B41: fast gleich, Farbe 0, Histogramm 1,2855 (Möwe auf dem Dalben / Möwe (Miniatur))
+  info    B37 – F13: fast gleich, Farbe 0, Histogramm 1,2855 (Möwe auf dem Dalben / JPEG ohne Endung)
+  info    B24 – B28: fast gleich, Farbe 0,3922, Histogramm 1,1532 (Strandkörbe im Abendlicht / Abend am Strand)
+  ok      Paare mit gleicher Prüfsumme: so viele wie in KA_MEDIUM – 3
+  ok      F14 ist die Dublette von B01, steht vorn; alle Scores stimmen – 8 Paare unter 1326
+
+== 5 Fenster
+  ok      eigene Datei (B17 auf 400 Pixel): B17 steht vorn – Score 0,4039
+  info    Bild: docs/pruefung/g2_check_datei.png
+  ok      Abgleich zur eigenen Datei – Datenbank gleich: 52 Treffer, Reihenfolge und Scores (74 ms)
+  info    Bild: docs/pruefung/g2_check_farbe.png
+  ok      Abgleich zu SteelBlue, mindestens 15 % – Datenbank gleich: 52 Treffer, Reihenfolge und Scores (26 ms)
+  info    Bild: docs/pruefung/g2_check_farben.png
+  ok      Abgleich der Farben und Paletten von B01 – Datenbank gleich: 23 Farben mit Namen (aus allen benannten) und 12 Paletten (30 ms)
+  ok      Übersicht: jedes Bild auf der Karte, von den fünf ähnlichsten liegen meist drei oder mehr am nächsten – 52 Bilder und Filme, 1.326 Paare in 43 ms · von den fünf ähnlichsten liegen 80 % auch auf der Karte am nächsten
+  info    Bild: docs/pruefung/g2_check_uebersicht.png
+
+== 6 Labor: ORDX_SI
+  ok      keine Fassung von ORDX_SI ist mehr gesperrt – 93 Fassungen, 0 gesperrt
+  ok      jede Fassung mit den Vorgaben an B01: der Block übersetzt, die Methode läuft und liefert etwas – 93 laufen in 9510 ms, 0 Blockfehler, 0 werfen, NULL: []
+  ok      Scores aus Kennungen, gespeicherten Merkmalen, Merkmalslisten und Text wie im Studio – 37 Aufrufe []
+  ok      im Fenster: SI_ScoreByFtrList „B04 1 1 1 1“ gegen B01, daneben das Original – 7.4395 · ORDSYS wirft SQLCODE 1
+  info    Bild: docs/pruefung/g2_check_labor.png
+  ok      SI_ChangeFormat nach PNGF: das Bild kommt als PNG zurück – OK · 5 geändert
+  ok      unbekannte Kennung: lesbare Meldung – ORA-20001
+
+== 7 Labor: die SQL/MM-Originale
+  ok      ORDSYS-Katalog mit den Funktionen und Methoden von SQL/MM – 81 Fassungen
+  info    wirft SQLCODE 1 (81): SI_MkStillImage1, SI_MkStillImage2, ORA_SI_MkStillImage, SI_StillImage.SI_StillImage, SI_StillImage.SI_StillImage, SI_StillImage.SI_StillImage, SI_GetContent, SI_GetContentLngth, SI_GetFormat, SI_GetHeight, SI_GetWidth, SI_StillImage.SI_Content, SI_StillImage.SI_ContentLength, SI_StillImage.SI_Format, SI_StillImage.SI_Height, SI_StillImage.SI_Width, SI_ChgContent, SI_StillImage.SI_SetContent, SI_ConvertFormat, SI_StillImage.SI_ChangeFormat, SI_StillImage.SI_InitFeatures, SI_StillImage.SI_ClearFeatures, SI_StillImage.SI_RetainFeatures, SI_GetThmbnl, SI_GetSizedThmbnl, SI_StillImage.SI_Thumbnail, SI_StillImage.SI_Thumbnail, SI_MkRGBClr, SI_Color.SI_RGBColor, SI_FindAvgClr, SI_MkAvgClr, SI_AverageColor.SI_AverageColor, SI_AverageColor.SI_AverageColor, SI_FindClrHstgr, SI_MkClrHstgr, SI_ArrayClrHstgr, SI_AppendClrHstgr, SI_ColorHistogram.SI_ColorHistogram, SI_ColorHistogram.SI_ColorHistogram, SI_ColorHistogram.SI_ColorHistogram, SI_ColorHistogram.SI_Append, SI_FindPstnlClr, SI_PositionalColor.SI_PositionalColor, SI_FindTexture, SI_Texture.SI_Texture, SI_MkFtrList, SI_FeatureList.SI_FeatureList, SI_SetAvgClrFtr, SI_SetClrHstgrFtr, SI_SetPstnlClrFtr, SI_SetTextureFtr, SI_FeatureList.SI_SetFeature, SI_FeatureList.SI_SetFeature, SI_FeatureList.SI_SetFeature, SI_FeatureList.SI_SetFeature, SI_GetAvgClrFtr, SI_GetAvgClrFtrW, SI_GetClrHstgrFtr, SI_GetClrHstgrFtrW, SI_GetPstnlClrFtr, SI_GetPstnlClrFtrW, SI_GetTextureFtr, SI_GetTextureFtrW, SI_FeatureList.SI_AvgClrFtr, SI_FeatureList.SI_AvgClrFtrWght, SI_FeatureList.SI_ClrHstgrFtr, SI_FeatureList.SI_ClrHstgrFtrWght, SI_FeatureList.SI_PstnlClrFtr, SI_FeatureList.SI_PstnlClrFtrWght, SI_FeatureList.SI_TextureFtr, SI_FeatureList.SI_TextureFtrWght, SI_ScoreByAvgClr, SI_ScoreByClrHstgr, SI_ScoreByPstnlClr, SI_ScoreByTexture, SI_ScoreByFtrList, SI_AverageColor.SI_Score, SI_ColorHistogram.SI_Score, SI_PositionalColor.SI_Score, SI_Texture.SI_Score, SI_FeatureList.SI_Score
+  ok      zu jeder ORDX_SI-Fassung mit SI-Typen steht das Original im Katalog – []
+  ok      jedes Original lässt sich mit denselben Angaben rufen: kein Blockfehler, kein ORA-00600 – 81 Originale, 0 Blockfehler
+
+== 8 Am Ende nichts verändert
+  ok      Medien, Merkmale, Ableitungen, Läufe, KA_ROH wie vorher – 92 Medien (Summe 168212016192), 52 Merkmalsätze (Summen 110991850081 und 103245793810), 15325885 Byte Bilder, 71 Ableitungen, 1 Läufe, 92 KA_ROH
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+26 bestanden, 0 fehlgeschlagen, 18 Hinweise · 38731 ms

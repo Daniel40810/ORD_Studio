@@ -742,6 +742,9 @@ final class FakeJdbc {
             switch (m.getName()) {
                 case "setBinaryStream":
                     return puffer;
+                case "setBytes":
+                    puffer.write((byte[]) a[1], 0, ((byte[]) a[1]).length);
+                    return ((byte[]) a[1]).length;
                 case "length":
                     return (long) puffer.size();
                 case "getBytes": {

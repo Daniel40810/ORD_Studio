@@ -110,7 +110,8 @@ public final class Aufrufbauer {
             return m.selbst();
         }
         for (Parameter p : m.parameter()) {
-            if (p.rein() && p.ordsysTyp() != null && ORDSYS_TYPEN.contains(p.ordsysTyp())) {
+            if (p.rein() && p.ordsysTyp() != null && (ORDSYS_TYPEN.contains(p.ordsysTyp()) || SiWerte.kennt(p)
+                    && !SiWerte.FARBEN.equals(p.ordsysTyp()) && !SiWerte.ANTEILE.equals(p.ordsysTyp()))) {
                 return p;
             }
         }
@@ -131,7 +132,7 @@ public final class Aufrufbauer {
             String w;
             switch (p.sorte()) {
                 case OBJEKT:
-                    w = p == objekt ? MEDIUM : p.rein() ? NEU : "";
+                    w = SiWerte.kennt(p) ? SiWerte.vorgabe(p.ordsysTyp()) : p == objekt ? MEDIUM : p.rein() ? NEU : "";
                     break;
                 case BLOB:
                     w = "IN".equals(p.modus()) ? INHALT : LEER;
@@ -147,13 +148,14 @@ public final class Aufrufbauer {
                         w = dateiname == null ? "" : dateiname.replaceAll(".*[/\\\\]", "");
                     } else if ("P_OPTIONEN".equals(n)) {
                         w = "tiefe=struktur";
+                    } else if (SiWerte.kommtVor(m) && n.replace("_", "").contains("TARGETFORMAT")) {
+                        w = "PNGF";
                     } else {
                         w = "";
                     }
                     break;
                 case ZAHL:
-                    // ORDX_SI: die 80 × 80, die auch SI_GetThmbnl ohne Angaben nimmt
-                    w = "P_NR".equals(n) ? "1" : "ORDX_SI".equals(m.paket()) ? "80" : "";
+                    w = "P_NR".equals(n) ? "1" : SiWerte.kommtVor(m) || "ORDX_SI".equals(m.paket()) ? sqlmmZahl(n) : "";
                     break;
                 default:
                     w = "";
@@ -161,6 +163,12 @@ public final class Aufrufbauer {
             v.put(n, p.raus() && !p.rein() ? "" : w);
         }
         return v;
+    }
+
+    /** Zahlen für SQL/MM: Gewicht, Anteil, Rot/Grün/Blau; Höhe und Breite wie bei SI_GetThmbnl ohne Angaben. */
+    private static String sqlmmZahl(String n) {
+        return n.contains("WGHT") || n.contains("WEIGHT") ? "1" : n.contains("FREQUENCY") ? "30" : n.contains("RED")
+                ? "100" : n.contains("GREEN") ? "132" : n.contains("BLUE") ? "177" : "80";
     }
 
     // ------------------------------------------------------------------ Bauen
@@ -194,12 +202,17 @@ public final class Aufrufbauer {
             String n = cp.name().toUpperCase(Locale.ROOT);
             Parameter px = g.zuordnung().get(cp.name());
             if (px == null) {
-                e.put(n, cp.sorte() == Parameter.Sorte.OBJEKT && cp.rein() ? NEU : "");
+                e.put(n, cp.sorte() == Parameter.Sorte.OBJEKT && cp.rein() && !SiWerte.kennt(cp) ? NEU : "");
+            } else if (SiWerte.kennt(px)) {
+                e.put(n, eingaben.getOrDefault(px.name().toUpperCase(Locale.ROOT), ""));
             } else if (px == objektX) {
                 e.put(n, MEDIUM);
             } else {
                 e.put(n, eingaben.getOrDefault(px.name().toUpperCase(Locale.ROOT), ""));
             }
+        }
+        if (SiWerte.kennt(objektX) && g.ordsys().selbst() != null) {
+            e.put("SELF", eingaben.getOrDefault(objektX.name().toUpperCase(Locale.ROOT), ""));
         }
         return new Block(new Aufrufbauer(false).bauen(g.ordsys(), ziel, e, g),
                 new Aufrufbauer(true).bauen(g.ordsys(), ziel, e, g), rein(g.ordsys(), ziel, e, g),
@@ -251,6 +264,11 @@ public final class Aufrufbauer {
         d.append("  l_aus   CLOB;\n");
         d.append("  l_blob  BLOB;\n");
         d.append("  l_clob  CLOB;\n");
+        boolean si = SiWerte.kommtVor(m);
+        if (si) {
+            d.append("  TYPE t_frei IS TABLE OF BLOB INDEX BY PLS_INTEGER;\n");
+            d.append("  l_frei  t_frei;\n");
+        }
         Map<Parameter, String> var = new LinkedHashMap<>();
         for (Parameter p : m.parameter()) {
             String v = variable(p);
@@ -288,7 +306,7 @@ public final class Aufrufbauer {
         // Eingaben
         for (Parameter p : m.parameter()) {
             String v = var.get(p);
-            String e = "SELF".equals(p.name()) ? MEDIUM : eingaben.getOrDefault(p.name().toUpperCase(Locale.ROOT), "");
+            String e = "SELF".equals(p.name()) ? eingaben.getOrDefault("SELF", MEDIUM) : eingaben.getOrDefault(p.name().toUpperCase(Locale.ROOT), "");
             if (!p.rein() || "SELF".equals(p.name()) && m.konstruktor()) {
                 continue;
             }
@@ -320,6 +338,9 @@ public final class Aufrufbauer {
                 ausgabe(b, p.name().toLowerCase(Locale.ROOT), p, var.get(p));
             }
         }
+        if (objekt != null && objekt.raus() && SiWerte.BILD.equals(objekt.ordsysTyp())) {
+            bildAusgabe(b, var.get(objekt));   // das geänderte Bild zum Ansehen
+        }
         // eigene temporäre LOBs freigeben (die Ausgaben sind kopiert)
         List<String> frei = new ArrayList<>(temporaer);
         if (mitMedium) {
@@ -329,6 +350,12 @@ public final class Aufrufbauer {
         for (String t : frei) {
             b.append("  BEGIN IF DBMS_LOB.ISTEMPORARY(").append(t).append(") = 1 THEN DBMS_LOB.FREETEMPORARY(").append(t)
                     .append("); END IF; EXCEPTION WHEN OTHERS THEN NULL; END;\n");
+        }
+        if (si) {
+            b.append("  FOR i IN 1 .. l_frei.COUNT LOOP\n");
+            b.append("    BEGIN IF DBMS_LOB.ISTEMPORARY(l_frei(i)) = 1 THEN DBMS_LOB.FREETEMPORARY(l_frei(i)); END IF;"
+                    + " EXCEPTION WHEN OTHERS THEN NULL; END;\n");
+            b.append("  END LOOP;\n");
         }
         if (skript) {
             b.append("  DBMS_OUTPUT.PUT_LINE('Dauer: ' || ROUND(l_ms, 1) || ' ms');\n");
@@ -341,7 +368,7 @@ public final class Aufrufbauer {
             b.append("  ? := l_aus;\n  ? := l_blob;\n  ? := l_clob;\n");
             b.append("END;");
         }
-        return d.toString() + b;
+        return d + (si ? SiWerte.hilfen(b.toString()) : "") + b;
     }
 
     private static String pad(String s) {
@@ -472,6 +499,19 @@ public final class Aufrufbauer {
         switch (p.sorte()) {
             case OBJEKT: {
                 String typ = p.ordsysTyp();
+                if (SiWerte.kennt(p)) {
+                    String[] a;
+                    try {
+                        a = SiWerte.ausdruck(typ, text, ziel == null ? null : ziel.kennung());
+                    } catch (IllegalArgumentException x) {
+                        throw new IllegalArgumentException(n + ": " + x.getMessage());
+                    }
+                    if (a != null) {
+                        b.append("  ").append(v).append(" := ").append(String.format(a[0], platz(n, a[1],
+                                Types.VARCHAR))).append(";\n");
+                    }
+                    return;
+                }
                 if (MEDIUM.equals(text) && ziel != null && typ != null && liefert(ziel.art(), typ)) {
                     String medTyp = typ(ziel.art());
                     if (typ.equals(medTyp)) {
@@ -568,6 +608,12 @@ public final class Aufrufbauer {
     public static Object wert(Parameter p, String text) {
         String n = p.name().toLowerCase(Locale.ROOT);
         switch (p.sorte()) {
+            case OBJEKT:
+                String nicht = SiWerte.kennt(p) ? SiWerte.fehler(p.ordsysTyp(), text) : null;
+                if (nicht != null) {
+                    throw new IllegalArgumentException(n + ": " + nicht);
+                }
+                return text;
             case ZAHL:
                 try {
                     return new BigDecimal(text.replace(',', '.'));
@@ -617,6 +663,9 @@ public final class Aufrufbauer {
         if (t == null) {
             return "NULL";
         }
+        if (SiWerte.kennt(p)) {
+            return SiWerte.attribute(t, v);
+        }
         switch (t) {
             case "ORDIMAGE":
                 return "a_img(" + v + ")";
@@ -646,6 +695,8 @@ public final class Aufrufbauer {
             s.append(var.get(selbst)).append('.').append(Methodenkatalog.methodenAnzeige(m.name()));
         } else if (m.konstruktor()) {
             s.append("ORDSYS.").append(Methodenkatalog.typAnzeige(m.paket()));
+        } else if (Methodenkatalog.SQLMM.equals(m.paket())) {
+            s.append("ORDSYS.").append(Methodenkatalog.methodenAnzeige(m.name()));
         } else {
             s.append("ORDSYS.").append(Methodenkatalog.typAnzeige(m.paket())).append('.')
                     .append(Methodenkatalog.methodenAnzeige(m.name()));
@@ -662,6 +713,18 @@ public final class Aufrufbauer {
         }
         s.append('(').append(String.join(", ", args)).append(')');
         return s.toString();
+    }
+
+    /** Kopiert den Inhalt eines SI_StillImage in den BLOB des Ergebnisses, damit das Labor das Bild zeigt. */
+    private static void bildAusgabe(StringBuilder b, String v) {
+        b.append("  IF ").append(v).append(" IS NOT NULL AND ").append(v).append(".content_SI IS NOT NULL AND ").append(v)
+                .append(".content_SI.localData IS NOT NULL\n     AND l_blob IS NULL THEN\n");
+        b.append("    DBMS_LOB.CREATETEMPORARY(l_blob, TRUE);\n");
+        b.append("    IF DBMS_LOB.GETLENGTH(").append(v).append(".content_SI.localData) > 0 THEN\n");
+        b.append("      DBMS_LOB.COPY(l_blob, ").append(v).append(".content_SI.localData, DBMS_LOB.GETLENGTH(").append(v)
+                .append(".content_SI.localData));\n");
+        b.append("    END IF;\n");
+        b.append("  END IF;\n");
     }
 
     /** Hängt eine Ausgabe an (Rückgabe oder OUT-Parameter). */
@@ -717,6 +780,9 @@ public final class Aufrufbauer {
                 b.append("  aus(").append(n).append(", ").append(t).append(", a_bfile(").append(v).append("));\n");
                 break;
             case OBJEKT:
+                if (SiWerte.BILD.equals(p.ordsysTyp())) {
+                    bildAusgabe(b, v);
+                }
                 b.append("  aus(").append(n).append(", ").append(t).append(", ").append(attribute(p, v)).append(");\n");
                 break;
             default:

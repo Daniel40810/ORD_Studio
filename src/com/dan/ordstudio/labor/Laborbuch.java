@@ -36,7 +36,12 @@ public final class Laborbuch extends JPanel {
                 return gegenstueck == null || gegenstueck.neu() && !gegenstueck.sqlmm() ? "neu in ORDX"
                         : gegenstueck.sqlmm() ? "SQL/MM" : "–";
             }
-            return ordsys.wirft() ? "wirft " + ordsys.fehlernummer() : "läuft (!)";
+            return ordsys.wirft() ? "wirft " + ordsys.fehlernummer() : ohneWirkung() ? "liefert NULL" : "läuft (!)";
+        }
+
+        /** Ein SQL/MM-Original, das ohne Fehler läuft, aber nichts liefert (Oracle 21c). */
+        public boolean ohneWirkung() {
+            return ordsys != null && Methodenkatalog.sqlmm(ordsys.block().methode()) && ordsys.wirkungslos();
         }
 
         public String ordxText() {
@@ -80,7 +85,8 @@ public final class Laborbuch extends JPanel {
                 new Tafel.Spalte<Eintrag>("Methode", 270, e -> e.methode().vollName()
                         + (e.methode().ueberladung() == null ? "" : " #" + e.methode().ueberladung())).mono(),
                 new Tafel.Spalte<Eintrag>("ORDSYS", 150, Eintrag::ordsysText)
-                        .punkt(e -> e.ordsys() == null ? Look.leise() : e.ordsys().wirft() ? Look.gold() : Look.fehler()),
+                        .punkt(e -> e.ordsys() == null ? Look.leise() : e.ordsys().wirft() || e.ohneWirkung() ? Look.gold()
+                                : Look.fehler()),
                 new Tafel.Spalte<Eintrag>("ORDX", 180, Eintrag::ordxText)
                         .punkt(e -> e.ordx() == null || e.ordx().wirft() ? Look.fehler() : Look.ok()),
                 new Tafel.Spalte<Eintrag>("Dauer", 80, e -> e.ordx() == null || e.ordx().ms() == null ? null

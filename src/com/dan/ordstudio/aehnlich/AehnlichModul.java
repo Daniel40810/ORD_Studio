@@ -15,6 +15,7 @@ import com.dan.ordstudio.daten.Aehnlichkeiten.Datenbanktreffer;
 import com.dan.ordstudio.daten.Archiv;
 import com.dan.ordstudio.daten.Archivstand;
 import com.dan.ordstudio.daten.Art;
+import com.dan.ordstudio.daten.Farbverzeichnis;
 import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.daten.Merkmalsatz;
 import com.dan.ordstudio.daten.Sammlung;
@@ -43,6 +44,8 @@ import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.geom.RoundRectangle2D;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -60,6 +63,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
@@ -67,8 +71,8 @@ import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 
 /**
- * Die Ähnlichkeitssuche (Stufe G1): zu einem Bild oder Film des Archivs die ähnlichsten finden
- * (Entscheidungen G-2 bis G-8 A).
+ * Die Ähnlichkeitssuche (Stufe G): zu einem Bild oder Film des Archivs, einer eigenen Bilddatei oder einer Farbe
+ * die ähnlichsten finden (Entscheidungen G-2 bis G-11 A).
  *
  * <p>Oben stehen Suchbild und gewählter Treffer mit ihren Merkmalen nebeneinander, dazwischen die Regler für
  * die vier Gewichte; darunter die Treffer als Kacheln. Die Merkmale kommen aus {@code KA_BILDMERKMALE}, die
@@ -77,6 +81,10 @@ import javax.swing.SwingUtilities;
  *
  * <p>Das Suchbild wechselt nur auf Wunsch („Ähnliche suchen“, Doppelklick auf einen Treffer): Wer einen Treffer
  * im Betrachter ansieht und zurückkommt, findet seine Suche wieder vor.</p>
+ *
+ * <p>Drei Ansichten: Treffer; Farben (Namen und Paletten aus COLOR_ADMIN) unter derselben Gegenüberstellung; und
+ * die Übersicht über das ganze Archiv mit Fast-Dubletten und Karte. Eigene Dateien und Farben bleiben im Studio,
+ * gespeichert wird nichts.</p>
  */
 public final class AehnlichModul implements Modul {
 
@@ -86,6 +94,25 @@ public final class AehnlichModul implements Modul {
     private static final String ALLE = "alle";
     private static final String E_GEWICHTE = "aehnlich.gewichte";
     private static final String E_KACHEL = "aehnlich.kachel";
+    private static final String E_ORDNER = "aehnlich.ordner";
+    private static final String E_NAMEN = "aehnlich.farbnamen";
+    /** So viele eigene Dateien hält der Verlauf (mit Inhalt, für den Abgleich). */
+    private static final int DATEIEN = 6;
+
+    /** Was unter der Kopfzeile steht. */
+    public enum Seite {
+        TREFFER("Treffer"), FARBEN("Farben"), UEBERSICHT("Übersicht");
+
+        private final String text;
+
+        Seite(String text) {
+            this.text = text;
+        }
+
+        public String text() {
+            return text;
+        }
+    }
 
     private final Supplier<Archiv> archivQuelle;
     private final Supplier<Medium> archivWahl;
@@ -97,22 +124,46 @@ public final class AehnlichModul implements Modul {
     private final CardLayout karten = new CardLayout();
     private final JPanel ansicht = new JPanel(karten);
     private final FButton leerKnopf = new FButton("Merkmale rechnen");
+    private final FButton leerDatei = new FButton("Bilddatei …");
+    private final FButton leerFarbe = new FButton("Farbe …");
+    private final FButton leerUebersicht = new FButton("Übersicht");
     private final Leer leer = new Leer();
     private final FButton zurueckKnopf = Pfeil.knopf(Pfeil.Richtung.LINKS, "voriges Suchbild (Alt+←)");
     private final FButton vorKnopf = Pfeil.knopf(Pfeil.Richtung.RECHTS, "nächstes Suchbild (Alt+→)");
-    private final JLabel titel = new JLabel(" ");
+    private final Schalterleiste seiten = new Schalterleiste(true);
+    /** Darunter tragen die Knöpfe im Kopf die kurzen Texte, sonst lägen sie auf „‹ ›“. */
+    private static final int KOPF_ENG = 740;
+
+    private boolean eng;
+    private final JLabel titel = new JLabel(" ") {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        protected void paintComponent(java.awt.Graphics g) {
+            if (getWidth() >= 60) {
+                super.paintComponent(g);
+            }
+        }
+    };
+    private final FButton dateiKnopf = new FButton("Datei …");
+    private final FButton farbeKnopf = new FButton("Farbe …");
     private final FButton wahlKnopf = new FButton(" ");
     private final FButton rechnenKnopf = new FButton(" ");
     private final FButton abgleichKnopf = new FButton("Abgleichen");
     private final Merkmalsbild links = new Merkmalsbild(false);
     private final Merkmalsbild rechts = new Merkmalsbild(true);
     private final Gewichtsfeld gewichtsfeld = new Gewichtsfeld();
+    private final Farbwahl farbwahl = new Farbwahl();
     private final Schalterleiste vorgaben = new Schalterleiste(false);
     private final Auswahlpille sammlung = new Auswahlpille("Sammlung");
     private final Auswahlpille art = new Auswahlpille("Art");
     private final JLabel zahlText = new JLabel(" ");
     private final Galerie kacheln;
     private final FScrollPane rollen;
+    private final Farbenansicht farben = new Farbenansicht();
+    private final CardLayout unten = new CardLayout();
+    private final JPanel flaeche = new JPanel(unten);
+    private JPanel gegenueber;
     private final JLabel fuss = new JLabel(" ");
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
     private final Verlauf verlauf = new Verlauf();
@@ -122,6 +173,7 @@ public final class AehnlichModul implements Modul {
         t.setDaemon(true);
         return t;
     });
+    private final Uebersicht uebersicht;
 
     private final Archiv.Beobachter beobachter = new Archiv.Beobachter() {
         @Override
@@ -137,14 +189,27 @@ public final class AehnlichModul implements Modul {
     private boolean auffrischen;
     private String stand;
     private Map<Long, Merkmalsatz> saetze = Map.of();
-    private Medium suchbild;
+    private Farbverzeichnis verzeichnis = Farbverzeichnis.leer("Noch nicht gelesen");
+    private Seite seite = Seite.TREFFER;
+    /** Wonach gesucht wird: Medium, Datei oder Farbe. */
+    private Anfrage anfrage;
+    /** Eigene Dateien und Farben im Verlauf, nach ihrem Schlüssel. */
+    private final Map<String, Anfrage> gemerkt = new LinkedHashMap<>();
+    private int gemerktNr;
     private Medium wartend;
+    private Anfrage wartendEigen;
+    /** Dieser Treffer soll nach der nächsten Suche rechts stehen (aus der Übersicht). */
+    private Medium wunsch;
+    private int liestDatei;
+    private String meldung;
     private List<Suche.Vergleich> vergleiche = List.of();
     private double rechenMs;
     private boolean sucht;
     private List<Suche.Treffer> treffer = List.of();
     private Map<Long, Suche.Treffer> nachId = Map.of();
     private Suche.Treffer gewaehlt;
+    /** Vom Anwender gewählt? Dann bleibt der Treffer beim Umordnen rechts stehen, sonst folgt der jeweils erste. */
+    private boolean festgehalten;
     private boolean rechnet;
     private int rechnetZu;
     private String abgleichText;
@@ -171,6 +236,7 @@ public final class AehnlichModul implements Modul {
         this.belegt = belegt;
         this.melden = melden;
         this.kacheln = new Galerie(vorschau);
+        this.uebersicht = new Uebersicht(vorschau, rechner);
         this.rollen = new FScrollPane(kacheln);
         kacheln.setzeStufe(einstellungen.ganz(E_KACHEL, 0));
         gewichtsfeld.setzen(Gewichte.lesen(einstellungen.text(E_GEWICHTE, "")));
@@ -184,7 +250,8 @@ public final class AehnlichModul implements Modul {
     // ------------------------------------------------------------------ Aufbau
 
     private void bauen() {
-        for (FButton b : List.of(zurueckKnopf, vorKnopf, wahlKnopf, rechnenKnopf, abgleichKnopf, leerKnopf)) {
+        for (FButton b : List.of(zurueckKnopf, vorKnopf, dateiKnopf, farbeKnopf, wahlKnopf, rechnenKnopf,
+                abgleichKnopf, leerKnopf, leerDatei, leerFarbe, leerUebersicht)) {
             b.setVariant(FButtonVariant.GHOST);
             b.setFocusable(false);
             b.setPadY(4);
@@ -196,10 +263,38 @@ public final class AehnlichModul implements Modul {
         wahlKnopf.setToolTipText("Das im Archiv gewählte Medium als neues Suchbild nehmen");
         rechnenKnopf.setToolTipText("Fehlende und veraltete Merkmale in der Datenbank rechnen (KA_AEHNLICH.rechnen)");
 
+        for (FButton b : List.of(dateiKnopf, leerDatei)) {
+            b.setToolTipText("Zu einer eigenen Bilddatei ähnliche suchen – auch mit der Maus hierher ziehen; "
+                    + "gespeichert wird nichts");
+            b.addActionListener(e -> dateiFragen());
+        }
+        for (FButton b : List.of(farbeKnopf, leerFarbe)) {
+            b.setToolTipText("Bilder mit einer bestimmten Farbe suchen, im Mittel oder ab einem Mindestanteil");
+            b.addActionListener(e -> farbeSuchen());
+        }
+        leerUebersicht.setToolTipText("Fast-Dubletten und die Karte der Ähnlichkeit für das ganze Archiv");
+        leerUebersicht.addActionListener(e -> seiteWaehlen(Seite.UEBERSICHT));
+        List<Schalterleiste.Schalter> se = new ArrayList<>();
+        for (Seite x : Seite.values()) {
+            se.add(new Schalterleiste.Schalter(x.name(), x.text()));
+        }
+        seiten.setzen(se);
+        seiten.setzeAn(Set.of(seite.name()));
+        seiten.setToolTipText("<html><b>Treffer</b> – die ähnlichsten Bilder und Filme<br><b>Farben</b> – Farbnamen und "
+                + "passende Paletten<br><b>Übersicht</b> – Fast-Dubletten und Karte des Archivs</html>");
+        seiten.beobachten(() -> {
+            if (seiten.gewaehlt() != null) {
+                seiteWaehlen(Seite.valueOf(seiten.gewaehlt()));
+            }
+        });
+
         JPanel kl = reihe(FlowLayout.LEFT);
+        kl.add(seiten);
         kl.add(zurueckKnopf);
         kl.add(vorKnopf);
         JPanel kr = reihe(FlowLayout.RIGHT);
+        kr.add(dateiKnopf);
+        kr.add(farbeKnopf);
         kr.add(wahlKnopf);
         kr.add(rechnenKnopf);
         kr.add(abgleichKnopf);
@@ -209,8 +304,17 @@ public final class AehnlichModul implements Modul {
         kopf.add(kl, BorderLayout.WEST);
         kopf.add(titel, BorderLayout.CENTER);
         kopf.add(kr, BorderLayout.EAST);
+        kopf.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                if (kopf.getWidth() < KOPF_ENG != eng) {
+                    eng = !eng;
+                    knoepfe();
+                }
+            }
+        });
 
-        JPanel gegenueber = new JPanel(null) {
+        gegenueber = new JPanel(null) {
             private static final long serialVersionUID = 1L;
 
             @Override
@@ -222,6 +326,7 @@ public final class AehnlichModul implements Modul {
                 int h = Merkmalsbild.HOEHE;
                 links.setBounds(in.left, in.top, s, h);
                 gewichtsfeld.setBounds(in.left + s + 12, in.top, w - 2 * s - 24, h);
+                farbwahl.setBounds(gewichtsfeld.getBounds());
                 rechts.setBounds(in.left + w - s, in.top, s, h);
             }
 
@@ -235,6 +340,8 @@ public final class AehnlichModul implements Modul {
         gegenueber.setBorder(BorderFactory.createEmptyBorder(0, 12, 2, 12));
         gegenueber.add(links);
         gegenueber.add(gewichtsfeld);
+        farbwahl.setVisible(false);
+        gegenueber.add(farbwahl);
         gegenueber.add(rechts);
 
         List<Schalterleiste.Schalter> v = new ArrayList<>();
@@ -263,19 +370,24 @@ public final class AehnlichModul implements Modul {
         rollen.setBorder(BorderFactory.createEmptyBorder());
         rollen.getVerticalScrollBar().setUnitIncrement(40);
         kacheln.zusatz(new Scorezeile());
-        JPanel unten = new JPanel(new BorderLayout());
-        unten.setOpaque(false);
-        unten.setBorder(BorderFactory.createEmptyBorder(3, 12, 4, 12));
-        unten.add(fuss, BorderLayout.CENTER);
+        flaeche.setOpaque(false);
+        flaeche.add(rollen, Seite.TREFFER.name());
+        flaeche.add(farben, Seite.FARBEN.name());
+        flaeche.add(uebersicht, Seite.UEBERSICHT.name());
+        JPanel zeileUnten = new JPanel(new BorderLayout());
+        zeileUnten.setOpaque(false);
+        zeileUnten.setBorder(BorderFactory.createEmptyBorder(3, 12, 4, 12));
+        zeileUnten.add(fuss, BorderLayout.CENTER);
         JPanel inhalt = new JPanel(new BorderLayout());
         inhalt.setOpaque(false);
         inhalt.add(oben, BorderLayout.NORTH);
-        inhalt.add(rollen, BorderLayout.CENTER);
-        inhalt.add(unten, BorderLayout.SOUTH);
+        inhalt.add(flaeche, BorderLayout.CENTER);
+        inhalt.add(zeileUnten, BorderLayout.SOUTH);
 
         ansicht.setOpaque(true);
         ansicht.add(leer, LEER);
         ansicht.add(inhalt, INHALT);
+        ansicht.setTransferHandler(new Ablage());
         ansicht.addHierarchyListener(e -> {
             if (ansicht.isShowing()) {
                 FTheme.getInstance().addThemeListener(themenBeobachter);
@@ -305,8 +417,26 @@ public final class AehnlichModul implements Modul {
         vorgaben.beobachten(this::vorgabeGewaehlt);
         sammlung.beobachten(this::filterGeaendert);
         art.beobachten(this::filterGeaendert);
-        links.beiDoppelklick(m -> beiBetrachten.accept(m));
-        rechts.beiDoppelklick(m -> beiBetrachten.accept(m));
+        for (Merkmalsbild b : List.of(links, rechts)) {
+            b.beiDoppelklick(m -> beiBetrachten.accept(m));
+            b.beiFarbe(this::farbeSuchen);
+            b.farbname(this::farbname);
+        }
+        farbwahl.beiAenderung(this::farbeGeaendert);
+        farben.beiFarbe(this::farbeSuchen);
+        farben.beiQuelle(q -> {
+            einstellungen.setze(E_NAMEN, q);
+            farbwahl.verzeichnis(verzeichnis, q);
+            links.repaint();
+        });
+        uebersicht.beiStand(() -> {
+            fussZeigen();
+            knoepfe();
+        });
+        uebersicht.beiWahl(m -> beiTreffer.accept(m));
+        uebersicht.karte().beiKontext(e -> kontextmenue().show(e.getComponent(), e.getX(), e.getY()));
+        uebersicht.karte().beiDoppelklick(m -> gegenueberstellen(m, null));
+        uebersicht.liste().beiDoppelklick(p -> gegenueberstellen(p.a(), p.b()));
         kacheln.beiWahl(m -> trefferWaehlen(nachId.get(m.id()), true));
         kacheln.beiDoppelklick(m -> suchbildSetzen(m, true));
         kacheln.beiKontext((e, m) -> {
@@ -429,11 +559,17 @@ public final class AehnlichModul implements Modul {
         rechnet = false;
         stand = null;
         saetze = Map.of();
-        suchbild = null;
+        anfrage = null;
+        wunsch = null;
+        meldung = null;
         if (s == null) {
             wartend = null;
+            wartendEigen = null;
         }
         verlauf.leeren();
+        gemerkt.clear();
+        uebersicht.vergessen();
+        verzeichnis = Farbverzeichnis.leer("Noch nicht gelesen");
         suchNr.incrementAndGet();
         sucht = false;
         vergessen();
@@ -461,7 +597,7 @@ public final class AehnlichModul implements Modul {
         }
         if (!gelesen || auffrischen) {
             lesen();
-        } else if (suchbild != null && wartend == null) {
+        } else if (anfrage != null && wartend == null && wartendEigen == null) {
             knoepfe();   // die Suche steht noch da
         } else {
             anzeigen();
@@ -487,7 +623,8 @@ public final class AehnlichModul implements Modul {
         Sitzung s = sitzung;
         s.auftrag("Merkmale lesen", a -> {
             String st = Aehnlichkeiten.stand(a);
-            return new Object[] {st, st == null ? List.of() : Aehnlichkeiten.merkmale(a)};
+            return new Object[] {st, st == null ? List.of() : Aehnlichkeiten.merkmale(a), st == null
+                    ? Farbverzeichnis.leer("COLOR_ADMIN wird mit ORD_DEMO 6b gelesen") : Farbverzeichnis.lesen(a)};
         }, o -> {
             if (s != sitzung) {
                 return;
@@ -500,6 +637,13 @@ public final class AehnlichModul implements Modul {
             Map<Long, Merkmalsatz> m = new LinkedHashMap<>();
             l.forEach(x -> m.put(x.mediumId(), x));
             saetze = m;
+            verzeichnis = (Farbverzeichnis) o[2];
+            if (verzeichnis.fehler() != null && stand != null) {
+                Protokoll.info("Ähnlichkeit: " + verzeichnis.fehler());
+            }
+            String q = verzeichnis.quelle(einstellungen.text(E_NAMEN, Farbverzeichnis.STANDARD));
+            farben.verzeichnis(verzeichnis, q);
+            farbwahl.verzeichnis(verzeichnis, q);
             anzeigen();
             if (auffrischen) {
                 lesen();
@@ -531,17 +675,25 @@ public final class AehnlichModul implements Modul {
                     true);
         } else {
             filterSetzen(st);
-            Medium m = wartend != null ? wartend : suchbild != null ? st.medium(suchbild.id()) : archivWahl.get();
+            Medium m = wartend != null ? wartend : anfrage != null && anfrage.istMedium() ? st.medium(anfrage.medium()
+                    .id()) : anfrage != null ? null : archivWahl.get();
             boolean neu = wartend != null;
+            Anfrage eigen = wartendEigen != null ? wartendEigen : wartend != null ? null : anfrage != null && !anfrage
+                    .istMedium() ? anfrage : null;
+            boolean neuEigen = wartendEigen != null;
             wartend = null;
-            if (m == null || !neu && suchbild == null && hindernis(m) != null) {
-                suchbild = null;
+            wartendEigen = null;
+            if (eigen != null) {
+                suchen(eigen, neuEigen);
+            } else if (m == null || !neu && anfrage == null && hindernis(m) != null) {
+                anfrage = null;
                 vergessen();
                 leerZeigen("Ein Bild oder einen Film wählen\nim Archiv oder Betrachter „Ähnliche suchen“ "
-                        + "(Strg+Umschalt+F)", false);
+                        + "(Strg+Umschalt+F), eine Bilddatei hierher ziehen\noder nach einer Farbe suchen", false);
             } else {
                 suchbildSetzen(m, true);
             }
+            uebersichtZeigen();
         }
         knoepfe();
     }
@@ -561,13 +713,20 @@ public final class AehnlichModul implements Modul {
         return null;
     }
 
+    private boolean bereitZumSuchen() {
+        return gelesen && stand != null && !saetze.isEmpty() && archivstand() != null && !auffrischen && !liest;
+    }
+
     /** „Ähnliche suchen“: dieses Medium wird das Suchbild. */
     public void oeffnen(Medium m) {
         if (m == null) {
             return;
         }
-        if (gelesen && stand != null && !saetze.isEmpty() && archivstand() != null && !auffrischen
-                && !liest) {
+        if (seite == Seite.UEBERSICHT) {
+            seiteWaehlen(Seite.TREFFER);
+        }
+        wartendEigen = null;
+        if (bereitZumSuchen()) {
             wartend = null;
             suchbildSetzen(m, true);
         } else {
@@ -578,35 +737,203 @@ public final class AehnlichModul implements Modul {
         }
     }
 
+    /** Sucht nach einer eigenen Datei oder Farbe; vor dem Lesen der Merkmale wartet sie. */
+    private void oeffnen(Anfrage a) {
+        if (seite == Seite.UEBERSICHT) {
+            seiteWaehlen(Seite.TREFFER);
+        }
+        wartend = null;
+        if (bereitZumSuchen()) {
+            wartendEigen = null;
+            suchen(a, true);
+        } else {
+            wartendEigen = a;
+            if (sitzung != null && !liest) {
+                lesen();
+            }
+        }
+    }
+
+    /** Stellt zwei Medien gegenüber (aus der Übersicht): {@code a} wird das Suchbild, {@code b} der Treffer. */
+    public void gegenueberstellen(Medium a, Medium b) {
+        if (b != null) {
+            // ein Filter könnte das zweite verstecken
+            sammlung.waehle(ALLE);
+            art.waehle(ALLE);
+        }
+        wunsch = b;
+        oeffnen(a);
+    }
+
     private void suchbildSetzen(Medium m, boolean merken) {
         String h = hindernis(m);
         if (h != null) {
             melden.accept(h);
-            if (suchbild == null) {
+            if (anfrage == null) {
                 leerZeigen(h, false);
             }
             knoepfe();
             return;
         }
-        if (merken) {
-            verlauf.merken(m.kennung());
+        suchen(Anfrage.medium(m, saetze.get(m.id())), merken);
+    }
+
+    // ------------------------------------------------------------------ Eigene Datei und Farbe
+
+    /** Fragt nach einer Bilddatei. */
+    public void dateiFragen() {
+        JFileChooser w = new JFileChooser();
+        w.setDialogTitle("Zu dieser Bilddatei ähnliche suchen");
+        String ordner = einstellungen.text(E_ORDNER, "");
+        if (!ordner.isEmpty()) {
+            w.setCurrentDirectory(new File(ordner));
         }
-        boolean anderes = suchbild == null || suchbild.id() != m.id();
-        long gewaehltId = anderes || gewaehlt == null ? -1 : gewaehlt.medium().id();
-        suchbild = m;
+        if (w.showOpenDialog(SwingUtilities.getWindowAncestor(ansicht)) == JFileChooser.APPROVE_OPTION) {
+            einstellungen.setze(E_ORDNER, w.getSelectedFile().getParent());
+            dateiSuchen(w.getSelectedFile());
+        }
+    }
+
+    public boolean kannEigenes() {
+        return sitzung != null && !sitzung.geschlossen();
+    }
+
+    /** Sucht zu einer eigenen Bilddatei ähnliche; sie wird nur gelesen (Entscheidung G-9 A). */
+    public void dateiSuchen(File f) {
+        if (!kannEigenes()) {
+            return;
+        }
+        Sitzung s = sitzung;
+        liestDatei++;
+        melden.accept(f.getName() + " wird gelesen …");
+        rechner.submit(() -> {
+            Anfrage a = null;
+            String fehler = null;
+            try {
+                a = Anfrage.datei(f);
+            } catch (IOException | RuntimeException x) {
+                fehler = x.getMessage() == null ? x.toString() : x.getMessage();
+            } catch (OutOfMemoryError x) {
+                fehler = f.getName() + " ist zu groß für den Speicher des Studios";
+            }
+            Anfrage fertig = a;
+            String grund = fehler;
+            SwingUtilities.invokeLater(() -> {
+                liestDatei--;
+                if (s != sitzung) {
+                    return;
+                }
+                if (fertig == null) {
+                    Protokoll.warnung("Ähnlichkeit: " + grund);
+                    meldungZeigen(grund);
+                } else {
+                    oeffnen(fertig);
+                }
+            });
+        });
+    }
+
+    /** Sucht nach einer Farbe; ohne eine andere Wahl nach der Durchschnittsfarbe des Suchbilds. */
+    public void farbeSuchen() {
+        if (anfrage != null && anfrage.istFarbe()) {
+            seiteWaehlen(Seite.TREFFER);
+            farbwahl.feld().requestFocusInWindow();
+            return;
+        }
+        Merkmale m = anfrage == null ? null : anfrage.merkmale();
+        farbeSuchen(m != null && m.mitFarbe() ? m.farbe() : 0x6484B1, 0);
+    }
+
+    /** Sucht Bilder mit dieser Farbe: {@code anteil} 0 im Mittel, sonst mindestens so viel Prozent. */
+    public void farbeSuchen(int rgb, int anteil) {
+        if (kannEigenes()) {
+            oeffnen(Anfrage.farbe(rgb, anteil));
+        }
+    }
+
+    /** Farbe oder Anteil in der Mitte geändert: dieselbe Suche, kein neuer Schritt im Verlauf. */
+    private void farbeGeaendert(int rgb, int anteil) {
+        if (anfrage == null || !anfrage.istFarbe()) {
+            return;
+        }
+        Anfrage a = Anfrage.farbe(rgb, anteil);
+        int i = verlauf.stelle();
+        if (i >= 0 && gemerkt.containsKey(verlauf.schritte().get(i))) {
+            gemerkt.put(verlauf.schritte().get(i), a);
+        }
+        suchen(a, false);
+    }
+
+    private String farbname(int rgb) {
+        Farben.Nennung n = Farben.naechste(rgb, verzeichnis.tafel(farben.namen().gewaehlt()));
+        return n == null ? null : n.text();
+    }
+
+    /** Eine Meldung in der Fußzeile, bis die nächste Suche beginnt; ohne Suche in der Mitte. */
+    private void meldungZeigen(String t) {
+        melden.accept(t);
+        meldung = t;
+        if (leer.isVisible() && gelesen && stand != null && !saetze.isEmpty()) {
+            leerZeigen(t, false);
+        }
+        fussZeigen();
+    }
+
+    // ------------------------------------------------------------------ Suchen
+
+    /** Verschiedene Suchen? Beim Nachlesen und beim Ziehen am Anteil bleibt der Treffer gewählt. */
+    private static boolean andere(Anfrage a, Anfrage b) {
+        return a == null || a.sorte() != b.sorte() || !a.istFarbe() && !a.kennung().equals(b.kennung())
+                || a.sorte() == Anfrage.Sorte.DATEI && a.daten() != b.daten();
+    }
+
+    private void merken(Anfrage a) {
+        if (a.istMedium()) {
+            verlauf.merken(a.kennung());
+            return;
+        }
+        String k = a.sorte().name().toLowerCase(java.util.Locale.ROOT) + ":" + ++gemerktNr;
+        gemerkt.put(k, a);
+        verlauf.merken(k);
+        List<String> dateien = gemerkt.entrySet().stream().filter(e -> e.getValue().sorte() == Anfrage.Sorte.DATEI)
+                .map(Map.Entry::getKey).toList();
+        if (dateien.size() > DATEIEN) {
+            gemerkt.remove(dateien.get(0));
+        }
+    }
+
+    private void suchen(Anfrage a, boolean merken) {
+        if (merken) {
+            merken(a);
+        }
+        boolean anderes = andere(anfrage, a);
+        long gewaehltId = wunsch != null ? wunsch.id() : anderes || gewaehlt == null || !festgehalten ? -1 : gewaehlt
+                .medium().id();
+        boolean gewuenscht = wunsch != null;
+        wunsch = null;
+        anfrage = a;
+        meldung = null;
         long nr = suchNr.incrementAndGet();
-        Merkmalsatz s = saetze.get(m.id());
-        titel.setText("Ähnlich zu " + m.kennung() + (m.titel() == null ? "" : " · " + m.titel()));
-        titel.setToolTipText(m.titel());
-        links.setzen(m, s, "");
-        bildHolen(links, m);
+        titelSetzen();
+        links.setzen(a);
+        if (a.istMedium()) {
+            bildHolen(links, a.medium());
+        }
+        boolean farbe = a.istFarbe();
+        gewichtsfeld.setVisible(!farbe);
+        farbwahl.setVisible(farbe);
+        if (farbe) {
+            farbwahl.setzen(a.farbe(), a.anteil());
+        }
+        farben.setzen(a.merkmale());
         abgleichText = null;
         abgleichGleich = null;
-        karten.show(ansicht, INHALT);
-        if (s == null) {
+        inhaltDa = true;
+        karteZeigen();
+        if (a.merkmale() == null) {
             sucht = false;
             vergessen();
-            kacheln.leertext(m.kennung() + " hat noch keine Merkmale – oben rechts nachrechnen");
+            kacheln.leertext(a.kennung() + " hat noch keine Merkmale – oben rechts nachrechnen");
             kacheln.setzeMedien(List.of(), archivstand());
             trefferWaehlen(null, false);
             zahlText.setText(" ");
@@ -619,8 +946,12 @@ public final class AehnlichModul implements Modul {
         List<Merkmalsatz> alle = List.copyOf(saetze.values());
         sucht = true;
         rechner.submit(() -> {
+            if (nr != suchNr.get()) {
+                return;   // beim Ziehen am Anteil: nur die letzte Stellung zählt
+            }
             long t0 = System.nanoTime();
-            List<Suche.Vergleich> v = Suche.vergleichen(s.merkmale(), alle, st, m.id());
+            List<Suche.Vergleich> v = Suche.vergleichen(a.merkmale(), alle, st, a.istMedium() ? a.medium().id()
+                    : null);
             double ms = (System.nanoTime() - t0) / 1e6;
             SwingUtilities.invokeLater(() -> {
                 if (nr != suchNr.get()) {
@@ -631,18 +962,70 @@ public final class AehnlichModul implements Modul {
                 rechenMs = ms;
                 if (anderes) {
                     gewaehlt = null;
+                    festgehalten = false;
                 }
                 ordnen();
                 if (gewaehltId >= 0 && nachId.containsKey(gewaehltId)) {
-                    trefferWaehlen(nachId.get(gewaehltId), false);
+                    trefferWaehlen(nachId.get(gewaehltId), gewuenscht);
                 }
                 if (anderes) {
-                    rollen.getVerticalScrollBar().setValue(0);
-                    melden.accept("Ähnlich zu " + m.kennung() + ": " + treffer.size() + " Medien verglichen");
+                    if (!gewuenscht) {
+                        rollen.getVerticalScrollBar().setValue(0);
+                    }
+                    melden.accept("Ähnlich zu " + a.kennung() + ": " + treffer.size() + " Medien verglichen");
                 }
             });
         });
         knoepfe();
+    }
+
+    private void titelSetzen() {
+        String t;
+        if (seite == Seite.UEBERSICHT) {
+            t = "Das ganze Archiv";
+        } else if (anfrage == null) {
+            t = " ";
+        } else if (anfrage.istFarbe()) {
+            String n = farbname(anfrage.farbe());
+            t = "Farbe " + anfrage.kennung() + (n == null ? "" : " " + n) + " · " + anfrage.titel();
+        } else {
+            t = anfrage.kennung() + (anfrage.titel() == null ? "" : " · " + anfrage.titel())
+                    + (anfrage.istMedium() ? "" : " · eigene Datei, nichts wird gespeichert");
+        }
+        titel.setText(t);
+        titel.setToolTipText(t.isBlank() ? null : seite == Seite.UEBERSICHT ? "Jedes Bild mit jedem verglichen"
+                : "Ähnlich zu " + t);
+    }
+
+    // ------------------------------------------------------------------ Seiten
+
+    /** Schaltet zwischen Treffern, Farben und Übersicht um. */
+    public void seiteWaehlen(Seite s) {
+        seite = s;
+        seiten.setzeAn(Set.of(s.name()));
+        unten.show(flaeche, s.name());
+        gegenueber.setVisible(s != Seite.UEBERSICHT);
+        zahlText.setVisible(s == Seite.TREFFER);
+        titelSetzen();
+        karteZeigen();
+        uebersichtZeigen();
+        abgleichText = null;
+        abgleichGleich = null;
+        fussZeigen();
+        knoepfe();
+    }
+
+    public Seite seite() {
+        return seite;
+    }
+
+    /** Die Übersicht rechnet erst, wenn sie zu sehen ist. */
+    private void uebersichtZeigen() {
+        Archivstand st = archivstand();
+        if (seite == Seite.UEBERSICHT && gelesen && stand != null && !saetze.isEmpty() && st != null) {
+            uebersicht.filter(filter(true));
+            uebersicht.zeigen(List.copyOf(saetze.values()), st, gewichtsfeld.gewichte());
+        }
     }
 
     private void bildHolen(Merkmalsbild ziel, Medium m) {
@@ -672,12 +1055,17 @@ public final class AehnlichModul implements Modul {
     }
 
     private void springen(String kennung) {
+        if (kennung != null && gemerkt.containsKey(kennung)) {
+            suchen(gemerkt.get(kennung), false);
+            return;
+        }
         Archivstand st = archivstand();
         Medium m = kennung == null || st == null ? null : st.medium(kennung);
         if (m != null) {
             suchbildSetzen(m, false);
         } else if (kennung != null) {
-            melden.accept(kennung + " ist nicht mehr im Archiv");
+            melden.accept(kennung.startsWith("datei:") ? "Diese Datei liegt zu weit zurück – bitte noch einmal wählen"
+                    : kennung + " ist nicht mehr im Archiv");
         }
         knoepfe();
     }
@@ -729,22 +1117,33 @@ public final class AehnlichModul implements Modul {
     private void filterGeaendert() {
         sammlung.betonen(!ALLE.equals(sammlung.gewaehlt()));
         art.betonen(!ALLE.equals(art.gewaehlt()));
-        if (!still && suchbild != null && !vergleiche.isEmpty()) {
+        if (still) {
+            return;
+        }
+        uebersicht.filter(filter(true));
+        if (anfrage != null && !vergleiche.isEmpty()) {
             abgleichText = null;
             abgleichGleich = null;
             ordnen();
         }
     }
 
-    /** Sortiert neu nach Gewichten und Filter; der gewählte Treffer bleibt, sonst steht der erste rechts. */
+    /** Die Gewichte der Suche: die Regler; bei einer Farbe zählt nur ihr eines Merkmal. */
+    private Gewichte gewichte() {
+        Gewichte fest = anfrage == null ? null : anfrage.festeGewichte();
+        return fest != null ? fest : gewichtsfeld.gewichte();
+    }
+
+    /** Sortiert neu nach Gewichten und Filter; ein selbst gewählter Treffer bleibt, sonst steht der erste rechts. */
     private void ordnen() {
-        Gewichte g = gewichtsfeld.gewichte();
-        einstellungen.setze(E_GEWICHTE, g.text());
+        einstellungen.setze(E_GEWICHTE, gewichtsfeld.gewichte().text());
+        Gewichte g = gewichte();
+        uebersichtZeigen();
         if (abgleichText != null) {
             abgleichText = null;
             abgleichGleich = null;
         }
-        if (suchbild == null || saetze.get(suchbild.id()) == null) {
+        if (anfrage == null || anfrage.merkmale() == null) {
             return;
         }
         treffer = Suche.ordnen(vergleiche, g, filter(true));
@@ -754,7 +1153,7 @@ public final class AehnlichModul implements Modul {
         kacheln.leertext(g.leer() ? "Alle Gewichte stehen auf 0 – mindestens ein Merkmal muss zählen"
                 : "Kein Treffer in dieser Auswahl");
         kacheln.setzeMedien(treffer.stream().map(Suche.Treffer::medium).toList(), archivstand());
-        Suche.Treffer t = gewaehlt == null ? null : nachId.get(gewaehlt.medium().id());
+        Suche.Treffer t = gewaehlt == null || !festgehalten ? null : nachId.get(gewaehlt.medium().id());
         trefferWaehlen(t != null ? t : treffer.isEmpty() ? null : treffer.get(0), false);
         zahlText.setText(treffer.size() == vergleiche.size() ? treffer.size() + " Treffer" : treffer.size() + " von "
                 + vergleiche.size() + " Treffern");
@@ -764,13 +1163,16 @@ public final class AehnlichModul implements Modul {
 
     private void trefferWaehlen(Suche.Treffer t, boolean vomAnwender) {
         gewaehlt = t;
+        festgehalten = t != null && (vomAnwender || festgehalten);
         if (t == null) {
             rechts.leeren("Ein Treffer steht hier neben dem Suchbild");
             gewichtsfeld.scores(null, -1);
+            farbwahl.score(-1);
         } else {
             rechts.setzen(t.medium(), t.satz(), t.rang() + ". ");
             bildHolen(rechts, t.medium());
             gewichtsfeld.scores(t.scores(), t.score());
+            farbwahl.score(t.score());
         }
         if (vomAnwender || t == null) {
             kacheln.markieren(t == null ? null : t.medium());
@@ -818,11 +1220,18 @@ public final class AehnlichModul implements Modul {
         ordnen();
     }
 
-    /** Nimmt den gewählten Treffer als neues Suchbild (wie ein Doppelklick). */
+    /** Nimmt den gewählten Treffer oder das Bild auf der Karte als neues Suchbild (wie ein Doppelklick). */
     public void trefferAlsSuchbild() {
-        if (gewaehlt != null) {
-            suchbildSetzen(gewaehlt.medium(), true);
+        Medium m = gewaehltesMedium();
+        if (m != null) {
+            oeffnen(m);
         }
+    }
+
+    /** Was gerade gewählt ist: der Treffer, in der Übersicht das Bild auf der Karte; oder {@code null}. */
+    public Medium gewaehltesMedium() {
+        return seite == Seite.UEBERSICHT ? uebersicht.karte().gewaehlt() : gewaehlt == null ? null : gewaehlt
+                .medium();
     }
 
     // ------------------------------------------------------------------ Nachrechnen
@@ -906,54 +1315,137 @@ public final class AehnlichModul implements Modul {
     // ------------------------------------------------------------------ Abgleich
 
     public boolean kannAbgleichen() {
-        return sitzung != null && !sucht && suchbild != null && saetze.containsKey(suchbild.id()) && !vergleiche.isEmpty()
-                && !gewichtsfeld.gewichte().leer() && !liest && !rechnet;
+        if (sitzung == null || sucht || liest || rechnet || anfrage == null || seite == Seite.UEBERSICHT) {
+            return false;
+        }
+        return seite == Seite.FARBEN ? anfrage.istMedium() && anfrage.merkmale() != null
+                : !vergleiche.isEmpty() && !gewichte().leer();
     }
 
-    /** Lässt die Datenbank dieselbe Suche rechnen und vergleicht Reihenfolge und Scores (Entscheidung G-2 A). */
+    /**
+     * Lässt die Datenbank dieselbe Suche rechnen und vergleicht Reihenfolge und Scores (Entscheidung G-2 A); in der
+     * Ansicht „Farben“ die Farben und Paletten.
+     */
     public void abgleichen() {
         if (!kannAbgleichen()) {
             return;
         }
-        Medium m = suchbild;
-        Gewichte g = gewichtsfeld.gewichte();
+        if (seite == Seite.FARBEN) {
+            farbenAbgleichen();
+            return;
+        }
+        Anfrage f = anfrage;
+        Gewichte g = gewichte();
         String sid = sammlung.gewaehlt();
         Sammlung sa = sid == null || ALLE.equals(sid) ? null : archivstand().sammlung(Long.parseLong(sid));
+        String ku = sa == null ? null : sa.kuerzel();
         List<Suche.Treffer> hier = Suche.ordnen(vergleiche, g, filter(false));
         long nr = suchNr.get();
         abgleichText = "Die Datenbank rechnet …";
         abgleichGleich = null;
         fussZeigen();
         long t0 = System.nanoTime();
-        sitzung.auftrag("Ähnlich zu " + m.kennung() + " in der Datenbank", a -> Aehnlichkeiten.zuMedium(a, m.kennung(),
-                g.werte(), sa == null ? null : sa.kuerzel()), l -> {
+        sitzung.auftrag("Ähnlich zu " + f.kennung() + " in der Datenbank", a -> switch (f.sorte()) {
+            case MEDIUM -> Aehnlichkeiten.zuMedium(a, f.kennung(), g.werte(), ku);
+            case DATEI -> Aehnlichkeiten.zuBild(a, f.daten(), g.werte(), ku);
+            case FARBE -> Aehnlichkeiten.zuFarbe(a, Farben.hex(f.farbe()), f.anteil(), ku);
+        }, l -> {
             long ms = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t0);
-            List<String> anders = unterschiede(hier, l);
-            String t = m.kennung() + " · " + g.text() + (sa == null ? "" : " · " + sa.kuerzel()) + ": Datenbank "
-                    + (anders.isEmpty() ? "gleich" : "anders – " + anders.size() + " Abweichungen") + " (" + l.size()
-                    + " Treffer, " + ms + " ms)";
-            if (anders.isEmpty()) {
-                Protokoll.info("Ähnlich zu " + t);
-            } else {
-                Protokoll.warnung("Ähnlich zu " + t + ": " + String.join("; ", anders.subList(0, Math.min(8,
-                        anders.size()))));
+            abgeglichen("Ähnlich zu " + f.kennung() + " · " + (f.istFarbe() ? f.titel() : g.text()) + (ku == null ? ""
+                    : " · " + ku), l.size() + " Treffer, Reihenfolge und Scores", unterschiede(hier, l), ms,
+                    nr == suchNr.get() && g.equals(gewichte()));
+        }, x -> abgleichGescheitert(x, nr == suchNr.get()));
+    }
+
+    /** Farben mit Namen und Paletten gegen {@code ka_aehnlich.farben} und {@code paletten}. */
+    private void farbenAbgleichen() {
+        Anfrage f = anfrage;
+        Farbverzeichnis v = verzeichnis;
+        List<Farben.Zeile> z = Farben.zeilen(f.merkmale(), v.tafel(Farbverzeichnis.ALLE));
+        List<Farben.Rang> r = Farben.paletten(f.merkmale(), v.paletten());
+        long nr = suchNr.get();
+        abgleichText = "Die Datenbank rechnet …";
+        abgleichGleich = null;
+        fussZeigen();
+        long t0 = System.nanoTime();
+        sitzung.auftrag("Farben von " + f.kennung() + " in der Datenbank", a -> new Object[] {Aehnlichkeiten.farben(a, f
+                .kennung()), v.paletten().isEmpty() ? List.of() : Aehnlichkeiten.paletten(a, f.kennung())}, o -> {
+            @SuppressWarnings("unchecked")
+            List<Aehnlichkeiten.Datenbankfarbe> df = (List<Aehnlichkeiten.Datenbankfarbe>) o[0];
+            @SuppressWarnings("unchecked")
+            List<Aehnlichkeiten.Datenbankpalette> dp = (List<Aehnlichkeiten.Datenbankpalette>) o[1];
+            List<String> anders = new ArrayList<>(farbunterschiede(z, df));
+            anders.addAll(palettenunterschiede(r, dp));
+            abgeglichen("Farben von " + f.kennung(), df.size() + " Farben mit Namen (aus allen benannten) und " + dp
+                    .size() + " Paletten", anders, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t0), nr == suchNr
+                            .get() && seite == Seite.FARBEN);
+        }, x -> abgleichGescheitert(x, nr == suchNr.get()));
+    }
+
+    private void abgeglichen(String was, String umfang, List<String> anders, long ms, boolean gilt) {
+        String t = was + ": Datenbank " + (anders.isEmpty() ? "gleich" : "anders – " + anders.size()
+                + " Abweichungen") + " (" + umfang + ", " + ms + " ms)";
+        if (anders.isEmpty()) {
+            Protokoll.info(t);
+        } else {
+            Protokoll.warnung(t + ": " + String.join("; ", anders.subList(0, Math.min(8, anders.size()))));
+        }
+        if (gilt) {
+            abgleichGleich = anders.isEmpty();
+            abgleichText = anders.isEmpty() ? "Datenbank gleich: " + umfang + " (" + ms + " ms)" : "Datenbank anders: "
+                    + String.join("; ", anders.subList(0, Math.min(2, anders.size()))) + (anders.size() > 2 ? " …"
+                            : "") + " (Protokoll)";
+            melden.accept(abgleichText);
+        }
+        fussZeigen();
+    }
+
+    private void abgleichGescheitert(Throwable x, boolean gilt) {
+        Protokoll.fehler("Abgleich mit KA_AEHNLICH gescheitert", x);
+        if (gilt) {
+            abgleichGleich = false;
+            abgleichText = "Abgleich gescheitert: " + Protokoll.kurz(x);
+        }
+        fussZeigen();
+    }
+
+    /** Was an den Farben der Datenbank anders ist: Farbe, Anteil, Name (aus allen benannten Farben), Abstand. */
+    public static List<String> farbunterschiede(List<Farben.Zeile> hier, List<Aehnlichkeiten.Datenbankfarbe> dort) {
+        List<String> l = new ArrayList<>();
+        if (hier.size() != dort.size()) {
+            l.add(hier.size() + " Farben, dort " + dort.size());
+        }
+        for (int i = 0; i < Math.min(hier.size(), dort.size()); i++) {
+            Farben.Zeile z = hier.get(i);
+            Aehnlichkeiten.Datenbankfarbe d = dort.get(i);
+            String n = z.nennung() == null ? null : z.nennung().name();
+            int ab = z.nennung() == null ? -1 : z.nennung().abstand();
+            if (!Farben.hex(z.rgb()).equals(d.farbe()) || z.anteil() != ganz(d.anteil()) || !java.util.Objects.equals(n,
+                    d.name()) || ab != ganz(d.abstand())) {
+                l.add("Farbe " + z.nr() + " " + Farben.hex(z.rgb()) + " " + n + " " + Suche.genau(ab) + ", dort " + d
+                        .farbe() + " " + d.name() + " " + d.abstand());
             }
-            if (nr == suchNr.get() && g.equals(gewichtsfeld.gewichte())) {
-                abgleichGleich = anders.isEmpty();
-                abgleichText = anders.isEmpty() ? "Datenbank gleich: " + l.size() + " Treffer, Reihenfolge und Scores ("
-                        + ms + " ms)" : "Datenbank anders: " + String.join("; ", anders.subList(0, Math.min(2,
-                                anders.size()))) + (anders.size() > 2 ? " …" : "") + " (Protokoll)";
-                melden.accept(abgleichText);
+        }
+        return l;
+    }
+
+    /** Was an den Paletten der Datenbank anders ist: Reihenfolge, Score, Deckung, Nutzung. */
+    public static List<String> palettenunterschiede(List<Farben.Rang> hier,
+            List<Aehnlichkeiten.Datenbankpalette> dort) {
+        List<String> l = new ArrayList<>();
+        if (hier.size() != dort.size()) {
+            l.add(hier.size() + " Paletten, dort " + dort.size());
+        }
+        for (int i = 0; i < Math.min(hier.size(), dort.size()); i++) {
+            Farben.Rang r = hier.get(i);
+            Aehnlichkeiten.Datenbankpalette d = dort.get(i);
+            if (!r.palette().name().equals(d.name()) || r.score() != ganz(d.score()) || r.deckung() != ganz(d.deckung())
+                    || r.nutzung() != ganz(d.nutzung())) {
+                l.add(r.rang() + ". " + r.palette().name() + " " + Suche.genau(r.score()) + ", dort " + d.name() + " "
+                        + d.score());
             }
-            fussZeigen();
-        }, x -> {
-            Protokoll.fehler("Abgleich mit KA_AEHNLICH gescheitert", x);
-            if (nr == suchNr.get()) {
-                abgleichGleich = false;
-                abgleichText = "Abgleich gescheitert: " + Protokoll.kurz(x);
-            }
-            fussZeigen();
-        });
+        }
+        return l;
     }
 
     /** Was an der Liste der Datenbank anders ist: fehlende und fremde Medien, Rang, Scores. */
@@ -991,42 +1483,76 @@ public final class AehnlichModul implements Modul {
 
     // ------------------------------------------------------------------ Anzeige
 
+    private boolean inhaltDa;
+
     private void leerZeigen(String text, boolean rechnen) {
         leer.setzen(text);
         leerKnopf.setVisible(rechnen);
-        karten.show(ansicht, LEER);
+        inhaltDa = false;
+        karteZeigen();
+    }
+
+    /** Die Suche, die Übersicht (geht auch ohne Suchbild) oder der Hinweis. */
+    private void karteZeigen() {
+        boolean merkmale = gelesen && stand != null && !saetze.isEmpty() && archivstand() != null;
+        leerDatei.setVisible(merkmale);
+        leerFarbe.setVisible(merkmale);
+        leerUebersicht.setVisible(merkmale);
+        karten.show(ansicht, inhaltDa || seite == Seite.UEBERSICHT && merkmale ? INHALT : LEER);
+        leer.revalidate();
     }
 
     private void fussZeigen() {
-        if (suchbild == null || vergleiche.isEmpty()) {
-            fuss.setText(" ");
-            return;
+        String t;
+        Color c = Look.leise();
+        if (meldung != null) {
+            t = meldung;
+            c = Look.warnung();
+        } else if (abgleichText != null) {
+            t = abgleichText;
+            c = abgleichGleich == null ? Look.leise() : abgleichGleich ? Look.ok() : Look.warnung();
+        } else if (seite == Seite.UEBERSICHT) {
+            t = uebersicht.fusstext();
+        } else if (seite == Seite.FARBEN) {
+            t = verzeichnis.istLeer() ? String.valueOf(verzeichnis.fehler()) : "Doppelklick auf eine Farbe sucht nach "
+                    + "ihr · ≈ nächste benannte Farbe · Paletten aus COLOR_ADMIN, nur gelesen";
+        } else if (anfrage == null || vergleiche.isEmpty()) {
+            t = " ";
+        } else {
+            t = vergleiche.size() + " Medien in " + (rechenMs < 9.95 ? String.format(java.util.Locale.GERMANY, "%.1f",
+                    rechenMs) : Math.round(rechenMs)) + " ms verglichen · 0 = gleich, 100 = völlig verschieden · "
+                    + (anfrage.istFarbe() ? "es zählt nur diese Farbe" : "es zählen Farbe, Aufbau und Struktur, "
+                            + "nicht das Motiv");
         }
-        String t = abgleichText != null ? abgleichText : vergleiche.size() + " Medien in "
-                + (rechenMs < 9.95 ? String.format(java.util.Locale.GERMANY, "%.1f", rechenMs) : Math.round(rechenMs))
-                + " ms verglichen · 0 = gleich, 100 = völlig verschieden · es zählen Farbe, Aufbau und Struktur, "
-                + "nicht das Motiv";
         fuss.setText(t);
-        fuss.setToolTipText(t);
-        fuss.setForeground(abgleichGleich == null ? Look.leise() : abgleichGleich ? Look.ok() : Look.warnung());
+        fuss.setToolTipText(t.isBlank() ? null : t);
+        fuss.setForeground(c);
     }
 
     private void knoepfe() {
+        boolean suche = seite != Seite.UEBERSICHT;
+        zurueckKnopf.setVisible(suche);
+        vorKnopf.setVisible(suche);
         zurueckKnopf.setEnabled(kannZurueck());
         vorKnopf.setEnabled(kannVor());
+        abgleichKnopf.setVisible(suche);
         abgleichKnopf.setEnabled(kannAbgleichen());
-        Medium w = sitzung == null ? null : archivWahl.get();
-        boolean anders = w != null && suchbild != null && w.id() != suchbild.id() && hindernis(w) == null
-                && (gewaehlt == null || w.id() != gewaehlt.medium().id());
-        wahlKnopf.setVisible(anders);
-        if (anders) {
-            wahlKnopf.setText(w.kennung() + " als Suchbild");
+        for (FButton b : List.of(dateiKnopf, farbeKnopf, leerDatei, leerFarbe)) {
+            b.setEnabled(kannEigenes());
         }
+        vorgaben.setVisible(!suche || anfrage == null || !anfrage.istFarbe());
+        Medium w = sitzung == null ? null : archivWahl.get();
+        boolean anders = suche && w != null && anfrage != null && (!anfrage.istMedium() || w.id() != anfrage.medium()
+                .id()) && hindernis(w) == null && (gewaehlt == null || w.id() != gewaehlt.medium().id());
         int n = offene().size();
+        wahlKnopf.setVisible(anders && !(eng && n > 0));
+        if (anders) {
+            wahlKnopf.setText(w.kennung() + (eng ? " suchen" : " als Suchbild"));
+        }
         rechnenKnopf.setVisible(n > 0);
         rechnenKnopf.setEnabled(kannNachrechnen());
-        rechnenKnopf.setText(rechnet ? "rechnet " + rechnetZu + " …" : n + (n == 1 ? " Medium" : " Medien")
-                + " nachrechnen");
+        rechnenKnopf.setText(rechnet ? "rechnet " + rechnetZu + " …" : n + (eng ? "" : n == 1 ? " Medium"
+                : " Medien") + " nachrechnen");
         leerKnopf.setEnabled(kannNachrechnen());
         leerKnopf.setText(rechnet ? "rechnet " + rechnetZu + " …" : "Merkmale rechnen");
     }
@@ -1037,8 +1563,34 @@ public final class AehnlichModul implements Modul {
 
     // ------------------------------------------------------------------ Zugriff (Befehle, Prüfklassen)
 
+    /** Das Medium, zu dem gesucht wird; {@code null} bei eigener Datei und Farbe. */
     public Medium suchbild() {
-        return suchbild;
+        return anfrage == null ? null : anfrage.medium();
+    }
+
+    /** Wonach gesucht wird. */
+    public Anfrage anfrage() {
+        return anfrage;
+    }
+
+    public Farbwahl farbwahl() {
+        return farbwahl;
+    }
+
+    public Farbenansicht farben() {
+        return farben;
+    }
+
+    public Uebersicht uebersicht() {
+        return uebersicht;
+    }
+
+    public Farbverzeichnis verzeichnis() {
+        return verzeichnis;
+    }
+
+    public String titeltext() {
+        return titel.getText();
     }
 
     public List<Suche.Treffer> treffer() {
@@ -1081,6 +1633,14 @@ public final class AehnlichModul implements Modul {
         return rechnenKnopf;
     }
 
+    public FButton dateiKnopf() {
+        return dateiKnopf;
+    }
+
+    public FButton vorKnopf() {
+        return vorKnopf;
+    }
+
     public FButton wahlKnopf() {
         return wahlKnopf;
     }
@@ -1108,7 +1668,7 @@ public final class AehnlichModul implements Modul {
 
     /** Nichts wird gelesen, gerechnet oder verglichen. */
     public boolean bereit() {
-        return gelesen && !liest && !rechnet && !sucht;
+        return gelesen && !liest && !rechnet && !sucht && liestDatei == 0 && !uebersicht.rechnet();
     }
 
     // ------------------------------------------------------------------ Malen
@@ -1122,6 +1682,42 @@ public final class AehnlichModul implements Modul {
         return new Color((int) (a.getRed() + t * (b.getRed() - a.getRed())),
                 (int) (a.getGreen() + t * (b.getGreen() - a.getGreen())),
                 (int) (a.getBlue() + t * (b.getBlue() - a.getBlue())));
+    }
+
+    /** Eine Bilddatei, die auf das Modul gezogen wird, ist das nächste Suchbild. */
+    private final class Ablage extends javax.swing.TransferHandler {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public boolean canImport(TransferSupport t) {
+            return t.isDataFlavorSupported(java.awt.datatransfer.DataFlavor.javaFileListFlavor) && kannEigenes();
+        }
+
+        @Override
+        public boolean importData(TransferSupport t) {
+            if (!canImport(t)) {
+                return false;
+            }
+            try {
+                @SuppressWarnings("unchecked")
+                List<File> f = (List<File>) t.getTransferable().getTransferData(
+                        java.awt.datatransfer.DataFlavor.javaFileListFlavor);
+                if (f.isEmpty()) {
+                    return false;
+                }
+                File erste = f.get(0);
+                SwingUtilities.invokeLater(() -> {
+                    dateiSuchen(erste);
+                    if (f.size() > 1) {
+                        melden.accept("Gesucht wird nach der ersten von " + f.size() + " Dateien: " + erste.getName());
+                    }
+                });
+                return true;
+            } catch (java.awt.datatransfer.UnsupportedFlavorException | IOException x) {
+                Protokoll.warnung("Gezogene Datei nicht gelesen: " + Protokoll.kurz(x));
+                return false;
+            }
+        }
     }
 
     /** Unter dem Titel jeder Kachel: Rang und Score, darunter vier Balken – je kürzer, desto ähnlicher. */
@@ -1157,7 +1753,7 @@ public final class AehnlichModul implements Modul {
             fm = g2.getFontMetrics();
             int luecke = 6;
             float w = (r.width - 3f * luecke) / 4;
-            int[] gw = gewichtsfeld.gewichte().werte();
+            int[] gw = gewichte().werte();
             boolean buchstaben = r.width >= 150;   // in der kleinsten Kachel bleibt der Platz den Balken
             for (int i = 0; i < 4; i++) {
                 float x = r.x + i * (w + luecke);
@@ -1204,7 +1800,9 @@ public final class AehnlichModul implements Modul {
         Leer() {
             super(null);
             setOpaque(false);
-            add(leerKnopf);
+            for (FButton b : List.of(leerKnopf, leerDatei, leerFarbe, leerUebersicht)) {
+                add(b);
+            }
         }
 
         void setzen(String t) {
@@ -1215,10 +1813,17 @@ public final class AehnlichModul implements Modul {
 
         @Override
         public void doLayout() {
+            int w = -10;
             for (Component c : getComponents()) {
-                java.awt.Dimension d = c.getPreferredSize();
-                c.setBounds((getWidth() - d.width) / 2, getHeight() / 2 + 12 + 22 * text.split("\n").length, d.width,
-                        d.height);
+                w += c.isVisible() ? c.getPreferredSize().width + 10 : 0;
+            }
+            int x = (getWidth() - w) / 2;
+            for (Component c : getComponents()) {
+                if (c.isVisible()) {
+                    java.awt.Dimension d = c.getPreferredSize();
+                    c.setBounds(x, getHeight() / 2 + 12 + 22 * text.split("\n").length, d.width, d.height);
+                    x += d.width + 10;
+                }
             }
         }
 

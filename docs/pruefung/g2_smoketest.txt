@@ -1,0 +1,101 @@
+ORD_Studio · G2 SmokeTest – Ähnlichkeit: Datei, Farbe, Übersicht
+Lauf 21.12.2026 21:26:05 · Java 21.0.8 · ORD_Studio 0.13.0 (G2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-g2-16109065777121118924
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+
+== 1 Bausteine
+  info    ORD_Studio 0.13.0 · G2
+  ok      nächste Farbe: bei Gleichstand die erste, mit Abstand – ≈ Blau 0,2264 · Rot 0
+  ok      Farbe lesen: Hex mit und ohne #, Name ohne Groß/klein, sonst nichts
+  ok      Farbe im Mittel: nur die Durchschnittsfarbe zählt; ab Anteil: nur das Histogramm – 6484B1|||   |6484B1:20||
+  ok      Datei: Merkmale, Bild bis 512 Pixel, Format und Maße als Titel – JFIF · 1280 × 720
+  ok      kein Bild: lesbare Meldung – brief.txt ist kein Bild, das ORDX lesen kann: Inhalt ist DOKUMENT (TXT), erwartet wird BILD
+  ok      52 Medien, 1326 Paare: jeder Score wie einzeln gerechnet, in beiden Richtungen gleich – 248 ms
+  ok      Fast-Dubletten im Archiv, das Original oder die kleinere Kennung vorn – [B04=B45, V02=V07, B08≈V01, B37≈B41, B24≈B28]
+  ok      Regel für Fast-Dubletten: jede verkleinerte oder komprimierte Fassung gehört zu ihrem Original, und es steht vorn – 32 von 32 Fassungen, 0 fremde dabei []
+  ok      Karte: zweimal gerechnet dieselbe; die fünf ähnlichsten liegen meist auch am nächsten – 80 % (zufällig gelegt 10 %), 21 ms
+  ok      andere Gewichte und zurück: dieselbe Karte, unterwegs nur gedreht, damit die Bilder wenig wandern – 1e-14, Weg 836 statt 837
+  ok      was in die Ebene passt, stimmt genau (Dreieck 3, 4, 5) – 0,00000
+  ok      unbekannte Abstände, ein Bild, kein Bild: keine Ausnahme, keine NaN
+  ok      40 Bilder auf einem Haufen: danach überdeckt sich keins mehr – 0 Paare
+
+== 2 Datenschicht
+  ok      COLOR_ADMIN: fünf Paletten mit ihren Farben, CSS_Named hat 140, alle benannten Farben – 153 benannte
+  ok      Quelle der Namen: gewünschte Palette, sonst CSS_Named; ohne Wunsch keine Arbeitsnamen
+  ok      alle 52 Medien: Farben mit Namen und Abstand, Paletten mit Rang und drei Zahlen wie NUMBER in PL/SQL – 873 Farben, 260 Palettenvergleiche []
+  ok      Suche der Datenbank zu einer Datei: wie im Studio – []
+  ok      der Inhalt ging als BLOB hin – 1
+  ok      20 Farbsuchen: Reihenfolge und Scores wie in der Datenbank – 1040 Treffer []
+  ok      ohne COLOR_ADMIN: leeres Verzeichnis mit Grund, keine Ausnahme – COLOR_ADMIN ist nicht lesbar – keine Farbnamen und Paletten
+
+== 3 Hauptfenster
+  ok      Befehle da, nicht verbunden gesperrt, Tasten ohne Fehler – []
+  ok      ohne Wahl: der Hinweis nennt Datei und Farbe, drei Knöpfe führen weiter – [Bilddatei …, Farbe …, Übersicht]
+  info    Bild: docs/pruefung/g2_leer.png
+  ok      eigene Datei: eine kleine Fassung von B17 findet B17 zuerst, unter 52 Treffern – B17,B38,B05 · Score 0,4039
+  ok      oben steht sie mit Bild, Name und Maßen, daneben B17 – urlaub_2019.jpg · JFIF · 400 × 225 · eigene Datei, nichts wird gespeichert
+  info    Bild: docs/pruefung/g2_datei.png
+  ok      Abgleich zur Datei: die Datenbank rechnet Merkmale und Scores selbst – Datenbank gleich: 52 Treffer, Reihenfolge und Scores (27 ms)
+  ok      sie bekam den Inhalt als BLOB, gespeichert wurde nichts
+  ok      keine Bilddatei: Meldung in der Fußzeile, die Suche bleibt – notiz.txt ist kein Bild, das ORDX lesen kann: Inhalt ist DOKUMENT (TXT), erwartet wird BILD
+  ok      Datei auf das Modul gezogen: neue Suche, B04 mit Score 0 vorn – B04,B45,B37
+  ok      „Farbe suchen“ beginnt mit der Durchschnittsfarbe von B01, im Mittel; B01 steht mit 0 vorn – Farbe #8D9598 ≈ LightSlateGray · im Mittel des ganzen Bilds
+  ok      in der Mitte Farbe und Anteil statt der Regler, die Vorgaben sind weg
+  ok      Abgleich zur Farbe im Mittel (zu_farbe) – Datenbank gleich: 52 Treffer, Reihenfolge und Scores (14 ms)
+  ok      Farbname getippt und Anteil gezogen: SteelBlue, mindestens 15 % – Farbe #4682B4 SteelBlue · mindestens 15 % des Bilds
+  info    Bild: docs/pruefung/g2_farbe.png
+  ok      Abgleich mit Mindestanteil – Datenbank gleich: 52 Treffer, Reihenfolge und Scores (5 ms)
+  ok      unlesbare Farbe: Feld rot, die Suche bleibt
+  ok      Hex mit #: neue Suche – B14,B11,B28
+  ok      Palette aufgeklappt: die 140 Farben von CSS_Named
+  info    Bild: docs/pruefung/g2_palette.png
+  ok      aus der Palette gewählt: SeaGreen – Farbe #2E8B57 SeaGreen · mindestens 15 % des Bilds
+  ok      zurück von der Farbe: B01 – alle Änderungen an der Farbe waren ein Schritt – B01 · Titel B01
+  ok      weiter zurück: die gezogene Datei, dann die erste – b04_leuchtturm_travemuende_mittag.png, urlaub_2019.jpg
+  ok      vor bis zur Farbe: SeaGreen mit 15 % – Farbe #2E8B57 SeaGreen · mindestens 15 % des Bilds
+  ok      nach F5 steht die Farbsuche noch da – Farbe #2E8B57 SeaGreen · mindestens 15 % des Bilds
+  ok      Farben: Zeilen mit Anteil und Namen aus CSS_Named, die fünf Paletten nach Score – ≈ SteelBlue · [Urban_Classes 5,9, Nordsee 11,0, CSS_Named 13,8, Grau 14,9, Heatmap_Classic 42,0]
+  info    Bild: docs/pruefung/g2_farben.png
+  ok      Abgleich der Farben und Paletten – Datenbank gleich: 23 Farben mit Namen (aus allen benannten) und 5 Paletten (8 ms)
+  ok      Namen aus allen benannten Farben: jetzt auch Arbeitsnamen und andere Paletten – [Test_3, Hallo_7, Dach, Platz, SlateGray, Tan, Wasser, Gray]
+  ok      Doppelklick auf die dritte Farbe: Suche danach mit ihrem Anteil, B01 erfüllt sie – Farbe #7C7C52 ≈ DimGray · mindestens 15 % des Bilds
+  ok      Doppelklick auf das Farbfeld oben: Suche nach der Durchschnittsfarbe – Farbe #8D9598 ≈ LightSlateGray · im Mittel des ganzen Bilds
+  ok      Tooltip mit Farbname – <html>Durchschnittsfarbe 8D9598 (141/149/152) ≈ LightSlateGray<br>Doppelklick sucht nach dieser Farbe</html>
+  ok      Übersicht: 52 Medien, 1326 Paare, fünf Fast-Dubletten; die mit gleichem Inhalt und gleichen Merkmalen zuerst – [B04=B45, V02=V07, B08≈V01, B37≈B41, B24≈B28] INHALT
+  ok      Fußzeile nennt Paare, Zeit und wie treu die Karte ist – 52 Bilder und Filme, 1.326 Paare in 38 ms · von den fünf ähnlichsten liegen 80 % auch auf der Karte am nächsten
+  ok      jedes Bild hat seine Stelle, alle innerhalb der Karte – 52 Bilder
+  ok      Klick auf B07: gewählt, das Detailblatt folgt
+  info    Bild: docs/pruefung/g2_uebersicht.png
+  ok      Vorgabe „Struktur“: die Karte ordnet sich neu, ohne neue Paare, B07 bleibt gewählt – 451/255 → 114/349
+  ok      Zoom um B07 und wieder alles
+  info    Bild: docs/pruefung/g2_zoom.png
+  info    Bild: docs/pruefung/g2_filter.png
+  ok      Paar gewählt: beide auf der Karte, das zweite im Detailblatt – B24≈B28
+  ok      gegenübergestellt: links das eine, rechts das andere, bei den Treffern – 1. Treffer, Score 2,0389
+  ok      Doppelklick auf der Karte: B07 ist das Suchbild
+  ok      alle 93 Fassungen von ORDX_SI offen; jeder Block ist gebaut, jede Hilfsfunktion darin deklariert, bevor sie jemand ruft, Klammern und Bindungen gehen auf – 93 Blöcke, 81 mit Original []
+  ok      SI_ScoreByAvgClr: Farbe von B04 gegen B01 wie im Studio; das Original wirft – 6,9638 · ORDSYS wirft SQLCODE 1
+  info    Bild: docs/pruefung/g2_labor_score.png
+  ok      dieselbe ohne Angaben: ORDX und das Original liefern NULL, kein Befund – ORDSYS liefert NULL
+  ok      dieselbe mit einer Farbe statt einer Kennung – 0
+  ok      SI_FeatureList „B04 1 0.5 0 2“ gegen das Standbild von V01 – 249889
+  ok      ordx_si.vergleichen: alle vier Scores als Ausgaben, die 0 vor dem Komma steht da – [p_farbe=6.9638, p_histogramm=9.5712, p_position=10.6754, p_textur=2.5475]
+  ok      SI_InitFeatures: am Objekt ändern sich die Merkmale, vorher und nachher stehen nebeneinander – [retainFeatures_SI, averageColorSpec_ora, colorsList_ora]
+  ok      SI_ChangeFormat: Vorgabe PNGF, das neue Bild kommt zum Ansehen mit – [format_SI]
+  ok      SI_MkClrHstgr: Farbe und Anteil als Felder – SI_ColorsList=6484B1:30
+  ok      unbekannte Kennung: der Block meldet sie – ORA-20001: Labor: B99 ist kein Bild und kein Film im Archiv
+ORA-06512: in Zeile 98
+  ok      unlesbares Histogramm: Hinweis statt Aufruf – p_feature: „6484B1:viel“ – medium, eine Kennung (B04) oder Farben mit Anteil in Prozent: 6484B1:30 FFFFFF:20; leer = NULL
+  info    Bild: docs/pruefung/g2_1536_treffer.png
+  ok      im schmalen Fenster kurze Knopftexte: nichts liegt übereinander – 53 Pixel Luft, „B01 suchen“
+  info    Bild: docs/pruefung/g2_1536_farben.png
+  info    Bild: docs/pruefung/g2_1536_uebersicht.png
+  ok      die Legende nennt jede Sammlung, in schmalen Fenstern in zwei Zeilen – 7 Sammlungen in 2 Zeilen
+  info    Bild: docs/pruefung/g2_labor_uebersicht.png
+  info    Bild: docs/pruefung/g2_labor_farbe.png
+  ok      getrennt: nichts mehr da – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      ohne COLOR_ADMIN: Suche und Farben gehen, nur ohne Namen; die Fußzeile sagt es – COLOR_ADMIN ist nicht lesbar – keine Farbnamen und Paletten
+  info    Bild: docs/pruefung/g2_ohne_color_admin.png
+  ok      keine Ausnahme auf dem EDT
+
+72 bestanden, 0 fehlgeschlagen, 18 Hinweise · 23940 ms

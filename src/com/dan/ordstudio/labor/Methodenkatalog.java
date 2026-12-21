@@ -33,11 +33,16 @@ public final class Methodenkatalog {
             + " WHERE p.owner = 'ORDX' AND p.object_type = 'PACKAGE' AND p.procedure_name IS NOT NULL"
             + " ORDER BY p.object_name, p.subprogram_id, a.sequence";
 
-    static final String ORDSYS_SQL = "SELECT a.package_name, a.object_name, a.overload, a.subprogram_id, a.position,"
+    /** „Paket“ der Funktionen und Prozeduren {@code SI_…}, die in ORDSYS für sich stehen. */
+    public static final String SQLMM = "SQLMM";
+
+    static final String ORDSYS_SQL = "SELECT NVL(a.package_name, 'SQLMM'), a.object_name, a.overload, a.subprogram_id, a.position,"
             + " a.sequence, a.argument_name, a.data_type, a.in_out, a.type_owner, a.type_name, a.defaulted"
-            + " FROM all_arguments a WHERE a.owner = 'ORDSYS' AND a.package_name IN ('ORDIMAGE', 'ORDAUDIO',"
-            + " 'ORDVIDEO', 'ORDDOC', 'ORDSOURCE', 'ORD_IMAGE', 'ORD_AUDIO', 'ORD_VIDEO', 'ORD_DOC')"
-            + " AND a.data_level = 0 ORDER BY a.package_name, a.object_name, a.subprogram_id, a.overload, a.sequence";
+            + " FROM all_arguments a WHERE a.owner = 'ORDSYS' AND (a.package_name IN ('ORDIMAGE', 'ORDAUDIO',"
+            + " 'ORDVIDEO', 'ORDDOC', 'ORDSOURCE', 'ORD_IMAGE', 'ORD_AUDIO', 'ORD_VIDEO', 'ORD_DOC', 'SI_STILLIMAGE',"
+            + " 'SI_COLOR', 'SI_AVERAGECOLOR', 'SI_COLORHISTOGRAM', 'SI_POSITIONALCOLOR', 'SI_TEXTURE',"
+            + " 'SI_FEATURELIST') OR a.package_name IS NULL AND (a.object_name LIKE 'SI\\_%' ESCAPE '\\'"
+            + " OR a.object_name LIKE 'ORA\\_SI\\_%' ESCAPE '\\')) AND a.data_level = 0 ORDER BY a.package_name, a.object_name, a.subprogram_id, a.overload, a.sequence";
 
     /** Gruppen im Methodenbaum. */
     public enum Gruppe {
@@ -159,6 +164,11 @@ public final class Methodenkatalog {
         return l;
     }
 
+    /** Alle Fassungen eines ORDX-Pakets. */
+    public List<Methode> fassungenVon(String paket) {
+        return ordx.stream().filter(m -> m.paket().equals(paket)).toList();
+    }
+
     /** Die ORDSYS-Methoden eines Typs oder Pakets mit diesem Schlüssel (Name ohne Unterstriche). */
     public List<Methode> ordsys(String paket, String schluessel) {
         List<Methode> l = new ArrayList<>();
@@ -253,29 +263,19 @@ public final class Methodenkatalog {
             return "export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit "
                     + "„Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)";
         }
-        for (Parameter p : m.parameter()) {
-            if (sqlmmTyp(p)) {
-                return SQLMM_GESPERRT;
-            }
-        }
-        return sqlmmTyp(m.rueckgabe()) ? SQLMM_GESPERRT : m.nichtAufrufbar();
+        return m.nichtAufrufbar();
     }
 
-    /** Warum das Labor Methoden mit SI-Typen nicht aufruft (kommt mit Stufe G). */
-    public static final String SQLMM_GESPERRT = "SI_StillImage und die Merkmalstypen kann das Labor noch nicht bilden "
-            + "(Stufe G) – der Selbsttest prüft diese Methoden in Teil 100";
-
-    /** Ein Typ von SQL/MM Still Image ({@code SI_STILLIMAGE}, {@code SI_COLOR} …) oder eine seiner Listen? */
-    private static boolean sqlmmTyp(Parameter p) {
-        return p != null && "ORDSYS".equals(p.typBesitzer()) && p.typName() != null
-                && (p.typName().startsWith("SI_") || List.of("COLORSLIST", "COLORFREQUENCIESLIST", "COLORPOSITIONS",
-                        "TEXTUREENCODING").contains(p.typName()));
+    /** Kommt ein Typ von SQL/MM Still Image vor ({@code SI_StillImage}, {@code SI_Color} …)? */
+    public static boolean sqlmm(Methode m) {
+        return SiWerte.kommtVor(m);
     }
 
     /** Braucht die Methode ein Medium (Objekt, BLOB oder BFILE als Eingabe)? */
     public static boolean brauchtMedium(Methode m) {
         for (Parameter p : m.argumente()) {
-            if (p.rein() && (p.sorte() == Parameter.Sorte.OBJEKT || p.sorte() == Parameter.Sorte.BLOB
+            if (p.rein() && (p.sorte() == Parameter.Sorte.OBJEKT && (!SiWerte.kennt(p) || SiWerte.ausMedium(p
+                    .ordsysTyp())) || p.sorte() == Parameter.Sorte.BLOB
                     || p.sorte() == Parameter.Sorte.BFILE)) {
                 return true;
             }

@@ -13,6 +13,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
@@ -24,7 +25,9 @@ import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 
@@ -55,11 +58,15 @@ public final class Merkmalsbild extends JComponent {
     private final boolean rechts;
     private final FTheme.ThemeListener themenBeobachter = t -> repaint();
     private Medium medium;
+    /** Eigene Datei oder Farbe statt eines Mediums (G2). */
+    private transient Anfrage anfrage;
     private String vorsatz = "";
     private Merkmalsatz satz;
     private BufferedImage bild;
     private String leertext = "";
     private transient Consumer<Medium> beiDoppelklick = m -> { };
+    private transient BiConsumer<Integer, Integer> beiFarbe = (f, a) -> { };
+    private transient IntFunction<String> farbname = f -> null;
 
     Merkmalsbild(boolean rechts) {
         this.rechts = rechts;
@@ -67,9 +74,14 @@ public final class Merkmalsbild extends JComponent {
         addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (medium != null && e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)
-                        && bildflaeche().contains(e.getPoint())) {
+                if (e.getClickCount() != 2 || !SwingUtilities.isLeftMouseButton(e)) {
+                    return;
+                }
+                int[] f = farbeAn(e.getPoint());
+                if (medium != null && bildflaeche().contains(e.getPoint())) {
                     beiDoppelklick.accept(medium);
+                } else if (f != null) {
+                    beiFarbe.accept(f[0], f[1]);
                 }
             }
         });
@@ -91,10 +103,43 @@ public final class Merkmalsbild extends JComponent {
         beiDoppelklick = c;
     }
 
+    /** Doppelklick auf eine Farbe: 0xRRGGBB und ihr Anteil in ganzen Prozent (0 = Durchschnittsfarbe). */
+    void beiFarbe(BiConsumer<Integer, Integer> c) {
+        beiFarbe = c;
+    }
+
+    /** Woher die Tooltips den Namen einer Farbe nehmen ({@code null} = ohne Namen). */
+    void farbname(IntFunction<String> f) {
+        farbname = f;
+    }
+
+    /** Zeigt eine eigene Datei oder eine Farbe; ein Medium wie {@link #setzen(Medium, Merkmalsatz, String)}. */
+    void setzen(Anfrage a) {
+        if (a.istMedium()) {
+            setzen(a.medium(), a.satz(), "");
+            return;
+        }
+        medium = null;
+        satz = null;
+        anfrage = a;
+        vorsatz = "";
+        bild = a.bild();
+        repaint();
+    }
+
+    private boolean leer() {
+        return medium == null && anfrage == null;
+    }
+
+    private Merkmale merkmale() {
+        return anfrage != null ? anfrage.merkmale() : satz == null ? null : satz.merkmale();
+    }
+
     /** Zeigt ein Medium; das Bild kommt mit {@link #setzeBild} nach. */
     void setzen(Medium m, Merkmalsatz s, String vorsatz) {
         boolean anderes = m == null || medium == null || medium.id() != m.id();
         medium = m;
+        anfrage = null;
         satz = s;
         this.vorsatz = vorsatz == null ? "" : vorsatz;
         if (anderes) {
@@ -105,6 +150,7 @@ public final class Merkmalsbild extends JComponent {
 
     void leeren(String text) {
         medium = null;
+        anfrage = null;
         satz = null;
         bild = null;
         leertext = text;
@@ -122,6 +168,11 @@ public final class Merkmalsbild extends JComponent {
         return medium;
     }
 
+    /** Die eigene Datei oder Farbe, sonst {@code null}. */
+    public Anfrage anfrage() {
+        return anfrage;
+    }
+
     public Merkmalsatz satz() {
         return satz;
     }
@@ -131,7 +182,7 @@ public final class Merkmalsbild extends JComponent {
     }
 
     public String leertext() {
-        return medium == null ? leertext : null;
+        return leer() ? leertext : null;
     }
 
     @Override
@@ -193,34 +244,61 @@ public final class Merkmalsbild extends JComponent {
 
     // ------------------------------------------------------------------ Tooltips
 
+    /** Farbe und Anteil (ganze Prozent, 0 = Durchschnitt) an einer Stelle, oder {@code null}. */
+    private int[] farbeAn(Point p) {
+        Merkmale m = merkmale();
+        if (m == null) {
+            return null;
+        }
+        if (farbfeld().contains(p) && m.mitFarbe()) {
+            return new int[] {m.farbe(), 0};
+        }
+        Rectangle h = streifen();
+        if (h.contains(p) && m.mitHistogramm()) {
+            int i = farbeBei(m, (p.x - h.x) / (double) h.width);
+            return new int[] {m.farben()[i], Math.max(1, m.anteile()[i] / Merkmale.EINHEIT)};
+        }
+        int f = feldAn(p);
+        // ein Feld ist ein Neuntel des Bilds; die häufigste Farbe darin füllt es selten ganz
+        return f >= 0 && m.mitPositionen() && f < m.positionen().length ? new int[] {m.positionen()[f], 5} : null;
+    }
+
+    private int feldAn(Point p) {
+        Rectangle f = felder();
+        return !f.contains(p) ? -1 : Math.min(2, (p.y - f.y) * 3 / f.height) * 3 + Math.min(2, (p.x - f.x) * 3
+                / f.width);
+    }
+
     @Override
     public String getToolTipText(MouseEvent e) {
-        if (medium == null) {
+        if (leer()) {
             return null;
         }
         if (bildflaeche().contains(e.getPoint())) {
-            return "<html><b>" + medium.kennung() + "</b> · " + html(medium.titel())
+            return anfrage != null ? "<html><b>" + html(anfrage.kennung()) + "</b> · " + html(anfrage.titel())
+                    + "<br>nur im Studio, nichts wird gespeichert</html>"
+                    : "<html><b>" + medium.kennung() + "</b> · " + html(medium.titel())
                     + "<br>Doppelklick öffnet es im Betrachter</html>";
         }
-        if (satz == null || e.getY() < FARBE_Y) {
-            return medium.titel();
+        Merkmale m = merkmale();
+        if (m == null || e.getY() < FARBE_Y) {
+            return anfrage != null ? anfrage.titel() : medium.titel();
         }
-        Merkmale m = satz.merkmale();
+        String suchen = "<br>Doppelklick sucht nach dieser Farbe</html>";
         if (farbfeld().contains(e.getPoint()) && m.mitFarbe()) {
-            return "Durchschnittsfarbe " + farbtext(m.farbe());
+            return "<html>Durchschnittsfarbe " + farbtext(m.farbe()) + suchen;
         }
         Rectangle h = streifen();
         if (h.contains(e.getPoint()) && m.mitHistogramm()) {
             int i = farbeBei(m, (e.getX() - h.x) / (double) h.width);
-            return "Histogramm: " + farbtext(m.farben()[i]) + ", " + prozent(m.anteile()[i]) + " – Farbe " + (i + 1)
-                    + " von " + m.farben().length;
+            return "<html>Histogramm: " + farbtext(m.farben()[i]) + ", " + prozent(m.anteile()[i]) + " – Farbe "
+                    + (i + 1) + " von " + m.farben().length + suchen;
         }
-        Rectangle f = felder();
-        if (f.contains(e.getPoint()) && m.mitPositionen()) {
-            int i = Math.min(2, (e.getY() - f.y) * 3 / f.height) * 3 + Math.min(2, (e.getX() - f.x) * 3 / f.width);
-            return i >= m.positionen().length ? null : "Häufigste Farbe " + List.of("oben links", "oben Mitte",
+        int i = feldAn(e.getPoint());
+        if (i >= 0 && m.mitPositionen()) {
+            return i >= m.positionen().length ? null : "<html>Häufigste Farbe " + List.of("oben links", "oben Mitte",
                     "oben rechts", "Mitte links", "in der Mitte", "Mitte rechts", "unten links", "unten Mitte",
-                    "unten rechts").get(i) + ": " + farbtext(m.positionen()[i]);
+                    "unten rechts").get(i) + ": " + farbtext(m.positionen()[i]) + suchen;
         }
         if ((rose().contains(e.getPoint()) || werte().contains(e.getPoint())) && m.mitTextur()) {
             int[] t = m.textur();
@@ -256,8 +334,10 @@ public final class Merkmalsbild extends JComponent {
         return String.format("%06X", rgb & 0xFFFFFF);
     }
 
-    private static String farbtext(int rgb) {
-        return hex(rgb) + " (" + (rgb >> 16 & 255) + "/" + (rgb >> 8 & 255) + "/" + (rgb & 255) + ")";
+    private String farbtext(int rgb) {
+        String n = farbname.apply(rgb);
+        return hex(rgb) + " (" + (rgb >> 16 & 255) + "/" + (rgb >> 8 & 255) + "/" + (rgb & 255) + ")" + (n == null
+                ? "" : " " + html(n));
     }
 
     private static String zahl(int w) {
@@ -276,20 +356,20 @@ public final class Merkmalsbild extends JComponent {
         try {
             Look.glatt(g2);
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            if (medium == null) {
+            if (leer()) {
                 leerMalen(g2);
                 return;
             }
             titelMalen(g2);
             bildMalen(g2);
-            if (satz == null) {
+            Merkmale m = merkmale();
+            if (m == null) {
                 g2.setFont(Look.schrift(FFontRole.BODY).deriveFont(12f));
                 g2.setColor(Look.leise());
                 Rectangle s = spalte();
                 g2.drawString(kuerzen(g2.getFontMetrics(), "ohne Merkmale", s.width), s.x, FARBE_Y + 16);
                 return;
             }
-            Merkmale m = satz.merkmale();
             farbeMalen(g2, m);
             streifenMalen(g2, m);
             felderMalen(g2, m);
@@ -320,12 +400,13 @@ public final class Merkmalsbild extends JComponent {
         Font ft = Look.schrift(FFontRole.BODY).deriveFont(12.5f);
         FontMetrics mk = g2.getFontMetrics(fk);
         FontMetrics mt = g2.getFontMetrics(ft);
-        String k = vorsatz + medium.kennung();
+        String k = vorsatz + (anfrage != null ? kuerzen(mk, anfrage.kennung(), getWidth() * 2 / 3) : medium.kennung());
         boolean alt = satz != null && !satz.aktuell();
         String marke = alt ? "veraltet" : "";
         int wm = alt ? mt.stringWidth(marke) + 8 : 0;
         int wk = mk.stringWidth(k);
-        String t = kuerzen(mt, medium.titel() == null ? "" : medium.titel(), getWidth() - wk - 8 - wm);
+        String tt = anfrage != null ? anfrage.titel() : medium.titel();
+        String t = kuerzen(mt, tt == null ? "" : tt, getWidth() - wk - 8 - wm);
         int w = wk + 8 + mt.stringWidth(t) + wm;
         int x = rechts ? getWidth() - w : 0;
         int y = TITEL_Y + 16;
@@ -343,8 +424,11 @@ public final class Merkmalsbild extends JComponent {
 
     private void bildMalen(Graphics2D g2) {
         Rectangle b = bildflaeche();
-        g2.setColor(Look.flaeche());
+        g2.setColor(anfrage != null && anfrage.istFarbe() ? new Color(anfrage.farbe()) : Look.flaeche());
         g2.fillRoundRect(b.x, b.y, b.width, b.height, 10, 10);
+        if (anfrage != null && anfrage.istFarbe()) {
+            nameMalen(g2, b);
+        }
         if (bild != null) {
             double f = Math.min((double) b.width / bild.getWidth(), (double) b.height / bild.getHeight());
             int w = Math.max(1, (int) Math.round(bild.getWidth() * f));
@@ -356,6 +440,21 @@ public final class Merkmalsbild extends JComponent {
         }
         g2.setColor(Look.haarlinie());
         g2.draw(new RoundRectangle2D.Float(b.x + 0.5f, b.y + 0.5f, b.width - 1, b.height - 1, 10, 10));
+    }
+
+    /** Der Name der gesuchten Farbe auf ihr selbst, hell oder dunkel. */
+    private void nameMalen(Graphics2D g2, Rectangle b) {
+        String n = farbname.apply(anfrage.farbe());
+        if (n == null) {
+            return;
+        }
+        int f = anfrage.farbe();
+        int hell = (299 * (f >> 16 & 255) + 587 * (f >> 8 & 255) + 114 * (f & 255)) / 1000;
+        g2.setFont(Look.schrift(FFontRole.BODY).deriveFont(12f));
+        g2.setColor(hell > 140 ? new Color(0, 0, 0, 200) : new Color(255, 255, 255, 220));
+        FontMetrics fm = g2.getFontMetrics();
+        String t = kuerzen(fm, n, b.width - 12);
+        g2.drawString(t, b.x + (b.width - fm.stringWidth(t)) / 2, b.y + b.height / 2 + fm.getAscent() / 2 - 1);
     }
 
     private void farbeMalen(Graphics2D g2, Merkmale m) {

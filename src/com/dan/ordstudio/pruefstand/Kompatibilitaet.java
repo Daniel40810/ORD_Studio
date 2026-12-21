@@ -82,13 +82,22 @@ public final class Kompatibilitaet {
         }
     }
 
-    /** Was die Aufrufe einer Seite taten. */
-    public record Live(int laeuft, int wirft, int meldung, int eingabe, int defekt, int nicht, String beispiel) {
+    /**
+     * Was die Aufrufe einer Seite taten.
+     *
+     * @param leer lief ohne Fehler, aber ohne Wirkung: NULL statt eines Ergebnisses (manche SQL/MM-Originale in 21c)
+     */
+    public record Live(int laeuft, int wirft, int meldung, int eingabe, int defekt, int nicht, int leer,
+            String beispiel) {
+
+        public Live(int laeuft, int wirft, int meldung, int eingabe, int defekt, int nicht, String beispiel) {
+            this(laeuft, wirft, meldung, eingabe, defekt, nicht, 0, beispiel);
+        }
 
         public static final Live LEER = new Live(0, 0, 0, 0, 0, 0, null);
 
         public int aufgerufen() {
-            return laeuft + wirft + meldung + eingabe + defekt;
+            return laeuft + wirft + meldung + eingabe + defekt + leer;
         }
 
         /** ✅ alle laufen · ❌ werfen · ⚠ ORDX-Meldung oder Eingabe · – nicht aufgerufen. */
@@ -102,7 +111,7 @@ public final class Kompatibilitaet {
             if (laeuft == aufgerufen()) {
                 return "✅";
             }
-            if (wirft == aufgerufen()) {
+            if (wirft + leer == aufgerufen()) {
                 return "❌";
             }
             return laeuft > 0 ? "✅" : "⚠";
@@ -119,6 +128,9 @@ public final class Kompatibilitaet {
             }
             if (wirft > 0) {
                 l.add(wirft + " wirft");
+            }
+            if (leer > 0) {
+                l.add(leer + " ohne Wirkung");
             }
             if (meldung > 0) {
                 l.add(meldung + " ORDX-Meldung");
@@ -137,7 +149,7 @@ public final class Kompatibilitaet {
 
         Live plus(Live o) {
             return new Live(laeuft + o.laeuft, wirft + o.wirft, meldung + o.meldung, eingabe + o.eingabe,
-                    defekt + o.defekt, nicht + o.nicht, beispiel != null ? beispiel : o.beispiel);
+                    defekt + o.defekt, nicht + o.nicht, leer + o.leer, beispiel != null ? beispiel : o.beispiel);
         }
     }
 

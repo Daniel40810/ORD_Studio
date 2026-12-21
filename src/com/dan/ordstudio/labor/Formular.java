@@ -113,6 +113,10 @@ public final class Formular extends JPanel {
             }
             switch (p.sorte()) {
                 case OBJEKT:
+                    if (SiWerte.kennt(p)) {
+                        felder.add(textfeld(n, titel, v, p, art));
+                        break;
+                    }
                     felder.add(kasten(titel, wahl(n, p == objekt ? List.of(sch(Aufrufbauer.MEDIUM, "Medium"),
                             sch(Aufrufbauer.NEU, "neu (init)"), sch(Aufrufbauer.NULL, "NULL"))
                             : List.of(sch(Aufrufbauer.NEU, "neu (init)"), sch(Aufrufbauer.NULL, "NULL")), v)));
@@ -204,7 +208,7 @@ public final class Formular extends JPanel {
             f.setPreferredSize(new Dimension(BREITE, f.getPreferredSize().height));
             return f;
         }
-        Auswahlpille pille = new Auswahlpille("P_OPTIONEN".equals(n) ? "Vorlage" : "Name");
+        Auswahlpille pille = new Auswahlpille("P_OPTIONEN".equals(n) ? "Vorlage" : SiWerte.kennt(p) ? "Wert" : "Name");
         pille.setzen(schnell);
         pille.beobachten(() -> {
             if (!pille.gewaehlt().isEmpty()) {
@@ -223,6 +227,9 @@ public final class Formular extends JPanel {
     }
 
     private static String tipp(Parameter p) {
+        if (SiWerte.kennt(p)) {
+            return SiWerte.tipp(p.ordsysTyp());
+        }
         switch (p.sorte()) {
             case ZAHL:
                 return "Zahl, leer = NULL";
@@ -240,7 +247,13 @@ public final class Formular extends JPanel {
     /** Schnellwahl: Optionen der Analyse, Attributnamen für {@code get_attribute}. */
     static List<Schalterleiste.Schalter> schnellwahl(String n, Parameter p, Art art) {
         List<Schalterleiste.Schalter> l = new ArrayList<>();
-        if ("P_OPTIONEN".equals(n)) {
+        if (SiWerte.kennt(p)) {
+            List<String> w = SiWerte.vorschlaege(p.ordsysTyp());
+            if (!w.isEmpty()) {
+                l.add(sch("", "–"));
+                w.forEach(x -> l.add(sch(x, x)));
+            }
+        } else if ("P_OPTIONEN".equals(n)) {
             l.add(sch("", "–"));
             for (String o : List.of("tiefe=struktur", "tiefe=voll", "tiefe=voll; pruefsumme=ja", "pruefsumme=ja",
                     "art=" + (art == null ? "BILD" : art.name()))) {

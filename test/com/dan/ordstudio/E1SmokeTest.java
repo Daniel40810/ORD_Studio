@@ -176,9 +176,9 @@ public final class E1SmokeTest {
                 .equals(new java.util.TreeSet<>(List.of("PROCESS", "PROCESS_COPY", "SI_GET_SIZED_THMBNL",
                         "SI_GET_THMBNL", "SI_THUMBNAIL"))), null);
         List<Methode> mm = katalog.inGruppe(Methodenkatalog.Gruppe.MERKMALE);
-        p.pruefe("die übrigen ORDX_SI-Methoden in der eigenen Gruppe (SQL/MM), alle bis Stufe G gesperrt",
+        p.pruefe("die übrigen ORDX_SI-Methoden in der eigenen Gruppe (SQL/MM), seit G2 alle aufrufbar",
                 mm.size() > 50 && mm.stream().allMatch(m -> "ORDX_SI".equals(m.paket())
-                        && Methodenkatalog.SQLMM_GESPERRT.equals(Methodenkatalog.gesperrt(m))), mm.size() + " Fassungen");
+                        && Methodenkatalog.gesperrt(m) == null), mm.size() + " Fassungen");
         p.gleich("Schreibweise von Oracle", "[ORA_SI_MkStillImage, SI_MkRGBClr, SI_ScoreByFtrList, merkmalstext]",
                 List.of(Gegenstueck.sqlmmName("ORA_SI_MK_STILL_IMAGE"), Gegenstueck.sqlmmName("SI_MK_RGB_CLR"),
                         Gegenstueck.sqlmmName("SI_SCORE_BY_FTR_LIST"), Gegenstueck.sqlmmName("MERKMALSTEXT"))
@@ -196,13 +196,10 @@ public final class E1SmokeTest {
         p.gleich("ORDX_FORMAT.ANALYSIEREN: sechs Fassungen", 6, katalog.fassungen("ORDX_FORMAT", "ANALYSIEREN").size());
         long gesperrt = katalog.ordx().stream().filter(m -> Methodenkatalog.gesperrt(m) != null).count();
         long exporte = katalog.ordx().stream().filter(m -> "EXPORT".equals(m.name())).count();
-        long mitSi = katalog.ordx().stream().filter(m -> Methodenkatalog.SQLMM_GESPERRT.equals(
-                Methodenkatalog.gesperrt(m))).count();
-        p.pruefe("gesperrt sind genau die export-Fassungen (schreiben eine Datei) und die mit SI-Typen (Stufe G)",
-                gesperrt == exporte + mitSi && exporte == 14 && mitSi == 87,
-                gesperrt + " gesperrt, " + exporte + " export, " + mitSi + " mit SI-Typen");
-        p.pruefe("offen bleiben in ORDX_SI die sechs Thumbnails aus BLOB, BFILE und ORDImage", katalog.ordx().stream()
-                .filter(m -> "ORDX_SI".equals(m.paket()) && Methodenkatalog.gesperrt(m) == null).count() == 6, null);
+        p.pruefe("gesperrt sind genau die export-Fassungen (schreiben eine Datei), seit G2 keine mit SI-Typen mehr",
+                gesperrt == exporte && exporte == 14, gesperrt + " gesperrt, " + exporte + " export");
+        p.pruefe("offen sind alle 93 Fassungen von ORDX_SI", katalog.ordx().stream()
+                .filter(m -> "ORDX_SI".equals(m.paket()) && Methodenkatalog.gesperrt(m) == null).count() == 93, null);
         p.gleich("ORDX_FORMAT.MERKMALE: BLOB, BFILE und ORDSource, nicht gesperrt", 3L, katalog.fassungen(
                 "ORDX_FORMAT", "MERKMALE").stream().filter(m -> Methodenkatalog.gesperrt(m) == null).count());
         p.pruefe("Bild-Pakete: format, image, doc, source, info, fehler – ohne audio und video",
@@ -611,12 +608,11 @@ public final class E1SmokeTest {
                 lab.waehle("ORDX_IMAGE", "PROCESS", "2")) && "2".equals(lab.methode().ueberladung()),
                 lab.methode().kennung());
 
-        // mit SI-Typen gesperrt (bis Stufe G)
+        // SI-Typen bildet das Labor seit G2 selbst (Einzelheiten im G2SmokeTest)
         edt(() -> lab.waehle("ORDX_SI", "SI_SCORE_BY_AVG_CLR", null));
-        p.pruefe("SI_ScoreByAvgClr: gesperrt mit Hinweis auf Teil 100 und Stufe G", lab.hinweis() != null
-                && lab.hinweis().startsWith("gesperrt") && lab.hinweis().contains("Teil 100")
-                && !edt(lab::kannAusfuehren), (lab.methode() == null ? null : lab.methode().kennung()) + " · "
-                        + lab.hinweis());
+        p.pruefe("SI_ScoreByAvgClr: nicht mehr gesperrt, daneben ORDSYS.SI_ScoreByAvgClr", lab.hinweis() == null
+                && edt(lab::kannAusfuehren) && edt(lab::gegenstueckText).contains("ORDSYS.SI_ScoreByAvgClr"), edt(
+                        lab::gegenstueckText));
 
         // export gesperrt
         edt(() -> lab.waehle("ORDX_IMAGE", "EXPORT", null));

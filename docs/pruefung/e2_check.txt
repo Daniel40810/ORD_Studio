@@ -1,8 +1,8 @@
 ORD_Studio · E2 Check – Prüfstand gegen PDBORCL
-Lauf 21.12.2026 19:10:19 · Java 21.0.8 · ORD_Studio 0.11.1 (F2)
+Lauf 21.12.2026 21:27:40 · Java 21.0.8 · ORD_Studio 0.13.0 (G2)
   info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-e2check-12509595159522063601
-  info    vorher: 92 Medien, zuletzt 2026-12-21 19:01:26, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH, 6 Sammlungen, 71 (Summe 143855632154) Ableitungen · Prüfwerte Bild 85844493788, Ton 38212523064, Film 21017015724, Dokument 25858589669
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-e2check-1581622350935638213
+  info    vorher: 92 Medien, zuletzt 2026-12-21 21:00:09, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH, 6 Sammlungen, 71 (Summe 143855632154) Ableitungen · Prüfwerte Bild 85844493788, Ton 38212523064, Film 21017015724, Dokument 25858589669
 
 == 1 Formate
   ok      Formatkatalog gelesen – 27 Formate in ORDX · 17 Bildformate bei Oracle (SQL/MM) · 12 in beiden, 15 nur ORDX, 5 nur Oracle · Engine im Studio = Datenbank
@@ -27,24 +27,24 @@ Lauf 21.12.2026 19:10:19 · Java 21.0.8 · ORD_Studio 0.11.1 (F2)
   ok      Quelle: elf Teile aus ORD_DEMO – Quelle: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\install\selbsttest.sql · 11 Teile
   info    Quelle: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\install\selbsttest.sql · 11 Teile
   ok      gestartet, nach einer Rückfrage (95, 97, 99) – Selbsttest läuft: 11 Teile …
-  info    Selbsttest: 11 Teile · 988 Tests · 981 OK · 0 FEHLER · 7 INFO · 33,8 s · gemerkt · 34020 ms
-  info    Teil 91: OK · Tests: 24   OK: 24   FEHLER: 0 · 85 ms
-  info    Teil 92: OK · Tests: 153   OK: 152   FEHLER: 0   INFO: 1 · 840 ms
-  info    Teil 93: OK · Tests: 158   OK: 158   FEHLER: 0 · 1881 ms
-  info    Teil 94: OK · Tests: 159   OK: 155   FEHLER: 0   INFO: 4 · 6823 ms
-  info    Teil 95: OK · Tests: 76   OK: 75   FEHLER: 0   INFO: 1 · 3080 ms
-  info    Teil 96: OK · Tests: 29   OK: 29   FEHLER: 0 · 412 ms
-  info    Teil 97: OK · Tests: 23   OK: 23   FEHLER: 0 · 191 ms
-  info    Teil 98: OK · Tests: 156   OK: 155   FEHLER: 0   INFO: 1 · 11088 ms
-  info    Teil 99: OK · Tests: 45   OK: 45   FEHLER: 0 · 542 ms
-  info    Teil 100: OK · Tests: 131   OK: 131   FEHLER: 0 · 8140 ms
-  info    Teil 101: OK · Tests: 34   OK: 34   FEHLER: 0 · 752 ms
+  info    Selbsttest: 11 Teile · 988 Tests · 981 OK · 0 FEHLER · 7 INFO · 37,7 s · gemerkt · 37882 ms
+  info    Teil 91: OK · Tests: 24   OK: 24   FEHLER: 0 · 89 ms
+  info    Teil 92: OK · Tests: 153   OK: 152   FEHLER: 0   INFO: 1 · 1008 ms
+  info    Teil 93: OK · Tests: 158   OK: 158   FEHLER: 0 · 1839 ms
+  info    Teil 94: OK · Tests: 159   OK: 155   FEHLER: 0   INFO: 4 · 8070 ms
+  info    Teil 95: OK · Tests: 76   OK: 75   FEHLER: 0   INFO: 1 · 4065 ms
+  info    Teil 96: OK · Tests: 29   OK: 29   FEHLER: 0 · 441 ms
+  info    Teil 97: OK · Tests: 23   OK: 23   FEHLER: 0 · 349 ms
+  info    Teil 98: OK · Tests: 156   OK: 155   FEHLER: 0   INFO: 1 · 11977 ms
+  info    Teil 99: OK · Tests: 45   OK: 45   FEHLER: 0 · 744 ms
+  info    Teil 100: OK · Tests: 131   OK: 131   FEHLER: 0 · 8357 ms
+  info    Teil 101: OK · Tests: 34   OK: 34   FEHLER: 0 · 748 ms
   ok      alle Teile gelaufen – [91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101]
   ok      0 FEHLER in allen Teilen – []
   ok      je Teil: Zeilen = Summenzeile in DBMS_OUTPUT (wie in SQL*Plus) – []
   ok      Protokoll gespeichert (docs/pruefung/e2_check_selbsttest.txt)
   info    Bild: docs/pruefung/e2_check_selbsttest.png
-  ok      zweiter Lauf von 91: wie beim ersten – wie am 2026-12-21 19:10
+  ok      zweiter Lauf von 91: wie beim ersten – wie am 2026-12-21 21:27
 
 == 3 Matrix
   ok      Matrix gelesen – 315 ORDSYS-Methoden · 311 mit ORDX-Ersatz · 4 später oder fehlend
@@ -68,26 +68,29 @@ Lauf 21.12.2026 19:10:19 · Java 21.0.8 · ORD_Studio 0.11.1 (F2)
   info    SQLMM: 39 von 39 in ORDX_SI – alle vorhanden
   ok      SQL/MM Still Image: alle Methoden der Typen und alle Funktionen in ORDX_SI – 66 Zeilen, Lücken []
   ok      Summen je Quelle = UMFANG-Zeilen von Teil 95 (Test und Meldung) – [ORDSOURCE: 25 von 25 in ORDX_SOURCE | alle vorhanden, ORDIMAGE: 38 von 40 in ORDX_IMAGE | spaeter: Stufe 7 GETMETADATA, PUTMETADATA, ORDAUDIO: 61 von 61 in ORDX_AUDIO | alle vorhanden, ORDVIDEO: 66 von 66 in ORDX_VIDEO | alle vorhanden, ORDDOC: 31 von 31 in ORDX_DOC | alle vorhanden, ORD_IMAGE: 15 von 17 in ORDX_IMAGE | spaeter: Stufe 7 GETMETADATA, PUTMETADATA, ORD_AUDIO: 3 von 3 in ORDX_AUDIO | alle vorhanden, ORD_VIDEO: 3 von 3 in ORDX_VIDEO | alle vorhanden, ORD_DOC: 3 von 3 in ORDX_DOC | alle vorhanden]
-  info    315 ORDSYS-Methoden, 342 Fassungen im Katalog des Labors
-  info    315 ORDSYS-Methoden · 311 mit ORDX-Ersatz · 4 später oder fehlend · geprüft 21.12.2026 19:11: 21c 309 wirft, 33 nicht aufgerufen · ORDX 240 läuft, 106 ORDX-Meldung, 128 nicht aufgerufen · 14438 ms
+  info    315 ORDSYS-Methoden, 412 Fassungen im Katalog des Labors
+  info    Matrix nach 15 s: 264 von 315, gerade SI_PositionalColor.SI_Score seit 0 s
+  ok      Matrix läuft durch – 315 von 315 Zeilen
+  info    315 ORDSYS-Methoden · 311 mit ORDX-Ersatz · 4 später oder fehlend · geprüft 21.12.2026 21:28: 21c 379 wirft, 33 nicht aufgerufen · ORDX 330 läuft, 106 ORDX-Meldung, 38 nicht aufgerufen · 25618 ms
   ok      alle Zeilen geprüft
-  ok      keine ORDSYS-Methode läuft auf 21c – []
+  ok      keine ORDSYS-Methode außerhalb von SQL/MM läuft auf 21c – []
+  info    SQL/MM-Originale: 0 Fassungen laufen ohne Wirkung (NULL), mit Ergebnis []
   ok      kein Defekt (Java-Ausnahme, ungültiges Paket, Blockfehler) – weder ORDSYS noch ORDX – []
-  info    ORDX-Ersatz: {läuft=240, ORDX-Meldung=106, Eingabe=0}; nicht aufgerufen (ORDSYS): [ORDSOURCE.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORDIMAGE.APPLYWATERMARK (applyWatermark: Parameter WATERMARK_PROPERTIES vom Typ TABLE kann das Labor nicht bilden), ORDIMAGE.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORDIMAGE.GETMETADATA (getmetadata: Rückgabe vom Typ VARRAY kann das Labor nicht lesen), ORDIMAGE.PUTMETADATA (putmetadata: Parameter XMLDATA vom Typ OPAQUE/XMLTYPE kann das Labor nicht bilden), ORDAUDIO.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORDVIDEO.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORDDOC.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORD_IMAGE.APPLYWATERMARK (applyWatermark: Parameter WATERMARK_PROPERTIES vom Typ TABLE kann das Labor nicht bilden), ORD_IMAGE.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORD_IMAGE.GETMETADATA (getmetadata: Rückgabe vom Typ VARRAY kann das Labor nicht lesen), ORD_IMAGE.PUTMETADATA (putmetadata: Parameter XMLDATA vom Typ OPAQUE/XMLTYPE kann das Labor nicht bilden), ORD_AUDIO.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORD_VIDEO.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORD_DOC.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2))]
+  info    ORDX-Ersatz: {läuft=330, ORDX-Meldung=106, Eingabe=0}; nicht aufgerufen (ORDSYS): [ORDSOURCE.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORDIMAGE.APPLYWATERMARK (applyWatermark: Parameter WATERMARK_PROPERTIES vom Typ TABLE kann das Labor nicht bilden), ORDIMAGE.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORDIMAGE.GETMETADATA (getmetadata: Rückgabe vom Typ VARRAY kann das Labor nicht lesen), ORDIMAGE.PUTMETADATA (putmetadata: Parameter XMLDATA vom Typ OPAQUE/XMLTYPE kann das Labor nicht bilden), ORDAUDIO.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORDVIDEO.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORDDOC.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORD_IMAGE.APPLYWATERMARK (applyWatermark: Parameter WATERMARK_PROPERTIES vom Typ TABLE kann das Labor nicht bilden), ORD_IMAGE.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORD_IMAGE.GETMETADATA (getmetadata: Rückgabe vom Typ VARRAY kann das Labor nicht lesen), ORD_IMAGE.PUTMETADATA (putmetadata: Parameter XMLDATA vom Typ OPAQUE/XMLTYPE kann das Labor nicht bilden), ORD_AUDIO.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORD_VIDEO.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)), ORD_DOC.EXPORT (export: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2))]
   ok      Markdown gespeichert (docs/pruefung/e2_check_kompatibilitaet.md)
   info    Bild: docs/pruefung/e2_check_matrix.png
 
 == 4 Konsole
-  info    Medien – Übersicht: 92 Zeilen, 12 Spalten, 81 ms
-  info    Bilder – ORDImage und SI_StillImage: 51 Zeilen, 4 Spalten, 837 ms
-  info    Ton – ORDAudio: 20 Zeilen, 3 Spalten, 66 ms
-  info    Filme – ORDVideo mit Standbild: 8 Zeilen, 4 Spalten, 89 ms
-  info    Dokumente – ORDDoc: 13 Zeilen, 3 Spalten, 25 ms
-  info    Rohdaten – BLOB und XMLType: 92 Zeilen, 5 Spalten, 535 ms
-  info    ORDX analysiert B01: 1 Zeilen, 3 Spalten, 49 ms
-  info    ORDX-Formate: 27 Zeilen, 7 Spalten, 8 ms
+  info    Medien – Übersicht: 92 Zeilen, 12 Spalten, 46 ms
+  info    Bilder – ORDImage und SI_StillImage: 51 Zeilen, 4 Spalten, 873 ms
+  info    Ton – ORDAudio: 20 Zeilen, 3 Spalten, 69 ms
+  info    Filme – ORDVideo mit Standbild: 8 Zeilen, 4 Spalten, 63 ms
+  info    Dokumente – ORDDoc: 13 Zeilen, 3 Spalten, 24 ms
+  info    Rohdaten – BLOB und XMLType: 92 Zeilen, 5 Spalten, 552 ms
+  info    ORDX analysiert B01: 1 Zeilen, 3 Spalten, 44 ms
+  info    ORDX-Formate: 27 Zeilen, 7 Spalten, 3 ms
   info    SQL/MM – Bildformate (Oracle): 17 Zeilen, 1 Spalten, 1 ms
-  info    Ladeläufe: 1 Zeilen, 11 Spalten, 7 ms
+  info    Ladeläufe: 1 Zeilen, 11 Spalten, 8 ms
   ok      alle 10 Vorlagen ohne Fehler – []
   ok      Bilder: ORDImage als Zelle mit Daumennagel (46 von 51) – ORDImage JFIF 1280×720 · 67,3 KB
   info    SI_StillImage von B01: SI_STILLIMAGE · 14 Attribute
@@ -96,15 +99,15 @@ Lauf 21.12.2026 19:10:19 · Java 21.0.8 · ORD_Studio 0.11.1 (F2)
   ok      Ton: ORDAudio mit comments als XML – 18 von 20
   ok      Rohdaten: BLOB und XMLType als Zellen (XMLType über XMLSERIALIZE) – 92 BLOB, 83 XML, 0 Fehler
   ok      ORDX analysiert B01 in der Abfrage: JSON – {"status":"OK","art":"BILD","format":"JFIF","mime":"image/jpeg","bytes":68876,"endung":"jpg","breite":1280,"hoehe":720,"inhaltsformat":"24BITRGB","kompression":"JPEG","einzelbilder":1,"exif":true,"xmp":true,"gps":true,"befunde":[],"ordx":"0.6.0"}
-  ok      1234 Zeilen: 500, weitere, weitere – 1234 Zeilen · 4 ms · READ ONLY
+  ok      1234 Zeilen: 500, weitere, weitere – 1234 Zeilen · 5 ms · READ ONLY
   ok      Schreibversuch abgewiesen, ohne Anweisung an die Datenbank – Die Konsole führt nur Abfragen aus (SELECT, WITH) – „DELETE“ nicht. Schreiben gehört ins Labor (mit ROLLBACK) oder in den Lade-Leitstand
   ok      jede Ausführung in SET TRANSACTION READ ONLY (Protokoll)
 
 == 5 Nichts verändert
-  info    nachher: 92 Medien, zuletzt 2026-12-21 19:10:52, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH, 6 Sammlungen, 71 (Summe 143855632154) Ableitungen · Prüfwerte Bild 85844493788, Ton 38212523064, Film 21017015724, Dokument 25858589669
+  info    nachher: 92 Medien, zuletzt 2026-12-21 21:28:18, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH, 6 Sammlungen, 71 (Summe 143855632154) Ableitungen · Prüfwerte Bild 85844493788, Ton 38212523064, Film 21017015724, Dokument 25858589669
   ok      Medien, Objekte (Prüfwert je Tabelle), Läufe, Protokoll, KA_ROH, Ableitungen wie vorher – 92 Medien, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH, 6 Sammlungen, 71 (Summe 143855632154) Ableitungen
 Prüfwerte Bild 85844493788, Ton 38212523064, Film 21017015724, Dokument 25858589669
   ok      keine offene Transaktion in der Studio-Sitzung
   ok      nach dem Trennen: Konsole zu, kein Selbsttest
 
-35 bestanden, 0 fehlgeschlagen, 60 Hinweise · 61721 ms
+36 bestanden, 0 fehlgeschlagen, 62 Hinweise · 78497 ms

@@ -528,19 +528,19 @@ public final class Hauptfenster {
         }
     }
 
-    /** Die Befehle der Ähnlichkeitssuche (Stufe G1). */
+    /** Die Befehle der Ähnlichkeitssuche (Stufe G). */
     private void aehnlichBefehle() {
         AehnlichModul x = aehnlichModul;
-        BooleanSupplier treffer = () -> aehnlichVorn() && x.gewaehlt() != null;
+        BooleanSupplier treffer = () -> aehnlichVorn() && x.gewaehltesMedium() != null;
         neu("aehnlich.suchbild", "Ähnlichkeit", "Danach suchen", null, x::trefferAlsSuchbild, treffer)
                 .hilfe("Der gewählte Treffer wird das Suchbild (wie ein Doppelklick auf die Kachel)");
         neu("aehnlich.betrachter", "Ähnlichkeit", "Treffer im Betrachter öffnen", null, () -> {
-            com.dan.ordstudio.daten.Medium m = x.gewaehlt().medium();
+            com.dan.ordstudio.daten.Medium m = x.gewaehltesMedium();
             modulOeffnen(betrachterModul.kennung());
             betrachterModul.oeffnen(m);
         }, treffer);
         neu("aehnlich.archiv", "Ähnlichkeit", "Treffer im Archiv zeigen", null, () -> {
-            com.dan.ordstudio.daten.Medium m = x.gewaehlt().medium();
+            com.dan.ordstudio.daten.Medium m = x.gewaehltesMedium();
             modulOeffnen(archivModul.kennung());
             archivModul.springen(m);
         }, treffer);
@@ -549,6 +549,21 @@ public final class Hauptfenster {
                 .hilfe("Dieselbe Suche mit KA_AEHNLICH; Reihenfolge und Scores müssen gleich sein (auch Strg+Enter)");
         neu("aehnlich.nachrechnen", "Ähnlichkeit", "Merkmale nachrechnen", null, x::nachrechnen, x::kannNachrechnen)
                 .hilfe("Fehlende und veraltete Merkmale in der Datenbank rechnen");
+        neu("aehnlich.datei", "Ähnlichkeit", "Zu einer Bilddatei suchen …", null, () -> {
+            modulOeffnen(x.kennung());
+            x.dateiFragen();
+        }, x::kannEigenes).hilfe("Eine eigene Bilddatei als Suchbild; sie wird nur gelesen (auch: auf das Modul ziehen)");
+        neu("aehnlich.farbe", "Ähnlichkeit", "Nach einer Farbe suchen", null, () -> {
+            modulOeffnen(x.kennung());
+            x.farbeSuchen();
+        }, x::kannEigenes).hilfe("Bilder, die eine Farbe im Mittel oder zu einem Mindestanteil haben");
+        for (AehnlichModul.Seite s : AehnlichModul.Seite.values()) {
+            neu("aehnlich.seite." + s.name().toLowerCase(java.util.Locale.ROOT), "Ähnlichkeit/Ansicht", s.text(), null,
+                    () -> {
+                        modulOeffnen(x.kennung());
+                        x.seiteWaehlen(s);
+                    }, x::kannEigenes).schalter(() -> x.seite() == s);
+        }
         for (Gewichte.Vorgabe v : Gewichte.Vorgabe.values()) {
             neu("aehnlich.vorgabe." + v.name().toLowerCase(java.util.Locale.ROOT), "Ähnlichkeit/Gewichte", v.text(),
                     null, () -> x.vorgabeSetzen(v), this::aehnlichVorn)
@@ -567,8 +582,8 @@ public final class Hauptfenster {
         if (betrachterVorn() && betrachterModul.vorn() != null) {
             return betrachterModul.vorn().medium();
         }
-        if (aehnlichVorn() && aehnlichModul.gewaehlt() != null) {
-            return aehnlichModul.gewaehlt().medium();
+        if (aehnlichVorn() && aehnlichModul.gewaehltesMedium() != null) {
+            return aehnlichModul.gewaehltesMedium();
         }
         return archivModul.gewaehlt();
     }

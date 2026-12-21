@@ -269,7 +269,7 @@ public final class E1Check {
         p.pruefe("set_properties(p_bild) → ORDImage.setProperties", g.values().stream().anyMatch(x -> !x.neu()
                 && "ORDIMAGE".equals(x.ordsys().paket()) && "SETPROPERTIES".equals(x.ordsys().name())), null);
         long gesperrt = k.ordx().stream().filter(m -> Methodenkatalog.gesperrt(m) != null).count();
-        p.info(gesperrt + " Fassungen gesperrt (export schreibt eine Datei, SI-Typen kommen mit Stufe G)");
+        p.info(gesperrt + " Fassungen gesperrt (export schreibt eine Datei; dazu Rückgaben, die das Labor nicht lesen kann)");
     }
 
     private static String namen(Methode m) {
@@ -549,7 +549,9 @@ public final class E1Check {
         Methodenkatalog k = lab.katalog();
         Map<String, Gegenstueck> g = lab.gegenstuecke();
         Map<String, Integer> codes = new TreeMap<>();
+        Map<String, Integer> codesSqlmm = new TreeMap<>();
         List<String> laeuft = new ArrayList<>();
+        List<String> sqlmm = new ArrayList<>();
         List<String> baufehler = new ArrayList<>();
         Set<String> gesehen = new HashSet<>();
         int n = 0;
@@ -575,7 +577,9 @@ public final class E1Check {
             if (l.fehler() != null) {
                 baufehler.add(x.ordsys().kennung() + " (für " + m.kennung() + "): " + l.fehler());
             } else if (l.ergebnis().wirft()) {
-                codes.merge(l.ergebnis().fehlernummer(), 1, Integer::sum);
+                (Methodenkatalog.sqlmm(x.ordsys()) ? codesSqlmm : codes).merge(l.ergebnis().fehlernummer(), 1, Integer::sum);
+            } else if (Methodenkatalog.sqlmm(x.ordsys())) {
+                sqlmm.add(x.ordsys().vollName() + (l.ergebnis().wirkungslos() ? " (NULL)" : ""));
             } else {
                 laeuft.add(x.ordsys().vollName() + " an " + med.kennung());
             }
@@ -584,9 +588,10 @@ public final class E1Check {
         for (String b : baufehler) {
             p.info("Blockfehler: " + b);
         }
-        p.pruefe("jede ORDSYS-Methode wirft (keine läuft)", laeuft.isEmpty() && n > 20, laeuft.isEmpty()
+        p.info("SQL/MM-Originale: geworfen " + codesSqlmm + ", ohne Fehler " + sqlmm);
+        p.pruefe("jede ORDSYS-Methode außerhalb von SQL/MM wirft (keine läuft)", laeuft.isEmpty() && n > 20, laeuft.isEmpty()
                 ? n + " geprüft" : "läuft: " + laeuft);
-        p.pruefe("alle mit der benutzerdefinierten Ausnahme (SQLCODE 1 – ohne Handler ORA-06510)",
+        p.pruefe("alle außerhalb von SQL/MM mit der benutzerdefinierten Ausnahme (SQLCODE 1 – ohne Handler ORA-06510)",
                 codes.keySet().equals(Set.of("SQLCODE 1")), codes.toString());
         p.pruefe("die ORDSYS-Blöcke übersetzen", baufehler.isEmpty(), baufehler.size() + " Blockfehler");
     }

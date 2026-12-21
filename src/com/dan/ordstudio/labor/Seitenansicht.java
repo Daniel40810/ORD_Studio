@@ -238,9 +238,10 @@ public final class Seitenansicht extends JPanel {
             status.setText("wirft " + e.fehlerzeile() + (e.ms() == null ? "" : " · nach " + ms(e.ms())));
             status.setForeground(ordx ? Look.fehler() : Look.gold());
         } else {
-            status.setText("läuft · " + (e.ms() == null ? "–" : ms(e.ms())) + " in der Datenbank · " + e.gesamtMs()
+            boolean leer = !ordx && Methodenkatalog.sqlmm(e.block().methode()) && e.wirkungslos();
+            status.setText((leer ? "läuft, liefert aber NULL · " : "läuft · ") + (e.ms() == null ? "–" : ms(e.ms())) + " in der Datenbank · " + e.gesamtMs()
                     + " ms im Studio");
-            status.setForeground(ordx ? Look.ok() : Look.fehler());
+            status.setForeground(ordx ? Look.ok() : leer ? Look.gold() : Look.fehler());
         }
         List<Feldliste.Feld> f = new ArrayList<>();
         if (e.wirft()) {

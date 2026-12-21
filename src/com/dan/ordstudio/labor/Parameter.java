@@ -29,7 +29,8 @@ public record Parameter(String name, int position, String modus, String datentyp
     }
 
     public boolean objekt() {
-        return typName != null && ("OBJECT".equals(datentyp) || datentyp == null);
+        return typName != null && ("OBJECT".equals(datentyp) || datentyp == null || "VARRAY".equals(datentyp)
+                && "ORDSYS".equals(typBesitzer));
     }
 
     /** Ein ORDSYS-Typ ({@code ORDIMAGE} …) oder {@code null}. */

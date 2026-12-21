@@ -8,6 +8,8 @@ import com.dan.ordstudio.betrachter.ton.Wiedergabe;
 import com.dan.ordstudio.protokoll.Protokoll;
 import com.dan.ordstudio.pruefstand.Formatkatalog;
 import com.dan.ordstudio.pruefstand.Kompatibilitaet;
+import com.dan.ordstudio.pruefstand.MatrixAnsicht;
+import com.dan.ordstudio.pruefstand.Matrixlauf;
 import com.dan.ordstudio.pruefstand.Konsole;
 import com.dan.ordstudio.pruefstand.KonsoleAnsicht;
 import com.dan.ordstudio.pruefstand.Konsolwert;
@@ -76,6 +78,8 @@ public final class E2Check {
     private final AtomicInteger fragen = new AtomicInteger();
     private List<Selbsttestlauf.Teilergebnis> selbsttest = List.of();
 
+    private boolean haengt;
+
     private E2Check(File heim) {
         this.heim = heim;
     }
@@ -84,7 +88,9 @@ public final class E2Check {
         File heim = Files.createTempDirectory("ordstudio-e2check-").toFile();
         System.setProperty(Ablage.PROP_ORDNER, heim.getAbsolutePath());
         System.setProperty(Wiedergabe.PROP_STUMM, "true");
-        System.exit(new E2Check(heim).laufen());
+        E2Check c = new E2Check(heim);
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> c.p.abgebrochen("e2_check.txt")));
+        System.exit(c.laufen());
     }
 
     int laufen() {
@@ -134,9 +140,15 @@ public final class E2Check {
             schritt("1 Formate", this::formate);
             schritt("2 Selbsttest, alle Teile", this::selbsttest);
             schritt("3 Matrix", this::matrix);
-            schritt("4 Konsole", this::konsole);
+            if (!haengt) {
+                schritt("4 Konsole", this::konsole);
+            }
         } catch (Throwable t) {
             p.ausnahme("Ablauf", t);
+        }
+        if (haengt) {
+            // Sitzung oder EDT antworten nicht: nicht mehr auf sie warten, main beendet das Programm
+            return p.ende("e2_check.txt");
         }
         try {
             p.abschnitt("5 Nichts verändert");
@@ -378,18 +390,29 @@ public final class E2Check {
         p.info(k.zeilen().size() + " ORDSYS-Methoden, " + b + " Fassungen im Katalog des Labors");
         long t0 = System.currentTimeMillis();
         edt(() -> h.befehle().finde("pruefstand.matrix.pruefen").ausfuehren());
-        warte(() -> !pr.matrix().laeuft() && pr.matrix().matrix().geprueft(), 15 * 60_000L);
+        if (!matrixAbwarten(k.zeilen().size())) {
+            return;
+        }
         Kompatibilitaet g = edt(pr.matrix()::matrix);
         p.info(edt(pr.matrix()::summeText) + " · " + (System.currentTimeMillis() - t0) + " ms");
         List<String> laeuft = new ArrayList<>();
+        List<String> original = new ArrayList<>();
+        int ohne = 0;
         List<String> defekt = new ArrayList<>();
         List<String> nicht = new ArrayList<>();
         Map<String, Integer> ordx = new LinkedHashMap<>();
         for (Kompatibilitaet.Zeile z : g.zeilen()) {
-            if (z.ordsys().laeuft() > 0) {
+            if (Kompatibilitaet.sqlmm(z.quelle())) {
+                ohne += z.ordsys().leer();
+                if (z.ordsys().laeuft() > 0) {
+                    original.add(z.anzeige());
+                }
+            } else if (z.ordsys().laeuft() > 0) {
                 laeuft.add(z.quelle() + "." + z.name());
             }
-            if (z.ordsys().defekt() + z.ordx().defekt() > 0) {
+            if (z.ordx().defekt() == 0 && z.ordsys().defekt() > 0 && Kompatibilitaet.sqlmm(z.quelle())) {
+                p.info("SQL/MM-Original " + z.anzeige() + ": " + z.ordsys().beispiel());
+            } else if (z.ordsys().defekt() + z.ordx().defekt() > 0) {
                 defekt.add(z.quelle() + "." + z.name() + ": " + (z.ordx().defekt() > 0 ? z.ordx().beispiel()
                         : z.ordsys().beispiel()));
             }
@@ -401,7 +424,8 @@ public final class E2Check {
             ordx.merge("Eingabe", z.ordx().eingabe(), Integer::sum);
         }
         p.pruefe("alle Zeilen geprüft", g.geprueft(), null);
-        p.pruefe("keine ORDSYS-Methode läuft auf 21c", laeuft.isEmpty(), laeuft.toString());
+        p.pruefe("keine ORDSYS-Methode außerhalb von SQL/MM läuft auf 21c", laeuft.isEmpty(), laeuft.toString());
+        p.info("SQL/MM-Originale: " + ohne + " Fassungen laufen ohne Wirkung (NULL), mit Ergebnis " + original);
         p.pruefe("kein Defekt (Java-Ausnahme, ungültiges Paket, Blockfehler) – weder ORDSYS noch ORDX",
                 defekt.isEmpty(), defekt.toString());
         p.info("ORDX-Ersatz: " + ordx + "; nicht aufgerufen (ORDSYS): " + nicht);
@@ -412,6 +436,73 @@ public final class E2Check {
         }
         edt(() -> pr.matrix().waehle("ORDIMAGE", "SETPROPERTIES"));
         bild("e2_check_matrix.png");
+    }
+
+    /** Nach so vielen Sekunden ohne eine fertige Zeile bricht der Check die Matrix ab. */
+    private static final int STILLSTAND_S = 100;
+
+    /**
+     * Wartet auf die Matrix und schreibt mit, wie sie vorankommt. Jeder Aufruf hat ein Zeitlimit
+     * ({@link Matrixlauf#ZEITLIMIT_S}); greift auch das nicht, stehen hier Fäden und Datenbanksitzung, und der Check
+     * hört auf, statt zu hängen. Liest den Stand ohne den EDT, damit auch ein hängender EDT auffällt.
+     */
+    private boolean matrixAbwarten(int zeilen) throws Exception {
+        MatrixAnsicht m = pr.matrix();
+        long start = System.nanoTime();
+        long zuletzt = start;
+        long gemeldet = start;
+        int stand = 0;
+        String gerade = "";
+        while (m.laeuft()) {
+            Thread.sleep(20);
+            long jetzt = System.nanoTime();
+            if (m.fortschritt() != stand) {
+                double s1 = (jetzt - zuletzt) / 1e9;
+                if (s1 > 5) {
+                    p.info(String.format(Locale.GERMANY, "langsam: %s %.1f s", gerade, s1));
+                }
+                stand = m.fortschritt();
+                zuletzt = jetzt;
+            }
+            gerade = m.gerade();
+            if (jetzt - gemeldet > 15_000_000_000L) {
+                gemeldet = jetzt;
+                p.info(String.format(Locale.GERMANY, "Matrix nach %.0f s: %d von %d, gerade %s seit %.0f s", (jetzt
+                        - start) / 1e9, stand, zeilen, gerade, (jetzt - zuletzt) / 1e9));
+            }
+            if (jetzt - zuletzt > STILLSTAND_S * 1_000_000_000L) {
+                stillstand(gerade);
+                haengt = true;
+                p.pruefe("Matrix läuft durch", false, "steht seit " + STILLSTAND_S + " s bei " + gerade + " (" + stand
+                        + " von " + zeilen + " Zeilen)");
+                return false;
+            }
+        }
+        p.pruefe("Matrix läuft durch", m.fortschritt() == zeilen, m.fortschritt() + " von " + zeilen + " Zeilen");
+        return true;
+    }
+
+    /** Woran es hängt: die Fäden des Studios und, wenn lesbar, die Sitzungen in der Datenbank. */
+    private void stillstand(String gerade) {
+        p.info("Stillstand bei " + gerade + ", Auftrag „" + s.laufenderAuftrag() + "“");
+        for (Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()) {
+            String n = e.getKey().getName();
+            if (n.startsWith("AWT-EventQueue") || n.startsWith("ordstudio-db")) {
+                p.info("Faden " + n + " " + e.getKey().getState());
+                for (int i = 0; i < Math.min(14, e.getValue().length); i++) {
+                    p.zeile("            bei " + e.getValue()[i]);
+                }
+            }
+        }
+        try (PreparedStatement ps = ref.prepareStatement("SELECT sid || ' ' || status || ' ' || state || ' · ' || event"
+                + " || ' · seit ' || last_call_et || ' s · blockiert von ' || NVL(TO_CHAR(blocking_session), '-')"
+                + " FROM v$session WHERE username = USER"); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                p.info("Sitzung " + rs.getString(1));
+            }
+        } catch (SQLException x) {
+            p.info("V$SESSION nicht lesbar (" + x.getMessage().split("\n")[0] + ")");
+        }
     }
 
     // ================================================================ 4 Konsole

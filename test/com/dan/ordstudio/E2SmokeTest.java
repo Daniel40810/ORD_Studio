@@ -379,7 +379,8 @@ public final class E2SmokeTest {
                 .spalten().toString());
 
         Kompatibilitaet k = s.jetzt("matrix", Kompatibilitaet::lesen);
-        p.pruefe("Matrix über die Sitzung", k.zeilen().size() == fake.pruefstand.matrixNamen().size(),
+        p.pruefe("Matrix über die Sitzung, die SQL/MM-Originale mit ihren Fassungen", k.zeilen().size() == fake.pruefstand
+                .matrixNamen().size() && k.ordsysFassungen(k.zeile("SQLMM", "SI_SCOREBYFTRLIST")).size() == 1,
                 k.zeilen().size() + " Zeilen");
         Map<String, Medium> medien = new LinkedHashMap<>();
         for (Kuestenarchiv.Eintrag e : fake.archiv.medien) {
@@ -402,6 +403,14 @@ public final class E2SmokeTest {
         Kompatibilitaet.Live[] rp = s.jetzt("prüfen", a -> Matrixlauf.pruefen(a, k, proc, medien));
         p.pruefe("process: ORDSYS wirft, der ORDX-Ersatz läuft", "❌".equals(rp[0].zeichen())
                 && rp[1].laeuft() == proc.ersatz().size(), rp[0].text() + " | " + rp[1].text());
+        Kompatibilitaet.Zeile score = k.zeile("SI_COLORHISTOGRAM", "SI_SCORE");
+        com.dan.ordstudio.labor.Methode erste = score.ersatz().get(0);
+        fake.labor.haengt.add(erste.kennung());
+        Kompatibilitaet.Live[] hg = s.jetzt("prüfen", a -> Matrixlauf.pruefen(a, k, score, medien));
+        fake.labor.haengt.clear();
+        p.pruefe("eine Fassung wird nicht fertig: nach dem Zeitlimit abgebrochen und genannt, die übrigen der Zeile aus",
+                hg[1].defekt() == 1 && hg[1].nicht() == score.ersatz().size() - 1 && hg[1].beispiel().endsWith(
+                        ": abgebrochen, länger als 30 s") && hg[0].wirft() == 1, hg[1].text() + " · " + hg[1].beispiel());
         Kompatibilitaet.Live[] ohne = s.jetzt("prüfen", a -> Matrixlauf.pruefen(a, k, sp, Map.of()));
         p.pruefe("ohne Medien: nicht aufgerufen, mit Grund", ohne[0].nicht() == 1 && ohne[0].beispiel()
                 .contains("fehlt im Archiv"), ohne[0].text());
@@ -754,9 +763,9 @@ public final class E2SmokeTest {
                         "Wie Teil 100: SQLMM: (\\d+) von \\1 in ORDX_SI – alle vorhanden")),
                 edt(pr.matrix()::teil95Text));
         edt(() -> pr.matrix().waehle("SQLMM", "SI_SCOREBYFTRLIST"));
-        p.pruefe("Detail SI_ScoreByFtrList: ohne Typ im Titel, nicht aufgerufen mit Grund", edt(() -> pr.matrix()
-                .detailText().contains("siehe Teil 100") && pr.matrix().detailText().contains(
-                        "ordx.ordx_si.si_score_by_ftr_list") && pr.matrix().detailText().contains("Stufe G")),
+        p.pruefe("Detail SI_ScoreByFtrList: das Original wirft, ORDX läuft", edt(() -> pr.matrix()
+                .detailText().contains("Oracle 21c: 1 wirft") && pr.matrix().detailText().contains(
+                        "ordx.ordx_si.si_score_by_ftr_list") && pr.matrix().detailText().contains("ORDX: 1 läuft")),
                 edt(() -> pr.matrix().detailText().replace('\n', ' ')));
         bild(h.frame(), "e2_matrix_sqlmm.png");
         edt(() -> pr.matrix().filterSetzen(null, null));

@@ -22,6 +22,9 @@ public final class Matrixlauf {
     /** Die Medien, an denen probiert wird (wie E1Check). */
     public static final List<String> MEDIEN = List.of("B01", "A01", "V01", "D01");
 
+    /** So lange darf ein Aufruf rechnen, dann bricht das Studio ihn ab und nennt ihn. */
+    public static final int ZEITLIMIT_S = 30;
+
     private Matrixlauf() {
     }
 
@@ -73,6 +76,13 @@ public final class Matrixlauf {
         return new Kompatibilitaet.Live[] {s, x};
     }
 
+    private static final int ABGEBROCHEN = 1013;
+    private static final String HAENGT = ": abgebrochen, länger als " + ZEITLIMIT_S + " s";
+
+    private static boolean abgebrochen(Exception x) {
+        return x instanceof SQLException q && (q.getErrorCode() == ABGEBROCHEN || q instanceof java.sql.SQLTimeoutException);
+    }
+
     private static Kompatibilitaet.Live seite(Abfrage a, List<Methode> fassungen, Map<String, Medium> medien,
             boolean ordsys) {
         int laeuft = 0;
@@ -81,8 +91,14 @@ public final class Matrixlauf {
         int eingabe = 0;
         int defekt = 0;
         int nicht = 0;
+        int leer = 0;
         String beispiel = null;
+        boolean haengt = false;
         for (Methode m : fassungen) {
+            if (haengt) {
+                nicht++;    // eine Fassung hängt schon: die übrigen kosten nur je noch einmal das Zeitlimit
+                continue;
+            }
             String gesperrt = Methodenkatalog.gesperrt(m);
             if (gesperrt != null) {
                 nicht++;
@@ -108,14 +124,24 @@ public final class Matrixlauf {
             }
             Laborergebnis e;
             try {
-                e = Laborergebnis.ausfuehren(a, b);
+                e = a.begrenzt(ZEITLIMIT_S, () -> Laborergebnis.ausfuehren(a, b));
             } catch (SQLException | RuntimeException x) {
                 defekt++;
+                haengt = abgebrochen(x);
                 String t = x.getMessage() == null ? x.toString() : x.getMessage().split("\n")[0];
-                beispiel = m.signatur() + ": Blockfehler " + t;
+                beispiel = m.signatur() + (haengt ? HAENGT : ": Blockfehler " + t);
                 continue;
             }
-            if (!e.wirft()) {
+            if (e.wirft() && e.code() == -ABGEBROCHEN) {
+                defekt++;    // der Abbruch kam in der Methode an, der Block hat ihn aufgefangen
+                haengt = true;
+                beispiel = m.signatur() + HAENGT;
+                continue;
+            }
+            if (ordsys && Methodenkatalog.sqlmm(m) && e.wirkungslos()) {
+                leer++;
+                beispiel = beispiel == null ? "läuft ohne Fehler, liefert aber NULL" : beispiel;
+            } else if (!e.wirft()) {
                 laeuft++;
             } else if (ordsys) {
                 if (defekt(e.code())) {
@@ -136,6 +162,6 @@ public final class Matrixlauf {
                 beispiel = beispiel == null ? m.signatur() + ": " + e.fehlerzeile() : beispiel;
             }
         }
-        return new Kompatibilitaet.Live(laeuft, wirft, meldung, eingabe, defekt, nicht, beispiel);
+        return new Kompatibilitaet.Live(laeuft, wirft, meldung, eingabe, defekt, nicht, leer, beispiel);
     }
 }

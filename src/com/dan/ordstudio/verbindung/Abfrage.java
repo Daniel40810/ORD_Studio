@@ -77,6 +77,22 @@ public final class Abfrage {
         }
     }
 
+    private int zeitlimit;
+
+    /**
+     * Führt {@code arbeit} aus; ein {@link #aufruf} darin, der länger als {@code sekunden} rechnet, wird abgebrochen
+     * und wirft ORA-01013 (seit 0.13.0, für die Matrix: eine Methode, die hängt, soll die übrigen nicht aufhalten).
+     */
+    public <T> T begrenzt(int sekunden, Leise<T> arbeit) throws SQLException {
+        int vorher = zeitlimit;
+        zeitlimit = sekunden;
+        try {
+            return arbeit.tun();
+        } finally {
+            zeitlimit = vorher;
+        }
+    }
+
     private void gut(String sql, List<?> binde, long ms, long zeilen) {
         if (leise == 0) {
             Protokoll.sql(sql, binde, ms, zeilen, null);
@@ -162,6 +178,9 @@ public final class Abfrage {
     public <T> T aufruf(String sql, Aufrufer<T> aufrufer, Object... protokollWerte) throws SQLException {
         long t0 = System.nanoTime();
         try (CallableStatement cs = verbindung.prepareCall(sql)) {
+            if (zeitlimit > 0) {
+                cs.setQueryTimeout(zeitlimit);
+            }
             laufend = cs;
             T t = aufrufer.mit(cs);
             gut(sql, Arrays.asList(protokollWerte), ms(t0), -1);

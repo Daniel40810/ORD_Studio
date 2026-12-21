@@ -66,7 +66,8 @@ public final class Modulkatalog {
                     "Mit ORD_DEMO Stufe 6: Bildmerkmale und Ähnlichkeitssuche.", List.of(
                             "Merkmale sichtbar: Farbe, Histogramm, Positionen, Textur",
                             "„Ähnliche suchen“ mit vier Reglern, die sofort wirken",
-                            "Abgleich mit KA_AEHNLICH")),
+                            "Eigene Bilddatei oder Farbe suchen, Farbnamen und Paletten",
+                            "Fast-Dubletten und Karte des Archivs, Abgleich mit KA_AEHNLICH")),
             new Eintrag("karte", "Karte", Glyphe.KARTE, "H", "7", "Metadaten, GPS, Volltext",
                     "Mit ORD_DEMO Stufe 7: Metadaten, Orte und Volltext.", List.of(
                             "EXIF/IPTC/XMP lesen und schreiben",

@@ -159,9 +159,9 @@ public final class Methodenbaum extends JPanel {
                 alleGesperrt = false;
             }
             Gegenstueck g = gegenstuecke.get(m.kennung());
-            if (g != null && !g.neu()) {
+            if (g != null && !g.neu() && !"ORDX_SI".equals(m.paket())) {
                 ordsys = true;
-            } else if (g != null && g.sqlmm()) {
+            } else if (g != null && (g.sqlmm() || !g.neu())) {
                 sqlmm = true;
             }
         }
