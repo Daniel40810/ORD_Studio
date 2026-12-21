@@ -146,7 +146,7 @@ public final class E2SmokeTest {
     // ================================================================ 1 Bausteine
 
     private void bausteine() throws Exception {
-        p.gleich("Version 0.9.0 · E2", "0.9.0 · E2", Version.STUDIO + " · " + Version.STUFE);
+        p.gleich("Version 0.9.1 · E2 (Nachtrag zu ORD_DEMO 5c)", "0.9.1 · E2", Version.STUDIO + " · " + Version.STUFE);
 
         // Quelle der Teile
         Selbsttestquelle q = Selbsttestquelle.lesen(Ordxkatalog.ordDemo());
@@ -158,10 +158,11 @@ public final class E2SmokeTest {
             bloecke &= (b.startsWith("DECLARE") || b.startsWith("BEGIN")) && b.endsWith("END;")
                     && t.sha256().matches("[0-9a-f]{64}") && t.titel().startsWith(t.nummer() + " ");
         }
-        p.gleich("Teile aus install/selbsttest.sql", "[91, 92, 93, 94, 95, 96, 97]", nr.toString());
+        p.gleich("Teile aus install/selbsttest.sql", "[91, 92, 93, 94, 95, 96, 97, 98, 99]", nr.toString());
         p.pruefe("je Teil ein Block DECLARE … END; mit Titel aus PROMPT und SHA-256", q.fehler() == null && bloecke,
                 q.fehler());
-        p.pruefe("95 und 97 schreiben kurz, 97 braucht einen freien Leitstand", q.teil("95").schreibend()
+        p.pruefe("95, 97 und 99 schreiben kurz, 97 und 99 brauchen einen freien Leitstand", q.teil("95").schreibend()
+                && q.teil("99").schreibend() && q.teil("99").ohneLauf() && !q.teil("98").schreibend()
                 && q.teil("97").schreibend() && q.teil("97").ohneLauf() && !q.teil("95").ohneLauf()
                 && !q.teil("91").schreibend(), null);
 
@@ -231,11 +232,12 @@ public final class E2SmokeTest {
                 sp == null ? null : sp.ersatzText());
         p.pruefe("getProperties: zwei Überladungen", gp != null && gp.fassungen() == 2, gp == null ? null
                 : String.valueOf(gp.fassungen()));
-        p.pruefe("process: später, Stufe 5 (Liste aus Teil 95)", proc != null
-                && proc.stufe() == Kompatibilitaet.Stufe.SPAETER5 && proc.ersatz().isEmpty(), String.valueOf(proc));
+        p.pruefe("process: seit ORD_DEMO 5a vorhanden, Ersatz ordx_image.process", proc != null
+                && proc.stufe() == Kompatibilitaet.Stufe.DA && proc.ersatzText().contains("ordx.ordx_image.process"),
+                proc == null ? null : proc.ersatzText());
         Kompatibilitaet.Summe su = k.summen().get(1);
-        p.pruefe("Summe wie Teil 95: „ORDIMAGE: x von y in ORDX_IMAGE“, später Stufe 5 PROCESS", su.test()
-                .matches("ORDIMAGE: \\d+ von \\d+ in ORDX_IMAGE") && su.meldung().contains("Stufe 5 PROCESS"),
+        p.pruefe("Summe wie Teil 95: „ORDIMAGE: x von y in ORDX_IMAGE“, alle vorhanden", su.test()
+                .matches("ORDIMAGE: (\\d+) von \\1 in ORDX_IMAGE") && su.meldung().equals("alle vorhanden"),
                 su.test() + " – " + su.meldung());
         List<String> fehlen = new ArrayList<>();
         for (Kompatibilitaet.Summe u : k.summen()) {
@@ -245,7 +247,7 @@ public final class E2SmokeTest {
         String md = k.markdown("21.12.2026 10:00");
         p.pruefe("Markdown: Übersicht und je Typ eine Tabelle", md.contains("| `ORDImage` | `ORDX_IMAGE` |")
                 && md.contains("### ORDImage") && md.contains("| `setProperties` | 1 | – | – |")
-                && md.contains("später: Stufe 5"), null);
+                && !md.contains("später: Stufe 5"), null);
 
         // Ablage der Läufe
         Selbsttestablage ab = new Selbsttestablage(new File(heim, "ablage-probe"));
@@ -389,8 +391,8 @@ public final class E2SmokeTest {
                 (fake.labor.bloecke - b0) + " Blöcke");
         Kompatibilitaet.Zeile proc = k.zeile("ORDIMAGE", "PROCESS");
         Kompatibilitaet.Live[] rp = s.jetzt("prüfen", a -> Matrixlauf.pruefen(a, k, proc, medien));
-        p.pruefe("process: ORDSYS wirft, kein ORDX-Ersatz („–“)", "❌".equals(rp[0].zeichen())
-                && "–".equals(rp[1].zeichen()), rp[0].text() + " | " + rp[1].text());
+        p.pruefe("process: ORDSYS wirft, der ORDX-Ersatz läuft", "❌".equals(rp[0].zeichen())
+                && rp[1].laeuft() == proc.ersatz().size(), rp[0].text() + " | " + rp[1].text());
         Kompatibilitaet.Live[] ohne = s.jetzt("prüfen", a -> Matrixlauf.pruefen(a, k, sp, Map.of()));
         p.pruefe("ohne Medien: nicht aufgerufen, mit Grund", ohne[0].nicht() == 1 && ohne[0].beispiel()
                 .contains("fehlt im Archiv"), ohne[0].text());
@@ -564,7 +566,7 @@ public final class E2SmokeTest {
                 && !edt(() -> h.befehle().finde("ausfuehren").geht())
                 && !edt(() -> h.befehle().finde("pruefstand.selbsttest.starten").geht()), pr.leertext());
         p.pruefe("Selbsttest kennt die Quelle schon ohne Verbindung", edt(() -> pr.selbsttest().quelle() != null
-                && pr.selbsttest().teilzeilen().size() == 7 && pr.selbsttest().quelleText().contains("selbsttest.sql")),
+                && pr.selbsttest().teilzeilen().size() == 9 && pr.selbsttest().quelleText().contains("selbsttest.sql")),
                 edt(() -> pr.selbsttest().quelleText()));
 
         verbinden(v);
@@ -603,12 +605,13 @@ public final class E2SmokeTest {
         File ablageOrdner = new File(heim, "selbsttest");
         edt(() -> h.befehle().finde("pruefstand.selbsttest").ausfuehren());
         p.gleich("vorn: Selbsttest", PruefstandModul.SELBSTTEST, edt(pr::vorderer));
-        p.gleich("alle sieben Teile gewählt", "[91, 92, 93, 94, 95, 96, 97]", edt(() -> st.gewaehlteTeile().toString()));
+        p.gleich("alle neun Teile gewählt", "[91, 92, 93, 94, 95, 96, 97, 98, 99]", edt(() -> st.gewaehlteTeile().toString()));
         antwort[0] = false;
         int f0 = fragen.get();
         boolean gestartet = edt(st::starten);
-        p.pruefe("mit 95 und 97: Rückfrage, „nein“ startet nichts", !gestartet && fragen.get() == f0 + 1
-                && frage.get().contains("Teil 95") && frage.get().contains("Teil 97") && !edt(st::laeuft), frage.get());
+        p.pruefe("mit 95, 97 und 99: Rückfrage, „nein“ startet nichts", !gestartet && fragen.get() == f0 + 1
+                && frage.get().contains("Teil 95") && frage.get().contains("Teil 97")
+                && frage.get().contains("Teil 99") && !edt(st::laeuft), frage.get());
         antwort[0] = true;
         edt(() -> st.teileWaehlen(Set.of("91", "92", "93", "94", "96")));
         f0 = fragen.get();
@@ -713,7 +716,7 @@ public final class E2SmokeTest {
         edt(() -> pr.matrix().quelle().waehle("ORDIMAGE"));
         p.pruefe("Quelle ORDImage: nur ihre Methoden, Zeile wie Teil 95", edt(() -> pr.matrix().tafel().angezeigt()
                 .stream().allMatch(z -> z.quelle().equals("ORDIMAGE")) && pr.matrix().teil95Text().matches(
-                        "Teil 95: ORDIMAGE: \\d+ von \\d+ in ORDX_IMAGE – spaeter: Stufe 5 PROCESS")),
+                        "Teil 95: ORDIMAGE: (\\d+) von \\1 in ORDX_IMAGE – alle vorhanden")),
                 edt(pr.matrix()::teil95Text));
         edt(() -> pr.matrix().filterSetzen(null, null));
         int b0 = fake.labor.bloecke;

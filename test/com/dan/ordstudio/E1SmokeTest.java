@@ -63,7 +63,7 @@ import javax.swing.SwingUtilities;
  * ORDSYS wirft, ORDX rechnet mit der lokalen Engine.
  *
  * <ol>
- *   <li>Bausteine: Version, Katalog (312 Fassungen), Gruppen, gesperrte Methoden, Gegenstücke,
+ *   <li>Bausteine: Version, Katalog (369 Fassungen seit ORD_DEMO 5b), Gruppen, gesperrte Methoden, Gegenstücke,
  *       Blöcke (JDBC und Skript, nichts Schreibendes), Eingaben, Vergleich, die drei Leitstand-Stellen
  *       (Laufliste kürzt, Legende umbricht, Schritt als Auswahlliste).</li>
  *   <li>Datenschicht: Katalog über die Sitzung, ORDX-Block mit JSON und Objekt vorher/nachher,
@@ -159,17 +159,17 @@ public final class E1SmokeTest {
         p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (E1 kam mit 0.8.0)");
         katalog = new Methodenkatalog(Methodenkatalog.bauen("ORDX", Ordxkatalog.ordx()),
                 Methodenkatalog.bauen("ORDSYS", Ordxkatalog.ordsys()));
-        p.gleich("Katalog: 312 ORDX-Fassungen aus den Paketspezifikationen", 312, katalog.ordx().size());
+        p.gleich("Katalog: 369 ORDX-Fassungen aus den Paketspezifikationen", 369, katalog.ordx().size());
         Map<String, int[]> z = katalog.zaehlung();
         p.pruefe("acht Pakete", z.size() == 8 && z.keySet().containsAll(Methodenkatalog.ORDX_PAKETE), z.keySet()
                 .toString());
-        p.pruefe("ORDX_IMAGE: 38 Namen, 49 Fassungen", z.get("ORDX_IMAGE")[0] == 38 && z.get("ORDX_IMAGE")[1] == 49,
+        p.pruefe("ORDX_IMAGE: 51 Namen, 94 Fassungen", z.get("ORDX_IMAGE")[0] == 51 && z.get("ORDX_IMAGE")[1] == 94,
                 z.get("ORDX_IMAGE")[0] + "/" + z.get("ORDX_IMAGE")[1]);
         int summe = 0;
         for (Methodenkatalog.Gruppe g : Methodenkatalog.Gruppe.values()) {
             summe += katalog.inGruppe(g).size();
         }
-        p.gleich("jede Fassung in genau einer Gruppe", 312, summe);
+        p.gleich("jede Fassung in genau einer Gruppe", 369, summe);
         p.gleich("ORDX_FORMAT.ANALYSIEREN: sechs Fassungen", 6, katalog.fassungen("ORDX_FORMAT", "ANALYSIEREN").size());
         long gesperrt = katalog.ordx().stream().filter(m -> Methodenkatalog.gesperrt(m) != null).count();
         long exporte = katalog.ordx().stream().filter(m -> "EXPORT".equals(m.name())).count();
@@ -195,7 +195,7 @@ public final class E1SmokeTest {
         Gegenstueck pr = Gegenstueck.finden(katalog, katalog.fassungen("ORDX_IMAGE", "PRUEFEN").get(0));
         p.pruefe("ordx_image.pruefen: neu in ORDX", pr.neu(), pr.hinweis());
         long mit = katalog.ordx().stream().filter(m -> !Gegenstueck.finden(katalog, m).neu()).count();
-        p.info(mit + " von 312 Fassungen mit ORDSYS-Gegenstück im Stellvertreter-Ausschnitt von ORDSYS");
+        p.info(mit + " von 369 Fassungen mit ORDSYS-Gegenstück im Stellvertreter-Ausschnitt von ORDSYS");
         p.pruefe("mindestens 30 Gegenstücke im Ausschnitt", mit >= 30, String.valueOf(mit));
 
         // Blöcke
@@ -356,7 +356,7 @@ public final class E1SmokeTest {
             return;
         }
         Methodenkatalog k = s.jetzt("katalog", Methodenkatalog::lesen);
-        p.pruefe("Katalog über die Sitzung: 312 ORDX, ORDSYS-Ausschnitt", k.ordx().size() == 312
+        p.pruefe("Katalog über die Sitzung: 369 ORDX, ORDSYS-Ausschnitt", k.ordx().size() == 369
                 && k.ordsys().size() > 20, k.ordx().size() + " / " + k.ordsys().size());
         Kuestenarchiv.Eintrag e1 = fake.archiv.medien.get(0);
         Aufrufbauer.Ziel ziel = new Aufrufbauer.Ziel(e1.id, e1.kennung, Art.BILD);
@@ -471,7 +471,7 @@ public final class E1SmokeTest {
         edt(() -> h.befehle().finde("archiv.labor").ausfuehren());
         warte(() -> lab.katalog() != null && lab.medium() != null, 8000);
         p.gleich("„Im Labor öffnen“: Labor vorn", "labor", edt(() -> h.dock().vorne(Zone.MITTE).kennung()));
-        p.pruefe("Katalog gelesen, Medium B01", lab.katalog() != null && lab.katalog().ordx().size() == 312
+        p.pruefe("Katalog gelesen, Medium B01", lab.katalog() != null && lab.katalog().ordx().size() == 369
                 && lab.medium() != null && "B01".equals(lab.medium().kennung()), lab.medium() == null ? null
                         : lab.medium().kennung());
         p.pruefe("links vorn der Methodenbaum, daneben der Baum des Archivs; rechts das Detailblatt von B01",

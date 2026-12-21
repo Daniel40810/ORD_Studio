@@ -167,6 +167,15 @@ public final class DSmokeTest {
                 && bz.mitWarnung() == 1 && bz.fehler() == 2 && bz.dubletten() == 1, bz.analysiert() + " · "
                 + bz.mitWarnung() + " · " + bz.fehler() + " · " + bz.dubletten());
         p.gleich("Laufbilanz: höchste Protokollnummer", n - 1, bz.letzteId());
+        // ab 5c: ABLEITEN nach dem letzten Medium zählt weder als Medium noch als Warnung des Mediums
+        bz.dazu(List.of(s(n++, "B01", "ABLEITEN", "WARNUNG", "ORA-20815", "11 Demo-Ableitungen; nicht: R12"),
+                s(n++, "V09", "ABLEITEN", "OK", null, null)));
+        p.pruefe("Laufbilanz: ABLEITEN ändert die Zahlen nicht", bz.erledigt() == 4 && bz.gesehen() == 5
+                && bz.mitWarnung() == 1 && "B02".equals(bz.aktuell()) && bz.letzteId() == n - 1, bz.erledigt() + "/"
+                + bz.gesehen() + " · " + bz.mitWarnung());
+        p.pruefe("Zeitleiste kennt VORSCHAU und ABLEITEN mit eigener Farbe", Zeitleiste.SCHRITTE.containsAll(
+                List.of("VORSCHAU", "ABLEITEN")) && Zeitleiste.SCHRITTE.stream().map(Zeitleiste::farbe).distinct()
+                .count() == Zeitleiste.SCHRITTE.size(), Zeitleiste.SCHRITTE.toString());
 
         // Ladelauf (4d)
         Ladelauf hin = new Ladelauf(5, null, null, null, "ORD_DEMO", "foto.jpg", "STRUKTUR", null, "0.4.1", "FERTIG", 1,
@@ -203,16 +212,23 @@ public final class DSmokeTest {
         Uebersicht u = uebersicht();
         u.ladenStand = "4d";
         p.gleich("Lader 4d: OK", Ampel.OK, punkt(Umgebungscheck.pruefen(gut, u), "Lader (KA_LADEN)").ampel());
+        u.ladenStand = "5c";
+        Ampelliste.Punkt neu5c = punkt(Umgebungscheck.pruefen(gut, u), "Lader (KA_LADEN)");
+        p.pruefe("Lader 5c: OK, Stand genannt", neu5c.ampel() == Ampel.OK && neu5c.hinweis().contains("Stand 5c"),
+                neu5c.hinweis());
+        p.pruefe("Stand ab 4d: 4d, 5c, 6a ja; 3c, 4b, 4c, null nein", Laeufe.ab4d("4d") && Laeufe.ab4d("5c")
+                && Laeufe.ab4d("6a") && !Laeufe.ab4d("3c") && !Laeufe.ab4d("4b") && !Laeufe.ab4d("4c")
+                && !Laeufe.ab4d(null), null);
         u.ladenStand = "4b";
         Ampelliste.Punkt alt4b = punkt(Umgebungscheck.pruefen(gut, u), "Lader (KA_LADEN)");
-        p.pruefe("Lader 4b: Warnung mit Hinweis auf stufe4d_aktualisieren.sql", alt4b.ampel() == Ampel.WARNUNG
-                && alt4b.hinweis().contains("stufe4d_aktualisieren.sql"), alt4b.hinweis());
+        p.pruefe("Lader 4b: Warnung mit Hinweis auf stufe5_aktualisieren.sql", alt4b.ampel() == Ampel.WARNUNG
+                && alt4b.hinweis().contains("stufe5_aktualisieren.sql"), alt4b.hinweis());
         u.ladenStand = null;
         u.probleme.add("Lader: ORA-00942: Tabelle oder View nicht vorhanden");
         p.gleich("Lader nicht lesbar: Fehler", Ampel.FEHLER, punkt(Umgebungscheck.pruefen(gut, u), "Lader (KA_LADEN)")
                 .ampel());
         u = uebersicht();
-        u.lauf = new Uebersicht.Ladelauf(7, "FERTIG", "21.12.2026 10:00", 300, "STRUKTUR", "B07", "0.4.1", "3c", 1, 1, 0,
+        u.lauf = new Uebersicht.Ladelauf(7, "FERTIG", "21.12.2026 10:00", 300, "STRUKTUR", "B07", "0.5.2", "3c", 1, 1, 0,
                 0, 0);
         Ampelliste.Punkt teil = punkt(Umgebungscheck.pruefen(gut, u), "Letzter Ladelauf");
         p.pruefe("Teil-Lauf (Filter B07) bei vollständigem Archiv: OK mit Filter im Text", teil.ampel() == Ampel.OK
@@ -225,7 +241,7 @@ public final class DSmokeTest {
         Ampelliste.Punkt hz = punkt(Umgebungscheck.pruefen(gut, u), "Letzter Ladelauf");
         p.pruefe("94 Medien, davon 2 hinzugefügt: OK, „2 hinzugefügt“", hz.ampel() == Ampel.OK
                 && hz.hinweis().contains("2 hinzugefügt"), hz.hinweis());
-        u.lauf = new Uebersicht.Ladelauf(8, "LAEUFT", "21.12.2026 10:05", 0, "STRUKTUR", null, "0.4.1", "3c", 0, 0, 0,
+        u.lauf = new Uebersicht.Ladelauf(8, "LAEUFT", "21.12.2026 10:05", 0, "STRUKTUR", null, "0.5.2", "3c", 0, 0, 0,
                 0, 0);
         Ampelliste.Punkt lt = punkt(Umgebungscheck.pruefen(gut, u), "Letzter Ladelauf");
         p.pruefe("Lauf läuft: Info „siehe Laden“", lt.ampel() == Ampel.INFO && lt.hinweis().contains("siehe Laden"),
@@ -236,13 +252,13 @@ public final class DSmokeTest {
         Uebersicht u = new Uebersicht();
         u.benutzer = "ORD_DEMO";
         u.container = "PDBORCL";
-        u.ordxVersion = "0.4.1";
-        u.engineDb = "0.4.1";
-        u.ordxStufe = "4 (4c)";
+        u.ordxVersion = "0.5.2";
+        u.engineDb = "0.5.2";
+        u.ordxStufe = "5 (5c)";
         u.ordsysAktiv = "NEIN";
         u.anzahl = 92;
         u.ladenStand = "4d";
-        u.lauf = new Uebersicht.Ladelauf(1, "FERTIG", "20.12.2026 16:31", 2166, "STRUKTUR", null, "0.4.1", "3c", 92, 82,
+        u.lauf = new Uebersicht.Ladelauf(1, "FERTIG", "20.12.2026 16:31", 2166, "STRUKTUR", null, "0.5.2", "3c", 92, 82,
                 8, 10, 4);
         return u;
     }
@@ -676,13 +692,20 @@ public final class DSmokeTest {
         warte(() -> !h.start().laedt(), 5000);
         Ampelliste.Punkt alt = punkt(edt(() -> h.start().ampeln().punkte()), "Lader (KA_LADEN)");
         p.pruefe("4b: Startübersicht warnt mit Hinweis", alt.ampel() == Ampel.WARNUNG
-                && alt.hinweis().contains("stufe4d_aktualisieren.sql"), alt.hinweis());
+                && alt.hinweis().contains("stufe5_aktualisieren.sql"), alt.hinweis());
         edt(() -> h.befehle().finde("modul.laden").ausfuehren());
         warte(() -> "4b".equals(l.stand()) && !l.liest(), 5000);
         p.pruefe("4b: Läufe sichtbar, Start gesperrt mit Grund", !l.laeufe().isEmpty() && !l.kannStarten()
-                && l.grund().contains("stufe4d_aktualisieren.sql") && l.standText().contains("Stand 4b")
+                && l.grund().contains("stufe5_aktualisieren.sql") && l.standText().contains("Stand 4b")
                 && !edt(() -> h.befehle().finde("laden.neu").geht()) && !edt(() -> l.neuKnopf().isEnabled()),
                 l.grund());
+
+        // KA_LADEN 5c: mehr als 4d, der Leitstand bleibt frei
+        fake.lader.stand = "5c";
+        edt(() -> l.aktualisieren());
+        warte(() -> "5c".equals(l.stand()) && !l.liest(), 5000);
+        p.pruefe("5c: Start frei, Stand genannt", l.kannStarten() && l.grund() == null
+                && l.standText().contains("Stand 5c"), l.standText());
 
         // Beenden während eines Laufs (Notbremse)
         fake.lader.stand = "4d";

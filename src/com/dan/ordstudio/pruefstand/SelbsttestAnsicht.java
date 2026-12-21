@@ -38,7 +38,7 @@ import javax.swing.JTextArea;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
- * Reiter „Selbsttest“ (Entscheidungen E-4 bis E-6 A): die Teile 91–97 aus {@code install/selbsttest.sql}
+ * Reiter „Selbsttest“ (Entscheidungen E-4 bis E-6 A): die Teile 91–99 aus {@code install/selbsttest.sql}
  * von ORD_DEMO, wählbar, nacheinander auf einer zweiten Verbindung; je Teil Zahlen und Dauer, darunter die
  * Tests mit Filter und daneben DBMS_OUTPUT; Vergleich mit dem letzten Lauf, Protokoll wie aus SQL*Plus.
  */
@@ -231,7 +231,7 @@ public final class SelbsttestAnsicht extends Flaeche {
         }
     }
 
-    /** Die Rückfrage vor den schreibenden Teilen 95 und 97 (Prüfklassen setzen eine Antwort ein). */
+    /** Die Rückfrage vor den schreibenden Teilen 95, 97 und 99 (Prüfklassen setzen eine Antwort ein). */
     public void rueckfrage(Predicate<String> r) {
         rueckfrage = r;
     }
@@ -406,7 +406,10 @@ public final class SelbsttestAnsicht extends Flaeche {
         if (schreibend.contains("97")) {
             s.append("Teil 97 lädt mit KA_LADEN ein Testmedium (eigener Ladelauf, mit COMMIT).\n");
         }
-        return s.append("Beide räumen danach auf. Fortfahren?").toString();
+        if (schreibend.contains("99")) {
+            s.append("Teil 99 lädt B41 und B06 neu und legt Ableitungen an (KA_ABLEITEN, mit COMMIT).\n");
+        }
+        return s.append("Danach räumt der Selbsttest wieder auf. Fortfahren?").toString();
     }
 
     private void fertig(Selbsttestlauf.Teilergebnis e) {

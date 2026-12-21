@@ -42,7 +42,7 @@ import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 
 /**
- * Prüflauf für Stufe E2 (Prüfstand) gegen die echte Datenbank (PDBORCL, ORD_DEMO mit ORDX 0.4.1).
+ * Prüflauf für Stufe E2 (Prüfstand) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab ORDX 0.5.2).
  *
  * <ol>
  *   <li>Formate: der Katalog gegen eigene Abfragen (ORDX_FORMATE, SI_IMAGE_FORMATS, das Archiv je Format),
@@ -268,7 +268,7 @@ public final class E2Check {
         SelbsttestAnsicht st = pr.selbsttest();
         edt(() -> h.befehle().finde("pruefstand.selbsttest").ausfuehren());
         p.pruefe("Quelle: sieben Teile aus ORD_DEMO", edt(() -> st.quelle() != null && st.quelle().fehler() == null
-                && st.teilzeilen().size() == 7), edt(st::quelleText));
+                && st.teilzeilen().size() == 9), edt(st::quelleText));
         p.info(edt(st::quelleText));
         edt(() -> st.teileWaehlen(Set.of("91", "92", "93", "94", "95", "96", "97")));
         int f0 = fragen.get();

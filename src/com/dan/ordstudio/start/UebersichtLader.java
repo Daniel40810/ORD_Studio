@@ -85,13 +85,13 @@ public final class UebersichtLader {
     /** Stand von KA_LADEN; ab 4d auch, wie viele Medien hinzugefügt sind (Stufe D). */
     private static void lader(Abfrage a, Uebersicht u) throws SQLException {
         u.ladenStand = Laeufe.stand(a);
-        if (Laeufe.STAND_4D.equals(u.ladenStand)) {
+        if (Laeufe.ab4d(u.ladenStand)) {
             u.hinzugefuegt = a.zahl("SELECT COUNT(*) FROM ka_medium WHERE herkunft = 'HINZUGEFUEGT'");
         }
     }
 
     private static void lauf(Abfrage a, Uebersicht u) throws SQLException {
-        boolean mit4d = Laeufe.STAND_4D.equals(u.ladenStand);
+        boolean mit4d = Laeufe.ab4d(u.ladenStand);
         List<Object[]> l = a.zeilen("SELECT lauf_id, status, TO_CHAR(gestartet_am, 'DD.MM.YYYY HH24:MI'), dauer_ms,"
                 + " tiefe, filter, ordx_version, manifest_version, anzahl, analysiert, mit_warnung, fehler, dubletten"
                 + " FROM ka_ladelauf" + (mit4d ? " WHERE quelle = 'MANIFEST'" : "")

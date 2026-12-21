@@ -92,7 +92,7 @@ final class Ladesimulation {
     private long naechsteProtokollId;
     private Leben leben = s -> false;
 
-    /** Stand von KA_LADEN: {@code 4d} oder {@code 4b} (ohne {@code ka_laden.stand}). */
+    /** Stand von KA_LADEN: {@code 4d}, {@code 5c} oder {@code 4b} (ohne {@code ka_laden.stand}). */
     volatile String stand = "4d";
     /** Wie lange ein Schritt dauert. */
     volatile int msJeSchritt = 4;
@@ -126,7 +126,7 @@ final class Ladesimulation {
 
     private Lauf erster() {
         Object[] z = k.lauf(manifest);
-        Lauf l = new Lauf(1, ((Timestamp) z[1]).toLocalDateTime(), null, "STRUKTUR", manifest, "0.4.0", "FERTIG",
+        Lauf l = new Lauf(1, ((Timestamp) z[1]).toLocalDateTime(), null, "STRUKTUR", manifest, "0.5.2", "FERTIG",
                 "MANIFEST", null);
         l.beendet = ((Timestamp) z[2]).toLocalDateTime();
         l.dauer = 2166L;
@@ -192,7 +192,7 @@ final class Ladesimulation {
     synchronized List<Object[]> uebersicht() {
         Lauf l = laeufe().get(0);
         if (l.id == 1) {
-            Object[] z = {z(1), "FERTIG", "20.12.2026 16:31", z(2166), "STRUKTUR", null, "0.4.0", manifest, z(92), z(82),
+            Object[] z = {z(1), "FERTIG", "20.12.2026 16:31", z(2166), "STRUKTUR", null, "0.5.2", manifest, z(92), z(82),
                 z(8), z(10), z(4)};
             return FakeJdbc.zeilen(z);
         }

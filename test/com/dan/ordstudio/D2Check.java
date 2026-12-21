@@ -215,7 +215,8 @@ public final class D2Check {
     // ================================================================ 1 Stand
 
     private void stand() throws Exception {
-        p.gleich("KA_LADEN Stand 4d (sonst erst @install/stufe4d_aktualisieren.sql als ORD_DEMO)", "4d", l.stand());
+        p.pruefe("KA_LADEN ab Stand 4d (sonst erst @install/stufe5_aktualisieren.sql als SYS)",
+                com.dan.ordstudio.daten.Laeufe.ab4d(l.stand()), "Stand " + l.stand());
         long laeuft = zahl("SELECT COUNT(*) FROM ka_ladelauf WHERE status = 'LAEUFT'");
         p.pruefe("kein Lauf unterwegs, Hinzufügen frei", (laeuft == 0 || l.laufendId() == null) && l.kannStarten()
                 && edt(() -> h.befehle().finde("laden.hinzufuegen").geht()), laeuft + " auf LAEUFT · " + l.grund());

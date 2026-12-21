@@ -196,7 +196,8 @@ public final class DCheck {
     // ================================================================ 1 Stand
 
     private void stand() throws Exception {
-        p.gleich("KA_LADEN Stand 4d (sonst erst @install/stufe4d_aktualisieren.sql als ORD_DEMO)", "4d", l.stand());
+        p.pruefe("KA_LADEN ab Stand 4d (sonst erst @install/stufe5_aktualisieren.sql als SYS)",
+                com.dan.ordstudio.daten.Laeufe.ab4d(l.stand()), "Stand " + l.stand());
         long laeuft = zahl("SELECT COUNT(*) FROM ka_ladelauf WHERE status = 'LAEUFT'");
         p.pruefe("kein Lauf unterwegs", laeuft == 0 || l.laufendId() == null, laeuft + " auf LAEUFT");
         p.pruefe("Leitstand: Läufe gelesen, Start frei", !l.laeufe().isEmpty() && l.kannStarten(), l.grund());

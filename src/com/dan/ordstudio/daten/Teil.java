@@ -4,7 +4,7 @@ package com.dan.ordstudio.daten;
 public enum Teil {
     /** Der Inhalt des Hauptobjekts (bild, audio, video, dokument). */
     HAUPT("Inhalt"),
-    /** {@code KA_BILD.VORSCHAU} – leer bis ORD_DEMO Stufe 5. */
+    /** {@code KA_BILD.VORSCHAU} – leer vor ORD_DEMO 5c. */
     VORSCHAU("Vorschau"),
     /** {@code KA_VIDEO.STANDBILD}. */
     STANDBILD("Standbild"),

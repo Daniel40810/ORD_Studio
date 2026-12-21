@@ -389,7 +389,7 @@ public final class LadenModul implements Modul {
         zuLesen = false;
         s.auftrag("Ladeläufe lesen", a -> {
             String st = Laeufe.stand(a);
-            boolean mit4d = Laeufe.STAND_4D.equals(st);
+            boolean mit4d = Laeufe.ab4d(st);
             List<Ladelauf> l = Laeufe.laeufe(a, mit4d);
             Long laufend = null;
             for (Ladelauf x : l) {
@@ -450,11 +450,11 @@ public final class LadenModul implements Modul {
             return " ";
         }
         String n = laeufe.size() + (laeufe.size() == 1 ? " Lauf" : " Läufe");
-        if (!Laeufe.STAND_4D.equals(stand)) {
-            return n + " · KA_LADEN Stand " + stand + " – Läufe starten erst mit ORD_DEMO 4d: in ORD_DEMO als "
-                    + "ORD_DEMO @install/stufe4d_aktualisieren.sql";
+        if (!Laeufe.ab4d(stand)) {
+            return n + " · KA_LADEN Stand " + stand + " – Läufe starten erst ab ORD_DEMO 4d: in ORD_DEMO als "
+                    + "SYS @install/stufe5_aktualisieren.sql";
         }
-        return n + " · KA_LADEN Stand 4d";
+        return n + " · KA_LADEN Stand " + stand;
     }
 
     private Ladelauf lauf(long id) {
@@ -501,7 +501,7 @@ public final class LadenModul implements Modul {
 
     /** Darf ein Lauf starten (verbunden, KA_LADEN 4d, kein Lauf unterwegs)? */
     public boolean kannStarten() {
-        return sitzung != null && !sitzung.geschlossen() && Laeufe.STAND_4D.equals(stand) && !laeuft();
+        return sitzung != null && !sitzung.geschlossen() && Laeufe.ab4d(stand) && !laeuft();
     }
 
     /** Läuft ein Lauf (eigener oder mitgelesener)? */
@@ -538,8 +538,8 @@ public final class LadenModul implements Modul {
         if (stand == null) {
             return "Ladeläufe noch nicht gelesen";
         }
-        if (!Laeufe.STAND_4D.equals(stand)) {
-            return "KA_LADEN hat Stand " + stand + " – erst in ORD_DEMO als ORD_DEMO: @install/stufe4d_aktualisieren.sql";
+        if (!Laeufe.ab4d(stand)) {
+            return "KA_LADEN hat Stand " + stand + " – erst in ORD_DEMO als SYS: @install/stufe5_aktualisieren.sql";
         }
         if (laeuft()) {
             return "Es läuft schon ein Lauf" + (laufendId == null ? "" : " (" + laufendId + ")");
@@ -692,7 +692,7 @@ public final class LadenModul implements Modul {
     /** Darf das Medium entfernt werden: hinzugefügt (Kennung M…), KA_LADEN 4d, kein Lauf unterwegs. */
     public boolean kannEntfernen(Medium m) {
         return m != null && m.hinzugefuegt() && sitzung != null && !sitzung.geschlossen()
-                && Laeufe.STAND_4D.equals(stand) && !laeuft();
+                && Laeufe.ab4d(stand) && !laeuft();
     }
 
     /**

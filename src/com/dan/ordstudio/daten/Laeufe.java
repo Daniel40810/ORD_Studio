@@ -69,6 +69,17 @@ public final class Laeufe {
     /** Der Stand, den Stufe D braucht. */
     public static final String STAND_4D = "4d";
 
+    /** Der Stand mit Vorschaubildern und Demo-Ableitungen (Schritte VORSCHAU und ABLEITEN). */
+    public static final String STAND_5C = "5c";
+
+    /**
+     * Kann {@code KA_LADEN} mit diesem Stand, was der Lade-Leitstand braucht – {@value #STAND_4D} oder
+     * später? Stände sind Stufe und Buchstabe ({@code 4b}, {@code 4d}, {@code 5c}).
+     */
+    public static boolean ab4d(String stand) {
+        return stand != null && stand.compareTo(STAND_4D) >= 0;
+    }
+
     private Laeufe() {
     }
 
@@ -152,7 +163,7 @@ public final class Laeufe {
     // ------------------------------------------------------------------ KA_LADEN (ab 4d)
 
     /**
-     * Stand des Pakets {@code KA_LADEN}: {@value #STAND_4D} ab ORD_DEMO 4d, sonst {@value #STAND_4B}.
+     * Stand des Pakets {@code KA_LADEN}: ab ORD_DEMO 4d, was das Paket meldet, sonst {@value #STAND_4B}.
      * Fragt erst das Dictionary, damit eine ältere Datenbank keinen Fehler ins Protokoll schreibt.
      */
     public static String stand(Abfrage a) throws SQLException {

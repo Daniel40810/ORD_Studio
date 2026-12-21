@@ -705,8 +705,8 @@ public final class C3SmokeTest {
 
     private void version() throws Exception {
         p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (C3 kam mit 0.6.0)");
-        p.gleich("ORDX erwartet 0.4.1 = Engine im JAR", Version.ORDX_ERWARTET, Engine.version());
-        p.gleich("Teilstufe der Engine", "4c", Engine.teilstufe());
+        p.gleich("ORDX erwartet = Engine im JAR", Version.ORDX_ERWARTET, Engine.version());
+        p.gleich("Teilstufe der Engine", "5c", Engine.teilstufe());
         p.pruefe("PDF-Leser aus der Engine (zusammengeführt): keine Kopie im Studio",
                 klasse("com.dan.ordx.dokument.PdfDatei") && klasse("com.dan.ordx.dokument.PdfParser")
                 && !klasse("com.dan.ordstudio.betrachter.dokument.pdf.PdfDatei")
@@ -724,13 +724,13 @@ public final class C3SmokeTest {
         List<Ampelliste.Punkt> punkte = Umgebungscheck.pruefen(gut, u);
         Ampelliste.Punkt db = punkte.stream().filter(q -> q.name().equals("ORDX (Datenbank)")).findFirst()
                 .orElse(null);
-        p.pruefe("ORDX 0.4.0 in der Datenbank: Warnung mit Hinweis auf ordx_aktualisieren.sql", db != null
-                && db.ampel() == Ampel.WARNUNG && db.hinweis().contains("ordx_aktualisieren.sql"),
+        p.pruefe("ORDX 0.4.0 in der Datenbank: Warnung mit Hinweis auf stufe5_aktualisieren.sql", db != null
+                && db.ampel() == Ampel.WARNUNG && db.hinweis().contains("stufe5_aktualisieren.sql"),
                 db == null ? null : db.hinweis());
-        u.ordxVersion = "0.4.1";
-        u.engineDb = "0.4.1";
-        u.ordxStufe = "4 (4c)";
-        u.lauf = new Uebersicht.Ladelauf(1, "FERTIG", "20.12.2026 16:31", 2166, "STRUKTUR", null, "0.4.0", "3c",
+        u.ordxVersion = Version.ORDX_ERWARTET;
+        u.engineDb = Version.ORDX_ERWARTET;
+        u.ordxStufe = "5 (5c)";
+        u.lauf = new Uebersicht.Ladelauf(1, "FERTIG", "20.12.2026 16:31", 2166, "STRUKTUR", null, "0.5.0", "3c",
                 92, 82, 8, 10, 4);
         u.anzahl = 92;
         punkte = Umgebungscheck.pruefen(gut, u);
@@ -738,9 +738,9 @@ public final class C3SmokeTest {
                 .orElse(null);
         Ampelliste.Punkt db2 = punkte.stream().filter(q -> q.name().equals("ORDX (Datenbank)")).findFirst()
                 .orElse(null);
-        p.pruefe("ORDX 0.4.1 in der Datenbank: OK", db2 != null && db2.ampel() == Ampel.OK, db2 == null ? null
+        p.pruefe("ORDX wie erwartet in der Datenbank: OK", db2 != null && db2.ampel() == Ampel.OK, db2 == null ? null
                 : db2.hinweis());
-        p.pruefe("Ladelauf mit 0.4.0, Datenbank 0.4.1: OK (gleiche Ergebnisse)", lauf != null
+        p.pruefe("Ladelauf mit 0.5.0, Datenbank 0.5.2: OK (gleiche Ergebnisse)", lauf != null
                 && lauf.ampel() == Ampel.OK && lauf.hinweis().contains("gleiche Ergebnisse"), lauf == null ? null
                         : lauf.hinweis());
         u.lauf = new Uebersicht.Ladelauf(1, "FERTIG", "20.12.2026 16:31", 2166, "STRUKTUR", null, "0.3.0", "3c",

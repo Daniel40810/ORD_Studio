@@ -12,6 +12,7 @@ import java.util.Set;
  * {@code KA_LADELAUF} die Zahlen erst am Ende bekommt. Ein Medium ist erledigt, sobald es
  * SPEICHERN erreicht hat oder schon im KOPF scheiterte. Status wie KA_LADEN: FEHLER aus
  * KOPF, LADEN, ANALYSE, VOLL oder SPEICHERN, sonst ANALYSIERT (mit Warnung, wenn ein Schritt warnte).
+ * ABLEITEN (ab ORD_DEMO 5c) läuft nach dem letzten Medium und ändert am Medium nichts mehr.
  */
 public final class Laufbilanz {
 
@@ -29,8 +30,11 @@ public final class Laufbilanz {
             if (k == null) {
                 continue;
             }
-            gesehen.add(k);
             String sch = s.schritt();
+            if ("ABLEITEN".equals(sch)) {
+                continue;
+            }
+            gesehen.add(k);
             if ("WARNUNG".equals(s.status())) {
                 warnung.add(k);
             }

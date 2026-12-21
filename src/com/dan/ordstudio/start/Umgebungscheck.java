@@ -1,6 +1,7 @@
 package com.dan.ordstudio.start;
 
 import com.dan.ordstudio.Version;
+import com.dan.ordstudio.daten.Laeufe;
 import com.dan.ordstudio.engine.Engine;
 import com.dan.ordstudio.engine.Manifest;
 import com.dan.ordstudio.oberflaeche.Ampel;
@@ -159,7 +160,7 @@ public final class Umgebungscheck {
             if (!db) {
                 t.append(" · erwartet ").append(Version.ORDX_ERWARTET);
                 if (aelter(u.ordxVersion, Version.ORDX_ERWARTET)) {
-                    t.append(" – in ORD_DEMO als SYS: @install/ordx_aktualisieren.sql");
+                    t.append(" – in ORD_DEMO als SYS: @install/stufe5_aktualisieren.sql");
                 }
             }
             t.append(u.jdkDb == null ? "" : " · OJVM Java " + u.jdkDb);
@@ -232,11 +233,11 @@ public final class Umgebungscheck {
         if (u.ladenStand == null) {
             return new Punkt("Lader (KA_LADEN)", Ampel.FEHLER, "nicht lesbar" + problem(u, "Lader"));
         }
-        if ("4d".equals(u.ladenStand)) {
-            return new Punkt("Lader (KA_LADEN)", Ampel.OK, "Stand 4d – Läufe aus dem Studio (Laden, Strg+L)");
+        if (Laeufe.ab4d(u.ladenStand)) {
+            return new Punkt("Lader (KA_LADEN)", Ampel.OK, "Stand " + u.ladenStand + " – Läufe aus dem Studio (Laden, Strg+L)");
         }
         return new Punkt("Lader (KA_LADEN)", Ampel.WARNUNG, "Stand " + u.ladenStand
-                + " – für den Lade-Leitstand in ORD_DEMO als ORD_DEMO: @install/stufe4d_aktualisieren.sql");
+                + " – für den Lade-Leitstand in ORD_DEMO als SYS: @install/stufe5_aktualisieren.sql");
     }
 
     /** „0.4“ aus „0.4.1“: Hauptversion und Stufe; die dritte Stelle ändert keine Ergebnisse. */

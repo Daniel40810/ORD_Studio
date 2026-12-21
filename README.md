@@ -2,7 +2,7 @@
 
 Studio für Oracle Multimedia (ORDSYS) auf Oracle 21c – Schaufenster und Prüfstand für das Beispielschema [ORD_DEMO](https://github.com/Daniel40810/ORD_DEMO) und seine Ersatz-Engine ORDX. Swing im F-Style, Java 21, NetBeans mit Ant.
 
-**Stand:** Stufe E2 (Prüfstand: Formatkatalog `ORDX_FORMATE` gegen Oracles SQL/MM-Sichten und die Engine im Studio; der Selbsttest 91–97 aus ORD_DEMO auf einer zweiten Verbindung mit Vergleich zum letzten Lauf und Protokoll wie SQL*Plus; die Kompatibilitätsmatrix ORDSYS ↔ ORDX wie Teil 95, live geprüft und als Markdown; eine kleine SQL-Konsole – nur Abfragen, READ ONLY – mit ORDSYS-Objekten, BLOB und XMLType als Zellen); davor E1 (ORDX-Labor: jede ORDX-Methode auf ein Medium anwenden – auf einer Kopie, mit ROLLBACK –, daneben das ORDSYS-Original, das wirft; Vergleich Datenbank gegen lokale Engine; Laborbuch), D2 (Medien hinzufügen, entfernen, exportieren), D1 (Lade-Leitstand: Läufe mit Zeitleiste, Schritten, Dubletten und Spuren; neuer Lauf mit Filter und Tiefe auf einer zweiten Verbindung, live verfolgt und abbrechbar; erwartet ORD_DEMO 4d), C3 (Struktur-Inspektor), C2 (Ton und Film), C1 (Bild und Dokument) und B (Archiv).
+**Stand:** 0.9.1, Stufe E2 mit dem Nachtrag zu ORD_DEMO 5c (Lade-Leitstand ab KA_LADEN 4d statt genau 4d, Schritte VORSCHAU und ABLEITEN, ORDX 0.5.2). E2 (Prüfstand: Formatkatalog `ORDX_FORMATE` gegen Oracles SQL/MM-Sichten und die Engine im Studio; der Selbsttest 91–99 aus ORD_DEMO auf einer zweiten Verbindung mit Vergleich zum letzten Lauf und Protokoll wie SQL*Plus; die Kompatibilitätsmatrix ORDSYS ↔ ORDX wie Teil 95, live geprüft und als Markdown; eine kleine SQL-Konsole – nur Abfragen, READ ONLY – mit ORDSYS-Objekten, BLOB und XMLType als Zellen); davor E1 (ORDX-Labor: jede ORDX-Methode auf ein Medium anwenden – auf einer Kopie, mit ROLLBACK –, daneben das ORDSYS-Original, das wirft; Vergleich Datenbank gegen lokale Engine; Laborbuch), D2 (Medien hinzufügen, entfernen, exportieren), D1 (Lade-Leitstand: Läufe mit Zeitleiste, Schritten, Dubletten und Spuren; neuer Lauf mit Filter und Tiefe auf einer zweiten Verbindung, live verfolgt und abbrechbar; erwartet ORD_DEMO 4d), C3 (Struktur-Inspektor), C2 (Ton und Film), C1 (Bild und Dokument) und B (Archiv).
 
 ![Prüfstand: Selbsttest](docs/pruefung/e2_selbsttest.png)
 
@@ -26,7 +26,7 @@ Das Studio startet ohne Datenbank; „Verbinden …“ (Strg+Umschalt+C) wählt 
 ## Voraussetzungen
 
 - JDK 21 und NetBeans (Ant)
-- Oracle 21c mit ORD_DEMO und ORDX (Installation siehe ORD_DEMO), PDB `PDBORCL`; seit C3 ORDX 0.4.1 – eine Datenbank mit 0.4.0 erneuert in ORD_DEMO als SYS `@install/ordx_aktualisieren.sql`, ohne Neuinstallation (der Umgebungscheck weist darauf hin); seit D1 KA_LADEN mit Stand 4d – in ORD_DEMO als ORD_DEMO `@install/stufe4d_aktualisieren.sql` (ohne 4d zeigt der Leitstand die Läufe nur)
+- Oracle 21c mit ORD_DEMO und ORDX (Installation siehe ORD_DEMO), PDB `PDBORCL`; seit 0.9.1 ORDX 0.5.2 und KA_LADEN mit Stand 5c – eine ältere Datenbank bringt in ORD_DEMO als SYS `@install/stufe5_aktualisieren.sql` auf diesen Stand, ohne Neuinstallation (der Umgebungscheck weist darauf hin); der Leitstand braucht mindestens KA_LADEN 4d, sonst zeigt er die Läufe nur
 - das Repo ORD_DEMO als Nachbarordner (`NetBeansProjects/ORD_DEMO`) – von dort kommen die ORDX-Engine und die Medien für die Prüfläufe
 
 **Bibliotheken** in `lib/`:

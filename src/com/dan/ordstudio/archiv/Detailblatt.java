@@ -429,7 +429,7 @@ public class Detailblatt extends JPanel {
                     : "XML, " + d.kommentar().length() + " Zeichen (unten)"));
         }
         if (medium.art() == Art.BILD) {
-            l.add(new Feldliste.Feld("vorschau", zusatz(o.zusatz(), "bis ORD_DEMO Stufe 5"), null,
+            l.add(new Feldliste.Feld("vorschau", zusatz(o.zusatz(), "NULL (ORD_DEMO: @install/ableiten.sql)"), null,
                     o.zusatz() == null ? Look.leise() : null, null, true));
             l.add(new Feldliste.Feld("stillimage", o.stillimage() ? "belegt" : "NULL (ab ORD_DEMO Stufe 6)", null,
                     o.stillimage() ? null : Look.leise(), null, true));

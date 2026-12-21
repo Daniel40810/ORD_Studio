@@ -141,11 +141,11 @@ final class FakeJdbc {
         antwort("FROM dual", (s, b) -> zeilen(new Object[] {new BigDecimal(1)}));
         antwort("SYS_CONTEXT('USERENV','CON_NAME')", (s, b) -> zeilen(new Object[] {"ORD_DEMO", "PDBORCL", dbaWert, "ORCL"}));
         antwort("CLIENT_PROGRAM_NAME", (s, b) -> zeilen(new Object[] {"ORD_Studio"}));
-        antwort("ordx.ordx_info.version", (s, b) -> zeilen(new Object[] {"0.4.1", new BigDecimal(4), "4c", "0.4.1",
+        antwort("ordx.ordx_info.version", (s, b) -> zeilen(new Object[] {"0.5.2", new BigDecimal(5), "5c", "0.5.2",
             "1.8.0_301", "NEIN"}));
         // Startübersicht
         antwort("TO_CHAR(gestartet_am", (s, b) -> zeilen(new Object[] {new BigDecimal(1), "FERTIG", "20.12.2026 16:31",
-            new BigDecimal(2166), "STRUKTUR", null, "0.4.0", manifest, new BigDecimal(92), new BigDecimal(82),
+            new BigDecimal(2166), "STRUKTUR", null, "0.5.2", manifest, new BigDecimal(92), new BigDecimal(82),
             new BigDecimal(8), new BigDecimal(10), new BigDecimal(4)}));
         antwort("FROM user_segments", (s, b) -> zeilen(new Object[] {"USERS", new BigDecimal(139_198_464L)}));
         antwort("FROM user_ts_quotas", (s, b) -> zeilen(new Object[] {"USERS", new BigDecimal(-1)}));
@@ -173,7 +173,7 @@ final class FakeJdbc {
         antwort("TO_CHAR(gestartet_am", (s, b) -> lader.uebersicht());
         antwort("FROM ka_ladeprotokoll WHERE lauf_id", (s, b) -> lader.schritte(s, b));
         antwort("object_name = 'KA_LADEN'", (s, b) -> zeilen(new Object[] {new BigDecimal(
-                "4d".equals(lader.stand) ? 1 : 0)}));
+                "4b".equals(lader.stand) ? 0 : 1)}));
         antwort("ka_laden.stand FROM dual", (s, b) -> zeilen(new Object[] {lader.stand}));
         antwort("herkunft = 'HINZUGEFUEGT'", (s, b) -> zeilen(new Object[] {new BigDecimal(0)}));
         antwort("ka_laden.auswahl", (s, b) -> lader.auswahlZeile(b));
