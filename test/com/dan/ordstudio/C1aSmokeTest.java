@@ -7,6 +7,7 @@ import com.dan.ordstudio.archiv.ArchivModul;
 import com.dan.ordstudio.betrachter.BetrachterModul;
 import com.dan.ordstudio.betrachter.Hexansicht;
 import com.dan.ordstudio.betrachter.Reiter;
+import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.bild.Bilddaten;
 import com.dan.ordstudio.betrachter.bild.Bildflaeche;
@@ -687,10 +688,10 @@ public final class C1aSmokeTest {
             String f05 = imStellvertreter.get("F05");
             edt(() -> b.oeffnen(ar.stand().medium(f05)));
             Reiter r = geladen();
-            p.pruefe(f05 + " (F05, PNG mit falscher Prüfsumme): Hex-Ansicht mit Befund", r != null
-                    && r.zustand() == Reiter.Zustand.FEHLER && r.ansicht() instanceof Hexansicht, r == null ? null
+            p.pruefe(f05 + " (F05, PNG mit falscher Prüfsumme): Struktur-Inspektor mit Befund (seit C3)", r != null
+                    && r.zustand() == Reiter.Zustand.FEHLER && r.ansicht() instanceof StrukturAnsicht, r == null ? null
                             : r.zustand() + "");
-            if (r != null && r.ansicht() instanceof Hexansicht hx) {
+            if (r != null && r.ansicht() instanceof StrukturAnsicht hx) {
                 p.pruefe("Hex: Versatz, Bytes und Zeichen der PNG-Signatur", hx.hexText().startsWith(
                         "00000000  89 50 4E 47 0D 0A 1A 0A  00 00 00 0D 49 48 44 52  ·PNG····") && hx.hexText()
                                 .split("\n").length == Hexansicht.BYTES / 16, hx.hexText().split("\n")[0]);
@@ -723,7 +724,8 @@ public final class C1aSmokeTest {
         } else {
             edt(() -> b.oeffnen(ar.stand().medium("B01")));
             Reiter r = geladen();
-            p.pruefe("erzeugter Inhalt (kein Bild): Hex-Ansicht", r != null && r.ansicht() instanceof Hexansicht, null);
+            p.pruefe("erzeugter Inhalt (kein Bild): Struktur-Inspektor", r != null && !r.hatAnsicht()
+                    && r.ansicht() instanceof StrukturAnsicht, null);
         }
         // seit C2b: Filme zeigt der Betrachter selbst
         edt(() -> b.oeffnen(ar.stand().medium("V01")));

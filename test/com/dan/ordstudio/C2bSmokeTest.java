@@ -7,6 +7,7 @@ import com.dan.ordstudio.archiv.ArchivModul;
 import com.dan.ordstudio.betrachter.BetrachterModul;
 import com.dan.ordstudio.betrachter.Hexansicht;
 import com.dan.ordstudio.betrachter.Reiter;
+import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.film.Bildleiste;
 import com.dan.ordstudio.betrachter.film.Bildpuffer;
 import com.dan.ordstudio.betrachter.film.Bildrate;
@@ -159,7 +160,7 @@ public final class C2bSmokeTest {
             Throwable fe = edtFehler.get();
             p.pruefe("keine Ausnahme auf dem EDT", fe == null, fe == null ? null : fe.toString());
         }
-        p.gleich("Version", "0.5.0 · C2b", Version.STUDIO + " · " + Version.STUFE);
+        p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (C2b kam mit 0.5.0)");
         return p.ende("c2b_smoketest.txt");
     }
 
@@ -509,7 +510,7 @@ public final class C2bSmokeTest {
                         sollStimmt.add(m.kennung() + " " + k.substring(0, k.indexOf(' ')));
                     }
                 }
-            } else if (r.ansicht() instanceof Hexansicht hx) {
+            } else if (r.ansicht() instanceof StrukturAnsicht hx) {
                 hex.add(m.kennung() + " (" + hx.meldungen().replace("\n", " ").trim() + ")");
             }
             edt(b::schliessen);
@@ -518,7 +519,7 @@ public final class C2bSmokeTest {
         p.gleich("Zustände", "{FEHLER=1, FERTIG=7}", zustaende.toString());
         p.pruefe("7 Filmansichten (V01–V07; V07 = F10)", mitFilm.size() == 7
                 && mitFilm.contains(imStellvertreter.get("F10")), mitFilm.toString());
-        p.pruefe("V08 (F16): Hex mit ORDX-0404", hex.size() == 1 && hex.get(0).contains("ORDX-0404"), hex.toString());
+        p.pruefe("V08 (F16): Struktur-Inspektor mit ORDX-0404", hex.size() == 1 && hex.get(0).contains("ORDX-0404"), hex.toString());
         p.gleich("Sollwerte stimmen: Tonspur V01 und V05, Bild 1 V06", "[V01 Tonspur, V05 Tonspur, V06 Bild]",
                 sollStimmt.toString());
         p.gleich("Engine, Tonspur und Vorschaubilder auf dem Rechenfaden", "ordstudio-betrachter", b.rechenfaden());
@@ -664,7 +665,7 @@ public final class C2bSmokeTest {
                 && edt(() -> f10.daten().hinweise().stream().anyMatch(x -> x.code().equals("ORDX-0402"))), null);
         edt(() -> ar.betrachten(ar.stand().medium(imStellvertreter.get("F16"))));
         Reiter r = geladen();
-        p.pruefe(imStellvertreter.get("F16") + " (F16): Hex, Zustand FEHLER", r != null && r.ansicht() instanceof Hexansicht
+        p.pruefe(imStellvertreter.get("F16") + " (F16): Struktur-Inspektor, Zustand FEHLER", r != null && r.ansicht() instanceof StrukturAnsicht
                 && r.zustand() == Reiter.Zustand.FEHLER, null);
         edt(b::schliessenAlle);
     }

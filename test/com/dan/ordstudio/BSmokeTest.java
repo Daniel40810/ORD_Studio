@@ -544,14 +544,15 @@ public final class BSmokeTest {
     private void befehle() throws Exception {
         for (String k : List.of("archiv.suchen", "archiv.zurueck", "archiv.vor", "archiv.galerie", "archiv.liste",
                 "archiv.gruppe.sammlung", "archiv.gruppe.ort", "archiv.gruppe.art", "archiv.gruppe.status",
-                "archiv.filter.leeren", "archiv.betrachter", "archiv.kopieren.kennung", "archiv.kopieren.sha",
+                "archiv.filter.leeren", "archiv.betrachter", "archiv.struktur", "archiv.kopieren.kennung",
+                "archiv.kopieren.sha",
                 "archiv.kopieren.datei", "archiv.original", "archiv.speichern", "archiv.pruefsumme")) {
             if (h.befehle().finde(k) == null) {
                 p.pruefe("Befehl " + k, false, "fehlt");
             }
         }
-        p.pruefe("siebzehn Befehle im Menü „Archiv“", h.befehle().alle().stream()
-                .filter(b -> b.gruppe.startsWith("Archiv")).count() == 17 && h.befehle().gruppen().contains("Archiv"),
+        p.pruefe("achtzehn Befehle im Menü „Archiv“ (seit C3 mit „Im Struktur-Inspektor öffnen“)", h.befehle().alle()
+                .stream().filter(b -> b.gruppe.startsWith("Archiv")).count() == 18 && h.befehle().gruppen().contains("Archiv"),
                 null);
         p.pruefe("Tasten Strg+F, Alt+←, Alt+→", "ctrl F".equals(h.befehle().finde("archiv.suchen").taste)
                 && "alt LEFT".equals(h.befehle().finde("archiv.zurueck").taste)
@@ -573,7 +574,8 @@ public final class BSmokeTest {
                 }
             }
         }
-        p.gleich("Kontextmenü", List.of("Im Betrachter öffnen", "Kennung kopieren", "SHA-256 kopieren",
+        p.gleich("Kontextmenü", List.of("Im Betrachter öffnen", "Im Struktur-Inspektor öffnen", "Kennung kopieren",
+                "SHA-256 kopieren",
                 "Dateiname kopieren", "Zum Original springen", "Inhalt speichern unter …", "Prüfsumme prüfen"),
                 eintraege);
         p.gleich("blass: nur Original (B01 ist keine Dublette; Betrachter seit C1)",

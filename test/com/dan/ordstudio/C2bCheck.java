@@ -7,6 +7,7 @@ import com.dan.ordstudio.archiv.ArchivModul;
 import com.dan.ordstudio.betrachter.BetrachterModul;
 import com.dan.ordstudio.betrachter.Hexansicht;
 import com.dan.ordstudio.betrachter.Reiter;
+import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.film.Bildpuffer;
 import com.dan.ordstudio.betrachter.film.FilmAnsicht;
 import com.dan.ordstudio.betrachter.film.Filmdaten;
@@ -60,7 +61,7 @@ import javax.swing.SwingUtilities;
  * der Datenbank ({@code ordx.ordx_video.pruefen}).
  *
  * <ol>
- *   <li>Jeden Film öffnen: Filmansicht (7) oder Hex mit Befund (F16); Inhalt gleich PRUEFSUMME; jede
+ *   <li>Jeden Film öffnen: Filmansicht (7) oder (seit C3) der Struktur-Inspektor mit Befund (F16); Inhalt gleich PRUEFSUMME; jede
  *       Eigenschaft aus {@code comments} gleich dem Studio; Metadaten und Befund-Codes; jedes
  *       Einzelbild lesbar; {@code ton_sha256} und {@code pixel_sha256} gleich dem Manifest; Position
  *       aus {@code ©xyz} am Ort des Archivs.</li>
@@ -256,7 +257,8 @@ public final class C2bCheck {
             }
             FilmAnsicht fa = r.film();
             if (fa == null) {
-                hex.put(m.kennung(), r.ansicht() instanceof Hexansicht hx ? hx.meldungen().replace("\n", " ").trim()
+                hex.put(m.kennung(), r.ansicht() instanceof StrukturAnsicht hx ? hx.meldungen().replace("\n", " ").trim()
+                        : r.ansicht() instanceof Hexansicht hy ? hy.meldungen().replace("\n", " ").trim()
                         : String.valueOf(r.ansicht()));
                 edt(b::schliessen);
                 continue;
@@ -347,7 +349,7 @@ public final class C2bCheck {
         p.pruefe("jeder Film geladen, ohne Ausnahme", ausnahmen.isEmpty(), ausnahmen.toString());
         p.gleich("Zustände", "{FEHLER=1, FERTIG=7}", zustaende.toString());
         p.pruefe("7 Filmansichten (V01–V06, F10)", mitFilm.size() == 7 && mitFilm.contains("F10"), mitFilm.toString());
-        p.pruefe("F16: Hex mit Befund ORDX-0404", hex.size() == 1 && hex.getOrDefault("F16", "").contains("ORDX-0404"),
+        p.pruefe("F16: Struktur-Inspektor mit Befund ORDX-0404 (seit C3)", hex.size() == 1 && hex.getOrDefault("F16", "").contains("ORDX-0404"),
                 hex.toString());
         p.pruefe("Inhalt gleich PRUEFSUMME", inhaltAbweichend.isEmpty(), inhaltAbweichend.toString());
         p.pruefe("jede Eigenschaft aus comments gleich dem Studio, Metadaten gleich", kennAbweichend.isEmpty()

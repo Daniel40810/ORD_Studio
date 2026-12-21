@@ -1,0 +1,125 @@
+ORD_Studio · C3 SmokeTest – Struktur-Inspektor
+Lauf 21.12.2026 00:55:30 · Java 21.0.8 · ORD_Studio 0.6.0 (C3)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c3-10154656505057280396
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 3c)
+
+== 5 Version, ORDX 0.4.1, Umgebungscheck, PDF-Leser aus der Engine
+  ok      Version – 0.6.0 · C3
+  ok      ORDX erwartet 0.4.1 = Engine im JAR – 0.4.1
+  ok      Teilstufe der Engine – 4c
+  ok      PDF-Leser aus der Engine (zusammengeführt): keine Kopie im Studio
+  ok      ORDX 0.4.0 in der Datenbank: Warnung mit Hinweis auf ordx_aktualisieren.sql – Version 0.4.0, Stufe 4 (4a) · JAR 0.4.1 · erwartet 0.4.1 – in ORD_DEMO als SYS: @install/ordx_aktualisieren.sql
+  ok      ORDX 0.4.1 in der Datenbank: OK – Version 0.4.1, Stufe 4 (4c)
+  ok      Ladelauf mit 0.4.0, Datenbank 0.4.1: OK (gleiche Ergebnisse) – Lauf 1 vom 20.12.2026 16:31: FERTIG, mit ORDX 0.4.0 geladen (gleiche Ergebnisse)
+  ok      Ladelauf mit 0.3.0: Warnung – Lauf 1 vom 20.12.2026 16:31: FERTIG, mit ORDX 0.3.0 geladen
+  ok      Modulkatalog: Betrachter bis C3 mit dem Struktur-Inspektor
+  ok      leerer Inhalt: keine Blöcke, ein Befund an der Datei – [Befundstelle[code=ORDX-0101, stufe=FEHLER, text=Inhalt ist leer (0 Byte), versatz=-1, block=Datei @0 +0]]
+  ok      Suchmuster: Hex-Paare – [73, 68, 65, 84]
+  ok      Suchmuster: 0x… – [-1, -40]
+  ok      Suchmuster: Text (UTF-8) – [77, -61, -74, 119, 101]
+
+== 1 Aufbau aller Medien aus ORD_DEMO
+  info    134 Medien in 2695 ms (VOLL und STRUKTUR je Medium), am längsten V01 (1478 KB): 176 ms
+  ok      dasselbe Ergebnis (JSON) wie ohne Beobachter – 134 von 134
+  ok      ohne Blöcke nur leer, unbekannt und Text mit Endung .pdf – [F01, F06, F09]
+  ok      Baum: jeder Block an seinen Eltern, Geschwister nach Versatz – 3705 Blöcke
+  ok      je Byte der innerste Block (Anfang und Ende jedes Blocks)
+  ok      Blockketten lückenlos (Bild, Ton, Film, Text) – 110 Medien
+  ok      jeder Befund an einem Block, der seine Stelle enthält – 13 Befunde mit Stelle
+  ok      B01: SOI, APP0, APP1 mit EXIF-Verzeichnissen, SOF0, Scan, EOI – 61 Blöcke
+  ok      B01: Tag 270 ImageDescription im IFD0 mit Werten – ImageDescription = "Leuchtturm Westerheversand im Morgenlicht"
+  ok      V01: RIFF AVI, hdrl, movi mit 96 Einzelbildern, idx1 – 96 Bilder
+  ok      V03: Atome bis stco, Einzelbilder in mdat – moov › trak › mdia › minf › stbl › stco
+  ok      D09 (PDF): Kopf, Objekte mit Strom, xref, trailer, startxref – 13 Blöcke
+  ok      P38 (PDF, 2 Fassungen): ersetzte Objekte als ältere Fassung
+
+== 2 Befunde der Fehlerfälle an ihrer Stelle
+  ok      F02 ORDX-0202: abgeschnittenes JPEG: EOI fehlt am Ende, im Scan – Stelle 29982 von 29982 · Scan
+  ok      F05 ORDX-0203: PNG: falsche Prüfsumme im CRC-Feld des Blocks – Stelle 34432 von 278445 · IDAT › CRC
+  ok      F08 ORDX-0302: WAV: Tondaten enden zu früh, im data-Block – Stelle 264864 von 264864 · RIFF WAVE › data
+  ok      F10 ORDX-0402: AVI ohne Index: ohne Stelle, an der Datei – Stelle keine · Datei
+  ok      F11 ORDX-0201: GIF nur Kopf: die Farbtabelle fehlt am Ende – Stelle 13 von 13 · Bildschirm
+  ok      F12 ORDX-0204: BMP: Bilddaten enden zu früh – Stelle 921654 von 921654 · Bilddaten
+  ok      F15 ORDX-0506: PDF ohne Querverweise: am Ende, wo startxref stünde – Stelle 4597 von 4597 · Datei
+  ok      F16 ORDX-0404: MOV: der Verweis hinter das Ende steht in stco – Stelle 1204 von 1429596 · moov › trak › mdia › minf › stbl › stco
+  ok      F18 ORDX-0304: AU: Datenversatz im Kopf – Stelle 4 von 265080 · Kopf
+  ok      F19 ORDX-0508: XML: Zeile und Spalte des Parsers als Byte-Stelle – Stelle 14911 von 14924 · Text
+  info    F19 um die Stelle 14911: „cht>⏎  </messung>⏎</wetterdate“ – XML nicht wohlgeformt: Zeile 352, Spalte 3: Elementtyp "hinweis" muss mit dem entsprechenden Endtag "</hinweis>" beendet werden.
+
+== 3 Der Inspektor für sich (B01, F05)
+  ok      Kopfzeile: Format, Größe, Blöcke, Ebenen, Befunde, Status, ORDX – JFIF · 67,3 KB · 61 Blöcke in 4 Ebenen · 0 Befunde · Status OK · VOLL in 43 ms · ORDX 0.4.1
+  ok      Abgleich: Ladelauf ohne Befund wie die lokale Analyse – Abgleich mit dem Ladelauf: ohne Befund – die lokale Analyse (STRUKTUR) meldet dasselbe
+  ok      am Anfang: erster Block SOI gewählt, Cursor 0 – SOI @0 +2
+  ok      Baum wählt APP1 → Hex markiert ihn, Cursor an seinem Anfang – 20
+  ok      Werte am Cursor: FF E1 als u16 BE 65505, Block APP1 – Block: APP1 · 0x14 – 0x287 (628 Byte, Kopf 4) · EXIF
+  ok      Klick auf Byte 200 wählt den innersten Block: Werte von Tag 270 – APP1 › IFD0 › Tag 270 › Werte
+  ok      Zeichen am Cursor: „Leuc“ – „Leuc“
+  ok      Gehe zu 0x2A → Cursor 42
+  ok      Gehe zu +16 → 58, −8 → 50 – 50
+  ok      Gehe zu 1000 (dezimal)
+  ok      Gehe zu SOF0 (Kennung)
+  ok      Gehe zu hinter das Ende und Unbekanntes: nein, mit Grund – kein Block „xyz“
+  ok      Suche Text „Kuestenarchiv“: Treffer – 2
+  ok      Treffer markiert und Block gewählt – 1 / 2 @242
+  ok      F3: nächster Treffer – 2 / 2
+  ok      Umschalt+F3: zurück – 242
+  ok      Suche Hex „FF D8 FF E0“: ein Treffer an 0 – 1
+  ok      … an Stelle 0 – 0
+  ok      Suche 0xFFD9 (EOI) – 68874
+  ok      Suche ohne Treffer
+  ok      Versatz dezimal –         16
+  ok      Versatz hex – 00000010
+  ok      → und ↓: Byte 17 – 17
+  ok      Umschalt+→: Auswahl 17 bis 19 – [17, 20]
+  ok      Strg+C kopiert die Auswahl als Hex – 01 00 00
+  ok      Block speichern: die Auswahl (3 Byte) – 3 Byte
+  ok      Esc: Auswahl weg
+  ok      Strg+Ende: letztes Byte – 68875
+  ok      Enter wählt den Block am Cursor (EOI) – EOI
+  ok      Block speichern: IFD0 (162 Byte) – 162 Byte
+  ok      Hex-Fläche: Zeilen, Höhe, Tooltip
+  ok      F05: der Befund ist gewählt, der Cursor steht an seiner Stelle (CRC) – 34432
+  ok      F05: Marke in der Hex-Fläche (FEHLER)
+  ok      F05: Inspektor statt Ansicht, Gründe und Befund in den Meldungen
+  ok      F05: Abgleich gleich (Ladelauf ORDX-0203) – Abgleich mit dem Ladelauf: ORDX-0203 – die lokale Analyse (STRUKTUR) meldet dasselbe
+  ok      F05: Hex der ersten Bytes wie früher (PNG-Signatur)
+
+== 4 Im Hauptfenster gegen den Stellvertreter
+  ok      Befehle da: Strg+I, Strg+G, Archiv „Im Struktur-Inspektor öffnen“
+  ok      verbunden: Archivstand da
+  ok      B01: Ansicht vorn, Strg+I geht
+  ok      B01: Strg+I zurück zur Ansicht
+  ok      B01: wieder Struktur – ohne neu zu lesen
+  ok      A01: Ansicht vorn, Strg+I geht
+  ok      A01: Strg+I zurück zur Ansicht
+  ok      A01: wieder Struktur – ohne neu zu lesen
+  ok      V01: Ansicht vorn, Strg+I geht
+  ok      V01: Inspektor vorn, Abspielen und Zoom ruhen
+  ok      V01 spielt in der Ansicht
+  ok      Umschalten auf Struktur hält den Film an (die Stelle bleibt)
+  ok      V01: Strg+I zurück zur Ansicht
+  ok      V01: wieder Struktur – ohne neu zu lesen
+  ok      D09: Ansicht vorn, Strg+I geht
+  ok      D09: Inspektor vorn – die Seiten-Befehle ruhen
+  ok      D09: Strg+I zurück zur Ansicht
+  ok      D09: wieder Struktur – ohne neu zu lesen
+  ok      Inspektor in jeder Art (wie die Medien aus ORD_DEMO) – {A01=WAVE 12, B01=JFIF 61, D09=PDF 13, V01=AVI 214}
+  ok      Archiv: „Im Struktur-Inspektor öffnen“ geht
+  ok      B04 gleich im Inspektor, Betrachter vorn
+  ok      Strg+G geht nur mit dem Inspektor vorn
+  ok      Strg+F: ins Suchfeld des Inspektors
+  ok      F3 geht nach einer Suche mit Treffern – 1 / 6
+  ok      F3: nächster IDAT
+  ok      B46 (F05): gleich im Inspektor, Ansicht blass, Zustand FEHLER – B46 lässt sich nicht als Bild zeigen
+  ok      B46: Strg+I bleibt beim Inspektor (keine Ansicht)
+  ok      B46: Abgleich zeigt Ladelauf (Stellvertreter: ORDX-0201) und lokal ORDX-0203 – Abgleich mit dem Ladelauf: ORDX-0201 – lokal (STRUKTUR): ORDX-0203
+  info    Bild: docs/pruefung/c3_struktur.png
+  ok      B43 (F01, leer): Hex-Ansicht mit Grund, Struktur blass
+  ok      jedes Medium mit Inhalt über das Archiv im Inspektor (91 Medien, 17578 ms)
+  ok      Detailblatt folgt dem Reiter – B01
+  ok      Thema hin und zurück ohne Fehler
+  ok      Aufbau auf dem Rechenfaden – ordstudio-betrachter
+  ok      Trennen schließt alle Reiter, nichts spielt
+  ok      keine Ausnahme auf dem EDT
+
+106 bestanden, 0 fehlgeschlagen, 5 Hinweise · 31250 ms

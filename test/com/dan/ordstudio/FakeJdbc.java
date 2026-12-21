@@ -100,7 +100,7 @@ final class FakeJdbc {
         antwort("FROM dual", (s, b) -> zeilen(new Object[] {new BigDecimal(1)}));
         antwort("SYS_CONTEXT('USERENV','CON_NAME')", (s, b) -> zeilen(new Object[] {"ORD_DEMO", "PDBORCL", dbaWert, "ORCL"}));
         antwort("CLIENT_PROGRAM_NAME", (s, b) -> zeilen(new Object[] {"ORD_Studio"}));
-        antwort("ordx.ordx_info.version", (s, b) -> zeilen(new Object[] {"0.4.0", new BigDecimal(4), "4a", "0.4.0",
+        antwort("ordx.ordx_info.version", (s, b) -> zeilen(new Object[] {"0.4.1", new BigDecimal(4), "4c", "0.4.1",
             "1.8.0_301", "NEIN"}));
         // Startübersicht
         antwort("TO_CHAR(gestartet_am", (s, b) -> zeilen(new Object[] {new BigDecimal(1), "FERTIG", "20.12.2026 16:31",

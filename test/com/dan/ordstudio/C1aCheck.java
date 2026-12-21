@@ -8,6 +8,7 @@ import com.dan.ordstudio.betrachter.BetrachterModul;
 import com.dan.ordstudio.betrachter.Hexansicht;
 import com.dan.ordstudio.betrachter.Platzhalter;
 import com.dan.ordstudio.betrachter.Reiter;
+import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.bild.Bilddaten;
 import com.dan.ordstudio.betrachter.bild.Bildmetadaten;
@@ -224,7 +225,7 @@ public final class C1aCheck {
             zustaende.merge(r.zustand().name(), 1, Integer::sum);
             Inhalt in = h.archiv().holen(m, Teil.HAUPT);
             byte[] d = in == null ? null : in.daten();
-            if (r.ansicht() instanceof Hexansicht) {
+            if (!r.hatAnsicht()) {
                 hex.add(m.kennung());
             } else if (r.bild() != null) {
                 BildAnsicht ba = r.bild();
@@ -355,14 +356,15 @@ public final class C1aCheck {
                         : r2.bild().bildfeld("Warnung"));
         edt(() -> b.oeffnen(stand.medium("F05")));
         Reiter r5 = geladen();
-        p.pruefe("F05: Hex-Ansicht mit Befund und PNG-Signatur", r5 != null && r5.ansicht() instanceof Hexansicht hx
+        p.pruefe("F05: Struktur-Inspektor mit Befund und PNG-Signatur (seit C3)", r5 != null
+                && r5.ansicht() instanceof StrukturAnsicht hx
                 && hx.hexText().startsWith("00000000  89 50 4E 47") && !hx.meldungen().isBlank(),
                 r5 == null ? null : r5.zustand() + "");
         Medium a01 = stand.medien().stream().filter(m -> m.art() == Art.AUDIO).findFirst().orElse(null);
         if (a01 != null) {
             edt(() -> b.oeffnen(a01));
             Reiter ra = geladen();
-            p.pruefe(a01.kennung() + ": Karte „ab Stufe C2“", ra != null && ra.ansicht() instanceof Platzhalter, null);
+            p.pruefe(a01.kennung() + ": Tonansicht (seit C2a)", ra != null && ra.ton() != null, null);
         }
         int vor = edt(b::anzahl);
         edt(() -> h.befehle().finde("betrachter.schliessen").ausfuehren());

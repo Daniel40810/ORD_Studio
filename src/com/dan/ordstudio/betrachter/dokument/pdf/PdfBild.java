@@ -1,5 +1,7 @@
 package com.dan.ordstudio.betrachter.dokument.pdf;
 
+import com.dan.ordx.dokument.PdfDatei;
+import com.dan.ordx.dokument.PdfParser;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;

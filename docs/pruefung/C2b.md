@@ -2,7 +2,9 @@
 
 Stand 20.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md) („Entscheidungen zu C2“, alle zwölf A; C2b umfasst 7–9, dazu 10 und 11 für Filme sowie 12).
 
-> **Geliefert, im Container geprüft:** `C2bSmokeTest` 70 bestanden, 0 fehlgeschlagen. Offen: dein Lauf von `C2bSmokeTest` und `C2bCheck` (gegen PDBORCL).
+> **Abgeschlossen (20.12.2026, 23:37):** `C2bSmokeTest` 70 bestanden, 0 fehlgeschlagen; `C2bCheck` 20 bestanden, 0 fehlgeschlagen; dazu `A1SmokeTest` 177/0, `C2aSmokeTest` 99/0, `C1aSmokeTest` 106/0. Gebaut (`exe`) und gepusht; V01 spielt, V03 zeigt den Niendorfer Hafen grün mit 0 m.
+
+![V03 im Betrachter unter Windows: Bild 37, GPS am Niendorfer Hafen (C2bCheck gegen PDBORCL)](c2b_check_betrachter.png)
 
 ![V01 im Betrachter, Bild 19 (C2bSmokeTest, Container)](c2b_betrachter.png)
 
@@ -56,7 +58,7 @@ Stand 20.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md) („Entsc
 
 `C2bCheck` ändert nichts: nur SELECT und die Prüffunktion (temporäre LOBs), Zählung vorher und nachher, keine offene Transaktion.
 
-**4. Wieder laufen lassen:** `A1SmokeTest` (174 – der Start maximiert, jetzt ohne `MouseEvent`), `C2aSmokeTest` (99), `C1aSmokeTest` (106).
+**4. Wieder laufen lassen:** `A1SmokeTest` (unter Windows 177, im Container 174 – dort sind die drei DPAPI-Prüfungen ein Hinweis; der Start maximiert, jetzt ohne `MouseEvent`), `C2aSmokeTest` (99), `C1aSmokeTest` (106).
 
 **5. Selbst ansehen:** Studio starten, verbinden, V01 öffnen und die Leertaste drücken (Bild und Ton laufen zusammen; Wellenform darunter). Dann V03: Bild für Bild mit ← →, in der Seitenleiste „GPS“ mit dem Abstand zum Niendorfer Hafen; ein Einzelbild speichern. Und einmal F10 (spielt ohne Index) und F16 (Hex mit Befund).
 
@@ -75,3 +77,16 @@ C2bSmokeTest (Container, 20.12.2026)
 ```
 
 Weiter grün im Container: `A0SmokeTest` 49, `A1SmokeTest` 174, `A2SmokeTest` 112, `BSmokeTest` 113, `C1aSmokeTest` 106, `C1bSmokeTest` 96, `C2aSmokeTest` 99.
+
+```
+Dein Lauf (20.12.2026 23:26–23:37, Java 21.0.8)
+C2bSmokeTest  70 bestanden, 0 fehlgeschlagen, 5 Hinweise · 14047 ms
+C2bCheck      20 bestanden, 0 fehlgeschlagen, 7 Hinweise · 20282 ms
+  8 Filme geöffnet in 3,2 s; 7 Filmansichten, F16 als Hex mit ORDX-0404; 538 Einzelbilder dekodiert
+  Inhalt gleich PRUEFSUMME; 117 Eigenschaften und die Befund-Codes gleich comments (7 Filme)
+  Tonspur V01, V05 und Bild 1 V06 gleich Manifest und gleich ordx_video.pruefen (8 Prüfungen in 4,2 s)
+  Position von V03 und V04 höchstens 100 m vom Ort; V05 über die Seitenleiste: stimmt · 0,752 s
+  V01 über Java Sound (22050 Hz, Mono, 16 Bit, Lautstärke 0): Bild 7 nach 0,9 s, 0 ausgelassen; V02 nach der Uhr
+  nichts verändert, keine offene Transaktion; Trennen schließt alle Reiter, nichts spielt
+A1SmokeTest  177 bestanden (maximiert auf 1536 × 816) · C2aSmokeTest 99 · C1aSmokeTest 106
+```

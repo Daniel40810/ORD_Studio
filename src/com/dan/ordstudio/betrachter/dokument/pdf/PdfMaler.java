@@ -1,5 +1,7 @@
 package com.dan.ordstudio.betrachter.dokument.pdf;
 
+import com.dan.ordx.dokument.PdfDatei;
+import com.dan.ordx.dokument.PdfParser;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;

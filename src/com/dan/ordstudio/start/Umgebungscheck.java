@@ -158,6 +158,9 @@ public final class Umgebungscheck {
             }
             if (!db) {
                 t.append(" · erwartet ").append(Version.ORDX_ERWARTET);
+                if (aelter(u.ordxVersion, Version.ORDX_ERWARTET)) {
+                    t.append(" – in ORD_DEMO als SYS: @install/ordx_aktualisieren.sql");
+                }
             }
             t.append(u.jdkDb == null ? "" : " · OJVM Java " + u.jdkDb);
             p.add(new Punkt("ORDX (Datenbank)", a, t.toString()));
@@ -196,8 +199,13 @@ public final class Umgebungscheck {
             t.append(", nur Filter ").append(r.filter());
         }
         if (r.ordxVersion() != null && u.ordxVersion != null && !r.ordxVersion().equals(u.ordxVersion)) {
-            a = Ampel.schlechter(a, Ampel.WARNUNG);
-            t.append(", mit ORDX ").append(r.ordxVersion()).append(" geladen");
+            if (stand(r.ordxVersion()).equals(stand(u.ordxVersion))) {
+                // dritte Stelle: dieselben Ergebnisse (ORD_DEMO, Regel seit 0.4.1)
+                t.append(", mit ORDX ").append(r.ordxVersion()).append(" geladen (gleiche Ergebnisse)");
+            } else {
+                a = Ampel.schlechter(a, Ampel.WARNUNG);
+                t.append(", mit ORDX ").append(r.ordxVersion()).append(" geladen");
+            }
         }
         if (l.manifestVersion() != null && r.manifestVersion() != null
                 && !r.manifestVersion().equals(l.manifestVersion())) {
@@ -209,6 +217,37 @@ public final class Umgebungscheck {
             t.append(", ").append(u.anzahl).append(" Medien statt ").append(l.manifestArchiv());
         }
         return new Punkt("Letzter Ladelauf", a, t.toString());
+    }
+
+    /** „0.4“ aus „0.4.1“: Hauptversion und Stufe; die dritte Stelle ändert keine Ergebnisse. */
+    static String stand(String version) {
+        String[] t = version.trim().split("\\.");
+        return t.length >= 2 ? t[0] + "." + t[1] : version.trim();
+    }
+
+    /** Ist {@code a} eine ältere Version als {@code b} (Stellen als Zahlen verglichen)? */
+    static boolean aelter(String a, String b) {
+        if (a == null || b == null) {
+            return false;
+        }
+        String[] x = a.trim().split("\\.");
+        String[] y = b.trim().split("\\.");
+        for (int i = 0; i < Math.max(x.length, y.length); i++) {
+            int p = i < x.length ? zahl(x[i]) : 0;
+            int q = i < y.length ? zahl(y[i]) : 0;
+            if (p != q) {
+                return p < q;
+            }
+        }
+        return false;
+    }
+
+    private static int zahl(String s) {
+        try {
+            return Integer.parseInt(s.replaceAll("\\D", ""));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private static Punkt platz(Uebersicht u) {

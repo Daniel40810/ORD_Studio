@@ -243,7 +243,13 @@ public final class Hauptfenster {
         ArchivModul ar = archivModul;
         BooleanSupplier offen = () -> dock.istOffen(ar.kennung());
         neu("archiv.suchen", "Archiv", "Im Archiv suchen", "ctrl F", () -> {
-            // Strg+F wirkt im vorderen Modul (C1-6): vorn ein Dokument im Betrachter, dann dort
+            // Strg+F wirkt im vorderen Modul (C1-6): vorn der Struktur-Inspektor (C3) oder ein Dokument
+            // im Betrachter, dann dort
+            com.dan.ordstudio.betrachter.struktur.StrukturAnsicht st = strukturVorn();
+            if (st != null) {
+                st.suchen();
+                return;
+            }
             com.dan.ordstudio.betrachter.dokument.DokumentAnsicht dok = dokumentVorn();
             if (dok != null) {
                 dok.suchen();
@@ -252,7 +258,7 @@ public final class Hauptfenster {
             modulOeffnen(ar.kennung());
             ar.suchen();
         }).hilfe("Kennung, Titel, Beschreibung, Datei, Format, Schlagworte, Sammlung, Ort; "
-                + "ist im Betrachter ein Dokument vorn, sucht Strg+F darin");
+                + "ist im Betrachter ein Dokument oder der Struktur-Inspektor vorn, sucht Strg+F darin");
         neu("archiv.zurueck", "Archiv", "Zurück", "alt LEFT", ar::zurueck,
                 () -> offen.getAsBoolean() && ar.kannZurueck());
         neu("archiv.vor", "Archiv", "Vor", "alt RIGHT", ar::vor, () -> offen.getAsBoolean() && ar.kannVor());
@@ -275,6 +281,11 @@ public final class Hauptfenster {
                 () -> ar.stand() != null).hilfe("Wie Esc in Galerie oder Liste: Suche, Schalter und Baum auf „Alle“");
         neu("archiv.betrachter", "Archiv", "Im Betrachter öffnen", null, () -> ar.betrachten(ar.gewaehlt()),
                 ar::hatWahl).hilfe("auch mit Doppelklick oder Enter in Galerie und Liste");
+        neu("archiv.struktur", "Archiv", "Im Struktur-Inspektor öffnen", null, () -> {
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnenStruktur(ar.gewaehlt());
+        }, () -> ar.hatWahl() && ar.gewaehlt().hatInhalt())
+                .hilfe("Blöcke, Hex und Befunde an ihrer Stelle (Stufe C3); im Betrachter Strg+I");
         neu("archiv.kopieren.kennung", "Archiv/Kopieren", "Kennung kopieren", null, () -> ar.kopieren("kennung"),
                 ar::hatWahl);
         neu("archiv.kopieren.sha", "Archiv/Kopieren", "SHA-256 kopieren", null, () -> ar.kopieren("sha"),
@@ -299,7 +310,8 @@ public final class Hauptfenster {
         BetrachterModul b = betrachterModul;
         BooleanSupplier vorn = this::betrachterVorn;
         BooleanSupplier zoom = () -> vorn.getAsBoolean() && b.zoomVorn() != null;
-        BooleanSupplier treffer = () -> dokumentVorn() != null && dokumentVorn().hatSuche();
+        BooleanSupplier treffer = () -> strukturVorn() != null ? strukturVorn().hatSuche()
+                : dokumentVorn() != null && dokumentVorn().hatSuche();
         BooleanSupplier seiten = () -> dokumentVorn() != null && dokumentVorn().pdf() != null
                 && dokumentVorn().pdf().dokument().seitenzahl() > 1;
         neu("betrachter.schliessen", "Betrachter", "Reiter schließen", "ctrl W", b::schliessen,
@@ -309,16 +321,32 @@ public final class Hauptfenster {
                 zoom);
         neu("betrachter.groesser", "Betrachter", "Vergrößern", "ctrl PLUS", () -> b.zoomVorn().groesser(), zoom);
         neu("betrachter.kleiner", "Betrachter", "Verkleinern", "ctrl MINUS", () -> b.zoomVorn().kleiner(), zoom);
-        neu("betrachter.weiter", "Betrachter", "Nächster Treffer", "F3", () -> dokumentVorn().weiter(), treffer)
-                .hilfe("Suche im Dokument mit Strg+F");
-        neu("betrachter.zurueck", "Betrachter", "Voriger Treffer", "shift F3", () -> dokumentVorn().zurueck(),
-                treffer);
+        neu("betrachter.weiter", "Betrachter", "Nächster Treffer", "F3", () -> {
+            if (strukturVorn() != null) {
+                strukturVorn().weiter();
+            } else {
+                dokumentVorn().weiter();
+            }
+        }, treffer).hilfe("Suche im Dokument oder im Struktur-Inspektor mit Strg+F");
+        neu("betrachter.zurueck", "Betrachter", "Voriger Treffer", "shift F3", () -> {
+            if (strukturVorn() != null) {
+                strukturVorn().zurueck();
+            } else {
+                dokumentVorn().zurueck();
+            }
+        }, treffer);
         neu("betrachter.seite.vor", "Betrachter", "Nächste Seite", null,
                 () -> dokumentVorn().pdf().zeigeSeite(dokumentVorn().pdf().seite() + 1), seiten)
                 .hilfe("im PDF auch Bild↓");
         neu("betrachter.seite.zurueck", "Betrachter", "Vorige Seite", null,
                 () -> dokumentVorn().pdf().zeigeSeite(dokumentVorn().pdf().seite() - 1), seiten)
                 .hilfe("im PDF auch Bild↑");
+        neu("betrachter.struktur", "Betrachter", "Struktur-Inspektor", "ctrl I", b::strukturUmschalten,
+                () -> vorn.getAsBoolean() && b.kannStruktur()).schalter(() -> strukturVorn() != null)
+                .hilfe("Im vorderen Reiter zwischen Ansicht und Struktur-Inspektor wechseln (Stufe C3)");
+        neu("betrachter.gehezu", "Betrachter", "Gehe zu …", "ctrl G", () -> strukturVorn().gehezuFragen(),
+                () -> strukturVorn() != null).hilfe("Im Struktur-Inspektor: Versatz (dezimal, 0x…, +n/−n) oder "
+                + "Kennung eines Blocks");
         BooleanSupplier spielbar = () -> abspielbarVorn() != null;
         neu("betrachter.abspielen", "Betrachter", "Abspielen/Anhalten", null, () -> abspielbarVorn().umschalten(),
                 spielbar).hilfe("Ton oder Film; im Reiter auch die Leertaste; beim Ton mit Auswahl nur sie");
@@ -337,9 +365,14 @@ public final class Hauptfenster {
         return a != null && a.kennung().equals(betrachterModul.kennung());
     }
 
+    /** Der Struktur-Inspektor im vorderen Reiter, wenn Betrachter und Inspektor vorn sind, sonst {@code null}. */
+    private com.dan.ordstudio.betrachter.struktur.StrukturAnsicht strukturVorn() {
+        return betrachterVorn() ? betrachterModul.strukturVorn() : null;
+    }
+
     /** Das Dokument im vorderen Reiter, wenn der Betrachter vorn ist, sonst {@code null}. */
     private com.dan.ordstudio.betrachter.dokument.DokumentAnsicht dokumentVorn() {
-        return betrachterVorn() ? betrachterModul.dokumentVorn() : null;
+        return betrachterVorn() && betrachterModul.strukturVorn() == null ? betrachterModul.dokumentVorn() : null;
     }
 
     /** Das Detailblatt folgt dem vorderen Reiter des Betrachters. */

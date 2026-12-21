@@ -7,6 +7,7 @@ import com.dan.ordstudio.archiv.ArchivModul;
 import com.dan.ordstudio.betrachter.BetrachterModul;
 import com.dan.ordstudio.betrachter.Hexansicht;
 import com.dan.ordstudio.betrachter.Reiter;
+import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.ton.TonAnsicht;
 import com.dan.ordstudio.betrachter.ton.TonDaten;
 import com.dan.ordstudio.betrachter.ton.Wiedergabe;
@@ -56,7 +57,7 @@ import javax.swing.SwingUtilities;
  * Engine in der Datenbank ({@code ordx.ordx_audio.pruefen}, Prüfsumme mit DBMS_CRYPTO).
  *
  * <ol>
- *   <li>Jeden Ton öffnen: Tonansicht (18) oder Hex mit Befund (F17, F18); Inhalt gleich
+ *   <li>Jeden Ton öffnen: Tonansicht (18) oder (seit C3) der Struktur-Inspektor mit Befund (F17, F18); Inhalt gleich
  *       PRUEFSUMME; Format, Kodierung, Kanäle, Abtastrate, Bits, Tonrahmen, Dauer, Metadaten und
  *       Befund-Codes gleich ORDX in {@code comments}; {@code ton_sha256} gleich dem Manifest.</li>
  *   <li>Volle Prüfung in der Datenbank: dieselbe {@code ton_sha256} wie im Studio; F17, F18 FEHLER;
@@ -248,7 +249,8 @@ public final class C2aCheck {
             OrdxXml x = ordx(m);
             TonAnsicht ta = r.ton();
             if (ta == null) {
-                hex.put(m.kennung(), r.ansicht() instanceof Hexansicht hx ? hx.meldungen().replace("\n", " ").trim()
+                hex.put(m.kennung(), r.ansicht() instanceof StrukturAnsicht hx ? hx.meldungen().replace("\n", " ").trim()
+                        : r.ansicht() instanceof Hexansicht hy ? hy.meldungen().replace("\n", " ").trim()
                         : String.valueOf(r.ansicht()));
                 edt(b::schliessen);
                 continue;
@@ -316,7 +318,7 @@ public final class C2aCheck {
         p.gleich("Zustände", "{FEHLER=2, FERTIG=18}", zustaende.toString());
         p.pruefe("18 Tonansichten (A01–A15, F04, F07, F08)", mitTon.size() == 18 && mitTon.contains("F04")
                 && mitTon.contains("F07") && mitTon.contains("F08"), mitTon.toString());
-        p.pruefe("F17, F18: Hex mit Befund ORDX-0303 bzw. ORDX-0304", hex.size() == 2
+        p.pruefe("F17, F18: Struktur-Inspektor mit Befund ORDX-0303 bzw. ORDX-0304 (seit C3)", hex.size() == 2
                 && hex.getOrDefault("F17", "").contains("ORDX-0303")
                 && hex.getOrDefault("F18", "").contains("ORDX-0304"), hex.toString());
         p.pruefe("Inhalt gleich PRUEFSUMME", inhaltAbweichend.isEmpty(), inhaltAbweichend.toString());

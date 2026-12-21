@@ -7,6 +7,7 @@ import com.dan.ordstudio.archiv.ArchivModul;
 import com.dan.ordstudio.betrachter.BetrachterModul;
 import com.dan.ordstudio.betrachter.Hexansicht;
 import com.dan.ordstudio.betrachter.Reiter;
+import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.ton.Pegel;
 import com.dan.ordstudio.betrachter.ton.Sicht;
 import com.dan.ordstudio.betrachter.ton.Sollwert;
@@ -603,7 +604,7 @@ public final class C2aSmokeTest {
                 if (edt(() -> r.ton().summenfeld("Manifest")).startsWith("stimmt")) {
                     manifestStimmt.add(m.kennung());
                 }
-            } else if (r.ansicht() instanceof Hexansicht hx) {
+            } else if (r.ansicht() instanceof StrukturAnsicht hx) {
                 hex.add(m.kennung() + " (" + hx.meldungen().replace("\n", " ").trim() + ")");
             }
             edt(b::schliessen);
@@ -612,7 +613,7 @@ public final class C2aSmokeTest {
         p.gleich("Zustände", "{FEHLER=2, FERTIG=18}", zustaende.toString());
         p.pruefe("18 Tonansichten (A01–A18; A16–A18 = F04, F07, F08)", mitTon.size() == 18
                 && mitTon.contains(imStellvertreter.get("F08")), mitTon.toString());
-        p.pruefe("A19, A20 (F17, F18): Hex mit ORDX-0303 bzw. ORDX-0304", hex.size() == 2
+        p.pruefe("A19, A20 (F17, F18): Struktur-Inspektor mit ORDX-0303 bzw. ORDX-0304", hex.size() == 2
                 && hex.get(0).contains("ORDX-0303") && hex.get(1).contains("ORDX-0304"), hex.toString());
         p.pruefe("Manifest stimmt für A01–A15", manifestStimmt.size() == 15, manifestStimmt.toString());
         p.gleich("Engine, Pegel und Spektrogramm auf dem Rechenfaden", "ordstudio-betrachter", b.rechenfaden());
@@ -811,8 +812,8 @@ public final class C2aSmokeTest {
                 : edt(() -> f08.tonfeld("Tonrahmen") + " " + f08.tonfeld("Status")));
         edt(() -> ar.betrachten(ar.stand().medium(imStellvertreter.get("F17"))));
         Reiter r = geladen();
-        p.pruefe(imStellvertreter.get("F17") + " (F17): Hex mit Befund, Zustand FEHLER", r != null
-                && r.ansicht() instanceof Hexansicht && r.zustand() == Reiter.Zustand.FEHLER, null);
+        p.pruefe(imStellvertreter.get("F17") + " (F17): Struktur-Inspektor mit Befund, Zustand FEHLER", r != null
+                && r.ansicht() instanceof StrukturAnsicht && r.zustand() == Reiter.Zustand.FEHLER, null);
         edt(b::schliessenAlle);
         p.pruefe("alle Reiter zu, nichts spielt", edt(b::anzahl) == 0 && Wiedergabe.laufende() == null, null);
     }

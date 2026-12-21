@@ -15,6 +15,8 @@ import com.dan.ordstudio.betrachter.dokument.Verweisquelle;
 import com.dan.ordstudio.betrachter.film.FilmAnsicht;
 import com.dan.ordstudio.betrachter.film.Filmdaten;
 import com.dan.ordstudio.betrachter.film.Filmleser;
+import com.dan.ordstudio.betrachter.struktur.Struktur;
+import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.ton.Sollwert;
 import com.dan.ordstudio.betrachter.ton.TonAnsicht;
 import com.dan.ordstudio.betrachter.ton.TonDaten;
@@ -56,6 +58,11 @@ import javax.swing.SwingUtilities;
  * Histogramm (C1a), Engine-Analyse, Zerlegen und PDF-Text (C1b), Ton, Pegel und
  * Spektrogramm (C2a) sowie Film, Tonspur und Vorschaubilder (C2b) laufen auf einem eigenen
  * Rechenfaden.
+ *
+ * <p>Seit C3 hat jeder Reiter den Struktur-Inspektor (Strg+I): der Aufbau entsteht auf dem
+ * Rechenfaden mit der lokalen Engine (ORDX 0.4.1, Beobachter). Ein Medium, das sich nicht in
+ * seiner Art zeigen lässt, öffnet gleich im Inspektor (Entscheidung C3-5 A); nur ohne Inhalt
+ * bleibt die Hex-Ansicht mit dem Grund.</p>
  */
 public final class BetrachterModul implements Modul {
 
@@ -196,6 +203,7 @@ public final class BetrachterModul implements Modul {
             melden.accept(alt.medium().kennung() + " geschlossen (höchstens " + REITER + " Reiter)");
         }
         Reiter r = new Reiter(m);
+        r.beiStrukturWunsch(() -> strukturLaden(r, true));
         offen.add(r);
         still = true;
         try {
@@ -245,7 +253,7 @@ public final class BetrachterModul implements Modul {
                     Bildleser.Ergebnis e = Bildleser.lesen(d, m.name());
                     if (e.daten() == null) {
                         fehler = true;
-                        ui = () -> new Hexansicht(m, d, e.meldungen());
+                        ui = unlesbar(m, d, e.meldungen());
                     } else {
                         Bildmetadaten md = Bildmetadaten.lesen(d);
                         Histogramm h = Histogramm.von(e.daten().erstes().pixel());
@@ -348,7 +356,7 @@ public final class BetrachterModul implements Modul {
                     Tonleser.Ergebnis e = Tonleser.lesen(m.name(), d);
                     if (e.daten() == null) {
                         fehler = true;
-                        ui = () -> new Hexansicht(m, d, e.meldungen());
+                        ui = unlesbar(m, d, e.meldungen());
                     } else {
                         TonDaten t = e.daten();
                         Sollwert soll = Sollwert.manifest(m.kennung());
@@ -404,7 +412,7 @@ public final class BetrachterModul implements Modul {
                     Filmleser.Ergebnis e = Filmleser.lesen(m.name(), d);
                     if (e.daten() == null) {
                         fehler = true;
-                        ui = () -> new Hexansicht(m, d, e.meldungen());
+                        ui = unlesbar(m, d, e.meldungen());
                     } else {
                         Filmdaten f = e.daten();
                         Archivstand st = a.stand();
@@ -432,6 +440,119 @@ public final class BetrachterModul implements Modul {
             });
             return null;
         });
+    }
+
+    /**
+     * Ein Medium, das sich nicht in seiner Art zeigen lässt (auf dem Rechenfaden): mit Inhalt der
+     * Struktur-Inspektor (Entscheidung C3-5 A), ohne die Hex-Ansicht mit dem Grund.
+     */
+    private Supplier<JComponent> unlesbar(Medium m, byte[] d, List<String> gruende) {
+        if (d == null || d.length == 0) {
+            return () -> new Hexansicht(m, d, gruende);
+        }
+        Struktur st = Struktur.lesen(d, m.name());
+        Protokoll.info(m.kennung() + " im Struktur-Inspektor: " + st.format() + ", " + st.bloecke().size()
+                + " Blöcke, " + st.befunde().size() + " Befunde, " + st.millis() + " ms");
+        return () -> {
+            StrukturAnsicht a = new StrukturAnsicht(m, st, gruende);
+            a.beiMeldung(melden);
+            return a;
+        };
+    }
+
+    // ------------------------------------------------------------------ Struktur (C3)
+
+    /**
+     * Strg+I: im vorderen Reiter zwischen Ansicht und Struktur-Inspektor wechseln; beim ersten Mal
+     * wird der Aufbau gelesen.
+     */
+    public void strukturUmschalten() {
+        Reiter r = vorn();
+        if (r == null) {
+            return;
+        }
+        if (r.struktur() == null) {
+            strukturLaden(r, true);
+        } else {
+            r.zeigeStruktur(!r.strukturVorn());
+        }
+    }
+
+    /** Öffnet ein Medium gleich im Struktur-Inspektor (Archiv: „Im Struktur-Inspektor öffnen“). */
+    public void oeffnenStruktur(Medium m) {
+        oeffnen(m);
+        Reiter r = vorn();
+        if (r != null && r.medium().id() == m.id()) {
+            strukturLaden(r, true);
+        }
+    }
+
+    /** Kann der vordere Reiter umschalten (geladen, mit Inhalt)? */
+    public boolean kannStruktur() {
+        Reiter r = vorn();
+        return r != null && !r.strukturLaedt() && !(r.ansicht() instanceof Hexansicht);
+    }
+
+    /** Liest den Aufbau auf dem Rechenfaden und zeigt den Inspektor (auf dem EDT rufen). */
+    void strukturLaden(Reiter r, boolean vorn) {
+        if (r.struktur() != null) {
+            r.zeigeStruktur(vorn);
+            return;
+        }
+        if (r.strukturLaedt()) {
+            return;
+        }
+        Archiv a = archiv;
+        Medium m = r.medium();
+        if (a == null) {
+            melden.accept("nicht verbunden");
+            return;
+        }
+        r.strukturLiest();
+        rechner.submit(() -> {
+            rechenfaden = Thread.currentThread().getName();
+            StrukturAnsicht[] fertig = new StrukturAnsicht[1];
+            Struktur st = null;
+            String fehler = null;
+            try {
+                Inhalt i = a.holen(m, Teil.HAUPT, (g, t) -> SwingUtilities.invokeLater(() -> r.fortschritt(g, t)));
+                byte[] d = i == null ? null : i.daten();
+                if (d == null) {
+                    fehler = "kein Inhalt in der Datenbank";
+                } else {
+                    st = Struktur.lesen(d, m.name());
+                    Protokoll.info(m.kennung() + " im Struktur-Inspektor: " + st.format() + ", " + st.bloecke().size()
+                            + " Blöcke, " + st.befunde().size() + " Befunde, " + st.millis() + " ms");
+                }
+            } catch (CancellationException x) {
+                fehler = "Lesen abgebrochen";
+            } catch (Exception x) {
+                Protokoll.fehler(m.kennung() + ": Aufbau nicht gelesen", x);
+                fehler = Protokoll.kurz(x);
+            }
+            Struktur gelesen = st;
+            String grund = fehler;
+            SwingUtilities.invokeLater(() -> {
+                if (!offen.contains(r)) {
+                    return;
+                }
+                if (gelesen == null) {
+                    r.strukturGescheitert();
+                    melden.accept(m.kennung() + ": Aufbau nicht gelesen – " + grund);
+                    return;
+                }
+                fertig[0] = new StrukturAnsicht(m, gelesen, null);
+                fertig[0].beiMeldung(melden);
+                r.setzeStruktur(fertig[0], vorn);
+            });
+            return null;
+        });
+    }
+
+    /** Der Inspektor im vorderen Reiter, wenn er vorn steht, sonst {@code null}. */
+    public StrukturAnsicht strukturVorn() {
+        Reiter r = vorn();
+        return r != null && r.strukturVorn() ? r.struktur() : null;
     }
 
     /** Die volle Prüfung in der Datenbank auf dem Faden der Sitzung (C2-6 A, für Filme C2-9). */
@@ -555,10 +676,10 @@ public final class BetrachterModul implements Modul {
         return r == null ? null : r.film();
     }
 
-    /** Was im vorderen Reiter spielen kann (Ton oder Film) oder {@code null}. */
+    /** Was im vorderen Reiter spielen kann (Ton oder Film) oder {@code null} – nicht, wenn der Inspektor vorn steht. */
     public Abspielbar abspielbarVorn() {
         Reiter r = vorn();
-        return r == null ? null : r.abspielbar();
+        return r == null || r.strukturVorn() ? null : r.abspielbar();
     }
 
     /**
@@ -566,6 +687,9 @@ public final class BetrachterModul implements Modul {
      * Reiter, sonst {@code null}.
      */
     public Zoombar zoomVorn() {
+        if (strukturVorn() != null) {
+            return null;
+        }
         BildAnsicht b = bildVorn();
         if (b != null) {
             return b.flaeche();

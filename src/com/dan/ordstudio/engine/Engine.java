@@ -1,5 +1,6 @@
 package com.dan.ordstudio.engine;
 
+import com.dan.ordx.Beobachter;
 import com.dan.ordx.Ergebnis;
 import com.dan.ordx.Optionen;
 import com.dan.ordx.Ordx;
@@ -21,12 +22,12 @@ public final class Engine {
     private Engine() {
     }
 
-    /** Version der eingebundenen Engine, z. B. {@code 0.4.0}. */
+    /** Version der eingebundenen Engine, z. B. {@code 0.4.1}. */
     public static String version() {
         return com.dan.ordx.Version.ENGINE;
     }
 
-    /** Teilstufe der eingebundenen Engine, z. B. {@code 4a}. */
+    /** Teilstufe der eingebundenen Engine, z. B. {@code 4c}. */
     public static String teilstufe() {
         return com.dan.ordx.Version.TEILSTUFE;
     }
@@ -56,6 +57,15 @@ public final class Engine {
      */
     public static Ergebnis analysieren(byte[] inhalt, String name, Senke ton) {
         return Ordx.analysieren(new ByteQuelle(inhalt), name, optionen(true), null, ton);
+    }
+
+    /**
+     * Analyse mit einem Beobachter, der den Aufbau aufnimmt (ab ORDX 0.4.1, Struktur-Inspektor
+     * in Stufe C3): jeden Block mit Ebene, Versatz und Länge und jeden Befund an seiner Stelle.
+     * Das Ergebnis ist dasselbe wie ohne Beobachter.
+     */
+    public static Ergebnis analysieren(byte[] inhalt, String name, boolean voll, Beobachter beobachter) {
+        return Ordx.analysieren(new ByteQuelle(inhalt), name, optionen(voll), null, null, beobachter);
     }
 
     /**

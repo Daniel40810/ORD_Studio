@@ -1,6 +1,6 @@
 # ORD_Studio – Konzept
 
-Stand: 20.12.2026 (Stufe B abgeschlossen)
+Stand: 21.12.2026 (Stufe C3 abgeschlossen)
 
 ## Ziel
 
@@ -169,6 +169,30 @@ Festlegungen dazu: Leertaste, Pos1, Ende und die Pfeile sind keine Befehlstasten
 
 Festlegungen zu C2b: Die Tonspur eines Films wird mit derselben Ton-Senke gelesen wie ein Ton und spielt über die `Wiedergabe` aus C2a; ihr Stand ist die Uhr. Filme ohne Ton laufen nach der Bildrate (auch Brüche wie 30000/1001). Die Index-Art (idx1, OpenDML, stco, co64) meldet die Engine nicht – ein kleiner Gang durch die Blöcke im Studio liest sie. „Immer nur einer spielt“ gilt über Ton und Film hinweg (`betrachter.Abspielbar`). Die Seitenleiste vergleicht die Tonspur mit `ton_sha256` und bei verlustfreien Filmen (DIB, raw) Bild 1 als RGBA mit `pixel_sha256` – gegen das Manifest und auf Klick gegen `ordx_video.pruefen`. Die Zoom-Befehle wirken beim Film auf das Bild.
 
+### Entscheidungen zu C3 (21.12.2026)
+
+Gestartet „wie empfohlen“; die Empfehlungen sind damit die Entscheidungen.
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Lieferung | zwei Teile, eine Stufe: ORD_DEMO bekommt den Nachtrag **4c** (ORDX 0.4.1, nur die Engine, keine Datenänderung), das Studio **0.6.0 · C3** |
+| 2 | Beobachter | abstrakte Klasse `com.dan.ordx.Beobachter` mit `block(ebene, kennung, versatz, länge, kopf, text)` und `befund(befund, versatz)`; in der Datenbank gibt es keinen, JSON und comments bleiben gleich – `StrukturFaelle` belegt es an allen 134 Medien |
+| 3 | Feinheit | Container bis zu den wichtigen Kopffeldern: JPEG-Segmente mit EXIF-Verzeichnissen, PNG-Blöcke mit CRC, GIF-Blöcke, TIFF-Verzeichnisse mit jedem Eintrag und seinen Werten, RIFF- und AIFF-Blöcke, Atome bis `stbl`, jedes Einzelbild und jeder Tonblock (`movi`, `mdat`), PDF-Objekte mit Strom, Querverweise, Trailer |
+| 4 | Befunde an ihrer Stelle | die Leser geben den Versatz mit; ohne Stelle gehört ein Befund zur Datei |
+| 5 | Bedienung | je Reiter der Umschalter „Ansicht ⇄ Struktur“ (Strg+I, Menü Betrachter → Struktur-Inspektor); Bilder, Töne und Filme, die sich nicht zeigen lassen, öffnen gleich im Inspektor statt in der Hex-Ansicht; Archiv und Kontextmenü „Im Struktur-Inspektor öffnen“ |
+| 6 | Hex-Fläche | selbst gemalt: Blockfarben nach Ebene, Kopfbytes kräftiger, Befund-Marken; Werte-Leiste (u8 … u32 LE/BE, f32, FourCC); Gehe zu (Strg+G), Suche als Text oder Hex (Strg+F, F3), Kopieren, „Block speichern unter …“ |
+| 7 | Analyse | lokal in Tiefe VOLL (wie `pruefen`) mit Beobachter; die Befund-Codes einer STRUKTUR-Analyse werden mit der Meldung des Ladelaufs abgeglichen |
+| 8 | PDF | Objektleser zusammengeführt: das Studio benutzt `PdfDatei` und `PdfParser` der Engine (jetzt öffentlich), die Kopie im Studio entfällt |
+| 9 | Datenbank | Engine erneuern ohne Neuinstallation: `install/ordx_aktualisieren.sql` (als SYS); das Archiv bleibt geladen |
+
+Festlegungen beim Bau:
+
+- **Versionsregel:** die dritte Stelle ändert keine Ergebnisse. Der Umgebungscheck meldet ORDX in der Datenbank älter als das JAR als Warnung mit dem Hinweis auf `ordx_aktualisieren.sql`; einen Ladelauf mit gleicher erster und zweiter Stelle (0.4.0 bei Datenbank 0.4.1) als OK „(gleiche Ergebnisse)“.
+- **Baum:** ein Block der Ebene n gehört zum letzten gemeldeten Block der Ebene n−1, der ihn enthält, sonst zum letzten der Ebene n−1; Geschwister nach Versatz. Ein Befund hängt am innersten Block seiner Stelle (eine Stelle am Ende zählt zum letzten Byte), ohne Stelle an der Datei. Höchstens 100 000 Blöcke, darüber „gekappt“ in der Kopfzeile.
+- **Kopfzeile des Inspektors:** Format, Größe, Blöcke und Ebenen, Befunde, Status, Byte ohne Block, Rechenzeit, ORDX-Version; darunter der Abgleich („meldet dasselbe“ oder beide Code-Listen). Geöffnet wird beim ersten Befund mit Stelle, sonst beim ersten Block.
+- **Hex-Fläche:** 16 Byte je Zeile, virtuell gemalt (auch große Filme); Geschwister wechseln die Helligkeit, damit Nachbarblöcke unterscheidbar bleiben. Klick wählt den innersten Block, Ziehen oder Umschalt+Pfeil wählt Byte; Enter wählt den Block am Cursor, Esc hebt die Auswahl auf. „Gehe zu“ versteht dezimal, `0x…`, `…h`, `+n`/`-n` und Blockkennungen. Die Suche nimmt Hex-Paare oder `0x…` als Byte, sonst Text in UTF-8.
+- **Im Betrachter:** der Aufbau wird beim ersten Umschalten auf dem Rechenfaden gelesen und bleibt am Reiter; das Umschalten hält einen spielenden Ton oder Film an. Solange der Inspektor vorn steht, ruhen Zoom-, Seiten- und Abspielbefehle; Strg+F, F3 und Strg+G wirken im Inspektor. Ohne Inhalt bleibt die Hex-Ansicht mit Grund.
+
 ## Stufenplan
 
 ### Teil I – was heute in der Datenbank steht
@@ -229,11 +253,12 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio.start` | `StartModul`, `Uebersicht`, `UebersichtLader`, `Umgebungscheck` | A1 |
 | `com.dan.ordstudio.daten` | `Archivstand`, `Archiv` (Stand, Stempelprüfung, Inhalte), `Katalog`, `Objekte`, `Laeufe`, `Spuren`, `OrdxXml`, `OrdImageXml`, `Eigenschaften`, `Inhaltsspeicher`, Records `Medium`, `Sammlung`, `Ort`, `Ladelauf` …; seit B `Detailsatz` und `XmlBaum` | A2 |
 | `com.dan.ordstudio.archiv` | `ArchivModul` (Auswahl, Filter, Sprünge, Befehle), `Navigator` (Baum), `Filterleiste`, `Galerie`, `Liste`, `Detailblatt` mit `Detailkopf`; `Knoten`, `Gruppierung`, `Verlauf`, `Anzeige` | B |
-| `com.dan.ordstudio.betrachter` | `BetrachterModul` (Reiter, Rechenfaden, Grenze), `Reiter`, `Hexansicht`, `Platzhalter`; seit C1b `Zoombar`, seit C2b `Abspielbar` | C1a |
+| `com.dan.ordstudio.betrachter` | `BetrachterModul` (Reiter, Rechenfaden, Grenze), `Reiter`, `Hexansicht`, `Platzhalter`; seit C1b `Zoombar`, seit C2b `Abspielbar`; seit C3 hat jeder Reiter den Umschalter Ansicht ⇄ Struktur | C1a |
+| `com.dan.ordstudio.betrachter.struktur` | `StrukturAnsicht` (Werkzeuge, Gehe zu, Suche, Kopfzeile mit Abgleich), `Struktur` (Aufbau aus dem Beobachter der Engine, Blöcke je Byte, Befunde an ihrem Block, Suche), `Strukturblock`, `Befundstelle`, `Hexflaeche`, `Blockbaum`, `Werteleiste`, `Befundliste` | C3 |
 | `com.dan.ordstudio.betrachter.ton` | `TonAnsicht` (Werkzeuge, Seitenleiste, Tasten), `Tonleser` (Engine mit Ton-Senke), `TonDaten`, `Pegel`, `Spektrum` (FFT), `Sicht` (Ausschnitt, Marke, Auswahl), `Tonflaeche` mit `Uebersicht`, `Wellenflaeche` und `Spektrogrammflaeche`, `Farbskala`, `Wiedergabe` (Java Sound, stumm nach der Uhr), `Zeit`, `Sollwert`, `Tonpruefung` | C2a |
 | `com.dan.ordstudio.betrachter.film` | `FilmAnsicht` (Abspieler, Seitenleiste, Tasten), `Filmleser` (Engine mit Ton-Senke, Vorschaubilder, Pixel-SHA), `Filmdaten`, `Bildpuffer` (Einzelbilder der Engine, Vorauslesen), `Bildleiste`, `Bildrate`, `Filmindex`, `Gps` | C2b |
 | `com.dan.ordstudio.betrachter.dokument` | `DokumentAnsicht` (Darstellungen, Seitenleiste, Suche), `Dokumentleser` (Engine, Zeichensatz, Zerlegen), `Dokumentdaten`, `Dokumentart`, `Klartext`, `Textflaeche`, `CsvDaten`/`CsvTabelle`, `XmlDokument`/`XmlBaumflaeche`, `GpxDaten`/`GpxAnsicht`, `HtmlAnsicht` (HTML und RTF ohne Nachladen), `Verweis`, `Verweisquelle`, `Durchsuchbar`, `Treffer` | C1b |
-| `com.dan.ordstudio.betrachter.dokument.pdf` | `PdfParser`, `PdfDatei` (Kopien aus ORDX 0.4.0, mit C3 zusammenführen), `PdfDokument`, `PdfSeite`, `PdfMaler` (Renderer), `PdfSchrift`, `Glyphen` (Standard-14, Kodierungen), `PdfBild`, `Textlauf`, `Seitentext`, `PdfAnsicht`, `PdfObjektbaum` | C1b |
+| `com.dan.ordstudio.betrachter.dokument.pdf` | `PdfDokument` (seit C3 auf `PdfDatei` und `PdfParser` der Engine), `PdfSeite`, `PdfMaler` (Renderer), `PdfSchrift`, `Glyphen` (Standard-14, Kodierungen), `PdfBild`, `Textlauf`, `Seitentext`, `PdfAnsicht`, `PdfObjektbaum` | C1b |
 | `com.dan.ordstudio.betrachter.bild` | `BildAnsicht`, `Bildflaeche` (Zoom, Raster, Schachbrett), `Histogrammflaeche`, `Bildleser` (ImageIO, sonst ORDX; GIF zusammengesetzt), `Bilddaten`, `Einzelbild`, `Pixelwert`, `Histogramm`, `Kanal`, `Bildmetadaten` (EXIF, XMP, GPS) | C1a |
 | `com.dan.ordstudio.vorschau` | `VorschauDienst` (Rechenfaden, Vorrang), `Dekoder` (ImageIO und ORDX), `Filmbild`, `Karte`, `Vorschauablage`, `Vorschau` | A2 |
 | `com.dan.ordstudio.oberflaeche` | `Look` (Farben und Schriften des Themas), `Glyphe` (gemalte Symbole), `Befehlsleiste`, `Statuszeile`, `Kennzahl`, `Ampelliste`, `Ampel`, `Kachel`; seit C1a aus `archiv` `Abschnitt`, `Feldliste`, `XmlAnsicht`, `Schalterleiste`, `Suchfeld`, `Stapel`, `Breitenhoehe`, neu `Umbruchleiste` | A1 |
@@ -260,9 +285,11 @@ Wie bei Oracle_Developer: Jede Prüfklasse läuft in NetBeans mit Rechtsklick �
 | `C2aCheck` | jeder Ton aus PDBORCL im Betrachter: Ansicht oder Hex, Prüfsumme, Kenndaten, Metadaten und Befund-Codes gegen `comments`, `ton_sha256` gegen Manifest und gegen `ordx_audio.pruefen` (DBMS_CRYPTO); Wiedergabe über die Tonausgabe (Lautstärke 0); Trennen | PDBORCL, Benutzer ORD_DEMO; Bildschirm, Tonausgabe; ändert nichts |
 | `C2bSmokeTest` | Filmleser an allen 14 Filmen aus ORD_DEMO (Maße, Einzelbilder, Dauer, Kompression, Bildrate, jedes Einzelbild, Tonspur gegen `ton_sha256`, Bild 1 gegen `pixel_sha256`, Index-Art, Position gegen den Ort; F10, F16), Bildpuffer; Filmansicht für sich (Takt nach Bildrate und nach Tonspur, Einzelbild, Ende, Speichern, GPS); Betrachter im Hauptfenster gegen den Stellvertreter: alle 8 Filme, Tasten, Befehle, Bildleiste, Schieber, Wellenform, Zoom, nur einer spielt über Ton und Film, `ordx_video.pruefen` | Bildschirm, ORD_DEMO daneben |
 | `C2bCheck` | jeder Film aus PDBORCL im Betrachter: Ansicht oder Hex, Prüfsumme, jede Eigenschaft aus `comments`, Befund-Codes, jedes Einzelbild, Tonspur und Bild 1 gegen Manifest und `ordx_video.pruefen`, Position gegen den Ort; V01 über die Tonausgabe (Lautstärke 0), V02 nach der Uhr; Trennen | PDBORCL, Benutzer ORD_DEMO; Bildschirm, Tonausgabe; ändert nichts |
+| `C3SmokeTest` | Struktur-Inspektor: alle 134 Medien aus ORD_DEMO (JSON wie ohne Beobachter, Baum, innerster Block je Byte, Lückenlosigkeit, jeder Befund an seinem Block), die Befunde der Fehlerfälle an ihrer Stelle; der Inspektor für sich (Baum, Hex-Fläche, Werte, Gehe zu, Suche, Tasten, Kopieren, Block speichern, F05 mit Befund); im Hauptfenster gegen den Stellvertreter: Strg+I in jeder Art, Archivbefehl, Fehlerfall gleich im Inspektor, alle Medien über das Archiv, Befehle, Film hält an; Version, Umgebungscheck, PDF aus der Engine | Bildschirm, ORD_DEMO daneben |
+| `C3Check` | ORDX 0.4.1 in PDBORCL; jedes Medium: lokale STRUKTUR-Analyse gleich `ordx_format.analysieren` in der Datenbank, Codes gleich `comments`, Codes der Meldung enthalten; jedes Medium im Inspektor des Hauptfensters über das Archiv (Blöcke, Befunde, Abgleich); V03 mit `stco`; Trennen | PDBORCL mit ORDX 0.4.1 (`ordx_aktualisieren.sql`), Benutzer ORD_DEMO; Bildschirm; ändert nichts |
 | `SymbolExport` | schreibt `packaging/ORD_Studio.ico` aus dem gemalten Symbol | – |
 
-Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md), [pruefung/C2a.md](pruefung/C2a.md), [pruefung/C2b.md](pruefung/C2b.md).
+Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md), [pruefung/C2a.md](pruefung/C2a.md), [pruefung/C2b.md](pruefung/C2b.md), [pruefung/C3.md](pruefung/C3.md).
 
 ## Ablage
 
@@ -286,9 +313,10 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 - C1a abgeschlossen: `C1aSmokeTest` 107/0, `C1aCheck` 22/0 ([pruefung/C1a.md](pruefung/C1a.md)).
 - C1b abgeschlossen: `C1bSmokeTest` 97/0, `C1bCheck` 26/0 ([pruefung/C1b.md](pruefung/C1b.md)).
 - C2a abgeschlossen: `C2aSmokeTest` 100/0, `C2aCheck` 18/0 ([pruefung/C2a.md](pruefung/C2a.md)).
-- C2b geliefert, im Container `C2bSmokeTest` 70/0 ([pruefung/C2b.md](pruefung/C2b.md)); offen: dein Lauf von `C2bSmokeTest` und `C2bCheck`. Danach C3.
+- C2b abgeschlossen: `C2bSmokeTest` 70/0, `C2bCheck` 20/0 ([pruefung/C2b.md](pruefung/C2b.md)). Damit ist C2 (Ton und Film) fertig.
+- C3 gebaut: `C3SmokeTest` 106/0, alle älteren SmokeTests grün ([pruefung/C3.md](pruefung/C3.md)). `C3Check` braucht ORDX 0.4.1 in der Datenbank: vorher in ORD_DEMO als SYS `@install/ordx_aktualisieren.sql`. Damit ist Teil I bis C fertig; als Nächstes D (Laden).
 - Seit dem Nachtrag zu C2a startet das Hauptfenster maximiert – über den Knopf des rahmenlosen `FFrame` (`app/Fensterzustand`), weil `setExtendedState(MAXIMIZED_BOTH)` ohne Rahmen die Taskleiste verdeckt und der Knopf danach nicht wiederherstellt. Seit C2b löst `Fensterzustand` den Knopf über seine ActionListener aus (Feld `actionListeners` von `FIconComponent`), nicht mehr mit einem nachgebauten `MouseEvent` – das konnte unter X11 beim Start verklemmen. Bietet FStyle ein `FFrame.setMaximized` oder `FIconComponent.doClick`, fällt der Umweg weg.
-- PDF: Der Objektleser ist eine Kopie aus ORDX 0.4.0 (Entscheidung C1b-1); mit C3 (ORDX 0.4.1) führen Engine und Studio ihn zusammen. Der Renderer vermerkt Nichtunterstütztes (Verläufe, Muster, Type3-Glyphen, weiche Masken, JPX, CCITT, JBIG2, LZW) unter „Nicht unterstützt“; im Küstenarchiv kommt davon nichts vor.
+- PDF: Seit C3 benutzt das Studio den Objektleser der Engine (`com.dan.ordx.dokument.PdfDatei`, `PdfParser`); die Kopie aus C1b ist entfallen. Der Renderer vermerkt Nichtunterstütztes (Verläufe, Muster, Type3-Glyphen, weiche Masken, JPX, CCITT, JBIG2, LZW) unter „Nicht unterstützt“; im Küstenarchiv kommt davon nichts vor.
 - EXIF/XMP/GPS: ORDX 0.4.0 meldet bei Bildern nur, *ob* sie da sind; die Felder liest bis H ein kleiner Leser im Studio (Entscheidung C1-5). Mit ORD_DEMO Stufe 7 übernimmt die Engine; dann fällt der Studio-Leser weg.
 - Die GPS-Position in Filmen (QuickTime `©xyz`) zeigt seit C2b die Seitenleiste Film, mit dem Abstand zum Ort.
 - D: Ladeläufe über ein Abbruch-Kennzeichen abbrechen, das `KA_LADEN` zwischen zwei Medien prüft – der Abbruch der Anweisung allein reicht auf der Windows-Datenbank nicht immer.

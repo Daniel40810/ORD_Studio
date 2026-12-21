@@ -697,7 +697,9 @@ public final class C1bSmokeTest {
             zustaende.merge(r.zustand().name(), 1, Integer::sum);
             if (r.dokument() == null) {
                 ohne.add(m.kennung() + (r.ansicht() instanceof com.dan.ordstudio.betrachter.Hexansicht hx
-                        ? " (" + hx.meldungen().replace("\n", " ").trim() + ")" : ""));
+                        ? " (" + hx.meldungen().replace("\n", " ").trim() + ")"
+                        : r.ansicht() instanceof com.dan.ordstudio.betrachter.struktur.StrukturAnsicht sx
+                        ? " (" + sx.meldungen().replace("\n", " ").trim() + ")" : ""));
             } else {
                 arten.put(m.kennung(), r.dokument().daten().art().text());
             }

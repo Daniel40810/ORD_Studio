@@ -1,5 +1,7 @@
 package com.dan.ordstudio.betrachter.dokument.pdf;
 
+import com.dan.ordx.dokument.PdfDatei;
+import com.dan.ordx.dokument.PdfParser;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
@@ -58,7 +60,7 @@ public final class PdfDokument {
 
     private static PdfDatei newDatei(byte[] d) {
         try {
-            return new PdfDatei(new PdfQuelle(d));
+            return new PdfDatei(new com.dan.ordx.quelle.ByteQuelle(d));
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
