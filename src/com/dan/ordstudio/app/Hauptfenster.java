@@ -127,6 +127,8 @@ public final class Hauptfenster {
     private Befehlspalette palette;
     private Tasten tasten;
     private Sitzung sitzung;
+    /** Nach dem Hinzufügen: dieses Medium im Archiv wählen, sobald die Startübersicht das Archiv neu gelesen hat. */
+    private String nachLesenWaehlen;
     /** Rückfrage vor schreibenden Befehlen (D-11 A); Prüfklassen setzen eine Antwort ein. */
     private Predicate<String> rueckfrage = this::fragen;
 
@@ -151,6 +153,8 @@ public final class Hauptfenster {
         });
         ladenModul = new LadenModul(() -> archiv, verbindungen, vorschau, status::setzeMeldung);
         ladenModul.rueckfrage(t -> rueckfrage.test(t));
+        archivModul.rueckfrageSetzen(t -> rueckfrage.test(t));
+        ladenModul.beiHinzugefuegt(k -> nachLesenWaehlen = k.get(k.size() - 1));
         ladenModul.beiMedium(this::betrachterVorn);
         ladenModul.beiBetrachten(m -> {
             modulOeffnen(betrachterModul.kennung());
@@ -323,6 +327,15 @@ public final class Hauptfenster {
             ladenModul.neuerLauf(frame, m.kennung(), m.kennung());
         }, () -> offen.getAsBoolean() && ar.gewaehlt() != null && ladenModul.kannStarten())
                 .hilfe("Das gewählte Medium mit KA_LADEN neu laden – Filter, Tiefe und Vorschau im Dialog (Stufe D1)");
+        neu("archiv.exportieren", "Archiv", "Nach ORD_DEMO_EXPORT exportieren …", null, ar::exportieren,
+                () -> offen.getAsBoolean() && ar.kannExportieren())
+                .hilfe("Den Inhalt über ORDX in den Exportordner der Datenbank schreiben, Name = Dateiname (Stufe D2)");
+        neu("archiv.exportieren.treffer", "Archiv", "Treffer nach ORD_DEMO_EXPORT exportieren …", null,
+                ar::trefferExportieren, () -> offen.getAsBoolean() && ar.kannTrefferExportieren())
+                .hilfe("Alle Medien der aktuellen Auswahl (Filter und Suche) mit Inhalt exportieren");
+        neu("archiv.entfernen", "Archiv", "Entfernen …", null, () -> ladenModul.entfernen(ar.gewaehlt(), null),
+                () -> offen.getAsBoolean() && ladenModul.kannEntfernen(ar.gewaehlt()))
+                .hilfe("Nur hinzugefügte Medien (Kennung M…); Medien des Manifests lädt ein Lauf neu (Stufe D2)");
     }
 
     /** Die Befehle des Lade-Leitstands (Stufe D1). */
@@ -334,8 +347,15 @@ public final class Hauptfenster {
             modulOeffnen(l.kennung());
             l.neuerLauf(frame, null, m == null ? null : m.kennung());
         }, l::kannStarten).hilfe("KA_LADEN mit Filter und Tiefe auf einer zweiten Verbindung (braucht ORD_DEMO 4d)");
-        neu("laden.abbrechen", "Laden", "Lauf abbrechen", null, l::abbrechenFragen, () -> l.laufendId() != null)
-                .hilfe("Abbruchwunsch: der Lauf endet vor dem nächsten Medium, Geladenes bleibt");
+        neu("laden.hinzufuegen", "Laden", "Medien hinzufügen …", "ctrl shift A", () -> {
+            modulOeffnen(l.kennung());
+            l.hinzufuegenFragen(frame, List.of());
+        }, l::kannStarten).hilfe("Dateien mit Vorprüfung, Sammlung und Ort ins Archiv – je Datei ein Lauf (Stufe D2);"
+                + " Dateien lassen sich auch in den Leitstand ziehen");
+        neu("laden.abbrechen", "Laden", "Lauf abbrechen", null, l::abbrechenFragen,
+                () -> l.laufendId() != null || l.fuegtHinzu())
+                .hilfe("Abbruchwunsch: der Lauf endet vor dem nächsten Medium, Geladenes bleibt; beim Hinzufügen: "
+                        + "nach der aktuellen Datei anhalten");
         neu("laden.aktualisieren", "Laden", "Läufe neu lesen", null, () -> {
             modulOeffnen(l.kennung());
             l.aktualisieren();
@@ -702,11 +722,8 @@ public final class Hauptfenster {
         if (!ladenModul.eigenerLaeuft()) {
             return true;
         }
-        Long id = ladenModul.laufendId();
-        String n = ladenModul.kopf().fortschritt().text();
-        return rueckfrage.test("Es läuft ein Ladelauf" + (id == null ? "" : " (Lauf " + id + (n == null ? ""
-                : ", " + n) + ")") + ".\n\nAbbrechen und " + was + "? Was schon geladen ist, bleibt; der Lauf heißt "
-                + "dann ABGEBROCHEN.");
+        return rueckfrage.test(ladenModul.laufendText() + ".\n\nAbbrechen und " + was + "? Was schon geladen ist,"
+                + " bleibt; ein Lauf heißt dann ABGEBROCHEN.");
     }
 
     /** Fenster schließen und Datei → Beenden: fragt bei einem Lauf nach, bricht ihn sauber ab, beendet. */
@@ -782,6 +799,11 @@ public final class Hauptfenster {
         Archiv a = archiv;
         if (a != null && u.stand != null) {
             a.uebernehmen(u.stand);
+        }
+        String w = nachLesenWaehlen;
+        nachLesenWaehlen = null;
+        if (w != null && u.stand != null && dock.istOffen(archivModul.kennung())) {
+            SwingUtilities.invokeLater(() -> archivModul.waehlen(w));
         }
         String jar = start.lokal() == null ? null : start.lokal().engineJar();
         boolean gleich = u.ordxVersion != null && u.ordxVersion.equals(jar)

@@ -269,6 +269,7 @@ public final class DCheck {
         Ampelliste.Punkt letzter = punkt("Letzter Ladelauf");
         p.pruefe("Umgebungscheck: Teil-Lauf ist OK (Filter F1%)", letzter != null && letzter.ampel() == Ampel.OK
                 && letzter.hinweis().contains("Filter F1%"), letzter == null ? null : letzter.hinweis());
+        Thread.sleep(600); // die Kennzahlen zählen hoch
         bild("d1_check_leitstand.png");
     }
 

@@ -39,28 +39,28 @@ public final class Laufkopf extends JPanel {
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
 
     public Laufkopf() {
-        super(new BorderLayout(0, 6));
+        super(new BorderLayout(0, 4));
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(8, 10, 6, 10));
+        setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
         JPanel raster = new JPanel(new Kartenraster());
         raster.setOpaque(false);
-        int[] spalten = {0};
+        int[] form = {-1};
         raster.addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
-                int s = Kartenraster.spalten(raster.getWidth(), raster.getComponentCount());
-                if (s != spalten[0]) {
-                    spalten[0] = s;
+                int f = Kartenraster.form(raster.getWidth(), raster.getComponentCount());
+                if (f != form[0]) {
+                    form[0] = f;
                     revalidate();
                 }
             }
         });
-        karte(raster, Glyphe.ARCHIV, "Medien");
-        karte(raster, Glyphe.LABOR, "Analysiert");
-        karte(raster, Glyphe.PRUEFSTAND, "Mit Warnung");
-        karte(raster, Glyphe.ABBRECHEN, "Fehler");
-        karte(raster, Glyphe.AEHNLICH, "Dubletten");
-        karte(raster, Glyphe.LADEN, "Dauer");
+        karte(raster, Glyphe.ARCHIV, "Medien", null);
+        karte(raster, Glyphe.LABOR, "Analysiert", "Analys.");
+        karte(raster, Glyphe.PRUEFSTAND, "Mit Warnung", "Warn.");
+        karte(raster, Glyphe.ABBRECHEN, "Fehler", null);
+        karte(raster, Glyphe.AEHNLICH, "Dubletten", "Dubl.");
+        karte(raster, Glyphe.LADEN, "Dauer", null);
         JPanel texte = new JPanel();
         texte.setOpaque(false);
         texte.setLayout(new BoxLayout(texte, BoxLayout.Y_AXIS));
@@ -73,8 +73,10 @@ public final class Laufkopf extends JPanel {
         faerben();
     }
 
-    private void karte(JPanel raster, Glyphe g, String name) {
+    private void karte(JPanel raster, Glyphe g, String name, String kurz) {
         Kennzahl k = new Kennzahl(g, name);
+        k.setzeKompakt(true);
+        k.setzeKurztitel(kurz);
         karten.put(name, k);
         raster.add(k);
     }
@@ -86,6 +88,7 @@ public final class Laufkopf extends JPanel {
         }
         zeile.setText("Kein Lauf gewählt");
         meldung.setText(" ");
+        meldung.setVisible(false);
         fortschritt.setzen(-1, 0, null);
     }
 
@@ -120,6 +123,8 @@ public final class Laufkopf extends JPanel {
             m = "Abbruch gewünscht – der Lauf endet vor dem nächsten Medium";
         }
         meldung.setText(m == null || m.isBlank() ? " " : m);
+        // eine Zeile nur, wenn es etwas zu melden gibt – die Höhe gehört Zeitleiste und Schritten
+        meldung.setVisible(m != null && !m.isBlank());
         meldung.setForeground(l.abgebrochen() || laeuft && l.abbruchAm() != null ? Look.fehler() : Look.leise());
         fortschritt.setzen(laeuft ? medien : -1, l.geplant() == null ? 0 : l.geplant(), laeuft ? b.aktuell() : null);
     }
@@ -195,20 +200,34 @@ public final class Laufkopf extends JPanel {
     }
 
     /**
-     * Die sechs Karten in einer Reihe, solange jede mindestens {@value #KARTE_MIN} px bekommt, sonst
-     * in zwei oder drei Reihen – der Leitstand teilt sich die Mitte mit Archiv und Protokoll.
+     * Die sechs Karten (seit D2) in einer Reihe: kompakt (64 px), solange jede mindestens
+     * {@value #KARTE_MIN} px bekommt, sonst mini (46 px, Überschrift und Zahl) ab {@value #MINI_MIN} px;
+     * erst darunter zwei Reihen mini – der Leitstand teilt sich die Mitte mit Archiv, Detailblatt und
+     * Protokoll, die Höhe gehört Zeitleiste und Schritten.
      */
     static final class Kartenraster implements java.awt.LayoutManager {
-        static final int KARTE_MIN = 128;
-        static final int HOEHE = 88;
-        static final int LUECKE = 10;
+        static final int KARTE_MIN = 112;
+        static final int HOEHE = 64;
+        static final int LUECKE = 8;
+        static final int MINI_MIN = 64;
+        static final int MINI_HOEHE = 46;
+        static final int MINI_LUECKE = 6;
 
+        /** Spalten in der Form für {@code breite}. */
         static int spalten(int breite, int n) {
-            int s = Math.max(1, (breite + LUECKE) / (KARTE_MIN + LUECKE));
-            if (s >= n) {
-                return n;
+            if (mini(breite, n) && breite < n * MINI_MIN + (n - 1) * MINI_LUECKE) {
+                return breite >= 3 * MINI_MIN + 2 * MINI_LUECKE ? (n + 1) / 2 : 2;
             }
-            return s >= 3 ? 3 : 2;
+            return n;
+        }
+
+        static boolean mini(int breite, int n) {
+            return breite < n * KARTE_MIN + (n - 1) * LUECKE;
+        }
+
+        /** 0 kompakt in einer Reihe, sonst 10 + Spalten der Mini-Form. */
+        static int form(int breite, int n) {
+            return mini(breite, n) ? 10 + spalten(breite, n) : 0;
         }
 
         @Override
@@ -222,26 +241,36 @@ public final class Laufkopf extends JPanel {
         @Override
         public Dimension preferredLayoutSize(java.awt.Container p) {
             int n = p.getComponentCount();
-            int b = p.getWidth() > 0 ? p.getWidth() : 6 * (KARTE_MIN + LUECKE);
+            int b = p.getWidth() > 0 ? p.getWidth() : n * (KARTE_MIN + LUECKE) - LUECKE;
+            if (!mini(b, n)) {
+                return new Dimension(b, HOEHE);
+            }
             int s = spalten(b, n);
             int reihen = (n + s - 1) / s;
-            return new Dimension(Math.min(b, n * (KARTE_MIN + LUECKE)), reihen * HOEHE + (reihen - 1) * LUECKE);
+            return new Dimension(b, reihen * MINI_HOEHE + (reihen - 1) * MINI_LUECKE);
         }
 
         @Override
         public Dimension minimumLayoutSize(java.awt.Container p) {
-            return new Dimension(2 * KARTE_MIN + LUECKE, HOEHE);
+            return new Dimension(2 * MINI_MIN + MINI_LUECKE, MINI_HOEHE);
         }
 
         @Override
         public void layoutContainer(java.awt.Container p) {
             int n = p.getComponentCount();
+            boolean m = mini(p.getWidth(), n);
             int s = spalten(p.getWidth(), n);
-            int w = (p.getWidth() - (s - 1) * LUECKE) / s;
+            int luecke = m ? MINI_LUECKE : LUECKE;
+            int hoehe = m ? MINI_HOEHE : HOEHE;
+            int w = (p.getWidth() - (s - 1) * luecke) / s;
             for (int i = 0; i < n; i++) {
                 int r = i / s;
                 int c = i % s;
-                p.getComponent(i).setBounds(c * (w + LUECKE), r * (HOEHE + LUECKE), w, HOEHE);
+                java.awt.Component k = p.getComponent(i);
+                if (k instanceof Kennzahl z) {
+                    z.setzeMini(m);
+                }
+                k.setBounds(c * (w + luecke), r * (hoehe + luecke), w, hoehe);
             }
         }
     }

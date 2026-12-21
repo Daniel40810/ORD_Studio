@@ -30,6 +30,16 @@ public record Medium(long id, String kennung, Art art, String titel, String besc
         return groesseBytes != null && groesseBytes > 0;
     }
 
+    /**
+     * Mit {@code ka_laden.hinzufuegen} ins Archiv gekommen (seit D2)? Erkannt an der Kennung
+     * {@code M<medium_id>}, die KA_LADEN solchen Medien gibt – die Kennungen des Manifests beginnen
+     * mit B, A, V, D, F. Vor dem Entfernen fragt das Studio {@code KA_MEDIUM.herkunft} in der
+     * Datenbank.
+     */
+    public boolean hinzugefuegt() {
+        return kennung != null && kennung.matches("M\\d+");
+    }
+
     /** Dateiname ohne Ordner, für Endungsregeln und Anzeigen. */
     public String name() {
         if (dateiname == null) {

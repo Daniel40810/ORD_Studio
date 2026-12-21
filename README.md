@@ -2,7 +2,7 @@
 
 Studio für Oracle Multimedia (ORDSYS) auf Oracle 21c – Schaufenster und Prüfstand für das Beispielschema [ORD_DEMO](https://github.com/Daniel40810/ORD_DEMO) und seine Ersatz-Engine ORDX. Swing im F-Style, Java 21, NetBeans mit Ant.
 
-**Stand:** Stufe D1 (Lade-Leitstand: Läufe mit Zeitleiste, Schritten, Dubletten und Spuren; neuer Lauf mit Filter und Tiefe auf einer zweiten Verbindung, live verfolgt und abbrechbar; erwartet ORD_DEMO 4d); davor C3 (Struktur-Inspektor), C2 (Ton und Film), C1 (Bild und Dokument) und B (Archiv).
+**Stand:** Stufe D2 (Medien hinzufügen mit Vorprüfung, hinzugefügte entfernen, Inhalte über ORDX nach `ORD_DEMO_EXPORT` exportieren; kompakter Kopf im Leitstand); davor D1 (Lade-Leitstand: Läufe mit Zeitleiste, Schritten, Dubletten und Spuren; neuer Lauf mit Filter und Tiefe auf einer zweiten Verbindung, live verfolgt und abbrechbar; erwartet ORD_DEMO 4d), C3 (Struktur-Inspektor), C2 (Ton und Film), C1 (Bild und Dokument) und B (Archiv).
 
 ![Lade-Leitstand](docs/pruefung/d1_leitstand.png)
 
@@ -59,5 +59,7 @@ Rechtsklick → Run File (Umschalt+F6) auf
 | `C3Check` | jedes Medium aus PDBORCL im Inspektor; die lokale Analyse gegen die Engine der Datenbank, `comments` und die Meldung des Ladelaufs; braucht ORDX 0.4.1 in der Datenbank; ändert nichts |
 | `DSmokeTest` | der Lade-Leitstand gegen einen Stellvertreter, der KA_LADEN 4d Schritt für Schritt spielt: Läufe, Zeitleiste, Dialog „Neuer Lauf“, Lauf live, Abbrechen, fremder Lauf, Trennen und Beenden während eines Laufs – ohne Datenbank |
 | `DCheck` | der Leitstand gegen PDBORCL mit KA_LADEN 4d: ein kleiner Lauf `F1%`, ein abgebrochener Lauf über alle Medien, ein fremder Lauf (mitlesen, ORA-20805, Abbruchwunsch); löscht am Ende seine Läufe wieder (die Medien sind danach wie vorher) |
+| `D2SmokeTest` | Hinzufügen (Vorprüfung, Dialog, je Datei ein Lauf, Anhalten, Dateien hineinziehen), Entfernen und Export nach `ORD_DEMO_EXPORT` gegen den Stellvertreter; kompakter Kopf des Leitstands – ohne Datenbank |
+| `D2Check` | dasselbe gegen PDBORCL mit KA_LADEN 4d: ein PNG und eine Textdatei hinzufügen, das PNG exportieren (auch überschreiben), beide entfernen; löscht am Ende Läufe und exportierte Datei (Zählung wie vorher) |
 
 Berichte: [docs/pruefung/](docs/pruefung/).

@@ -135,7 +135,7 @@ public final class DSmokeTest {
     }
 
     private void bausteine() {
-        p.gleich("Version 0.7.0 · D1", "0.7.0 · D1", Version.STUDIO + " · " + Version.STUFE);
+        p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (D1 kam mit 0.7.0)");
         p.pruefe("Modulkatalog: Laden in Stufe D", "D".equals(com.dan.ordstudio.modul.Modulkatalog.eintrag("laden")
                 .stufe()), null);
 

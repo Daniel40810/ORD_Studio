@@ -29,6 +29,13 @@ public final class Laeufe {
 
     static final String SITZUNG_ID = "SELECT DBMS_SESSION.UNIQUE_SESSION_ID FROM dual";
 
+    /** Ein Inhalt ohne Manifest (D2): Kennung zurück, eigener Lauf mit Quelle HINZUGEFUEGT. */
+    static final String HINZUFUEGEN = "BEGIN ? := ka_laden.hinzufuegen(?, ?, ?, ?, ?, ?, ?, ?, ?); END;";
+
+    static final String ENTFERNEN = "BEGIN ka_laden.entfernen(?); END;";
+
+    static final String HERKUNFT = "SELECT herkunft FROM ka_medium WHERE medium_id = ?";
+
     static final String HOECHSTE = "SELECT NVL(MAX(lauf_id), 0) FROM ka_ladelauf";
 
     static final String SCHRITTE = "SELECT protokoll_id, lauf_id, kennung, medium_id, schritt, status, code,"
@@ -211,6 +218,81 @@ public final class Laeufe {
             return cs.getInt(2);
         }, laufId);
         return w == null || w < 0 ? null : w == 1;
+    }
+
+    /**
+     * {@code ka_laden.hinzufuegen}: lädt den Inhalt als temporären BLOB hoch und gibt die Kennung
+     * ({@code M<medium_id>}) zurück. KA_LADEN schreibt fest. Gehört auf die zweite Verbindung.
+     *
+     * @param inhalt  der Inhalt (wird ganz gelesen)
+     * @param laenge  seine Länge (fürs Protokoll)
+     */
+    public static String hinzufuegen(Abfrage a, java.io.InputStream inhalt, long laenge, String dateiname,
+            String titel, String sammlung, String ort, java.time.LocalDateTime aufgenommen, String schlagworte,
+            String beschreibung, String tiefe) throws SQLException {
+        return a.aufruf(HINZUFUEGEN, cs -> {
+            java.sql.Blob b = cs.getConnection().createBlob();
+            try {
+                try (java.io.OutputStream o = b.setBinaryStream(1)) {
+                    inhalt.transferTo(o);
+                } catch (java.io.IOException x) {
+                    throw new SQLException("Inhalt nicht gelesen: " + x.getMessage(), x);
+                }
+                cs.registerOutParameter(1, Types.VARCHAR);
+                cs.setBlob(2, b);
+                cs.setString(3, dateiname);
+                setze(cs, 4, titel);
+                cs.setString(5, sammlung);
+                setze(cs, 6, ort);
+                if (aufgenommen == null) {
+                    cs.setNull(7, Types.DATE);
+                } else {
+                    cs.setTimestamp(7, java.sql.Timestamp.valueOf(aufgenommen));
+                }
+                setze(cs, 8, schlagworte);
+                setze(cs, 9, beschreibung);
+                cs.setString(10, tiefe == null ? "struktur" : tiefe);
+                cs.execute();
+                return cs.getString(1);
+            } finally {
+                try {
+                    b.free();
+                } catch (SQLException | RuntimeException ignoriert) {
+                    // freigegeben oder schon weg
+                }
+            }
+        }, new Inhalt(laenge), dateiname, titel, sammlung, ort, aufgenommen == null ? null
+                : java.sql.Timestamp.valueOf(aufgenommen), schlagworte, beschreibung, tiefe);
+    }
+
+    /** Der Inhalt im Protokoll: nur seine Länge, wie ein BLOB-Bindewert. */
+    private record Inhalt(long laenge) {
+        @Override
+        public String toString() {
+            return "<BLOB " + laenge + " Byte>";
+        }
+    }
+
+    private static void setze(java.sql.CallableStatement cs, int i, String w) throws SQLException {
+        if (w == null || w.isBlank()) {
+            cs.setNull(i, Types.VARCHAR);
+        } else {
+            cs.setString(i, w);
+        }
+    }
+
+    /** {@code ka_laden.entfernen}: nur hinzugefügte Medien (sonst ORA-20806); KA_LADEN schreibt fest. */
+    public static void entfernen(Abfrage a, String kennung) throws SQLException {
+        a.aufruf(ENTFERNEN, cs -> {
+            cs.setString(1, kennung);
+            cs.execute();
+            return null;
+        }, kennung);
+    }
+
+    /** {@code KA_MEDIUM.herkunft} (ab 4d): MANIFEST oder HINZUGEFUEGT; {@code null}, wenn es das Medium nicht gibt. */
+    public static String herkunft(Abfrage a, long mediumId) throws SQLException {
+        return a.text(HERKUNFT, mediumId);
     }
 
     /** Abbruchwunsch für einen laufenden Lauf ({@code null}: jeden); eigene Transaktion in der Datenbank. */

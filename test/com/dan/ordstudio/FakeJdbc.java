@@ -155,6 +155,17 @@ final class FakeJdbc {
         antwort("IS_SESSION_ALIVE", (s, b) -> lader.lebt(b));
         antwort("UNIQUE_SESSION_ID FROM dual", (s, b) -> zeilen(new Object[] {AKTUELL.get() == null ? null
                 : AKTUELL.get().sitzungId}));
+        // D2: hinzufügen, entfernen, exportieren
+        antwort("ka_laden.hinzufuegen(", (s, b) -> lader.hinzufuegen(b, AKTUELL.get() == null ? null
+                : AKTUELL.get().sitzungId, ABBRUCH.get()));
+        antwort("ka_laden.entfernen(", (s, b) -> {
+            // auch mit der Kennung im Text: BEGIN ka_laden.entfernen('B01'); END;
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("entfernen\\('([^']*)'\\)").matcher(s);
+            return lader.entfernen(b.isEmpty() && m.find() ? List.of(m.group(1)) : b);
+        });
+        antwort("SELECT herkunft FROM ka_medium", (s, b) -> lader.herkunft(b));
+        antwort("ordx.ordx_source.export(", (s, b) -> lader.exportieren(b));
+        antwort("DBMS_LOB.FILEEXISTS", (s, b) -> lader.dateiDa(b));
         // Spuren
         antwort("FROM ka_dubletten", (s, b) -> k.dubletten());
         antwort("FROM ka_roh_vergleich", (s, b) -> k.vergleich());
@@ -429,6 +440,8 @@ final class FakeJdbc {
                 case "rollback":
                     v.rollbacks.incrementAndGet();
                     return null;
+                case "createBlob":
+                    return schreibBlob();
                 case "close":
                     v.zu = true;
                     return null;
@@ -501,6 +514,8 @@ final class FakeJdbc {
                 case "cancel":
                     abgebrochen.countDown();
                     return null;
+                case "getConnection":
+                    return v.proxy;
                 case "close":
                 case "registerOutParameter":
                     return null;
@@ -554,6 +569,37 @@ final class FakeJdbc {
         }
     }
 
+    /** Ein BLOB zum Beschreiben (Connection.createBlob, seit D2 für ka_laden.hinzufuegen). */
+    private static java.sql.Blob schreibBlob() {
+        java.io.ByteArrayOutputStream puffer = new java.io.ByteArrayOutputStream();
+        return proxy(java.sql.Blob.class, (p, m, a) -> {
+            switch (m.getName()) {
+                case "setBinaryStream":
+                    return puffer;
+                case "length":
+                    return (long) puffer.size();
+                case "getBytes": {
+                    byte[] d = puffer.toByteArray();
+                    int von = (int) ((Long) a[0] - 1);
+                    int n = Math.min((Integer) a[1], d.length - von);
+                    return java.util.Arrays.copyOfRange(d, von, von + n);
+                }
+                case "getBinaryStream":
+                    return new java.io.ByteArrayInputStream(puffer.toByteArray());
+                case "free":
+                    return null;
+                case "toString":
+                    return "FakeJdbc-Blob " + puffer.size() + " Byte";
+                case "hashCode":
+                    return System.identityHashCode(p);
+                case "equals":
+                    return p == a[0];
+                default:
+                    return leer(m.getReturnType());
+            }
+        });
+    }
+
     private static ResultSet ergebnis(List<Object[]> zeilen) {
         int spalten = zeilen.isEmpty() ? 1 : zeilen.get(0).length;
         int[] pos = {-1};
@@ -589,6 +635,14 @@ final class FakeJdbc {
                 case "getBlob": {
                     Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
                     warNull[0] = o == null;
+                    return o;
+                }
+                case "getBytes": {
+                    Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
+                    warNull[0] = o == null;
+                    if (o instanceof java.sql.Blob bl) {
+                        return bl.getBytes(1, (int) bl.length());
+                    }
                     return o;
                 }
                 case "wasNull":

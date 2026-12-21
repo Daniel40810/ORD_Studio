@@ -1,0 +1,78 @@
+ORD_Studio · D2 Check – Hinzufügen, Entfernen, Exportieren gegen PDBORCL
+Lauf 21.12.2026 03:07:54 · Java 21.0.8 · ORD_Studio 0.7.0 (D2)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2check-14977310192981908357
+  info    vorher: 92 Medien, zuletzt 2026-12-21 02:27:46, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH, höchste Laufnummer 1, höchste MEDIUM_ID 1091
+
+== 1 Stand 4d, Stammdaten, Exportordner
+  ok      KA_LADEN Stand 4d (sonst erst @install/stufe4d_aktualisieren.sql als ORD_DEMO) – 4d
+  ok      kein Lauf unterwegs, Hinzufügen frei – 0 auf LAEUFT · null
+  ok      Sammlung und Ort für den Check – LEUCHTTURM · BUESUM
+  ok      ORD_DEMO_EXPORT sichtbar – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
+  info    Exportordner C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export – auch von hier aus lesbar
+  ok      die beiden Dateien sind neu (keine Dublette) – 0
+  ok      im Export liegt noch keine d2check_20261221_030803.png – 0
+
+== 2 Zwei Dateien über den Dialog hinzufügen
+  ok      Dialog „Medien hinzufügen“ offen
+  ok      Vorprüfung: PNG BILD OK, Text DOKUMENT – 2 · Vorpruefung[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2check-14977310192981908357\dateien\d2check_20261221_030803.png, bytes=1281, art=BILD, format=PNGF, status=OK, befund=null, zulaessig=true] · Vorpruefung[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2check-14977310192981908357\dateien\d2check_20261221_030803.txt, bytes=91, art=DOKUMENT, format=TXT, status=OK, befund=null, zulaessig=true]
+  ok      Start frei: „2 Dateien hinzufügen“ – 2 Dateien · 1,3 KB – je Datei ein eigener Lauf, die Kennung M<id> vergibt die Datenbank
+  ok      „2 Medien hinzugefügt“ – 2 Medien hinzugefügt · [M1115, M1117]
+  info    hinzugefügt: M1115, M1117 in 360 ms
+  ok      M1115: Kopfsatz (ID = Kennung, Art, Status, Herkunft, Titel, Datei, Schlagworte, Sammlung, Ort, Zeit) – 1115|BILD|ANALYSIERT|HINZUGEFUEGT|D2 Check Bild|d2check_20261221_030803.png|D2Check, Test|angelegt vom D2 Check|LEUCHTTURM|BUESUM|2026-12-21 12:00|-
+  ok      M1115: SHA-256 = Datei – e66fa5c68a14c5b68cdfffd491002b2bd0e0f901a0b71e177c2f280caa966ef7
+  ok      M1115: Inhalt in KA_BILD = Datei – 1281 Byte
+  ok      M1115: relationale Spur in KA_ROH
+  ok      M1117: Kopfsatz (ID = Kennung, Art, Status, Herkunft, Titel, Datei, Schlagworte, Sammlung, Ort, Zeit) – 1117|DOKUMENT|ANALYSIERT|HINZUGEFUEGT|d2check 20261221 030803|d2check_20261221_030803.txt|D2Check, Test|angelegt vom D2 Check|LEUCHTTURM|BUESUM|2026-12-21 12:00|-
+  ok      M1117: SHA-256 = Datei – 32a8c48208b611890bc6273973c90f1693eb77b03b825f001983b9138be0ac6e
+  ok      M1117: Inhalt in KA_DOKUMENT = Datei – 91 Byte
+  ok      M1117: relationale Spur in KA_ROH
+  ok      je Datei ein Lauf: HINZUGEFUEGT, Filter = Dateiname, FERTIG, 1 von 1, Sitzung vermerkt – [HINZUGEFUEGT|d2check_20261221_030803.png|FERTIG|1|1|S, HINZUGEFUEGT|d2check_20261221_030803.txt|FERTIG|1|1|S]
+  ok      Leitstand: der Lauf der Textdatei vorn und gewählt – Lauf 18 · FERTIG · 21.12.2026 03:08:04 · hinzugefügt: d2check_20261221_030803.txt · Tiefe struktur · ORDX 0.4.1 · ORD_DEMO
+  ok      Archiv neu gelesen, M1117 gewählt – M1117
+  ok      M1115 im Archiv: hinzugefügt, Titel, Schlagworte – D2 Check Bild · [D2Check, Test]
+  info    Bild: docs/pruefung/d2_check_leitstand.png
+
+== 3 Export nach ORD_DEMO_EXPORT
+  ok      M1115 gewählt: Export geht – ||d2check_20261221_030803.png|1|1281|2026-12-21 03:08:04
+  ok      Rückfrage nennt Medium, Datei und Ordner – M1115 (d2check_20261221_030803.png) nach ORD_DEMO_EXPORT exportieren?
+
+Ordner: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
+Der Inhalt geht unverändert in die Datei; das Objekt in der Datenbank bleibt.
+  ok      geschrieben: 1, nichts überschrieben – Exportbericht[geschrieben=1, ueberschrieben=0, namen=[d2check_20261221_030803.png], pfad=C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export, fehler=null]
+  ok      die Datei liegt im Export (FILEEXISTS) – 1
+  ok      Datei = Inhalt (SHA-256) – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export\d2check_20261221_030803.png
+  ok      das Objekt bleibt, wie es ist (Quelle, local, Länge, updateTime) – ||d2check_20261221_030803.png|1|1281|2026-12-21 03:08:04
+  ok      noch einmal: Rückfrage nennt die Datei, die überschrieben wird – M1115 (d2check_20261221_030803.png) nach ORD_DEMO_EXPORT exportieren?
+
+Ordner: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
+Schon da und wird überschrieben: d2check_20261221_030803.png
+  ok      nach dem Überschreiben: Datei = Inhalt
+
+== 4 Entfernen
+  ok      B01: „Entfernen …“ gesperrt
+  ok      ka_laden.entfernen('B01'): ORA-20806 – ORA-20806: KA_LADEN: B01 stammt aus dem Manifest - entfernen geht nur bei hinzugefuegten Medien, ein Lauf laedt es neu
+ORA-06512: in "ORD_DEMO.KA_LADEN", Zeile 1190
+ORA-06512: in Zeile 1
+
+https://docs.oracle.com/error-help/db/ora-20806/
+  ok      M1117: „Entfernen …“ geht
+  ok      M1117: Rückfrage – M1117 „d2check 20261221 030803“ entfernen?
+
+Kopfsatz, Inhalt, Detailzeile und relationale Spur (KA_ROH) gehen weg; der Lauf, mit dem es kam, bleibt im Protokoll.
+  ok      M1117: Kopfsatz, KA_DOKUMENT und KA_ROH weg
+  ok      M1115: „Entfernen …“ geht
+  ok      M1115: Rückfrage – M1115 „D2 Check Bild“ entfernen?
+
+Kopfsatz, Inhalt, Detailzeile und relationale Spur (KA_ROH) gehen weg; der Lauf, mit dem es kam, bleibt im Protokoll.
+  ok      M1115: Kopfsatz, KA_BILD und KA_ROH weg
+  ok      Archiv neu gelesen: beide weg
+  ok      die beiden Läufe bleiben – 2
+
+== 5 Aufräumen – am Ende nichts verändert
+  info    2 Läufe dieses Checks gelöscht (ihr Protokoll mit ON DELETE CASCADE)
+  ok      exportierte Datei d2check_20261221_030803.png weg (von hier gelöscht) – von hier gelöscht
+  ok      Medien, Läufe, Protokoll, KA_ROH wie vorher – 92 Medien, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+43 bestanden, 0 fehlgeschlagen, 7 Hinweise · 12178 ms

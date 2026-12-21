@@ -84,6 +84,7 @@ public final class LadenModul implements Modul {
     private final FTabPane reiter = new FTabPane();
     private final JLabel standText = new JLabel(" ");
     private final FButton neuKnopf = new FButton("Neuer Lauf …");
+    private final FButton hinzuKnopf = new FButton("Hinzufügen …");
     private final FButton abbrechenKnopf = new FButton("Lauf abbrechen");
     private final FButton aktualisierenKnopf = new FButton("Aktualisieren");
     private final Timer takt;
@@ -111,6 +112,8 @@ public final class LadenModul implements Modul {
     private Runnable nachLauf = () -> { };
     private Runnable beiZustand = () -> { };
     private Predicate<String> rueckfrage = t -> true;
+    private Consumer<List<String>> beiHinzugefuegt = k -> { };
+    private Lader.Ende letztesHinzufuegen;
     private boolean zuLesen;
 
     public LadenModul(Supplier<Archiv> archiv, Verbindungen verbindungen, VorschauDienst vorschau,
@@ -210,25 +213,23 @@ public final class LadenModul implements Modul {
         abbrechenKnopf.setVariant(FButtonVariant.DANGER);
         abbrechenKnopf.setToolTipText("Abbruchwunsch an den laufenden Lauf – er endet vor dem nächsten Medium");
         aktualisierenKnopf.setVariant(FButtonVariant.GHOST);
-        for (FButton b : List.of(neuKnopf, abbrechenKnopf, aktualisierenKnopf)) {
+        hinzuKnopf.setVariant(FButtonVariant.GHOST);
+        hinzuKnopf.setToolTipText("Dateien ins Archiv: Vorprüfung, Sammlung, Ort – je Datei ein Lauf (Strg+Umschalt+A);"
+                + " Dateien lassen sich auch in den Leitstand ziehen");
+        for (FButton b : List.of(neuKnopf, hinzuKnopf, abbrechenKnopf, aktualisierenKnopf)) {
             b.setFocusable(false);
         }
-        JLabel titel = new JLabel("Lade-Leitstand");
-        titel.setName("titel");
-        JPanel texte = new JPanel();
-        texte.setOpaque(false);
-        texte.setLayout(new BoxLayout(texte, BoxLayout.Y_AXIS));
-        texte.add(titel);
-        texte.add(standText);
+        // eine Zeile statt Titel und Unterzeile (seit D2): die Höhe gehört Zeitleiste und Schritten
         JPanel knoepfe = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         knoepfe.setOpaque(false);
         knoepfe.add(neuKnopf);
+        knoepfe.add(hinzuKnopf);
         knoepfe.add(abbrechenKnopf);
         knoepfe.add(aktualisierenKnopf);
-        JPanel oben = new JPanel(new BorderLayout());
+        JPanel oben = new JPanel(new BorderLayout(12, 0));
         oben.setOpaque(false);
-        oben.setBorder(BorderFactory.createEmptyBorder(10, 14, 6, 12));
-        oben.add(texte, BorderLayout.CENTER);
+        oben.setBorder(BorderFactory.createEmptyBorder(6, 14, 2, 12));
+        oben.add(standText, BorderLayout.CENTER);
         oben.add(knoepfe, BorderLayout.EAST);
 
         reiter.setCloseable(false);
@@ -252,6 +253,7 @@ public final class LadenModul implements Modul {
         inhalt.setOpaque(false);
         inhalt.add(oben, BorderLayout.NORTH);
         inhalt.add(teilung, BorderLayout.CENTER);
+        inhalt.setTransferHandler(new Ablage());
         ansicht.setOpaque(true);
         ansicht.add(new Leer(), LEER);
         ansicht.add(inhalt, INHALT);
@@ -296,6 +298,7 @@ public final class LadenModul implements Modul {
         });
         spuren.beiMedium(this::mediumMelden);
         neuKnopf.addActionListener(e -> neuerLauf(SwingUtilities.getWindowAncestor(ansicht), null, null));
+        hinzuKnopf.addActionListener(e -> hinzufuegenFragen(SwingUtilities.getWindowAncestor(ansicht), List.of()));
         abbrechenKnopf.addActionListener(e -> abbrechenFragen());
         aktualisierenKnopf.addActionListener(e -> aktualisieren());
     }
@@ -447,8 +450,7 @@ public final class LadenModul implements Modul {
             return n + " · KA_LADEN Stand " + stand + " – Läufe starten erst mit ORD_DEMO 4d: in ORD_DEMO als "
                     + "ORD_DEMO @install/stufe4d_aktualisieren.sql";
         }
-        return n + " · KA_LADEN Stand 4d · Läufe laufen auf einer zweiten Verbindung, der Leitstand liest alle "
-                + TAKT_MS + " ms nach";
+        return n + " · KA_LADEN Stand 4d";
     }
 
     private Ladelauf lauf(long id) {
@@ -590,8 +592,197 @@ public final class LadenModul implements Modul {
         nachlesen();
     }
 
+    // ------------------------------------------------------------------ Hinzufügen und Entfernen (D2)
+
+    /** Fügt dieser Leitstand gerade Medien hinzu? */
+    public boolean fuegtHinzu() {
+        Lader l = lader;
+        return l != null && l.fuegtHinzu() && l.laeuft();
+    }
+
+    /** Wer nach dem Hinzufügen die Kennungen bekommt (das Hauptfenster wählt das erste Medium im Archiv). */
+    public void beiHinzugefuegt(Consumer<List<String>> c) {
+        beiHinzugefuegt = c == null ? k -> { } : c;
+    }
+
+    /** Wie das letzte Hinzufügen endete, oder {@code null}. */
+    public Lader.Ende letztesHinzufuegen() {
+        return letztesHinzufuegen;
+    }
+
+    /**
+     * Der Dialog „Medien hinzufügen“ ({@link Zugangswahl}) mit {@code vorgabe}, dann
+     * {@link #hinzufuegen(List)}; {@code null}, wenn abgebrochen oder nicht möglich.
+     */
+    public List<Zugang> hinzufuegenFragen(Window besitzer, List<java.io.File> vorgabe) {
+        if (!kannStarten()) {
+            melden.accept(grund());
+            return null;
+        }
+        Archivstand st = archivstand();
+        if (st == null) {
+            melden.accept("Das Archiv ist noch nicht gelesen – Sammlungen und Orte fehlen");
+            return null;
+        }
+        List<Zugang> z = Zugangswahl.fragen(besitzer, st.sammlungen(), st.orte(), vorgabe);
+        if (z != null && !z.isEmpty()) {
+            String f = hinzufuegen(z);
+            if (f != null) {
+                melden.accept(f);
+            }
+        }
+        return z;
+    }
+
+    /**
+     * Lädt die Dateien hoch – je Datei {@code ka_laden.hinzufuegen} auf der zweiten Verbindung, also
+     * je Datei ein eigener Lauf mit Quelle HINZUGEFUEGT. Danach lesen Leitstand, Startübersicht und
+     * Archiv neu.
+     *
+     * @return {@code null}, wenn es losgeht, sonst der Grund
+     */
+    public String hinzufuegen(List<Zugang> zugaenge) {
+        String g = grund();
+        if (g != null) {
+            return g;
+        }
+        if (zugaenge == null || zugaenge.isEmpty()) {
+            return "Keine Datei";
+        }
+        letztesHinzufuegen = null;
+        Lader l = Lader.hinzufuegen(verbindungen, zugaenge);
+        lader = l;
+        l.beiSchritt(x -> {
+            standText.setText("Hinzufügen: " + x.erledigt() + " von " + x.zugaenge().size()
+                    + (x.ergebnisse().isEmpty() ? "" : " · zuletzt " + x.ergebnisse().get(x.ergebnisse().size() - 1)));
+            melden.accept("Hinzufügen " + x.erledigt() + " von " + x.zugaenge().size());
+        });
+        l.starten(e -> hinzuEnde(l, e));
+        standText.setText("Hinzufügen: 0 von " + zugaenge.size());
+        melden.accept("Hinzufügen startet – " + zugaenge.size() + (zugaenge.size() == 1 ? " Datei" : " Dateien"));
+        knoepfe();
+        beiZustand.run();
+        return null;
+    }
+
+    private void hinzuEnde(Lader l, Lader.Ende e) {
+        if (lader == l) {
+            lader = null;
+        }
+        letztesHinzufuegen = e;
+        List<String> k = l.kennungen();
+        melden.accept(e.meldung() + (k.isEmpty() ? "" : ": " + String.join(", ", k)));
+        if (!e.ok()) {
+            letzteMeldung = e.meldung();
+        }
+        gewaehltId = null;   // der neueste Lauf (das letzte hinzugefügte Medium) kommt nach vorn
+        knoepfe();
+        beiZustand.run();
+        aktualisieren();
+        nachLauf.run();
+        if (!k.isEmpty()) {
+            beiHinzugefuegt.accept(k);
+        }
+    }
+
+    /** Darf das Medium entfernt werden: hinzugefügt (Kennung M…), KA_LADEN 4d, kein Lauf unterwegs. */
+    public boolean kannEntfernen(Medium m) {
+        return m != null && m.hinzugefuegt() && sitzung != null && !sitzung.geschlossen()
+                && Laeufe.STAND_4D.equals(stand) && !laeuft();
+    }
+
+    /**
+     * Entfernt ein hinzugefügtes Medium (Entscheidung D-9 A) nach Rückfrage: prüft {@code herkunft}
+     * in der Datenbank, dann {@code ka_laden.entfernen}. {@code danach} bekommt {@code null} oder den
+     * Fehler (auf dem EDT).
+     *
+     * @return {@code false}, wenn es nicht geht oder die Rückfrage „nein“ war
+     */
+    public boolean entfernen(Medium m, Consumer<String> danach) {
+        Consumer<String> d = danach == null ? x -> { } : danach;
+        if (!kannEntfernen(m)) {
+            melden.accept(m == null ? "Kein Medium gewählt" : !m.hinzugefuegt() ? m.kennung()
+                    + " stammt aus dem Manifest – entfernen geht nur bei hinzugefügten Medien (M…)" : grund());
+            return false;
+        }
+        if (!rueckfrage.test(m.kennung() + " „" + m.titel() + "“ entfernen?\n\nKopfsatz, Inhalt, Detailzeile und"
+                + " relationale Spur (KA_ROH) gehen weg; der Lauf, mit dem es kam, bleibt im Protokoll.")) {
+            return false;
+        }
+        sitzung.auftrag("Entfernen " + m.kennung(), a -> {
+            String h = Laeufe.herkunft(a, m.id());
+            if (h == null) {
+                throw new java.sql.SQLException(m.kennung() + " gibt es nicht mehr");
+            }
+            if (!"HINZUGEFUEGT".equals(h)) {
+                throw new java.sql.SQLException(m.kennung() + " hat die Herkunft " + h + " – nicht entfernt");
+            }
+            Laeufe.entfernen(a, m.kennung());
+            return null;
+        }, x -> {
+            Protokoll.ok(m.kennung() + " entfernt");
+            melden.accept(m.kennung() + " entfernt");
+            nachLauf.run();
+            d.accept(null);
+        }, x -> {
+            Protokoll.fehler(m.kennung() + " nicht entfernt", x);
+            melden.accept(m.kennung() + " nicht entfernt: " + Protokoll.kurz(x));
+            d.accept(Protokoll.kurz(x));
+        });
+        return true;
+    }
+
+    /** Was gerade läuft, für die Rückfrage vor Trennen und Beenden. */
+    public String laufendText() {
+        Lader l = lader;
+        if (l != null && l.fuegtHinzu()) {
+            return "Es werden Medien hinzugefügt (" + l.erledigt() + " von " + l.zugaenge().size() + ")";
+        }
+        Long id = laufendId;
+        String n = kopf.fortschritt().text();
+        return "Es läuft ein Ladelauf" + (id == null ? "" : " (Lauf " + id + (n == null ? "" : ", " + n) + ")");
+    }
+
+    /** Dateien, die in den Leitstand gezogen werden: der Dialog „Medien hinzufügen“ mit ihnen. */
+    private final class Ablage extends javax.swing.TransferHandler {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public boolean canImport(TransferSupport t) {
+            return t.isDataFlavorSupported(java.awt.datatransfer.DataFlavor.javaFileListFlavor) && kannStarten();
+        }
+
+        @Override
+        public boolean importData(TransferSupport t) {
+            if (!canImport(t)) {
+                return false;
+            }
+            try {
+                @SuppressWarnings("unchecked")
+                List<java.io.File> f = (List<java.io.File>) t.getTransferable()
+                        .getTransferData(java.awt.datatransfer.DataFlavor.javaFileListFlavor);
+                List<java.io.File> l = List.copyOf(f);
+                SwingUtilities.invokeLater(() -> hinzufuegenFragen(SwingUtilities.getWindowAncestor(ansicht), l));
+                return true;
+            } catch (java.awt.datatransfer.UnsupportedFlavorException | java.io.IOException x) {
+                Protokoll.warnung("Gezogene Dateien nicht gelesen: " + Protokoll.kurz(x));
+                return false;
+            }
+        }
+    }
+
     /** Fragt nach und schickt dann den Abbruchwunsch; {@code false}, wenn keiner läuft oder „nein“. */
     public boolean abbrechenFragen() {
+        Lader ld = lader;
+        if (ld != null && ld.fuegtHinzu() && ld.laeuft()) {
+            if (!rueckfrage.test("Hinzufügen anhalten?\n\nDie Datei, die gerade hochgeht, kommt noch ins Archiv ("
+                    + ld.erledigt() + " von " + ld.zugaenge().size() + " sind schon drin); die übrigen nicht.")) {
+                return false;
+            }
+            ld.anhalten();
+            melden.accept("Hinzufügen hält nach der aktuellen Datei an");
+            return true;
+        }
         Long id = laufendId;
         if (id == null) {
             return false;
@@ -628,6 +819,9 @@ public final class LadenModul implements Modul {
         if (l == null || !l.laeuft()) {
             danach.run();
             return;
+        }
+        if (l.fuegtHinzu()) {
+            l.anhalten();
         }
         abbrechen();
         Thread t = new Thread(() -> {
@@ -777,7 +971,9 @@ public final class LadenModul implements Modul {
 
     private void knoepfe() {
         neuKnopf.setEnabled(kannStarten());
-        abbrechenKnopf.setEnabled(laufendId != null);
+        hinzuKnopf.setEnabled(kannStarten());
+        abbrechenKnopf.setEnabled(laufendId != null || fuegtHinzu());
+        abbrechenKnopf.setText(fuegtHinzu() ? "Anhalten" : "Lauf abbrechen");
         abbrechenKnopf.setVisible(laeuft());
         aktualisierenKnopf.setEnabled(sitzung != null);
     }
@@ -871,18 +1067,16 @@ public final class LadenModul implements Modul {
         return abbrechenKnopf;
     }
 
+    public FButton hinzuKnopf() {
+        return hinzuKnopf;
+    }
+
     // ------------------------------------------------------------------ Aussehen
 
     private void faerben() {
         ansicht.setBackground(Look.grund());
         standText.setFont(Look.schrift(FFontRole.BODY).deriveFont(12f));
         standText.setForeground(Look.leise());
-        for (java.awt.Component c : alle(ansicht)) {
-            if (c instanceof JLabel l && "titel".equals(l.getName())) {
-                l.setFont(Look.schrift(FFontRole.DISPLAY).deriveFont(20f));
-                l.setForeground(Look.text());
-            }
-        }
         reiter.setBackground(Look.grund());
         ansicht.repaint();
     }

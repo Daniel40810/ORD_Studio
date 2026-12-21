@@ -47,6 +47,15 @@ final class Kuestenarchiv {
         final long sammlung;
         final long ort;
         final int nr;
+        /** Bei hinzugefügten Medien (D2): Titel, Schlagworte, Aufnahmezeit aus dem Dialog. */
+        volatile String titel;
+        volatile String schlagworte;
+        volatile LocalDateTime aufgenommen;
+        volatile String beschreibung;
+
+        String titel() {
+            return titel == null ? "Titel " + kennung : titel;
+        }
 
         Eintrag(long id, String kennung, String art, String status, String meldung, Long dubletteVon, byte[] inhalt,
                 String datei, long sammlung, long ort, int nr) {
@@ -74,8 +83,9 @@ final class Kuestenarchiv {
 
     static final LocalDateTime GELADEN = LocalDateTime.of(2026, 12, 20, 16, 31, 52);
 
-    final List<Eintrag> medien = new ArrayList<>();
-    final Map<Long, Eintrag> nachId = new LinkedHashMap<>();
+    /** Thread-sicher: seit D2 kommen Medien hinzu und gehen (auf der zweiten Verbindung, während die Sitzung liest). */
+    final List<Eintrag> medien = new java.util.concurrent.CopyOnWriteArrayList<>();
+    final Map<Long, Eintrag> nachId = new java.util.concurrent.ConcurrentHashMap<>();
 
     Kuestenarchiv(File medienOrdner) {
         Map<String, List<File>> dateien = new LinkedHashMap<>();
@@ -208,13 +218,46 @@ final class Kuestenarchiv {
         for (Eintrag e : medien) {
             boolean bild = "BILD".equals(e.art) || "VIDEO".equals(e.art);
             boolean dauer = "AUDIO".equals(e.art) || "VIDEO".equals(e.art);
-            l.add(new Object[] {z(e.id), e.kennung, e.art, "Titel " + e.kennung, "Beschreibung " + e.kennung,
-                z(e.sammlung), e.nr % 5 == 0 ? null : z(e.ort), t(LocalDateTime.of(2026, 9, 1, 8, 0).plusHours(e.id)),
-                e.datei, "Küste, " + e.kennung + ", Probe", e.sha, e.dubletteVon == null ? null : z(e.dubletteVon),
+            l.add(new Object[] {z(e.id), e.kennung, e.art, e.titel(), e.beschreibung != null ? e.beschreibung
+                : "Beschreibung " + e.kennung,
+                z(e.sammlung), e.nr % 5 == 0 ? null : z(e.ort), t(e.aufgenommen != null ? e.aufgenommen
+                        : LocalDateTime.of(2026, 9, 1, 8, 0).plusHours(e.id)),
+                e.datei, e.schlagworte != null ? e.schlagworte : "Küste, " + e.kennung + ", Probe", e.sha, e.dubletteVon == null ? null : z(e.dubletteVon),
                 e.status, e.meldung, t(GELADEN), t(GELADEN), mime(e), format(e), z(e.inhalt.length),
                 bild ? z(640) : null, bild ? z(480) : null, dauer ? z(20) : null, "LOCAL"});
         }
         return l;
+    }
+
+    /** Ein hinzugefügtes Medium (KA_LADEN.hinzufuegen im Stellvertreter). */
+    synchronized Eintrag hinzu(String art, String status, String meldung, Long dublette, byte[] inhalt, String datei,
+            long sammlung, long ort) {
+        long id = 0;
+        for (Eintrag e : medien) {
+            id = Math.max(id, e.id);
+        }
+        id = Math.max(id + 1, 1000);
+        Eintrag e = new Eintrag(id, "M" + id, art, status, meldung, dublette, inhalt, datei, sammlung, ort,
+                medien.size() + 1);
+        medien.add(e);
+        nachId.put(id, e);
+        return e;
+    }
+
+    synchronized boolean weg(long id) {
+        Eintrag e = nachId.remove(id);
+        return e != null && medien.remove(e);
+    }
+
+    /** Ein Medium mit gleichem SHA-256 und kleinerer ID (wie KA_LADEN die Dublette sucht). */
+    Eintrag original(String sha) {
+        Eintrag o = null;
+        for (Eintrag e : medien) {
+            if (e.sha.equals(sha) && (o == null || e.id < o.id)) {
+                o = e;
+            }
+        }
+        return o;
     }
 
     List<Object[]> stempel() {
@@ -256,7 +299,7 @@ final class Kuestenarchiv {
         List<Object[]> l = new ArrayList<>();
         for (Eintrag e : medien) {
             boolean f = "FEHLER".equals(e.status);
-            l.add(new Object[] {z(e.id), e.kennung, e.art, "Titel " + e.kennung, e.status, e.meldung, z(1),
+            l.add(new Object[] {z(e.id), e.kennung, e.art, e.titel(), e.status, e.meldung, z(1),
                 t(GELADEN.minusSeconds(2)), "KOPF=OK LADEN=OK PRUEFSUMME=OK ANALYSE=" + (f ? "FEHLER" : "OK"),
                 z(e.meldung != null && !f ? 1 : 0), z(f ? 1 : 0), z(18)});
         }
@@ -268,8 +311,8 @@ final class Kuestenarchiv {
         for (Eintrag e : medien) {
             if (e.dubletteVon != null) {
                 Eintrag o = nachId.get(e.dubletteVon);
-                l.add(new Object[] {z(e.id), e.kennung, e.art, "Titel " + e.kennung, e.datei, z(o.id), o.kennung,
-                    "Titel " + o.kennung, o.datei, e.sha, e.sha.equals(o.sha) ? "JA" : "NEIN"});
+                l.add(new Object[] {z(e.id), e.kennung, e.art, e.titel(), e.datei, z(o.id), o.kennung,
+                    o.titel(), o.datei, e.sha, e.sha.equals(o.sha) ? "JA" : "NEIN"});
             }
         }
         return l;

@@ -1,0 +1,126 @@
+ORD_Studio · D2 SmokeTest – Hinzufügen, Entfernen, Exportieren
+Lauf 21.12.2026 03:07:16 · Java 21.0.8 · ORD_Studio 0.7.0 (D2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2-5439249281221150648
+
+== 1 Bausteine
+  ok      Version 0.7.0 · D2 – 0.7.0 · D2
+  ok      Titel aus dem Dateinamen – leuchtturm westerhever
+  ok      Zugang: Name, Länge, Schlagworte – Zugang[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2-5439249281221150648\dateien\leuchtturm_westerhever.png, titel=Leuchtturm, sammlung=LEUCHTTURM, ort=null, aufgenommen=null, schlagworte=[Leuchtturm, Test], beschreibung=null, tiefe=struktur]
+  ok      Vorprüfung PNG: BILD/PNGF, OK, zulässig – Vorpruefung[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2-5439249281221150648\dateien\leuchtturm_westerhever.png, bytes=1119, art=BILD, format=PNGF, status=OK, befund=null, zulaessig=true]
+  ok      Vorprüfung Text: DOKUMENT, zulässig – Vorpruefung[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2-5439249281221150648\dateien\notiz.txt, bytes=46, art=DOKUMENT, format=TXT, status=OK, befund=null, zulaessig=true]
+  info    Text: OK · TXT · null
+  ok      Vorprüfung leer: bleibt draußen – Vorpruefung[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2-5439249281221150648\dateien\leer.bin, bytes=0, art=null, format=null, status=FEHLER, befund=leer – KA_LADEN braucht einen Inhalt, zulaessig=false]
+  ok      Vorprüfung kaputtes PNG: zulässig (KA_LADEN vermerkt den Fehler), Befund da – Vorpruefung[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2-5439249281221150648\dateien\kaputt.png, bytes=40, art=BILD, format=PNGF, status=FEHLER, befund=ORDX-0204: Bilddaten unvollstaendig: Block bei Byte 33 abgeschnitten, zulaessig=true]
+  ok      Vorprüfung Ordner: bleibt draußen – Vorpruefung[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2-5439249281221150648\dateien, bytes=0, art=null, format=null, status=FEHLER, befund=nicht lesbar, zulaessig=false]
+  ok      Grenze 256 MB – 268435456
+  ok      Kennzahl kompakt: 64 hoch statt 96 – java.awt.Dimension[width=180,height=96] → java.awt.Dimension[width=150,height=64]
+  ok      Kennzahl mini: 46 hoch – 46
+  ok      mini: Untertitel im Tooltip – Medien: 92 · von 92 geplant
+  ok      Laufkopf 900 px: sechs kompakte Karten in einer Reihe – kompakt 64 · 1 Reihe
+  ok      Laufkopf 450 px: sechs Mini-Karten in einer Reihe – mini 46 · 1 Reihe
+  ok      Laufkopf 300 px: Mini-Karten in zwei Reihen – mini 46 · 2 Reihen
+  ok      Laufkopf 200 px: Mini-Karten in drei Reihen – mini 46 · 3 Reihen
+  ok      Laufkopf 450 px: höchstens 80 hoch – 76
+
+== 2 Datenschicht gegen die Ladesimulation
+  ok      verbunden
+  ok      hinzufuegen: Kennung von der Datenbank – M1000
+  ok      eigener Lauf: HINZUGEFUEGT, Filter = Dateiname, 1 von 1, FERTIG – Ladelauf[id=2, gestartetAm=2026-12-21T03:07:17.600967500, beendetAm=2026-12-21T03:07:17.603154400, dauerMs=2, benutzer=ORD_DEMO, filter=leuchtturm_westerhever.png, tiefe=STRUKTUR, manifestVersion=null, ordxVersion=0.4.1, status=FERTIG, anzahl=1, analysiert=1, mitWarnung=0, fehler=0, dubletten=0, meldung=null, quelle=HINZUGEFUEGT, geplant=1, abbruchAm=null]
+  ok      Laufliste: „hinzugefügt: …“ – hinzugefügt: leuchtturm_westerhever.png · struktur
+  ok      Schritte KOPF … SPEICHERN für M1000 – 6
+  ok      im Archiv: BILD, ANALYSIERT, Titel und Schlagworte aus dem Aufruf – Leuchtturm Westerhever · 1 · 3
+  ok      SQL im Protokoll mit der Länge statt des Inhalts
+  ok      herkunft M1000 – HINZUGEFUEGT
+  ok      herkunft B01 – MANIFEST
+  ok      Auswahl ohne Filter: weiter 92 (M… steht in keinem Manifest) – 92
+  ok      Sammlung XYZ: ORA-20802 – ORA-20802: KA_LADEN: Sammlung XYZ steht nicht in KA_SAMMLUNG
+  ok      Ort ORT99: ORA-20803 – ORA-20803: KA_LADEN: Ort ORT99 steht nicht in KA_ORT
+  ok      Tiefe „tief“: ORA-20800 – ORA-20800: KA_LADEN: Tiefe TIEF gibt es nicht (struktur oder voll)
+  ok      Inhalt von B01 noch einmal: Dublette von B01, Lauf zählt 1 Dublette, Tiefe VOLL – M1001 · Ladelauf[id=3, gestartetAm=2026-12-21T03:07:17.663398700, beendetAm=2026-12-21T03:07:17.664783900, dauerMs=1, benutzer=ORD_DEMO, filter=kopie_b01.png, tiefe=VOLL, manifestVersion=null, ordxVersion=0.4.1, status=FERTIG, anzahl=1, analysiert=0, mitWarnung=0, fehler=1, dubletten=1, meldung=null, quelle=HINZUGEFUEGT, geplant=1, abbruchAm=null]
+  ok      entfernen B01: ORA-20806 (aus dem Manifest) – ORA-20806: KA_LADEN: B01 stammt aus dem Manifest - entfernen geht nur bei hinzugefuegten Medien, ein Lauf laedt es neu
+  ok      entfernen M9999: ORA-20809 – ORA-20809: KA_LADEN: Medium M9999 gibt es nicht
+  ok      M1001 entfernt, die Läufe bleiben
+  ok      Exportordner – C:\ORD_DEMO\export
+  ok      noch keine Datei b01.jpg im Export – false
+  ok      Lader fügt hinzu
+  ok      drei Dateien: 2 hinzugefügt, 1 mit Fehler (Datei weg), es geht weiter – 2 Medien hinzugefügt, 1 mit Fehler · [M1001, Fehler: weg.png: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2-5439249281221150648\dateien\weg.png, M1002]
+  ok      je Datei ein Lauf (die fehlende ohne) – 5
+  ok      zweite Verbindung nach dem Hinzufügen zu
+  ok      anhalten: die laufende Datei kommt noch, die übrigen nicht – 2 Medien hinzugefügt – angehalten nach 2 von 3
+  ok      Anweisung abbrechen: ORA-01013 an der Datei, danach Schluss – 0 Medien hinzugefügt, 1 mit Fehler – angehalten nach 1 von 2 · [Fehler: leuchtturm_westerhever.png: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert]
+  ok      das offene Medium rollte zurück – 97
+
+== 3 Hauptfenster
+  ok      Befehle: Strg+Umschalt+A „Medien hinzufügen …“, Archiv: Exportieren, Treffer, Entfernen
+  ok      ohne Verbindung: kein Hinzufügen, kein Export
+  ok      Leitstand neben Archiv, Detailblatt und Protokoll: Mini-Karten in einer Reihe, Kopf höchstens 80 hoch – 76 hoch, Karten in 430 px
+  ok      Knopfleiste in einer Zeile mit dem Stand
+  ok      Stand ohne Titelzeile: „1 Lauf · KA_LADEN Stand 4d“ – 1 Lauf · KA_LADEN Stand 4d
+  ok      Kopfzeile ohne Meldung: Meldungszeile ausgeblendet –  
+  info    bei 1600×1000: Leitstand 720×564, Kopf 76, Zeitleiste 138
+  ok      Dialog „Medien hinzufügen“ offen
+  ok      leer: Hinweis „Dateien wählen oder in den Leitstand ziehen“, Start gesperrt – Dateien wählen oder in den Leitstand ziehen
+  ok      vier Dateien (doppelte und Ordner bleiben draußen) – 4
+  ok      Hinweis: 3 Dateien, 1 bleibt draußen – 3 Dateien · 1,2 KB · 1 bleibt draußen – je Datei ein eigener Lauf, die Kennung M<id> vergibt die Datenbank
+  ok      Start: „3 Dateien hinzufügen“, frei
+  ok      Tafel: Status der leeren Datei „bleibt draußen“
+  ok      Titel der gewählten (ersten) Datei – Leuchtturm Westerhever
+  ok      unlesbares Datum: Hinweis, Start gesperrt – Aufnahmezeit „32.12.2026“ nicht lesbar – TT.MM.JJJJ oder TT.MM.JJJJ HH:MM
+  ok      Zugänge: 3, Sammlung, Ort, Zeit, Schlagworte ohne Leeres – [Zugang[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2-5439249281221150648\dateien\leuchtturm_westerhever.png, titel=Leuchtturm Westerhever, sammlung=LEUCHTTURM, ort=ORT03, aufgenommen=2026-12-21T10:30, schlagworte=[Leuchtturm, Test, D2], beschreibung=null, tiefe=struktur], Zugang[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2-5439249281221150648\dateien\notiz.txt, titel=notiz, sammlung=LEUCHTTURM, ort=ORT03, aufgenommen=2026-12-21T10:30, schlagworte=[Leuchtturm, Test, D2], beschreibung=null, tiefe=struktur], Zugang[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2-5439249281221150648\dateien\kaputt.png, titel=kaputt, sammlung=LEUCHTTURM, ort=ORT03, aufgenommen=2026-12-21T10:30, schlagworte=[Leuchtturm, Test, D2], beschreibung=null, tiefe=struktur]]
+  ok      Titel: gesetzt, sonst aus dem Dateinamen – [Leuchtturm Westerhever, notiz, kaputt]
+  info    Bild: docs/pruefung/d2_hinzufuegen.png
+  ok      es läuft: Anhalten statt Abbrechen, Hinzufügen und Neuer Lauf gesperrt – Es läuft schon ein Lauf
+  ok      Stand zählt mit: „Hinzufügen: 1 von 3 · zuletzt M1000“ – Hinzufügen: 1 von 3 · zuletzt M1000
+  ok      fertig: „3 Medien hinzugefügt“ – 3 Medien hinzugefügt · [M1000, M1001, M1002]
+  ok      Leitstand: drei neue Läufe, der letzte gewählt, Kopf „hinzugefügt: kaputt.png“ – Lauf 4 · FERTIG · 21.12.2026 03:07:22 · hinzugefügt: kaputt.png · Tiefe struktur · ORDX 0.4.1 · ORD_DEMO
+  ok      der Lauf von kaputt.png: 1 Fehler – Ladelauf[id=4, gestartetAm=2026-12-21T03:07:22.046560500, beendetAm=2026-12-21T03:07:22.155048400, dauerMs=108, benutzer=ORD_DEMO, filter=kaputt.png, tiefe=STRUKTUR, manifestVersion=null, ordxVersion=0.4.1, status=FERTIG, anzahl=1, analysiert=0, mitWarnung=0, fehler=1, dubletten=0, meldung=null, quelle=HINZUGEFUEGT, geplant=1, abbruchAm=null]
+  ok      Archiv neu gelesen und M1002 gewählt – M1002
+  ok      M1000 im Archiv: Titel, Sammlung, Schlagworte, hinzugefügt – Leuchtturm Westerhever · [Leuchtturm, Test, D2]
+  ok      Protokoll: „… hinzugefügt als M1000“
+  info    Bild: docs/pruefung/d2_leitstand.png
+  ok      M1001 gewählt: „Entfernen …“ geht
+  ok      Rückfrage „M1001 „notiz“ entfernen?“ – nein: bleibt – M1001 „notiz“ entfernen?
+
+Kopfsatz, Inhalt, Detailzeile und relationale Spur (KA_ROH) gehen weg; der Lauf, mit dem es kam, bleibt im Protokoll.
+  ok      ja: M1001 weg, Archiv neu gelesen
+  ok      vorher nach der Herkunft gefragt
+  ok      B01: „Entfernen …“ gesperrt
+  ok      entfernen(B01) direkt: nein, ohne Rückfrage
+  ok      B01: Export geht – b01.bin
+  ok      Rückfrage mit Ordner – nein: nichts geschrieben – B01 (b01.bin) nach ORD_DEMO_EXPORT exportieren?
+
+Ordner: C:\ORD_DEMO\export
+Der Inhalt geht unverändert in die Datei; das Objekt in der Datenbank bleibt.
+  ok      ja: b01.bin geschrieben, Inhalt unverändert – Exportbericht[geschrieben=1, ueberschrieben=0, namen=[b01.bin], pfad=C:\ORD_DEMO\export, fehler=null]
+  ok      noch einmal: Rückfrage nennt die Datei, die überschrieben wird – B01 (b01.bin) nach ORD_DEMO_EXPORT exportieren?
+
+Ordner: C:\ORD_DEMO\export
+Schon da und wird überschrieben: b01.bin
+  ok      Statuszeile: „b01.bin nach ORD_DEMO_EXPORT exportiert“ – b01.bin nach ORD_DEMO_EXPORT exportiert
+  ok      Treffer „V0“: Export geht – 8
+  ok      Treffer: „8 Medien nach ORD_DEMO_EXPORT exportieren?“, 8 geschrieben – 8 Medien nach ORD_DEMO_EXPORT exportieren?
+
+Ordner: C:\ORD_DEMO\export
+Der Inhalt geht unverändert in die Datei; das Objekt in der Datenbank bleibt. · Exportbericht[geschrieben=8, ueberschrieben=0, namen=[v01.bin, v02.bin, v03.bin, v04.bin, v05.bin, v06.bin, v07.bin, v08.bin], pfad=C:\ORD_DEMO\export, fehler=null]
+  ok      Export schreibt über ordx_source.export, nicht über ORDSource.export
+  ok      Hinzufügen ohne Dialog – null
+  ok      Rückfrage „Hinzufügen anhalten?“ – Hinzufügen anhalten?
+
+Die Datei, die gerade hochgeht, kommt noch ins Archiv (1 von 3 sind schon drin); die übrigen nicht.
+  ok      angehalten: weniger als drei – 2 Medien hinzugefügt – angehalten nach 2 von 3
+  ok      danach: „Lauf abbrechen“ verborgen, Hinzufügen frei
+  ok      Leitstand nimmt Dateien an
+  ok      Text wird nicht angenommen
+  ok      Dateiliste wird angenommen
+  ok      gezogen: der Dialog mit beiden Dateien
+  ok      Abbrechen im Dialog: nichts hinzugefügt
+  ok      Hinzufügen für das Trennen – null
+  ok      Trennen: Rückfrage nennt das Hinzufügen – nein: verbunden – Es werden Medien hinzugefügt (1 von 3).
+
+Abbrechen und trennen? Was schon geladen ist, bleibt; ein Lauf heißt dann ABGEBROCHEN.
+  ok      ja: Hinzufügen hält an, dann getrennt – 2 Medien hinzugefügt – angehalten nach 2 von 3
+  ok      nach dem Trennen: Hinzufügen gesperrt
+  ok      alle Verbindungen zu
+  ok      keine Ausnahme auf dem EDT
+
+96 bestanden, 0 fehlgeschlagen, 5 Hinweise · 8035 ms

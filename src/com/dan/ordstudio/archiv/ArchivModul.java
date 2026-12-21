@@ -110,6 +110,9 @@ public final class ArchivModul implements Modul {
     };
 
     private Befehle befehle;
+    private java.util.function.Predicate<String> rueckfrage = t -> true;
+    private Exportbericht letzterExport;
+    private boolean exportLaeuft;
     private Archiv archiv;
     private Archivstand stand;
     private Knoten knoten;
@@ -606,6 +609,128 @@ public final class ArchivModul implements Modul {
         return letzteKopie;
     }
 
+    // ------------------------------------------------------------------ Export (D2)
+
+    /** Wie ein Export endete (für Statuszeile und Prüfklassen). */
+    public record Exportbericht(int geschrieben, int ueberschrieben, List<String> namen, String pfad, String fehler) {
+    }
+
+    /** Die Rückfrage vor schreibenden Befehlen (D-11 A); das Hauptfenster setzt einen Dialog ein. */
+    public void rueckfrageSetzen(java.util.function.Predicate<String> r) {
+        rueckfrage = r == null ? t -> true : r;
+    }
+
+    public Exportbericht letzterExport() {
+        return letzterExport;
+    }
+
+    public boolean exportLaeuft() {
+        return exportLaeuft;
+    }
+
+    /** Lässt sich das gewählte Medium exportieren (Inhalt in der Datenbank)? */
+    public boolean kannExportieren() {
+        return kannSpeichern() && !exportLaeuft;
+    }
+
+    /** Lassen sich die Treffer exportieren (mindestens einer mit Inhalt)? */
+    public boolean kannTrefferExportieren() {
+        return archiv != null && !exportLaeuft && treffer().stream().anyMatch(Medium::hatInhalt);
+    }
+
+    public void exportieren() {
+        if (kannExportieren()) {
+            exportieren(List.of(gewaehlt));
+        }
+    }
+
+    public void trefferExportieren() {
+        if (kannTrefferExportieren()) {
+            exportieren(treffer());
+        }
+    }
+
+    /**
+     * Schreibt die Inhalte über ORDX nach {@code ORD_DEMO_EXPORT} (Entscheidung D-10 A), Name =
+     * Dateiname. Fragt vorher – mit dem Pfad und den Dateien, die schon da sind und überschrieben
+     * werden. Medien ohne Inhalt bleiben draußen. Zwei Aufträge auf der Sitzung: erst nachsehen,
+     * dann schreiben.
+     */
+    public void exportieren(List<Medium> auswahl) {
+        Archiv a = archiv;
+        if (a == null || exportLaeuft) {
+            return;
+        }
+        List<Medium> l = new ArrayList<>();
+        for (Medium m : auswahl) {
+            if (m.hatInhalt()) {
+                l.add(m);
+            }
+        }
+        if (l.isEmpty()) {
+            melden.accept("Kein Inhalt zum Exportieren");
+            return;
+        }
+        exportLaeuft = true;
+        a.sitzung().auftrag("Export vorbereiten", ab -> {
+            List<String> da = new ArrayList<>();
+            java.util.Set<String> namen = new java.util.LinkedHashSet<>();
+            for (Medium m : l) {
+                String n = com.dan.ordstudio.daten.Export.name(m);
+                if (namen.add(n) && com.dan.ordstudio.daten.Export.vorhanden(ab, n)) {
+                    da.add(n);
+                }
+            }
+            return new Object[] {com.dan.ordstudio.daten.Export.pfad(ab), da, namen.size()};
+        }, x -> {
+            String pfad = (String) x[0];
+            @SuppressWarnings("unchecked")
+            List<String> da = (List<String>) x[1];
+            int namen = (Integer) x[2];
+            String was = l.size() == 1 ? l.get(0).kennung() + " (" + com.dan.ordstudio.daten.Export.name(l.get(0))
+                    + ")" : l.size() + " Medien";
+            String frage = was + " nach " + com.dan.ordstudio.daten.Export.ORT + " exportieren?\n\n"
+                    + (pfad == null ? "" : "Ordner: " + pfad + "\n")
+                    + (namen < l.size() ? (l.size() - namen) + " Medien tragen denselben Dateinamen wie ein anderes – "
+                            + "es bleibt der letzte.\n" : "")
+                    + (da.isEmpty() ? "Der Inhalt geht unverändert in die Datei; das Objekt in der Datenbank bleibt."
+                            : "Schon da und wird überschrieben: " + String.join(", ", da.subList(0, Math.min(8,
+                                    da.size()))) + (da.size() > 8 ? " … (" + da.size() + ")" : ""));
+            if (!rueckfrage.test(frage)) {
+                exportLaeuft = false;
+                melden.accept("Export abgebrochen");
+                return;
+            }
+            a.sitzung().auftrag("Exportieren", ab -> {
+                List<String> geschrieben = new ArrayList<>();
+                for (Medium m : l) {
+                    String n = com.dan.ordstudio.daten.Export.name(m);
+                    com.dan.ordstudio.daten.Export.schreiben(ab, m, n);
+                    geschrieben.add(n);
+                }
+                return geschrieben;
+            }, g -> {
+                exportLaeuft = false;
+                letzterExport = new Exportbericht(g.size(), da.size(), g, pfad, null);
+                Protokoll.ok(g.size() + (g.size() == 1 ? " Inhalt" : " Inhalte") + " nach "
+                        + com.dan.ordstudio.daten.Export.ORT + " exportiert" + (pfad == null ? "" : " (" + pfad + ")")
+                        + (da.isEmpty() ? "" : ", " + da.size() + " überschrieben"));
+                melden.accept(g.size() == 1 ? g.get(0) + " nach " + com.dan.ordstudio.daten.Export.ORT + " exportiert"
+                        : g.size() + " Inhalte nach " + com.dan.ordstudio.daten.Export.ORT + " exportiert");
+            }, f -> {
+                exportLaeuft = false;
+                letzterExport = new Exportbericht(0, 0, List.of(), pfad, Protokoll.kurz(f));
+                Protokoll.fehler("Export gescheitert", f);
+                melden.accept("Export gescheitert: " + Protokoll.kurz(f));
+            });
+        }, f -> {
+            exportLaeuft = false;
+            letzterExport = new Exportbericht(0, 0, List.of(), null, Protokoll.kurz(f));
+            Protokoll.fehler("Export nicht vorbereitet", f);
+            melden.accept("Export nicht vorbereitet: " + Protokoll.kurz(f));
+        });
+    }
+
     public boolean kannSpeichern() {
         return hatWahl() && archiv != null && gewaehlt.hatInhalt();
     }
@@ -670,7 +795,7 @@ public final class ArchivModul implements Modul {
     /** Die Befehle des Kontextmenüs, in Reihenfolge; {@code null} ist ein Trenner. */
     static final List<String> KONTEXT = java.util.Arrays.asList("archiv.betrachter", "archiv.struktur", null,
             "archiv.kopieren.kennung", "archiv.kopieren.sha", "archiv.kopieren.datei", null, "archiv.original",
-            "archiv.speichern", "archiv.pruefsumme", null, "archiv.neuladen");
+            "archiv.speichern", "archiv.pruefsumme", null, "archiv.neuladen", "archiv.exportieren", "archiv.entfernen");
 
     /** Baut das Kontextmenü aus den Befehlen (Entscheidung B-9 A). */
     public JPopupMenu kontextmenue() {

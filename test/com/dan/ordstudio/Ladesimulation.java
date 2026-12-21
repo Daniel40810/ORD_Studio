@@ -226,7 +226,8 @@ final class Ladesimulation {
         List<String> l = new ArrayList<>();
         Pattern p = filter == null ? null : like(filter.toUpperCase(Locale.ROOT));
         for (Kuestenarchiv.Eintrag e : k.medien) {
-            if (p == null || p.matcher(e.kennung).matches()) {
+            // hinzugefügte Medien (M…) stehen nicht im Manifest
+            if (!e.kennung.startsWith("M") && (p == null || p.matcher(e.kennung).matches())) {
                 l.add(e.kennung);
             }
         }
@@ -408,6 +409,180 @@ final class Ladesimulation {
             String code, String meldung, long ms) {
         protokoll.add(new Object[] {z(naechsteProtokollId++), z(l.id), kennung, mediumId == null ? null : z(mediumId),
             schritt, status, code, meldung, z(ms), t(LocalDateTime.now())});
+    }
+
+    // ------------------------------------------------------------------ D2: hinzufügen, entfernen, exportieren
+
+    /** Was nach ORD_DEMO_EXPORT exportiert wurde: Name → Inhalt. */
+    final java.util.Map<String, byte[]> exportiert = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Wie viele hinzufuegen-Aufrufe kamen. */
+    volatile int hinzufuegenAufrufe;
+
+    private static final String[] SAMMLUNGEN = {"LEUCHTTURM", "ROBBE", "HAFEN", "STRAND", "WETTER", "VOGEL", "KUESTE"};
+
+    /**
+     * {@code ka_laden.hinzufuegen(inhalt, dateiname, titel, sammlung, ort, aufgenommen, schlagworte,
+     * beschreibung, tiefe)} – Bindewerte ab dem zweiten Parameter (der erste ist der OUT-Parameter).
+     */
+    List<Object[]> hinzufuegen(List<Object> b, String sitzung, CountDownLatch abbruch) throws SQLException {
+        hinzufuegenAufrufe++;
+        byte[] inhalt = b.get(0) == null ? null : bytes(b.get(0));
+        String name = b.get(1) == null ? "ohne_name" : b.get(1).toString().replaceAll(".*[/\\\\]", "");
+        String sammlung = b.get(3) == null ? null : b.get(3).toString();
+        String ort = b.get(4) == null ? null : b.get(4).toString();
+        String tiefe = b.get(8) == null ? "STRUKTUR" : b.get(8).toString().toUpperCase(Locale.ROOT);
+        if (!"STRUKTUR".equals(tiefe) && !"VOLL".equals(tiefe)) {
+            throw new SQLException("ORA-20800: KA_LADEN: Tiefe " + tiefe + " gibt es nicht (struktur oder voll)",
+                    "72000", 20800);
+        }
+        if (inhalt == null) {
+            throw new SQLException("ORA-20807: KA_LADEN: kein Inhalt (BLOB ist NULL)", "72000", 20807);
+        }
+        int si = java.util.Arrays.asList(SAMMLUNGEN).indexOf(sammlung == null ? "" : sammlung.toUpperCase(Locale.ROOT));
+        if (si < 0) {
+            throw new SQLException("ORA-20802: KA_LADEN: Sammlung " + sammlung + " steht nicht in KA_SAMMLUNG", "72000",
+                    20802);
+        }
+        long oi = 1;
+        if (ort != null) {
+            java.util.regex.Matcher m = Pattern.compile("ORT(\\d\\d)").matcher(ort.toUpperCase(Locale.ROOT));
+            if (!m.matches() || Integer.parseInt(m.group(1)) < 1 || Integer.parseInt(m.group(1)) > 12) {
+                throw new SQLException("ORA-20803: KA_LADEN: Ort " + ort + " steht nicht in KA_ORT", "72000", 20803);
+            }
+            oi = Integer.parseInt(m.group(1));
+        }
+        com.dan.ordx.Ergebnis erg = com.dan.ordstudio.engine.Engine.analysieren(inhalt, name, false);
+        String art = erg.art() == null ? "DOKUMENT" : erg.art().name();
+        boolean fehler = erg.status() == com.dan.ordx.Stufe.FEHLER;
+        String sha = com.dan.ordstudio.daten.Objekte.sha256(inhalt);
+        Kuestenarchiv.Eintrag original = k.original(sha);
+        Lauf lauf;
+        synchronized (this) {
+            for (Lauf l : laeufe) {
+                if ("LAEUFT".equals(l.status) && l.sitzung != null && !l.sitzung.equals(sitzung)
+                        && leben.test(l.sitzung)) {
+                    throw new SQLException("ORA-20805: KA_LADEN: Lauf " + l.id + " laeuft noch in einer anderen "
+                            + "Sitzung - abwarten oder ka_laden.abbrechen(" + l.id + ")", "72000", 20805);
+                }
+            }
+            long id = 1;
+            for (Lauf l : laeufe()) {
+                id = Math.max(id, l.id);
+            }
+            lauf = new Lauf(id + 1, LocalDateTime.now(), name, tiefe, null, "0.4.1", "LAEUFT", "HINZUGEFUEGT", sitzung);
+            lauf.geplant = 1L;
+            laeufe.add(lauf);
+        }
+        String meldung = fehler && !erg.befunde().isEmpty() ? "ORA-20704: " + erg.befunde().get(0).code() + ": "
+                + erg.befunde().get(0).text() : original != null ? "Dublette von " + original.kennung : null;
+        Kuestenarchiv.Eintrag e = k.hinzu(art, fehler ? "FEHLER" : "ANALYSIERT", meldung,
+                original == null ? null : original.id, inhalt, name, si + 1, oi);
+        e.titel = b.get(2) == null ? name : b.get(2).toString();
+        e.schlagworte = b.get(6) == null ? null : b.get(6).toString();
+        e.aufgenommen = b.get(5) instanceof Timestamp ts ? ts.toLocalDateTime() : null;
+        e.beschreibung = b.get(7) == null ? null : b.get(7).toString();
+        for (String sch : SCHRITTE) {
+            long s0 = System.nanoTime();
+            try {
+                warten(abbruch);
+            } catch (SQLException x) {
+                // die Anweisung wird abgebrochen: das offene Medium rollt zurück, der Lauf bleibt stehen
+                k.weg(e.id);
+                synchronized (this) {
+                    lauf.status = "ABGEBROCHEN";
+                    lauf.meldung = x.getMessage();
+                    lauf.beendet = LocalDateTime.now();
+                }
+                throw x;
+            }
+            String st = "OK";
+            String code = null;
+            String m = null;
+            if ("PRUEFSUMME".equals(sch)) {
+                m = "SHA-256 " + sha;
+                if (original != null) {
+                    st = "WARNUNG";
+                    code = "DUBLETTE";
+                    m += " - Dublette von " + original.kennung;
+                }
+            } else if ("ANALYSE".equals(sch) && fehler) {
+                st = "FEHLER";
+                code = erg.befunde().isEmpty() ? "ORDX-0201" : erg.befunde().get(0).code();
+                m = meldung;
+            }
+            schreiben(lauf, e.kennung, e.id, sch, st, code, m, (System.nanoTime() - s0) / 1_000_000L);
+        }
+        synchronized (this) {
+            lauf.anzahl = 1;
+            lauf.analysiert = fehler ? 0 : 1;
+            lauf.warnung = !fehler && original != null ? 1 : 0;
+            lauf.fehler = fehler ? 1 : 0;
+            lauf.dubletten = original != null ? 1 : 0;
+            lauf.status = "FERTIG";
+            lauf.beendet = LocalDateTime.now();
+            lauf.dauer = Math.max(1, Duration.between(lauf.gestartet, lauf.beendet).toMillis());
+        }
+        return FakeJdbc.zeilen(new Object[] {e.kennung});
+    }
+
+    private static byte[] bytes(Object o) throws SQLException {
+        if (o instanceof byte[] d) {
+            return d;
+        }
+        if (o instanceof java.sql.Blob bl) {
+            return bl.getBytes(1, (int) bl.length());
+        }
+        if (o instanceof java.io.InputStream in) {
+            try {
+                return in.readAllBytes();
+            } catch (java.io.IOException x) {
+                throw new SQLException(x);
+            }
+        }
+        throw new SQLException("unerwarteter Inhalt: " + o.getClass());
+    }
+
+    /** {@code ka_laden.entfernen(kennung)}. */
+    List<Object[]> entfernen(List<Object> b) throws SQLException {
+        String kennung = b.get(0) == null ? "" : b.get(0).toString().toUpperCase(Locale.ROOT);
+        Kuestenarchiv.Eintrag e = null;
+        for (Kuestenarchiv.Eintrag x : k.medien) {
+            if (x.kennung.equals(kennung)) {
+                e = x;
+            }
+        }
+        if (e == null) {
+            throw new SQLException("ORA-20809: KA_LADEN: Medium " + b.get(0) + " gibt es nicht", "72000", 20809);
+        }
+        if (!e.kennung.startsWith("M")) {
+            throw new SQLException("ORA-20806: KA_LADEN: " + kennung + " stammt aus dem Manifest - entfernen geht nur"
+                    + " bei hinzugefuegten Medien, ein Lauf laedt es neu", "72000", 20806);
+        }
+        k.weg(e.id);
+        return new ArrayList<>();
+    }
+
+    /** {@code SELECT herkunft FROM ka_medium WHERE medium_id = ?}. */
+    List<Object[]> herkunft(List<Object> b) {
+        Kuestenarchiv.Eintrag e = k.nachId.get(((Number) b.get(0)).longValue());
+        return e == null ? new ArrayList<>() : FakeJdbc.zeilen(new Object[] {e.kennung.startsWith("M") ? "HINZUGEFUEGT"
+            : "MANIFEST"});
+    }
+
+    /** {@code ordx.ordx_source.export(localData, 'FILE', 'ORD_DEMO_EXPORT', name)} – Bindewerte: medium_id, name. */
+    List<Object[]> exportieren(List<Object> b) throws SQLException {
+        Kuestenarchiv.Eintrag e = k.nachId.get(((Number) b.get(0)).longValue());
+        if (e == null) {
+            throw new SQLException("ORA-01403: Keine Daten gefunden", "02000", 1403);
+        }
+        exportiert.put(b.get(1).toString(), e.inhalt.clone());
+        return new ArrayList<>();
+    }
+
+    /** {@code DBMS_LOB.FILEEXISTS(BFILENAME('ORD_DEMO_EXPORT', name))}. */
+    List<Object[]> dateiDa(List<Object> b) {
+        return FakeJdbc.zeilen(new Object[] {new BigDecimal(exportiert.containsKey(String.valueOf(b.get(0))) ? 1 : 0)});
     }
 
     /** Eine Zeile auf LAEUFT, die keiner lädt (ein Lauf einer fremden Sitzung, wie im DCheck); liefert ihre Nummer. */
