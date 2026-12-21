@@ -320,7 +320,9 @@ public final class F2Check {
             if (Math.max(k.bild().getWidth(), k.bild().getHeight()) > 160) {
                 gross.add(m.kennung());
             }
-            if (e == null || e.herkunft() != VorschauDienst.Herkunft.ERZEUGT) {
+            // aus der Ablage: ein Medium mit demselben Inhalt (F03, F13, F14) kam in diesem Lauf schon dran
+            if (e == null || e.herkunft() != VorschauDienst.Herkunft.ERZEUGT
+                    && e.herkunft() != VorschauDienst.Herkunft.ABLAGE) {
                 p.info(m.kennung() + ": nur die Datenbank hat ein Bild (" + (e == null ? "-" : e.herkunft()) + ")");
                 continue;
             }
