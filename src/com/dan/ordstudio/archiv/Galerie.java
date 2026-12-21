@@ -61,7 +61,10 @@ public class Galerie extends JComponent implements Scrollable {
     private final VorschauDienst vorschau;
     private final List<Medium> medien = new ArrayList<>();
     private final Map<Long, BufferedImage> bilder = new HashMap<>();
-    private final Set<Long> angefragt = new HashSet<>();
+    /** Kacheln, die bisher nur die Vorschau der Datenbank zeigen (höchstens 160 Pixel). */
+    private final Set<Long> klein = new HashSet<>();
+    /** Schon angefragt; {@code TRUE}: auch das große Bild. */
+    private final Map<Long, Boolean> angefragt = new HashMap<>();
     private final FTheme.ThemeListener themenBeobachter = t -> repaint();
     private Archivstand stand;
     private Medium gewaehlt;
@@ -209,6 +212,7 @@ public class Galerie extends JComponent implements Scrollable {
     public void setzeMedien(List<Medium> neu, Archivstand s) {
         if (s != stand) {
             bilder.clear();
+            klein.clear();
             angefragt.clear();
             stand = s;
         }
@@ -258,6 +262,16 @@ public class Galerie extends JComponent implements Scrollable {
     /** Wie viele Vorschaubilder sind da? (Prüfklassen) */
     public int bilderDa() {
         return bilder.size();
+    }
+
+    /** Wie viele Kacheln zeigen nur die Vorschau der Datenbank? (Prüfklassen) */
+    public int nurKlein() {
+        return klein.size();
+    }
+
+    /** Das Bild einer Kachel oder {@code null} (Prüfklassen). */
+    public BufferedImage bild(long mediumId) {
+        return bilder.get(mediumId);
     }
 
     /** Die Medien, deren Kacheln gerade zu sehen sind. */
@@ -448,14 +462,32 @@ public class Galerie extends JComponent implements Scrollable {
         }
     }
 
+    /**
+     * Fordert das Bild einer sichtbaren Kachel an: zuerst die Vorschau der Datenbank; für die kleinste
+     * Kachel reicht sie, ab der mittleren folgt das eigene Bild (Entscheidung F-11 A).
+     */
     private void anfordern(Medium m) {
-        if (vorschau == null || bilder.containsKey(m.id()) || !angefragt.add(m.id())) {
+        boolean gross = stufe > 0;
+        if (vorschau == null || bilder.containsKey(m.id()) && !(gross && klein.contains(m.id()))) {
             return;
         }
+        Boolean schon = angefragt.get(m.id());
+        if (schon != null && (schon || !gross)) {
+            return;
+        }
+        angefragt.put(m.id(), gross);
         Archivstand fuer = stand;
-        vorschau.anfordern(m, true, b -> {
+        vorschau.anfordern(m, true, gross, b -> {
             if (fuer != stand || b == null || b.bild() == null) {
                 return;
+            }
+            if (b.klein()) {
+                if (bilder.containsKey(m.id()) && !klein.contains(m.id())) {
+                    return;   // das große ist schon da
+                }
+                klein.add(m.id());
+            } else {
+                klein.remove(m.id());
             }
             bilder.put(m.id(), b.bild());
             kachelNeuMalen(indexVon(m));

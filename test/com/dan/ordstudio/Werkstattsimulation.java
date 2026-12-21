@@ -63,6 +63,8 @@ final class Werkstattsimulation {
     /** Wie viele Ableitungen gerechnet wurden. */
     volatile int gerechnet;
     volatile int warten;
+    /** Wie oft nach Vorschaubildern gefragt wurde (F2: je Schub einmal). */
+    volatile int schuebe;
 
     Werkstattsimulation(Kuestenarchiv k) {
         this.k = k;
@@ -76,6 +78,7 @@ final class Werkstattsimulation {
             return FakeJdbc.zeilen(new Object[] {stand});
         });
         f.antwort("FROM ka_ableitungsbaum b LEFT JOIN ka_ableitung", (s, b) -> baum(lang(b.get(0))));
+        f.antwort("SELECT b.medium_id, ka_ableiten.inhalt(b.ableitung_id)", (s, b) -> vorschauen(b));
         f.antwort("FROM ka_ableitungsbaum WHERE aktuell = 'NEIN'",
                 (s, b) -> FakeJdbc.zeilen(new Object[] {BigDecimal.valueOf(veraltet().size())}));
         f.antwort("WHERE a.herkunft = 'DEMO' ORDER BY a.rezept", (s, b) -> rezepte());
@@ -400,6 +403,24 @@ final class Werkstattsimulation {
             b == null ? null : z(((Number) b).longValue()), h == null ? null : z(((Number) h).longValue()),
             z(m.inhalt.length), "JA", m.sha, null, null, null, null, null, null});
         kinder(l, mediumId, null, 1);
+        return l;
+    }
+
+    /** Die aktuellen Vorschaubilder zu den gebundenen Nummern, jede einmal. */
+    private synchronized List<Object[]> vorschauen(List<Object> binde) {
+        fuellen();
+        schuebe++;
+        java.util.Set<Long> ids = new java.util.LinkedHashSet<>();
+        binde.forEach(x -> ids.add(lang(x)));
+        List<Object[]> l = new ArrayList<>();
+        for (Long id : ids) {
+            lader(k.nachId.get(id));
+            for (Zeile z : zeilen.values()) {
+                if (z.medium == id && "VORSCHAU".equals(z.art) && aktuell(z)) {
+                    l.add(new Object[] {z(id), Kuestenarchiv.blob(z.inhalt)});
+                }
+            }
+        }
         return l;
     }
 

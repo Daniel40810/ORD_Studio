@@ -4,6 +4,8 @@ import com.dan.ficons.FIcon;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import com.dan.ftabpane.FTabPane;
+import com.dan.ordstudio.archiv.Anzeige;
+import com.dan.ordstudio.archiv.Inhaltsdatei;
 import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.bild.Bildleser;
 import com.dan.ordstudio.betrachter.bild.Bildmetadaten;
@@ -23,29 +25,38 @@ import com.dan.ordstudio.betrachter.ton.TonDaten;
 import com.dan.ordstudio.betrachter.ton.Tonleser;
 import com.dan.ordstudio.betrachter.ton.Tonpruefung;
 import com.dan.ordstudio.betrachter.ton.Wiedergabe;
+import com.dan.ordstudio.daten.Ableitung;
+import com.dan.ordstudio.daten.Ableitungen;
 import com.dan.ordstudio.daten.Archiv;
 import com.dan.ordstudio.daten.Archivstand;
 import com.dan.ordstudio.daten.Art;
+import com.dan.ordstudio.daten.Detailsatz;
 import com.dan.ordstudio.daten.Inhalt;
 import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.daten.Objekte;
 import com.dan.ordstudio.daten.Ort;
 import com.dan.ordstudio.daten.Teil;
+import com.dan.ordstudio.dock.ReiterUI;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
+import com.dan.ordstudio.oberflaeche.Feldliste;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.protokoll.Protokoll;
 import com.dan.ordstudio.verbindung.Sitzung;
 import java.awt.CardLayout;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
@@ -63,6 +74,10 @@ import javax.swing.SwingUtilities;
  * Rechenfaden mit der lokalen Engine (ORDX 0.4.1, Beobachter). Ein Medium, das sich nicht in
  * seiner Art zeigen lässt, öffnet gleich im Inspektor (Entscheidung C3-5 A); nur ohne Inhalt
  * bleibt die Hex-Ansicht mit dem Grund.</p>
+ *
+ * <p>Seit F2 öffnet er auch Ableitungen (Entscheidung F-11 A): jede in ihrem eigenen Reiter, als Bild mit
+ * allem, was ein Bild hier kann, dazu ihr Rechenweg und „Speichern …“. Ändert sich eine in der Werkstatt,
+ * liest ihr Reiter neu; wird sie entfernt, schließt er.</p>
  */
 public final class BetrachterModul implements Modul {
 
@@ -95,6 +110,7 @@ public final class BetrachterModul implements Modul {
     private Archiv archiv;
     private boolean still;
     private volatile String rechenfaden;
+    private Predicate<String> rueckfrage = t -> true;
 
     /**
      * @param archiv liefert das Archiv der Sitzung oder {@code null}
@@ -107,7 +123,8 @@ public final class BetrachterModul implements Modul {
         leiste.setCloseable(true);
         leiste.setScrollableTabs(true);
         leiste.addChangeListener(e -> {
-            if (!still) {
+            // liegt der Betrachter hinten und schließt einen Reiter, bleibt das Detailblatt, wo es ist
+            if (!still && leiste.isShowing()) {
                 Reiter r = vorn();
                 if (r != null) {
                     this.beiVorn.accept(r.medium());
@@ -188,28 +205,44 @@ public final class BetrachterModul implements Modul {
 
     /** Öffnet ein Medium oder holt seinen Reiter nach vorn. */
     public void oeffnen(Medium m) {
+        oeffnen(m, null);
+    }
+
+    /**
+     * Öffnet eine Ableitung in ihrem eigenen Reiter oder holt ihn nach vorn (F2).
+     *
+     * @param fassung {@code null} oder die Zeile des Originals: das Medium selbst
+     */
+    public void oeffnen(Medium m, Ableitung fassung) {
         if (m == null) {
             return;
         }
+        Ableitung f = fassung == null || fassung.istOriginal() ? null : fassung;
         for (Reiter r : offen) {
-            if (r.medium().id() == m.id()) {
+            if (r.zeigt(m, f)) {
                 leiste.setSelectedComponent(r);
+                if (f != null) {
+                    ableitungErneuert(r, f);
+                }
                 return;
             }
         }
         if (offen.size() >= REITER) {
             Reiter alt = offen.get(0);
             schliessen(alt);
-            melden.accept(alt.medium().kennung() + " geschlossen (höchstens " + REITER + " Reiter)");
+            melden.accept(alt.bezeichnung() + " geschlossen (höchstens " + REITER + " Reiter)");
         }
-        Reiter r = new Reiter(m);
+        Reiter r = new Reiter(m, f);
         r.beiStrukturWunsch(() -> strukturLaden(r, true));
+        r.beiFassung(a -> oeffnen(r.medium(), a));
+        r.beiSpeichern(() -> speichernFragen(r.medium(), r.ableitung()));
         offen.add(r);
         still = true;
         try {
-            leiste.addTab(m.kennung(), null, r);
+            leiste.addTab(reitertitel(m, f), null, r);
             int i = leiste.indexOfComponent(r);
-            leiste.setToolTipTextAt(i, m.kennung() + " · " + (m.titel() == null ? "" : m.titel()));
+            leiste.setToolTipTextAt(i, m.kennung() + " · " + (m.titel() == null ? "" : m.titel())
+                    + (f == null ? "" : " · " + f.name() + " (" + f.formatText() + ")"));
             leiste.setSelectedIndex(i);
         } finally {
             still = false;
@@ -217,9 +250,28 @@ public final class BetrachterModul implements Modul {
         karten.show(mitte, REITERKARTE);
         beiVorn.accept(m);
         laden(r);
+        fassungenLesen(r);
+    }
+
+    private static String reitertitel(Medium m, Ableitung f) {
+        if (f == null) {
+            return m.kennung();
+        }
+        String n = f.name() == null ? "" : f.name();
+        return m.kennung() + " · " + (n.length() > 22 ? n.substring(0, 21) + "…" : n);
+    }
+
+    /** Der Inhalt eines Reiters: der des Mediums oder der seiner Ableitung; nicht auf dem EDT. */
+    private static Inhalt inhalt(Archiv a, Reiter r, Medium m, Ableitung f) throws Exception {
+        return f != null ? a.holen(f)
+                : a.holen(m, Teil.HAUPT, (g, t) -> SwingUtilities.invokeLater(() -> r.fortschritt(g, t)));
     }
 
     private void laden(Reiter r) {
+        if (r.ableitung() != null) {
+            bildLaden(r);
+            return;
+        }
         Medium m = r.medium();
         if (m.art() == Art.VIDEO) {
             filmLaden(r);
@@ -233,6 +285,14 @@ public final class BetrachterModul implements Modul {
             dokumentLaden(r);
             return;
         }
+        bildLaden(r);
+    }
+
+    /** Ein Bild (Stufe C1a) – das Medium selbst oder seit F2 eine seiner Ableitungen. */
+    private void bildLaden(Reiter r) {
+        Medium m = r.anzeige();
+        Ableitung f0 = r.ableitung();
+        String was = r.bezeichnung();
         Archiv a = archiv;
         if (a == null) {
             r.zeigen(new Hexansicht(m, null, List.of("nicht verbunden")), true);
@@ -244,7 +304,7 @@ public final class BetrachterModul implements Modul {
             rechenfaden = Thread.currentThread().getName();
             try {
                 long t0 = System.nanoTime();
-                Inhalt i = a.holen(m, Teil.HAUPT, (g, t) -> SwingUtilities.invokeLater(() -> r.fortschritt(g, t)));
+                Inhalt i = inhalt(a, r, m, f0);
                 byte[] d = i == null ? null : i.daten();
                 if (d == null) {
                     fehler = true;
@@ -258,7 +318,7 @@ public final class BetrachterModul implements Modul {
                         Bildmetadaten md = Bildmetadaten.lesen(d);
                         Histogramm h = Histogramm.von(e.daten().erstes().pixel());
                         long ms = (System.nanoTime() - t0) / 1_000_000;
-                        Protokoll.info(m.kennung() + " im Betrachter: " + e.daten().dekoder() + ", "
+                        Protokoll.info(was + " im Betrachter: " + e.daten().dekoder() + ", "
                                 + e.daten().breite() + " × " + e.daten().hoehe() + ", " + ms + " ms");
                         ui = () -> new BildAnsicht(m, e.daten(), md, h);
                     }
@@ -268,18 +328,161 @@ public final class BetrachterModul implements Modul {
                 ui = () -> new Hexansicht(m, null, List.of("Lesen abgebrochen"));
             } catch (Exception x) {
                 fehler = true;
-                Protokoll.fehler(m.kennung() + " nicht geöffnet", x);
+                Protokoll.fehler(was + " nicht geöffnet", x);
                 ui = () -> new Hexansicht(m, null, List.of(Protokoll.kurz(x)));
             }
             Supplier<JComponent> fertig = ui;
             boolean f = fehler;
             SwingUtilities.invokeLater(() -> {
-                if (offen.contains(r)) {
+                // inzwischen neu gerechnet: dann ist der nächste Auftrag schon unterwegs
+                if (offen.contains(r) && gleicherInhalt(f0, r.ableitung())) {
                     r.zeigen(fertig.get(), f);
+                    ableitungZeigen(r);
                 }
             });
             return null;
         });
+    }
+
+    // ------------------------------------------------------------------ Ableitungen (F2)
+
+    private static boolean gleicherInhalt(Ableitung a, Ableitung b) {
+        return a == b || a != null && b != null && Objects.equals(a.id(), b.id())
+                && Objects.equals(a.pruefsumme(), b.pruefsumme());
+    }
+
+    /** Liest Original und Ableitungen für die Auswahl „Fassung“; Ton und Dokumente haben keine. */
+    private void fassungenLesen(Reiter r) {
+        Archiv a = archiv;
+        Medium m = r.medium();
+        if (a == null || a.sitzung().geschlossen() || !Detailsatz.mitAbleitungen(m)) {
+            return;
+        }
+        a.sitzung().auftrag("Fassungen von " + m.kennung(), q -> a.hatAbleitungen(q) ? Ableitungen.baum(q, m)
+                : List.<Ableitung>of(), l -> {
+                    if (archiv == a) {
+                        fassungenSetzen(m.id(), l);
+                    }
+                }, x -> Protokoll.warnung("Ableitungen von " + m.kennung() + " nicht gelesen: " + Protokoll.kurz(x)));
+    }
+
+    /** Verteilt einen gelesenen Baum auf alle Reiter dieses Mediums. */
+    private void fassungenSetzen(long mediumId, List<Ableitung> l) {
+        for (Reiter r : new ArrayList<>(offen)) {
+            if (r.medium().id() != mediumId) {
+                continue;
+            }
+            if (r.ableitung() != null) {
+                Ableitung neu = l.stream().filter(x -> r.ableitung().id().equals(x.id())).findFirst().orElse(null);
+                if (neu == null) {
+                    schliessen(r);
+                    melden.accept(r.bezeichnung() + " gibt es nicht mehr – Reiter geschlossen");
+                    continue;
+                }
+                ableitungErneuert(r, neu);
+            }
+            r.setzeFassungen(l);
+            ableitungZeigen(r);
+        }
+    }
+
+    /** Übernimmt neue Angaben; mit einer anderen Prüfsumme liest der Reiter das Bild neu. */
+    private void ableitungErneuert(Reiter r, Ableitung neu) {
+        boolean gleich = gleicherInhalt(r.ableitung(), neu);
+        r.setzeAbleitung(neu);
+        if (!gleich) {
+            r.neuLaden();
+            laden(r);
+        }
+    }
+
+    /**
+     * Liest die Ableitungen offener Reiter neu, nach einer Änderung in der Werkstatt oder einem Lauf.
+     *
+     * @param mediumId nur Reiter dieses Mediums; {@code null}: alle
+     */
+    public void ableitungenNeuLesen(Long mediumId) {
+        java.util.Set<Long> da = new java.util.HashSet<>();
+        for (Reiter r : new ArrayList<>(offen)) {
+            if ((mediumId == null || mediumId == r.medium().id()) && da.add(r.medium().id())) {
+                fassungenLesen(r);
+            }
+        }
+    }
+
+    /** Füllt den Abschnitt „Ableitung“ der Bildansicht. */
+    private void ableitungZeigen(Reiter r) {
+        Ableitung a = r.ableitung();
+        BildAnsicht b = r.bild();
+        if (a == null || b == null) {
+            return;
+        }
+        List<Feldliste.Feld> l = new ArrayList<>();
+        l.add(Feldliste.Feld.text("Bezeichnung", a.name()));
+        if (a.rechenweg() != null) {
+            l.add(Feldliste.Feld.mono("Rechenweg", a.rechenweg()));
+        }
+        if (a.eigenschaften() != null) {
+            l.add(Feldliste.Feld.mono("Eigenschaften", a.eigenschaften().replace("\n", ", ")));
+        }
+        Ableitung e = r.fassungen().stream().filter(x -> Objects.equals(x.id(), a.elternId())).findFirst().orElse(null);
+        if (e != null) {
+            l.add(new Feldliste.Feld("Aus", e.name(), null, null, () -> oeffnen(r.medium(), e), false));
+        }
+        l.add(Feldliste.Feld.text("Herkunft", a.herkunftText()));
+        if (a.gerechnetAm() != null) {
+            l.add(Feldliste.Feld.text("Gerechnet", Anzeige.datum(a.gerechnetAm()) + (a.ordxVersion() == null ? ""
+                    : " mit ORDX " + a.ordxVersion()) + (a.dauerMs() == null ? "" : " in " + a.dauerMs() + " ms")));
+        }
+        l.add(a.aktuell() ? new Feldliste.Feld("Stand", "aktuell", Look.ok(), null, null, false)
+                : new Feldliste.Feld("Stand", "veraltet – das Bild, aus dem sie gerechnet ist, hat sich geändert",
+                        Look.warnung(), Look.warnung(), null, false));
+        if (a.logging() != null) {
+            l.add(new Feldliste.Feld("logging", a.logging(), Look.warnung(), null, null, false));
+        }
+        l.add(Feldliste.Feld.mono("SHA-256", a.pruefsumme()));
+        b.setzeAbleitung(l, a.herkunftText());
+    }
+
+    // ------------------------------------------------------------------ Speichern (F2)
+
+    /** Vor dem Überschreiben einer Datei. */
+    public void rueckfrage(Predicate<String> r) {
+        rueckfrage = r;
+    }
+
+    /** Hat der vordere Reiter einen Inhalt, der sich speichern lässt? */
+    public boolean kannSpeichern() {
+        Reiter r = vorn();
+        return r != null && archiv != null && (r.ableitung() != null || r.medium().hatInhalt());
+    }
+
+    /** „Inhalt speichern unter …“ für den vorderen Reiter. */
+    public void speichern() {
+        Reiter r = vorn();
+        if (r != null && kannSpeichern()) {
+            speichernFragen(r.medium(), r.ableitung());
+        }
+    }
+
+    /** Fragt nach der Datei und schreibt den Inhalt des Mediums oder einer Ableitung dorthin. */
+    public void speichernFragen(Medium m, Ableitung a) {
+        File ziel = Inhaltsdatei.fragen(mitte, Reiter.bezeichnung(m, a) + " speichern", Reiter.dateiname(m, a),
+                rueckfrage);
+        if (ziel != null) {
+            speichernNach(m, a, ziel);
+        }
+    }
+
+    /** Schreibt den Inhalt des Mediums ({@code a} null oder das Original) oder einer Ableitung in die Datei. */
+    public CompletableFuture<File> speichernNach(Medium m, Ableitung a, File ziel) {
+        Archiv ar = archiv;
+        if (ar == null) {
+            return CompletableFuture.failedFuture(new IllegalStateException("nicht verbunden"));
+        }
+        boolean original = a == null || a.istOriginal();
+        return Inhaltsdatei.schreiben(Reiter.bezeichnung(m, a), () -> original ? ar.holen(m, Teil.HAUPT)
+                : ar.holen(a), ziel, melden);
     }
 
     /** Ein Dokument (Stufe C1b): Inhalt holen, Engine und Leser auf dem Rechenfaden, dann die Ansicht. */
@@ -482,7 +685,7 @@ public final class BetrachterModul implements Modul {
     public void oeffnenStruktur(Medium m) {
         oeffnen(m);
         Reiter r = vorn();
-        if (r != null && r.medium().id() == m.id()) {
+        if (r != null && r.zeigt(m, null)) {
             strukturLaden(r, true);
         }
     }
@@ -503,7 +706,9 @@ public final class BetrachterModul implements Modul {
             return;
         }
         Archiv a = archiv;
-        Medium m = r.medium();
+        Medium m = r.anzeige();
+        Ableitung f0 = r.ableitung();
+        String was = r.bezeichnung();
         if (a == null) {
             melden.accept("nicht verbunden");
             return;
@@ -515,30 +720,30 @@ public final class BetrachterModul implements Modul {
             Struktur st = null;
             String fehler = null;
             try {
-                Inhalt i = a.holen(m, Teil.HAUPT, (g, t) -> SwingUtilities.invokeLater(() -> r.fortschritt(g, t)));
+                Inhalt i = inhalt(a, r, m, f0);
                 byte[] d = i == null ? null : i.daten();
                 if (d == null) {
                     fehler = "kein Inhalt in der Datenbank";
                 } else {
                     st = Struktur.lesen(d, m.name());
-                    Protokoll.info(m.kennung() + " im Struktur-Inspektor: " + st.format() + ", " + st.bloecke().size()
+                    Protokoll.info(was + " im Struktur-Inspektor: " + st.format() + ", " + st.bloecke().size()
                             + " Blöcke, " + st.befunde().size() + " Befunde, " + st.millis() + " ms");
                 }
             } catch (CancellationException x) {
                 fehler = "Lesen abgebrochen";
             } catch (Exception x) {
-                Protokoll.fehler(m.kennung() + ": Aufbau nicht gelesen", x);
+                Protokoll.fehler(was + ": Aufbau nicht gelesen", x);
                 fehler = Protokoll.kurz(x);
             }
             Struktur gelesen = st;
             String grund = fehler;
             SwingUtilities.invokeLater(() -> {
-                if (!offen.contains(r)) {
+                if (!offen.contains(r) || !gleicherInhalt(f0, r.ableitung())) {
                     return;
                 }
                 if (gelesen == null) {
                     r.strukturGescheitert();
-                    melden.accept(m.kennung() + ": Aufbau nicht gelesen – " + grund);
+                    melden.accept(was + ": Aufbau nicht gelesen – " + grund);
                     return;
                 }
                 fertig[0] = new StrukturAnsicht(m, gelesen, null);
@@ -632,6 +837,7 @@ public final class BetrachterModul implements Modul {
                 r.setzeMedium(neu);
             }
         }
+        ableitungenNeuLesen(null);
     }
 
     public List<Reiter> reiter() {
@@ -714,6 +920,12 @@ public final class BetrachterModul implements Modul {
     /** Die Reiterleiste: schließt der Anwender einen Reiter, verschwindet er auch aus der Liste. */
     private final class Leiste extends FTabPane {
         private static final long serialVersionUID = 1L;
+
+        @Override
+        public void updateUI() {
+            super.updateUI();
+            setUI(new ReiterUI());
+        }
 
         @Override
         public void removeTabAt(int index) {

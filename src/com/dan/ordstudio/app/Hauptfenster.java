@@ -191,6 +191,16 @@ public final class Hauptfenster {
         werkstattModul.rueckfrage(t -> rueckfrage.test(t));
         archivModul.beiWahl(werkstattModul::archivGewaehlt);
         ladenModul.beiZustand(werkstattModul::aktualisieren);
+        // Ableitungen (F2): aus Detailblatt und Werkstatt in den Betrachter; nach einer Änderung lesen beide neu
+        betrachterModul.rueckfrage(t -> rueckfrage.test(t));
+        archivModul.setzeAbleitungen(this::ableitungOeffnen, m -> {
+            modulOeffnen(werkstattModul.kennung());
+            werkstattModul.oeffnen(m);
+        });
+        werkstattModul.beiAenderung(id -> {
+            archivModul.detailblatt().ableitungenNeuLesen(id);
+            betrachterModul.ableitungenNeuLesen(id);
+        });
         Map<String, Modul> uebrige = new LinkedHashMap<>();
         for (Modulkatalog.Eintrag e : Modulkatalog.ALLE) {
             if (e.kennung().equals(archivModul.kennung())) {
@@ -218,7 +228,8 @@ public final class Hauptfenster {
         ladenModul.nachLauf(start::aktualisieren);
         befehleAnlegen();
         archivModul.befehleSetzen(befehle);
-        werkstattModul.befehleSetzen(befehle, List.of("werkstatt.laden", "werkstatt.erneuern", "werkstatt.entfernen"));
+        werkstattModul.befehleSetzen(befehle, List.of("werkstatt.laden", "werkstatt.betrachter",
+                "werkstatt.speichern", "werkstatt.erneuern", "werkstatt.entfernen"));
         bauen();
         verdrahten();
     }
@@ -454,6 +465,14 @@ public final class Hauptfenster {
             w.baum().doppelklick(a.id());
         }, () -> vorn.getAsBoolean() && w.baum().gewaehlt() != null && w.baum().gewaehlt().hatVorschrift())
                 .hilfe("Wie ein Doppelklick im Baum: Befehl oder Wasserzeichen übernehmen, Quelle sind ihre Eltern");
+        neu("werkstatt.betrachter", "Werkstatt", "Im Betrachter öffnen", null,
+                () -> ableitungOeffnen(w.medium(), w.baum().gewaehlt()),
+                () -> vorn.getAsBoolean() && ableitungDa(w))
+                .hilfe("Die im Baum gewählte Ableitung (oder das Original) in ihrem eigenen Reiter (Stufe F2)");
+        neu("werkstatt.speichern", "Werkstatt", "Ableitung speichern unter …", null,
+                () -> betrachterModul.speichernFragen(w.medium(), w.baum().gewaehlt()),
+                () -> vorn.getAsBoolean() && ableitungDa(w))
+                .hilfe("Den Inhalt in eine lokale Datei schreiben; die Datenbank bleibt unverändert");
         neu("werkstatt.erneuern", "Werkstatt", "Ableitung erneuern", null, w::erneuern, w::kannErneuern)
                 .hilfe("Neu rechnen, dazu alles darunter, was dann veraltet ist");
         neu("werkstatt.erneuern.alle", "Werkstatt", "Alle veralteten Ableitungen erneuern", null, w::erneuernAlle,
@@ -468,6 +487,18 @@ public final class Hauptfenster {
             neu("werkstatt.modus." + m.name().toLowerCase(java.util.Locale.ROOT), "Werkstatt/Vergleich", m.text(),
                     null, () -> w.modusWaehlen(m), vorn).schalter(() -> w.flaeche().wunsch() == m);
         }
+    }
+
+    /** Ist im Baum der Werkstatt etwas mit Inhalt gewählt? */
+    private static boolean ableitungDa(WerkstattModul w) {
+        com.dan.ordstudio.daten.Ableitung a = w.baum().gewaehlt();
+        return w.medium() != null && a != null && a.hatInhalt();
+    }
+
+    /** Öffnet eine Ableitung (oder das Original) im Betrachter. */
+    private void ableitungOeffnen(com.dan.ordstudio.daten.Medium m, com.dan.ordstudio.daten.Ableitung a) {
+        modulOeffnen(betrachterModul.kennung());
+        betrachterModul.oeffnen(m, a);
     }
 
     /** Ist die Werkstatt vorn in der Mitte? */
@@ -521,6 +552,9 @@ public final class Hauptfenster {
                 && dokumentVorn().pdf().dokument().seitenzahl() > 1;
         neu("betrachter.schliessen", "Betrachter", "Reiter schließen", "ctrl W", b::schliessen,
                 () -> vorn.getAsBoolean() && b.anzahl() > 0);
+        neu("betrachter.speichern", "Betrachter", "Inhalt speichern unter …", null, b::speichern,
+                () -> vorn.getAsBoolean() && b.kannSpeichern())
+                .hilfe("Den Inhalt des vorderen Reiters – Medium oder Ableitung – in eine lokale Datei schreiben");
         neu("betrachter.einpassen", "Betrachter", "Einpassen", "ctrl 0", () -> zoomVorn().einpassen(), zoom);
         neu("betrachter.hundert", "Betrachter", "Originalgröße (100 %)", "ctrl 1", () -> zoomVorn().setzeZoom(1),
                 zoom);

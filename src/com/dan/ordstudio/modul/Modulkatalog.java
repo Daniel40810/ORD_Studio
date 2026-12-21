@@ -30,12 +30,12 @@ public final class Modulkatalog {
                     "Das Küstenarchiv zum Durchblättern.", List.of(
                             "Baum nach Sammlung, Ort, Art und Status",
                             "Galerie mit Vorschaubildern, Liste, Filter und Suche",
-                            "Detailblatt: Kopfsatz, ORDSYS-Attribute, Befunde, Prüfsumme",
+                            "Detailblatt: Kopfsatz, ORDSYS-Attribute, Ableitungen, Befunde, Prüfsumme",
                             "Dublette mit Sprung zum Original",
                             "comments als Baum und als Klartext")),
             new Eintrag("betrachter", "Betrachter", Glyphe.BETRACHTER, "C1–C3", null, "Bild, Ton, Film, Dokument, Struktur",
                     "Jedes Medium in seiner Art ansehen, anhören und zerlegen.", List.of(
-                            "Bild: Zoom, Pixelwert, Kanäle, Histogramm, EXIF/XMP/GPS",
+                            "Bild: Zoom, Pixelwert, Kanäle, Histogramm, EXIF/XMP/GPS; dazu Ableitungen",
                             "Dokument: Text mit Zeichensatz, CSV, HTML, RTF, XML/GPX, PDF",
                             "Ton: Wiedergabe, Wellenform, Spektrogramm",
                             "Film: Abspieler mit Tonspur, Bildleiste, Einzelbild",

@@ -3,21 +3,71 @@ package com.dan.ordstudio.dock;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ftabpane.FTabbedPaneUI;
 import java.awt.BasicStroke;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.geom.Path2D;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JTabbedPane;
+import javax.swing.JViewport;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.event.ChangeListener;
 import javax.swing.plaf.UIResource;
 
 /**
- * Reiter der Dock-Zonen: wie {@link FTabbedPaneUI}, nur blättern die Pfeile am Rand im Aussehen des
- * Studios. Ohne das malt Swing dort helle Knöpfe, sobald die Reiter nicht in die Zone passen.
+ * Reiter, die blättern, wenn sie nicht in die Breite passen (Dock-Zonen, Betrachter): wie
+ * {@link FTabbedPaneUI}, nur sehen die Pfeile am Rand aus wie das Studio – Swing malt dort helle Knöpfe –,
+ * die Schließen-Kreuze bleiben beim Blättern an ihren Reitern, und der vordere Reiter ist ganz zu sehen,
+ * auch wenn er eben dazukam oder das Fenster schmaler wurde.
  */
-final class ReiterUI extends FTabbedPaneUI {
+public final class ReiterUI extends FTabbedPaneUI {
+
+    /** Während ein Reiter gemalt wird: seine Lage in der Leiste, nicht im Fenster (siehe unten). */
+    private boolean malt;
+
+    private final ComponentAdapter breite = new ComponentAdapter() {
+        @Override
+        public void componentResized(ComponentEvent e) {
+            SwingUtilities.invokeLater(ReiterUI.this::vorderenZeigen);
+        }
+    };
+    private final ChangeListener wahl = e -> SwingUtilities.invokeLater(this::vorderenZeigen);
+
+    @Override
+    protected void installListeners() {
+        super.installListeners();
+        tabPane.addComponentListener(breite);
+        tabPane.addChangeListener(wahl);
+    }
+
+    @Override
+    protected void uninstallListeners() {
+        tabPane.removeComponentListener(breite);
+        tabPane.removeChangeListener(wahl);
+        super.uninstallListeners();
+    }
+
+    /** Swing blättert nur bei der Wahl, und da kennt es einen neuen Reiter noch nicht. */
+    private void vorderenZeigen() {
+        JTabbedPane p = tabPane;
+        int i = p == null ? -1 : p.getSelectedIndex();
+        if (i < 0 || !p.isShowing()) {
+            return;
+        }
+        p.validate();
+        for (Component c : p.getComponents()) {
+            if (c instanceof JViewport v && v.getView() instanceof JComponent reihe && i < rects.length) {
+                reihe.scrollRectToVisible(new Rectangle(rects[i]));
+            }
+        }
+    }
 
     @Override
     protected JButton createScrollButton(int richtung) {
@@ -28,6 +78,25 @@ final class ReiterUI extends FTabbedPaneUI {
     public void paint(Graphics g, JComponent c) {
         shadow = Look.haarlinie(); // der Riss am angeschnittenen Reiter, sonst fast weiß
         super.paint(g, c);
+    }
+
+    @Override
+    protected void paintTab(Graphics g, int lage, Rectangle[] rects, int i, Rectangle symbol, Rectangle text) {
+        malt = true;
+        try {
+            super.paintTab(g, lage, rects, i, symbol, text);
+        } finally {
+            malt = false;
+        }
+    }
+
+    /**
+     * FStyle fragt beim Malen des Kreuzes nach der sichtbaren Lage des Reiters. Gemalt wird aber in der
+     * geblätterten Leiste: das Kreuz säße um die geblätterte Strecke daneben.
+     */
+    @Override
+    public Rectangle getTabBounds(JTabbedPane p, int i) {
+        return malt && i >= 0 && i < rects.length ? new Rectangle(rects[i]) : super.getTabBounds(p, i);
     }
 
     /** {@link UIResource}, sonst nimmt JTabbedPane den Knopf als weiteren Reiter auf. */

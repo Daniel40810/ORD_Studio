@@ -10,14 +10,22 @@ import com.dan.ordstudio.betrachter.dokument.DokumentAnsicht;
 import com.dan.ordstudio.betrachter.film.FilmAnsicht;
 import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.ton.TonAnsicht;
+import com.dan.ordstudio.daten.Ableitung;
 import com.dan.ordstudio.daten.Medium;
+import com.dan.ordstudio.oberflaeche.Auswahlpille;
 import com.dan.ordstudio.oberflaeche.Look;
+import com.dan.ordstudio.oberflaeche.Schalterleiste;
+import com.dan.ordstudio.oberflaeche.Umbruchleiste;
+import com.dan.ordstudio.werkstatt.Rechner;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.FlowLayout;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import javax.swing.BorderFactory;
+import java.awt.Insets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -27,6 +35,9 @@ import javax.swing.JPanel;
  * mit dem Umschalter „Ansicht ⇄ Struktur“ (Strg+I): der Struktur-Inspektor entsteht beim
  * ersten Umschalten und bleibt; lässt sich das Medium nicht in seiner Art zeigen, steht der
  * Inspektor gleich vorn und „Ansicht“ ist blass.
+ *
+ * <p>Seit F2 kann ein Reiter statt des Originals eine Ableitung zeigen. Hat das Medium Ableitungen, steht
+ * im Kopf die Auswahl „Fassung“; eine andere Fassung öffnet ihren eigenen Reiter.</p>
  */
 public class Reiter extends JPanel {
 
@@ -41,6 +52,9 @@ public class Reiter extends JPanel {
     }
 
     private Medium medium;
+    /** Die gezeigte Ableitung; {@code null}: das Medium selbst. */
+    private Ableitung ableitung;
+    private List<Ableitung> fassungen = List.of();
     private JComponent ansicht;
     private StrukturAnsicht struktur;
     private boolean strukturVorn;
@@ -51,23 +65,31 @@ public class Reiter extends JPanel {
     private final Laden laden = new Laden();
     private final CardLayout karten = new CardLayout();
     private final JPanel mitte = new JPanel(karten);
-    private final JPanel kopf = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 2));
+    private final JPanel kopf = new Umbruchleiste(6, 2, new Insets(2, 6, 0, 6));
     private final FButton ansichtKnopf = knopf("Ansicht", "Das Medium in seiner Art (Strg+I schaltet um)");
     private final FButton strukturKnopf = knopf("Struktur", "Struktur-Inspektor: Blöcke, Hex und Befunde an ihrer "
             + "Stelle (Strg+I)");
+    private final Auswahlpille fassung = new Auswahlpille("Fassung");
+    private final FButton speichernKnopf = knopf("Speichern …", "Diese Ableitung in eine Datei schreiben; die "
+            + "Datenbank bleibt, wie sie ist");
     private final JLabel kopfText = new JLabel(" ");
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
     private Runnable beiStrukturWunsch = () -> { };
+    private Consumer<Ableitung> beiFassung = a -> { };
+    private boolean still;
 
-    Reiter(Medium m) {
+    Reiter(Medium m, Ableitung a) {
         super(new BorderLayout());
         this.medium = m;
+        this.ableitung = a;
         setOpaque(true);
         mitte.setOpaque(false);
         mitte.add(laden, KARTE_LADEN);
         karten.show(mitte, KARTE_LADEN);
-        kopf.setOpaque(false);
-        kopf.setBorder(BorderFactory.createEmptyBorder(2, 6, 0, 6));
+        fassung.setVisible(false);
+        fassung.setToolTipText("Original und Ableitungen dieses Mediums; jede Fassung öffnet ihren eigenen Reiter");
+        fassung.beobachten(this::fassungGewaehlt);
+        speichernKnopf.setVisible(a != null);
         ansichtKnopf.addActionListener(e -> zeigeStruktur(false));
         strukturKnopf.addActionListener(e -> {
             if (struktur == null) {
@@ -78,6 +100,8 @@ public class Reiter extends JPanel {
         });
         kopf.add(ansichtKnopf);
         kopf.add(strukturKnopf);
+        kopf.add(fassung);
+        kopf.add(speichernKnopf);
         kopf.add(kopfText);
         add(kopf, BorderLayout.NORTH);
         add(mitte, BorderLayout.CENTER);
@@ -99,6 +123,137 @@ public class Reiter extends JPanel {
 
     void setzeMedium(Medium m) {
         medium = m;
+    }
+
+    /** Die gezeigte Ableitung oder {@code null} beim Original. */
+    public Ableitung ableitung() {
+        return ableitung;
+    }
+
+    /** Zeigt dieser Reiter genau diese Fassung ({@code a} null: das Original)? */
+    boolean zeigt(Medium m, Ableitung a) {
+        return medium.id() == m.id() && Objects.equals(ableitung == null ? null : ableitung.id(),
+                a == null ? null : a.id());
+    }
+
+    /** Der Kopfsatz für die Ansichten: das Medium oder die Ableitung in seiner Form. */
+    Medium anzeige() {
+        return ableitung == null ? medium : ableitung.alsMedium(medium, dateiname());
+    }
+
+    /** Der Name, unter dem der Inhalt gelesen und gespeichert wird. */
+    public String dateiname() {
+        return dateiname(medium, ableitung);
+    }
+
+    static String dateiname(Medium m, Ableitung a) {
+        return a == null || a.istOriginal() ? m.name() : a.dateiname(m, Rechner.endung(a.format()));
+    }
+
+    static String bezeichnung(Medium m, Ableitung a) {
+        return m.kennung() + (a == null || a.istOriginal() ? "" : " „" + a.name() + "“");
+    }
+
+    /** Für Meldungen: {@code B01} oder {@code B01 „Webfassung“}. */
+    public String bezeichnung() {
+        return bezeichnung(medium, ableitung);
+    }
+
+    /** Neue Angaben zur selben Ableitung (etwa „veraltet“). */
+    void setzeAbleitung(Ableitung a) {
+        ableitung = a;
+        fassungenZeigen();
+    }
+
+    /** Original und Ableitungen für die Auswahl; ohne Ableitungen verschwindet sie. */
+    void setzeFassungen(List<Ableitung> l) {
+        fassungen = l.stream().filter(a -> a.istOriginal() || a.hatInhalt()).toList();
+        fassungenZeigen();
+    }
+
+    public List<Ableitung> fassungen() {
+        return fassungen;
+    }
+
+    private static String schluessel(Ableitung a) {
+        return a == null || a.id() == null ? "0" : a.id().toString();
+    }
+
+    private void fassungenZeigen() {
+        List<Schalterleiste.Schalter> w = new ArrayList<>();
+        for (Ableitung a : fassungen) {
+            String t = a.name() + (a.rezept() == null ? "" : " (" + a.rezept() + ")") + (a.aktuell() ? ""
+                    : " · veraltet");
+            w.add(new Schalterleiste.Schalter(schluessel(a), t.length() > 44 ? t.substring(0, 43) + "…" : t,
+                    a.aktuell() ? null : Look.warnung(), -1));
+        }
+        still = true;
+        try {
+            fassung.setzen(w);
+            fassung.waehle(schluessel(ableitung));
+        } finally {
+            still = false;
+        }
+        fassung.setVisible(w.size() > 1);
+        kopf.revalidate();
+        kopf.repaint();
+    }
+
+    /** Eine andere Fassung: dieser Reiter bleibt bei seiner, der Betrachter öffnet die gewählte. */
+    private void fassungGewaehlt() {
+        String k = fassung.gewaehlt();
+        if (still || k == null || k.equals(schluessel(ableitung))) {
+            return;
+        }
+        still = true;
+        try {
+            fassung.waehle(schluessel(ableitung));
+        } finally {
+            still = false;
+        }
+        for (Ableitung a : fassungen) {
+            if (schluessel(a).equals(k)) {
+                beiFassung.accept(a);
+                return;
+            }
+        }
+    }
+
+    void beiFassung(Consumer<Ableitung> c) {
+        beiFassung = c;
+    }
+
+    void beiSpeichern(Runnable r) {
+        speichernKnopf.addActionListener(e -> r.run());
+    }
+
+    /** Die Auswahl „Fassung“ im Kopf. */
+    public Auswahlpille fassung() {
+        return fassung;
+    }
+
+    /** Der Knopf „Speichern …“ (nur bei einer Ableitung). */
+    public FButton speichernKnopf() {
+        return speichernKnopf;
+    }
+
+    /** Zurück zur Ladeanzeige: der Inhalt hat sich geändert (die Ableitung wurde neu gerechnet). */
+    void neuLaden() {
+        if (ansicht != null) {
+            mitte.remove(ansicht);
+        }
+        if (struktur != null && struktur != ansicht) {
+            mitte.remove(struktur);
+        }
+        ansicht = null;
+        struktur = null;
+        strukturVorn = false;
+        strukturLaedt = false;
+        zustand = Zustand.LAEDT;
+        ladetext = "Lese";
+        fortschritt = "";
+        karten.show(mitte, KARTE_LADEN);
+        knoepfe();
     }
 
     public Zustand zustand() {
@@ -294,7 +449,8 @@ public class Reiter extends JPanel {
                 g2.fillRect(0, 0, getWidth(), getHeight());
                 g2.setFont(Look.schrift(FFontRole.BODY).deriveFont(14f));
                 g2.setColor(Look.leise());
-                String t = ladetext + " " + medium.kennung() + " · " + (medium.titel() == null ? "" : medium.titel())
+                String t = ladetext + " " + medium.kennung() + " · " + (ableitung != null ? ableitung.name()
+                        : medium.titel() == null ? "" : medium.titel())
                         + (fortschritt.isEmpty() ? " …" : " · " + fortschritt);
                 int w = g2.getFontMetrics().stringWidth(t);
                 g2.drawString(t, (getWidth() - w) / 2, getHeight() / 2);

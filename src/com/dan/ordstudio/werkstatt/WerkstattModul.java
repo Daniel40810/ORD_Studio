@@ -633,7 +633,7 @@ public final class WerkstattModul implements Modul {
     private void neuLesen() {
         auffrischen = false;
         if (medium != null && hindernis(medium) == null && !arbeitet) {
-            schreiben("Ableitungen neu lesen", a -> 0L, quelle == null ? null : quelle.id(),
+            schreiben("Ableitungen neu lesen", a -> 0L, quelle == null ? null : quelle.id(), Betrifft.NICHTS,
                     n -> "Ableitungen neu gelesen");
         }
     }
@@ -740,7 +740,7 @@ public final class WerkstattModul implements Modul {
         long nr = mediumNr.get();
         Medium m = medium;
         if (vorschau != null && !baum.hatBild(null)) {
-            vorschau.anfordern(m, true, b -> {
+            vorschau.anfordern(m, true, false, b -> {
                 if (nr == mediumNr.get()) {
                     baum.bild(null, b.bild());
                 }
@@ -1227,12 +1227,19 @@ public final class WerkstattModul implements Modul {
                 letzteGleichheit = r.gleich();
                 baumSetzen(r.baum(), quelle == null ? null : quelle.id(), r.neu().id());
             }
+            beiAenderung.accept(m.id());
             melden.accept(t);
             knoepfe();
         }, x -> gescheitert("Ableiten", x));
     }
 
     private Gleichheit letzteGleichheit;
+    private java.util.function.Consumer<Long> beiAenderung = id -> { };
+
+    /** Ableitungen eines Mediums haben sich geändert ({@code null}: vielleicht die vieler); auf dem EDT. */
+    public void beiAenderung(java.util.function.Consumer<Long> c) {
+        beiAenderung = c;
+    }
 
     private void gescheitert(String was, Throwable x) {
         arbeitet = false;
@@ -1266,7 +1273,7 @@ public final class WerkstattModul implements Modul {
     public void erneuern() {
         if (kannErneuern()) {
             Ableitung a = baum.gewaehlt();
-            schreiben("Erneuern", q -> Ableitungen.erneuern(q, a.id()), a.id(), n -> "„" + a.name() + "“ erneuert"
+            schreiben("Erneuern", q -> Ableitungen.erneuern(q, a.id()), a.id(), Betrifft.MEDIUM, n -> "„" + a.name() + "“ erneuert"
                     + (n > 1 ? ", dazu " + (n - 1) + " darunter" : ""));
         }
     }
@@ -1275,7 +1282,7 @@ public final class WerkstattModul implements Modul {
     public void erneuernAlle() {
         if (kannErneuernAlle()) {
             Ableitung a = baum.gewaehlt();
-            schreiben("Erneuern aller veralteten", Ableitungen::erneuernAlle, a == null ? null : a.id(),
+            schreiben("Erneuern aller veralteten", Ableitungen::erneuernAlle, a == null ? null : a.id(), Betrifft.ALLE,
                     n -> n + (n == 1 ? " Ableitung" : " Ableitungen") + " im Archiv erneuert"
                             + (veraltet > 0 ? ", " + veraltet + " bleiben veraltet – Grund in DBMS_OUTPUT" : ""));
         }
@@ -1306,11 +1313,16 @@ public final class WerkstattModul implements Modul {
         schreiben("Entfernen", q -> {
             Ableitungen.entfernen(q, a.id());
             return 1L + d.size();
-        }, danach, n -> "„" + a.name() + "“ entfernt" + (n > 1 ? ", dazu " + (n - 1) + " darunter" : ""));
+        }, danach, Betrifft.MEDIUM, n -> "„" + a.name() + "“ entfernt" + (n > 1 ? ", dazu " + (n - 1) + " darunter" : ""));
+    }
+
+    /** Wessen Ableitungen eine Arbeit ändert – danach lesen Detailblatt und Betrachter neu. */
+    private enum Betrifft {
+        NICHTS, MEDIUM, ALLE
     }
 
     /** Eine schreibende Arbeit; danach Baum und Zahl der veralteten neu lesen. */
-    private void schreiben(String was, SchreibendeArbeit arbeit, Long waehlen,
+    private void schreiben(String was, SchreibendeArbeit arbeit, Long waehlen, Betrifft betrifft,
             java.util.function.LongFunction<String> meldung) {
         Medium m = medium;
         long nr = mediumNr.get();
@@ -1336,6 +1348,9 @@ public final class WerkstattModul implements Modul {
                     baum.zeige(q.id());
                     quelleWaehlen(q);
                 }
+            }
+            if (betrifft != Betrifft.NICHTS) {
+                beiAenderung.accept(betrifft == Betrifft.ALLE ? null : m.id());
             }
             melden.accept(t);
             knoepfe();

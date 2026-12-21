@@ -1,5 +1,6 @@
 package com.dan.ordstudio.daten;
 
+import com.dan.ordstudio.ablage.Dateiname;
 import java.time.LocalDateTime;
 
 /**
@@ -54,6 +55,39 @@ public record Ableitung(long mediumId, String kennung, Long id, Long elternId, i
 
     public boolean hatInhalt() {
         return bytes != null && bytes > 0;
+    }
+
+    /** Woher sie kommt, kurz: „Demo R01“, „vom Lader“ oder „eigene“. */
+    public String herkunftText() {
+        return istOriginal() ? "Original" : vomLader() ? "vom Lader" : istDemo() ? "Demo " + rezept : "eigene";
+    }
+
+    /** „JFIF 640×360“. */
+    public String formatText() {
+        return (format == null ? "–" : format) + (breite == null || hoehe == null ? "" : " " + breite + "×" + hoehe);
+    }
+
+    /**
+     * Name für eine Datei mit dieser Ableitung: der Dateiname des Mediums ohne Endung, die Bezeichnung und
+     * die Endung ihres Formats, z. B. {@code b01_leuchtturm_webfassung.jpg}.
+     *
+     * @param endung ohne Punkt
+     */
+    public String dateiname(Medium m, String endung) {
+        String n = m.name();
+        int p = n.lastIndexOf('.');
+        String teil = Dateiname.aus(name() == null ? "" : name(), '_');
+        return (p > 0 ? n.substring(0, p) : n) + "_" + (teil.isEmpty() ? "ableitung_" + id : teil) + "." + endung;
+    }
+
+    /**
+     * Ein Kopfsatz für die Ansichten des Betrachters: Nummer und Kennung des Mediums, aber Titel, Datei,
+     * Format, Maße und Hinweise der Ableitung.
+     */
+    public Medium alsMedium(Medium m, String datei) {
+        return new Medium(m.id(), m.kennung(), Art.BILD, name(), m.beschreibung(), m.sammlungId(), m.ortId(),
+                m.aufgenommenAm(), datei, m.schlagworte(), pruefsumme, null, Status.ANALYSIERT, hinweise,
+                m.angelegtAm(), gerechnetAm, null, format, bytes, breite, hoehe, null, "LOCAL");
     }
 
     /** Kurz für Kopfzeilen: „Original“ oder die Bezeichnung. */

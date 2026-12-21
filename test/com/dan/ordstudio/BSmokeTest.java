@@ -468,9 +468,9 @@ public final class BSmokeTest {
         if (!fehler.isEmpty()) {
             p.info("abweichend: " + fehler);
         }
-        p.info("92 Detailblätter in " + ms + " ms (je fünf Anweisungen)");
+        p.info("92 Detailblätter in " + ms + " ms (je fünf Anweisungen, bei Bildern und Filmen dazu der Ableitungsbaum)");
         Map<String, String> vm = edt(d::vermerke);
-        p.gleich("Abschnitte", List.of("Kopfsatz", "ORDSYS-Attribute", "Inhalt", "Befunde", "Dublette",
+        p.gleich("Abschnitte", List.of("Kopfsatz", "ORDSYS-Attribute", "Inhalt", "Ableitungen", "Befunde", "Dublette",
                 "Relationale Spur", "XML"), new ArrayList<>(vm.keySet()));
         edt(() -> ar.waehlen("A01"));
         warte(() -> {

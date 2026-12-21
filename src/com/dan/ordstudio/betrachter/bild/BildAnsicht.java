@@ -70,6 +70,7 @@ public class BildAnsicht extends JPanel {
     private final FButton nachher = Pfeil.knopf(Pfeil.Richtung.RECHTS, "nächstes Einzelbild (→)");
     private final Histogrammflaeche histogramm = new Histogrammflaeche();
     private final Feldliste bildFelder = new Feldliste();
+    private final Feldliste ableitungFelder = new Feldliste();
     private final Feldliste kennzahlen = new Feldliste();
     private final Feldliste probenFelder = new Feldliste();
     private final Feldliste exifFelder = new Feldliste();
@@ -77,6 +78,7 @@ public class BildAnsicht extends JPanel {
     private final XmlAnsicht xmp = new XmlAnsicht();
     private final Pixelleiste leiste = new Pixelleiste();
     private final List<Pixelwert> proben = new ArrayList<>();
+    private final Abschnitt aAbleitung;
     private final Abschnitt aProben;
     private final Abschnitt aExif;
     private final Abschnitt aGps;
@@ -133,6 +135,9 @@ public class BildAnsicht extends JPanel {
         // Seitenleiste
         Stapel stapel = new Stapel(8, new Insets(10, 10, 14, 10));
         stapel.add(new Abschnitt("Bild", bildFelder));
+        aAbleitung = new Abschnitt("Ableitung", ableitungFelder);
+        aAbleitung.setVisible(false);
+        stapel.add(aAbleitung);
         masstab.setzen(List.of(new Schalterleiste.Schalter("linear", "linear"),
                 new Schalterleiste.Schalter("log", "logarithmisch")));
         masstab.beobachten(this::histogrammZeigen);
@@ -176,6 +181,20 @@ public class BildAnsicht extends JPanel {
         probenFuellen();
         zeigeEinzelbild(0);
         faerben();
+    }
+
+    /** Zeigt unter „Bild“, wie diese Ableitung entstanden ist (F2); leer: der Abschnitt fehlt. */
+    public void setzeAbleitung(List<Feldliste.Feld> felder, String vermerk) {
+        ableitungFelder.setzen(felder);
+        aAbleitung.setzeVermerk(vermerk);
+        aAbleitung.setVisible(!felder.isEmpty());
+        revalidate();
+        repaint();
+    }
+
+    /** Ein Wert aus dem Abschnitt „Ableitung“ oder {@code null} (Prüfklassen). */
+    public String ableitung(String name) {
+        return aAbleitung.isVisible() ? ableitungFelder.wert(name) : null;
     }
 
     /** Hält die Seitenleiste bei {@link #SEITE} Pixeln, bis der Anwender den Teiler zieht. */

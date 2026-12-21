@@ -128,7 +128,7 @@ public final class Dublettenansicht extends JPanel {
             repaint();
             if (m != null && vorschau != null) {
                 String k = m.kennung();
-                vorschau.anfordern(m, true, b -> {
+                vorschau.anfordern(m, true, true, b -> {
                     if (k.equals(kennung)) {
                         bild = b.bild();
                         repaint();

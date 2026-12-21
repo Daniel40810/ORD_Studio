@@ -1,6 +1,7 @@
 package com.dan.ordstudio.werkstatt;
 
 import com.dan.ordstudio.ablage.Ablage;
+import com.dan.ordstudio.ablage.Dateiname;
 import com.dan.ordstudio.protokoll.Protokoll;
 import java.io.File;
 import java.io.IOException;
@@ -8,12 +9,10 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Properties;
 
 /** Die eigenen Rezepte: je Rezept eine Datei {@code ~/.ordstudio/rezepte/<name>.properties} in UTF-8. */
@@ -117,13 +116,7 @@ public final class Rezeptablage {
 
     /** Ein Dateiname aus Buchstaben ohne Akzente, Ziffern und Strichen; Umlaute werden ae, oe, ue. */
     static String dateiname(String name) {
-        String s = name.trim().toLowerCase(Locale.ROOT).replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")
-                .replace("ß", "ss");
-        s = Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").replaceAll("[^a-z0-9]+", "-")
-                .replaceAll("^-+|-+$", "");
-        if (s.length() > 60) {
-            s = s.substring(0, 60);
-        }
+        String s = Dateiname.aus(name, '-');
         // zwei Namen, die auf denselben Text fallen (nur Sonderzeichen), bleiben verschieden
         return s.isEmpty() ? "rezept-" + Integer.toHexString(name.trim().hashCode()) : s;
     }

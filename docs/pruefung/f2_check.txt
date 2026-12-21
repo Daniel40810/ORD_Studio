@@ -1,0 +1,54 @@
+ORD_Studio · F2 Check – Vorschau und Ableitungen gegen PDBORCL
+Lauf 21.12.2026 16:54:01 · Java 21.0.8 · ORD_Studio 0.11.0 (F2)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Stand
+  ok      KA_ABLEITEN vorhanden (sonst als SYS @install/stufe5_aktualisieren.sql) – 5c
+  ok      ORDX in der Datenbank wie im Studio – 0.5.2
+  ok      kein Lauf unterwegs
+  info    vorher: 92 Medien, 71 Ableitungen (Summe 143855632154), 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+
+== 2 Vorschaubilder der Datenbank
+  ok      alle 52 aktuellen Vorschaubilder, Prüfsumme wie in KA_ABLEITUNG – 52 gelesen, 138 KB
+  ok      Galerie-Dienst: ein Schub für alle 59 Bilder und Filme, 52 aus der Datenbank – Datenbank 291 ms (samt den Bildern ohne Vorschau), alle selbst gerechnet 1336 ms
+  info    F03: nur die Datenbank hat ein Bild (ABLAGE)
+  info    F13: nur die Datenbank hat ein Bild (ABLAGE)
+  info    F14: nur die Datenbank hat ein Bild (ABLAGE)
+  ok      keine Kante über 160 Pixel – []
+  ok      Vorschau der Datenbank zeigt dasselbe wie das eigene Bild (49 verglichen, auf 48 × 48, Unterschied je Kanal unter 8 von 255) – größter 3,0 bei V03 []
+  info    ohne Vorschau in der Datenbank: [F01, F02, F05, F06, F11, F12, F16]
+  ok      Galerie, kleinste Kachel: zeigt die Vorschau der Datenbank – 7 von 8 Kacheln
+  info    Bild: docs/pruefung/f2_check_galerie.png
+
+== 3 Detailblatt: Abschnitt „Ableitungen“
+  ok      52 Medien mit 71 Ableitungen: Abschnitt wie KA_ABLEITUNGSBAUM – 4740 ms []
+  info    B01: [Vorschau = JFIF 160×90 · 2,2 KB, R01 = Webfassung · JFIF 640×360 · 14,8 KB, R02 = Webfassung mit Schriftzug · JFIF 640×360 · 16,5 KB · aus „Webfassung“, R03 = Kleines GIF · GIFF 320×180 · 21,1 KB · aus „Webfassung mit Schriftzug“, R04 = Graustufen · JFIF 1280×720 · 34,9 KB, R05 = Graustufen mit mehr Kontrast · JFIF 1280×720 · 37,7 KB · aus „Graustufen“]
+
+== 4 Jede Ableitung im Betrachter
+  ok      alle 71 Ableitungen geöffnet: Maße und Prüfsumme wie in der Datenbank – 8509 ms []
+  ok      R02 per Klick im Detailblatt von B01
+  ok      Auswahl „Fassung“: Original und alle Ableitungen – 7
+  ok      gespeichert: b01_leuchtturm_westerhever_morgen_webfassung_mit_schriftzug.jpg Byte für Byte wie in der Datenbank und lesbar – 16937 Byte
+  info    Bild: docs/pruefung/f2_check_betrachter.png
+
+== 5 Kopie anlegen
+  ok      Hinzufügen gestartet
+  ok      Kopie im Archiv – 1 Medium hinzugefügt
+  ok      Detailblatt der Kopie: die Vorschau des Laders – [Vorschau, ]
+  ok      „In der Werkstatt öffnen“
+
+== 6 Werkstatt, Detailblatt und Betrachter an der Kopie
+  ok      nach dem Ableiten: Detailblatt wie KA_ABLEITUNGSBAUM – [1|100|VORSCHAU|JA|1f66c867d2187a57ea994082c14cf894a260a8fcf9c43efccf31b87edd35613f, 1|101|VARIANTE|JA|2d15eb618cb441791bf280f6d1722db8c9bd1721620d0e635753932d7418beac, 2|102|VARIANTE|JA|4ba0570a632c6dea0e0d8a014507c9fa0bcdf8cceb69e857616dafdb354656e8]
+  ok      beide im Betrachter – M1195 „F2 Web“, M1195 „F2 GIF“
+  ok      gespeichert: f2check_20261221_165427_f2_gif.gif Byte für Byte wie in der Datenbank und lesbar – 20486 Byte
+  ok      nach F5 veraltet: in der Auswahl beider Reiter und im Detailblatt – Fassung: F2 Web · veraltet · Detailblatt: 3 · 2 veraltet
+  ok      Erneuern: der offene Reiter zeigt das neue Bild mit 400 Pixeln – „F2 Web“ erneuert, dazu 1 darunter
+  ok      das GIF darunter ist mitgegangen – M1195 „F2 GIF“
+  ok      Entfernen mit dem Teilbaum: beide Reiter geschlossen, im Detailblatt nur noch die Vorschau – 1 Reiter offen
+
+== 7 Aufräumen – am Ende nichts verändert
+  info    entfernt: [M1195] mit ihren Ableitungen, dazu 1 Lauf (sein Protokoll mit ON DELETE CASCADE)
+  ok      Medien, Ableitungen (mit Prüfsummen), Läufe, Protokoll, KA_ROH wie vorher – 92 Medien, 71 Ableitungen (Summe 143855632154), 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+26 bestanden, 0 fehlgeschlagen, 10 Hinweise · 31026 ms

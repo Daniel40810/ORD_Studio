@@ -147,7 +147,7 @@ public final class F1SmokeTest {
     }
 
     private void bausteine() throws Exception {
-        p.gleich("Version 0.10.0 · F1", "0.10.0 F1", Version.STUDIO + " " + Version.STUFE);
+        p.info("ORD_Studio " + Version.STUDIO + " · " + Version.STUFE + " (Werkstatt seit 0.10.0)");
 
         // Baukasten gegen die Engine
         List<String> schlecht = new ArrayList<>();

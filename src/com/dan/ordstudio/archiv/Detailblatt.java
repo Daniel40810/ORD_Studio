@@ -4,6 +4,8 @@ import com.dan.fbutton.FButton;
 import com.dan.fbutton.FButtonVariant;
 import com.dan.fscrollpane.FScrollPane;
 import com.dan.fstyle.FTheme;
+import com.dan.ordstudio.daten.Ableitung;
+import com.dan.ordstudio.daten.Ableitungen;
 import com.dan.ordstudio.daten.Archiv;
 import com.dan.ordstudio.daten.Archivstand;
 import com.dan.ordstudio.daten.Art;
@@ -50,8 +52,8 @@ import javax.swing.SwingUtilities;
 
 /**
  * Das Detailblatt rechts (Entscheidung B-6 A): oben die Vorschau, darunter aufklappbare
- * Abschnitte – Kopfsatz, ORDSYS-Attribute, Inhalt mit „Prüfsumme prüfen“, Befunde,
- * Dublette, relationale Spur kurz und das XML. Kopfsatz, Befunde der Meldung und Dubletten
+ * Abschnitte – Kopfsatz, ORDSYS-Attribute, Inhalt mit „Prüfsumme prüfen“, bei Bildern und Filmen
+ * die Ableitungen (F2), Befunde, Dublette, relationale Spur kurz und das XML. Kopfsatz, Befunde der Meldung und Dubletten
  * kommen sofort aus dem Archivstand, der Rest mit einem Auftrag ({@link Detailsatz}).
  */
 public class Detailblatt extends JPanel {
@@ -67,6 +69,14 @@ public class Detailblatt extends JPanel {
         void zuSammlung(long id);
 
         void zuOrt(long id);
+
+        /** Eine Ableitung im Betrachter öffnen (F2). */
+        default void zuAbleitung(Medium m, Ableitung a) {
+        }
+
+        /** Das Medium in der Werkstatt öffnen (F2). */
+        default void zuWerkstatt(Medium m) {
+        }
     }
 
     private final Supplier<Archiv> archiv;
@@ -78,6 +88,7 @@ public class Detailblatt extends JPanel {
     private final Feldliste kopfsatz = new Feldliste();
     private final Feldliste attribute = new Feldliste();
     private final Feldliste inhalt = new Feldliste();
+    private final Feldliste ableitungen = new Feldliste();
     private final Feldliste befunde = new Feldliste();
     private final Feldliste dublette = new Feldliste();
     private final Feldliste spur = new Feldliste();
@@ -90,6 +101,7 @@ public class Detailblatt extends JPanel {
     private final Abschnitt aKopfsatz;
     private final Abschnitt aAttribute;
     private final Abschnitt aInhalt;
+    private final Abschnitt aAbleitungen;
     private final Abschnitt aBefunde;
     private final Abschnitt aDublette;
     private final Abschnitt aSpur;
@@ -98,6 +110,7 @@ public class Detailblatt extends JPanel {
     private Medium medium;
     private Archivstand stand;
     private Detailsatz satz;
+    private List<Ableitung> gezeigteAbleitungen = List.of();
     private volatile long ladeNr;
     private volatile boolean prueftGerade;
     private String fortschritt;
@@ -110,6 +123,7 @@ public class Detailblatt extends JPanel {
         kopfsatz.setzeNamenBreite(116);
         attribute.setzeNamenBreite(150);
         inhalt.setzeNamenBreite(116);
+        ableitungen.setzeNamenBreite(84);
         befunde.setzeNamenBreite(140);
         dublette.setzeNamenBreite(116);
         spur.setzeNamenBreite(116);
@@ -122,6 +136,7 @@ public class Detailblatt extends JPanel {
         aKopfsatz = abschnitt("Kopfsatz", kopfsatz);
         aAttribute = abschnitt("ORDSYS-Attribute", attribute);
         aInhalt = abschnitt("Inhalt", new InhaltBlock());
+        aAbleitungen = abschnitt("Ableitungen", ableitungen);
         aBefunde = abschnitt("Befunde", befunde);
         aDublette = abschnitt("Dublette", dublette);
         aSpur = abschnitt("Relationale Spur", spur);
@@ -220,11 +235,11 @@ public class Detailblatt extends JPanel {
         long nr = ++ladeNr;
         satz = null;
         for (Abschnitt a : abschnitte) {
-            a.setVisible(true);
+            a.setVisible(a != aAbleitungen || Detailsatz.mitAbleitungen(m));
         }
         kopf.setzen(m, s);
         if (vorschau != null && archiv.get() != null) {
-            vorschau.anfordern(m, true, b -> {
+            vorschau.anfordern(m, true, true, b -> {
                 if (ladeNr == nr && b != null) {
                     kopf.setzeBild(b.bild());
                 }
@@ -236,13 +251,16 @@ public class Detailblatt extends JPanel {
         dubletteFuellen();
         attribute.setzen(List.of(Feldliste.Feld.text("", "wird gelesen …")));
         aAttribute.setzeVermerk("");
+        ableitungen.setzen(List.of(Feldliste.Feld.text("", "wird gelesen …")));
+        aAbleitungen.setzeVermerk("");
         spur.setzen(List.of(Feldliste.Feld.text("", "wird gelesen …")));
         aSpur.setzeVermerk("");
         xml.setzen(Map.of());
         aXml.setzeVermerk("");
         Archiv a = archiv.get();
         if (a != null && !a.sitzung().geschlossen()) {
-            a.sitzung().auftrag("Detailblatt " + m.kennung(), q -> ladeNr == nr ? Detailsatz.lesen(q, m) : null,
+            a.sitzung().auftrag("Detailblatt " + m.kennung(), q -> ladeNr == nr
+                    ? Detailsatz.lesen(q, m, a.hatAbleitungen(q)) : null,
                     d -> {
                         if (d != null && ladeNr == nr) {
                             satzFuellen(d);
@@ -252,6 +270,7 @@ public class Detailblatt extends JPanel {
                             attribute.setzen(List.of(new Feldliste.Feld("Fehler", Protokoll.kurz(x), null,
                                     Look.fehler(), null, false)));
                             spur.setzen(List.of());
+                            ableitungen.setzen(List.of());
                         }
                         Protokoll.fehler("Detailblatt " + m.kennung() + " nicht gelesen", x);
                     });
@@ -394,6 +413,7 @@ public class Detailblatt extends JPanel {
     private void satzFuellen(Detailsatz d) {
         satz = d;
         attributeFuellen(d);
+        ableitungenFuellen(d.ableitungen());
         spurFuellen(d);
         befundeFuellen(d);
         Map<String, String> q = new LinkedHashMap<>();
@@ -429,7 +449,7 @@ public class Detailblatt extends JPanel {
                     : "XML, " + d.kommentar().length() + " Zeichen (unten)"));
         }
         if (medium.art() == Art.BILD) {
-            l.add(new Feldliste.Feld("vorschau", zusatz(o.zusatz(), "NULL (ORD_DEMO: @install/ableiten.sql)"), null,
+            l.add(new Feldliste.Feld("vorschau", zusatz(o.zusatz(), "ORD_DEMO: @install/ableiten.sql"), null,
                     o.zusatz() == null ? Look.leise() : null, null, true));
             l.add(new Feldliste.Feld("stillimage", o.stillimage() ? "belegt" : "NULL (ab ORD_DEMO Stufe 6)", null,
                     o.stillimage() ? null : Look.leise(), null, true));
@@ -439,6 +459,86 @@ public class Detailblatt extends JPanel {
         }
         attribute.setzen(l);
         aAttribute.setzeVermerk(h.typ());
+    }
+
+    // ------------------------------------------------------------------ Ableitungen (F2)
+
+    /**
+     * Je Ableitung eine Zeile: links das Rezept oder die Herkunft, rechts Name, Format und Größe; ein Klick
+     * öffnet sie im Betrachter.
+     */
+    private void ableitungenFuellen(List<Ableitung> baum) {
+        Medium m = medium;
+        List<Feldliste.Feld> l = new ArrayList<>();
+        gezeigteAbleitungen = baum == null ? List.of() : List.copyOf(baum);
+        if (baum == null) {
+            l.add(new Feldliste.Feld("", "Die Datenbank hat noch keine Ableitungen (ab ORD_DEMO 5c)", null, Look.leise(),
+                    null, false));
+            ableitungen.setzen(l);
+            aAbleitungen.setzeVermerk("");
+            return;
+        }
+        Map<Long, String> namen = new LinkedHashMap<>();
+        int n = 0;
+        int alt = 0;
+        for (Ableitung a : baum) {
+            if (a.istOriginal()) {
+                continue;
+            }
+            n++;
+            alt += a.aktuell() ? 0 : 1;
+            namen.put(a.id(), a.name());
+            StringBuilder w = new StringBuilder();
+            if (!a.vomLader()) {
+                w.append(a.name()).append(" · ");
+            }
+            w.append(a.hatInhalt() ? a.formatText() + " · " + Anzeige.groesse(a.bytes()) : "ohne Inhalt");
+            if (a.elternId() != null && !a.vomLader()) {
+                w.append(" · aus „").append(namen.get(a.elternId())).append("“");
+            }
+            if (!a.aktuell()) {
+                w.append(" · veraltet");
+            }
+            String name = a.vomLader() ? a.name() : a.istDemo() ? a.rezept() : "eigene";
+            l.add(new Feldliste.Feld(name, w.toString(), a.aktuell() ? null : Look.warnung(), a.aktuell() ? null
+                    : Look.warnung(), a.hatInhalt() ? () -> spruenge.zuAbleitung(m, a) : null, false));
+        }
+        if (n == 0) {
+            l.add(new Feldliste.Feld("", "noch keine Ableitung", null, Look.leise(), null, false));
+        }
+        if (m.status() == Status.ANALYSIERT) {
+            l.add(new Feldliste.Feld("", "In der Werkstatt öffnen", null, null, () -> spruenge.zuWerkstatt(m), false));
+        }
+        ableitungen.setzen(l);
+        aAbleitungen.setzeVermerk(n == 0 ? "" : n + (alt > 0 ? " · " + alt + " veraltet" : ""));
+    }
+
+    /**
+     * Liest nur die Ableitungen neu (nach einer Änderung in der Werkstatt).
+     *
+     * @param mediumId nur, wenn dieses Medium gezeigt wird; {@code null}: auf jeden Fall
+     */
+    public void ableitungenNeuLesen(Long mediumId) {
+        Medium m = medium;
+        Archiv a = archiv.get();
+        if (m == null || a == null || a.sitzung().geschlossen() || satz == null || !Detailsatz.mitAbleitungen(m)
+                || mediumId != null && mediumId != m.id()) {
+            return;
+        }
+        long nr = ladeNr;
+        a.sitzung().auftrag("Ableitungen von " + m.kennung(), q -> a.hatAbleitungen(q) ? Ableitungen.baum(q, m) : null,
+                l -> {
+                    if (ladeNr == nr) {
+                        ableitungenFuellen(l);
+                        stapel.revalidate();
+                        stapel.repaint();
+                    }
+                }, x -> Protokoll.warnung("Ableitungen von " + m.kennung() + " nicht gelesen: " + Protokoll.kurz(x)));
+    }
+
+    /** Die gezeigten Zeilen des Ableitungsbaums mit dem Original (Prüfklassen). */
+    public List<Ableitung> ableitungen() {
+        return gezeigteAbleitungen;
     }
 
     private static String zusatz(OrdImage z, String sonst) {
@@ -587,7 +687,7 @@ public class Detailblatt extends JPanel {
         return pruefungen.get(mediumId);
     }
 
-    /** Ein Wert aus einem Abschnitt: {@code kopfsatz}, {@code attribute}, {@code inhalt}, {@code befunde},
+    /** Ein Wert aus einem Abschnitt: {@code kopfsatz}, {@code attribute}, {@code inhalt}, {@code ableitungen}, {@code befunde},
      * {@code dublette}, {@code spur}. */
     public String wert(String abschnitt, String name) {
         Feldliste f = liste(abschnitt);
@@ -627,6 +727,8 @@ public class Detailblatt extends JPanel {
                 return attribute;
             case "inhalt":
                 return inhalt;
+            case "ableitungen":
+                return ableitungen;
             case "befunde":
                 return befunde;
             case "dublette":

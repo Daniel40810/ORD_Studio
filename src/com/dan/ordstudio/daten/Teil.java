@@ -9,7 +9,9 @@ public enum Teil {
     /** {@code KA_VIDEO.STANDBILD}. */
     STANDBILD("Standbild"),
     /** {@code KA_ROH.INHALT}, die relationale Spur. */
-    ROH("Roh-Inhalt");
+    ROH("Roh-Inhalt"),
+    /** Der Inhalt einer Ableitung ({@code ka_ableiten.inhalt}, seit F2); geht über {@link Archiv#holen(Ableitung)}. */
+    ABLEITUNG("Ableitung");
 
     private final String text;
 

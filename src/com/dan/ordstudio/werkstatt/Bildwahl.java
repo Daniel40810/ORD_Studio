@@ -126,7 +126,7 @@ public final class Bildwahl {
                         int h = (int) Math.round(b.getHeight() * s);
                         g2.drawImage(b, x + (B - w) / 2, y + 6 + (H - 26 - h) / 2, w, h, null);
                     } else if (vorschau != null && gefragt.add(m.id())) {
-                        vorschau.anfordern(m, true, v -> {
+                        vorschau.anfordern(m, true, false, v -> {
                             da.put(m.id(), v.bild());
                             repaint();
                         });

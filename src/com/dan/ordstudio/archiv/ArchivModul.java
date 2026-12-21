@@ -7,6 +7,7 @@ import com.dan.fscrollpane.FScrollPane;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import com.dan.ordstudio.ablage.Einstellungen;
+import com.dan.ordstudio.daten.Ableitung;
 import com.dan.ordstudio.daten.Archiv;
 import com.dan.ordstudio.daten.Archivstand;
 import com.dan.ordstudio.daten.Inhalt;
@@ -30,13 +31,11 @@ import java.awt.Component;
 import java.awt.GraphicsEnvironment;
 import java.awt.GridBagLayout;
 import java.awt.Toolkit;
-import java.awt.Window;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.io.File;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -45,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.AbstractAction;
@@ -52,7 +52,6 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
@@ -122,6 +121,8 @@ public final class ArchivModul implements Modul {
     private String ansicht = Filterleiste.GALERIE;
     private String letzteKopie;
     private Consumer<Medium> betrachten;
+    private BiConsumer<Medium, Ableitung> ableitungOeffnen = (m, a) -> { };
+    private Consumer<Medium> werkstatt = m -> { };
     private final List<Consumer<Medium>> wahlBeobachter = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     /**
@@ -151,6 +152,16 @@ public final class ArchivModul implements Modul {
             @Override
             public void zuOrt(long id) {
                 zuKnoten(Gruppierung.ORT, "ort:" + id);
+            }
+
+            @Override
+            public void zuAbleitung(Medium m, Ableitung a) {
+                ableitungOeffnen.accept(m, a);
+            }
+
+            @Override
+            public void zuWerkstatt(Medium m) {
+                werkstatt.accept(m);
             }
         });
         galerieRollen = new FScrollPane(galerie);
@@ -560,6 +571,12 @@ public final class ArchivModul implements Modul {
         betrachten = c;
     }
 
+    /** Wer eine Ableitung aus dem Detailblatt öffnet und wer das Medium in die Werkstatt bringt (F2). */
+    public void setzeAbleitungen(BiConsumer<Medium, Ableitung> oeffnen, Consumer<Medium> inWerkstatt) {
+        ableitungOeffnen = oeffnen;
+        werkstatt = inWerkstatt;
+    }
+
     /** Öffnet ein Medium im Betrachter (Doppelklick, Enter, Befehl). */
     public void betrachten(Medium m) {
         if (m == null) {
@@ -750,47 +767,19 @@ public final class ArchivModul implements Modul {
             return;
         }
         Medium m = gewaehlt;
-        JFileChooser wahl = new JFileChooser();
-        wahl.setDialogTitle("Inhalt von " + m.kennung() + " speichern");
-        wahl.setSelectedFile(new File(m.name()));
-        Window w = SwingUtilities.getWindowAncestor(mitte);
-        if (wahl.showSaveDialog(w) == JFileChooser.APPROVE_OPTION) {
-            speichernNach(m, wahl.getSelectedFile());
+        File ziel = Inhaltsdatei.fragen(mitte, "Inhalt von " + m.kennung() + " speichern", m.name(), rueckfrage);
+        if (ziel != null) {
+            speichernNach(m, ziel);
         }
     }
 
     /** Liest den Inhalt (aus dem Speicher oder als Strom) und schreibt ihn in die Datei. */
     public CompletableFuture<File> speichernNach(Medium m, File ziel) {
         Archiv a = archiv;
-        CompletableFuture<File> f = new CompletableFuture<>();
         if (a == null) {
-            f.completeExceptionally(new IllegalStateException("nicht verbunden"));
-            return f;
+            return CompletableFuture.failedFuture(new IllegalStateException("nicht verbunden"));
         }
-        Thread t = new Thread(() -> {
-            try {
-                Inhalt i = a.holen(m, Teil.HAUPT);
-                if (i == null) {
-                    throw new IllegalStateException("kein Inhalt in der Datenbank");
-                }
-                Files.write(ziel.toPath(), i.daten());
-                if (Boolean.FALSE.equals(i.pruefsummeGleich())) {
-                    Protokoll.warnung("Inhalt von " + m.kennung() + " gespeichert, aber die SHA-256 weicht ab: "
-                            + ziel.getAbsolutePath());
-                } else {
-                    Protokoll.ok("Inhalt von " + m.kennung() + " gespeichert: " + ziel.getAbsolutePath() + " ("
-                            + Anzeige.groesse((long) i.laenge()) + ")");
-                }
-                SwingUtilities.invokeLater(() -> melden.accept(m.kennung() + " gespeichert: " + ziel.getName()));
-                f.complete(ziel);
-            } catch (Exception x) {
-                Protokoll.fehler("Inhalt von " + m.kennung() + " nicht gespeichert", x);
-                f.completeExceptionally(x);
-            }
-        }, "ordstudio-speichern");
-        t.setDaemon(true);
-        t.start();
-        return f;
+        return Inhaltsdatei.schreiben(m.kennung(), () -> a.holen(m, Teil.HAUPT), ziel, melden);
     }
 
     public boolean kannPruefen() {

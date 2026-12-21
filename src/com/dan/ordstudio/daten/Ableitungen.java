@@ -5,7 +5,9 @@ import java.sql.CallableStatement;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Die Ableitungen des Küstenarchivs (ORD_DEMO 5c): liest den Baum aus {@code KA_ABLEITUNGSBAUM} und
@@ -33,6 +35,12 @@ public final class Ableitungen {
             + " LEFT JOIN ka_medium w ON w.medium_id = a.wz_medium_id WHERE a.herkunft = 'DEMO' ORDER BY a.rezept";
 
     static final String INHALT = "SELECT ka_ableiten.inhalt(?) FROM dual";
+
+    /** So viele Vorschaubilder holt eine Anweisung höchstens. */
+    public static final int SCHUB = 50;
+
+    static final String VORSCHAUEN = "SELECT b.medium_id, ka_ableiten.inhalt(b.ableitung_id) FROM ka_ableitungsbaum b"
+            + " WHERE b.art = 'VORSCHAU' AND b.aktuell = 'JA' AND b.medium_id IN (" + "?, ".repeat(SCHUB - 1) + "?)";
 
     /** Ein Demo-Rezept, wie es in {@code KA_ABLEITUNG} steht. */
     public record Demorezept(String rezept, String medium, String art, String bezeichnung, String befehl, String text,
@@ -80,6 +88,29 @@ public final class Ableitungen {
     /** Der Inhalt einer Ableitung, wo immer er liegt, oder {@code null}. */
     public static byte[] inhalt(Abfrage a, long ableitungId) throws SQLException {
         return a.blob(INHALT, (in, laenge) -> Objekte.lesen(in, laenge, null), ableitungId);
+    }
+
+    /**
+     * Die aktuellen Vorschaubilder dieser Medien, je {@value #SCHUB} mit einer Anweisung; der letzte
+     * Schub wiederholt eine Nummer, damit die Anweisung immer dieselbe ist.
+     */
+    public static Map<Long, byte[]> vorschauen(Abfrage a, List<Long> ids) throws SQLException {
+        Map<Long, byte[]> m = new HashMap<>();
+        for (int von = 0; von < ids.size(); von += SCHUB) {
+            Object[] b = new Object[SCHUB];
+            for (int i = 0; i < SCHUB; i++) {
+                b[i] = ids.get(Math.min(von + i, ids.size() - 1));
+            }
+            a.liste(VORSCHAUEN, rs -> {
+                java.sql.Blob l = rs.getBlob(2);
+                if (l != null && l.length() > 0) {
+                    m.put(rs.getLong(1), l.getBytes(1, (int) l.length()));
+                    l.free();
+                }
+                return null;
+            }, b);
+        }
+        return m;
     }
 
     /** Neue Ableitung mit einem Befehl der Process-Sprache; liefert die ABLEITUNG_ID. */
