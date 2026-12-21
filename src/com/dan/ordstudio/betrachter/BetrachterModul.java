@@ -111,6 +111,7 @@ public final class BetrachterModul implements Modul {
     private boolean still;
     private volatile String rechenfaden;
     private Predicate<String> rueckfrage = t -> true;
+    private Consumer<Medium> aehnliche = m -> { };
 
     /**
      * @param archiv liefert das Archiv der Sitzung oder {@code null}
@@ -236,6 +237,7 @@ public final class BetrachterModul implements Modul {
         r.beiStrukturWunsch(() -> strukturLaden(r, true));
         r.beiFassung(a -> oeffnen(r.medium(), a));
         r.beiSpeichern(() -> speichernFragen(r.medium(), r.ableitung()));
+        r.beiAehnlichen(() -> aehnliche.accept(r.medium()));
         offen.add(r);
         still = true;
         try {
@@ -442,6 +444,11 @@ public final class BetrachterModul implements Modul {
         }
         l.add(Feldliste.Feld.mono("SHA-256", a.pruefsumme()));
         b.setzeAbleitung(l, a.herkunftText());
+    }
+
+    /** Der Knopf „Ähnliche“ im Kopf eines Reiters (G1). */
+    public void setzeAehnliche(Consumer<Medium> c) {
+        aehnliche = c;
     }
 
     // ------------------------------------------------------------------ Speichern (F2)

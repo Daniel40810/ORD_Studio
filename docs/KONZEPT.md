@@ -1,6 +1,6 @@
 # ORD_Studio – Konzept
 
-Stand: 21.12.2026 (Stufe F2, Nachtrag 0.11.1 zu ORD_DEMO Stufe 6; als Nächstes der Plan für G)
+Stand: 21.12.2026 (Stufe G1, 0.12.0: Ähnlichkeit gebaut, der Lauf gegen PDBORCL steht aus)
 
 ## Ziel
 
@@ -339,6 +339,37 @@ Festlegungen beim Bau von F2:
 - **Reiterleiste:** Mit den Ableitungen werden es schnell mehr Reiter, als in die Breite passen. Der Betrachter benutzt jetzt auch `ReiterUI`. Dabei behoben: die Schließen-Kreuze saßen nach dem Blättern neben ihren Reitern (`FTabbedPaneUI` nimmt beim Malen die sichtbare Lage statt der in der Leiste), und der vordere Reiter war angeschnitten, wenn er eben dazukam oder das Fenster schmaler wurde.
 - **Graue Bilder:** Die Vorschau der Datenbank wird wie das eigene Bild nach ARGB gezeichnet. Ein graues JPEG hat bei Java einen linearen Farbraum; über `getRGB` oder beim Skalieren kämen sonst andere Helligkeiten heraus.
 
+### Entscheidungen zu G (21.12.2026)
+
+Zum Plan G zwölf Entscheidungen, alle wie empfohlen („1–12 A“). ORDX (0.6.0) und ORD_DEMO (6b) bleiben unverändert:
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | zwei Teilstufen: **G1** Suche im Archiv (Studio 0.12.0), dann **G2** eigene Dateien, Farben, Übersicht und Labor (0.13.0) |
+| 2 | Rechnen | die Scores einmal je Suchbild im Studio mit der Engine; `KA_AEHNLICH` dient als Abgleich |
+| 3 | Aufbau | Suchbild und Treffer mit ihren Merkmalen oben, die Treffer darunter, Detailblatt rechts |
+| 4 | Gewichte | vier Regler, die sofort wirken, dazu die Vorgaben Gleich, Farbe, Aufbau, Struktur |
+| 5 | Treffer | Kacheln mit Score und vier kleinen Balken; Doppelklick macht den Treffer zum Suchbild, mit Zurück |
+| 6 | Merkmale | Farbfeld, Histogramm als Farbstreifen, 3 × 3 Felder, Textur mit Richtung; Suchbild und Treffer nebeneinander |
+| 7 | Einstieg | „Ähnliche suchen“ in Archiv, Detailblatt und Betrachter; Filter nach Sammlung und Art |
+| 8 | Veraltete Merkmale | gekennzeichnet; nachgerechnet wird nur auf Knopfdruck |
+| 9 | G2: eigene Suche | Bilddatei hineinziehen oder Farbe mit Mindestanteil; nichts wird gespeichert |
+| 10 | G2: Farbnamen, Paletten | Namen aus der Palette `CSS_Named`, umschaltbar; Palettenliste je Bild |
+| 11 | G2: Übersicht | Liste der Fast-Dubletten und eine Karte, auf der ähnliche Bilder beieinander liegen |
+| 12 | G2: Labor; Prüfen | das Labor bildet `SI_StillImage` und ruft die gesperrten Methoden auf; je Teilstufe ein SmokeTest und ein Check |
+
+Gemessen vor dem Plan, an 34 Bildern des Archivs: Verkleinert oder stärker komprimiert steht das Original immer auf Platz 1 (102 von 102 Fassungen), gespiegelt auch (34 von 34), beim Ausschnitt mit 80 % in 32, in Graustufen in 19 und aufgehellt in 17 von 34 Fällen. Für die Fast-Dubletten in G2 gilt als Regel: Score Farbe höchstens 0,4 und Histogramm höchstens 1,6 – sie findet alle 102 Fassungen und meldet im Archiv nur ein Paar zu viel (B08 und V01, dasselbe Leuchtfeuer als GIF und als Film).
+
+Festlegungen beim Bau von G1:
+
+- **Zwei Schritte** (`Suche`): `vergleichen` rechnet die vier Einzelscores zu allen Medien auf einem eigenen Faden, `ordnen` wägt, filtert und sortiert sie auf dem EDT (unter 0,1 ms je Stellung). Deshalb folgt die Reihenfolge dem Regler schon beim Ziehen. Regeln und Rundung sind die von `KA_AEHNLICH`: vier Stellen, ein Einzelscore ohne Wert zählt nicht, bei gleichem Score entscheidet die Kennung.
+- **Regler in der Gegenüberstellung:** Die vier Regler stehen zwischen den beiden Bildern, jeder auf der Höhe seines Merkmals, daneben der Einzelscore des gewählten Treffers. Das spart eine eigene Zeile; bei 1536 × 816 mit Protokoll bleibt so eine ganze Reihe Kacheln zu sehen.
+- **Suchbild:** Es wechselt nur auf Wunsch. Anders als Werkstatt und Labor folgt die Ähnlichkeit nicht jeder Wahl im Archiv, sonst wäre die Suche weg, sobald man einen Treffer im Betrachter ansieht. Ist im Archiv etwas anderes gewählt, bietet ein Knopf „B17 als Suchbild“ es an. Alt+← und Alt+→ gehen durch die Suchbilder, solange das Modul vorn ist.
+- **Strg+Umschalt+F** sucht nach dem, was vorn ist: im Betrachter der vordere Reiter, in der Ähnlichkeit der gewählte Treffer, sonst die Wahl im Archiv.
+- **Treffer** (`Galerie.Zusatz`): dieselbe Kachelfläche wie im Archiv, mit zwei Zeilen mehr und einer Bildfläche 4 : 3. Die Balken zeigen den Unterschied (kurz = ähnlich) auf einer Wurzelskala, weil die ersten Treffer eng beieinander liegen. Der erste Treffer steht von selbst rechts; das Detailblatt folgt erst einem Klick.
+- **Abgleich** (Strg+Enter oder „Abgleichen“): dieselbe Suche mit `ka_aehnlich.zu_medium`; verglichen werden Reihenfolge, Rang und alle Scores. Der Filter „Art“ gilt nur im Studio, denn die Datenbank kennt ihn nicht.
+- **Nachrechnen:** ein Auftrag je Medium über `ka_aehnlich.rechnen`, damit die Sitzung bedienbar bleibt und ein Fehler die übrigen nicht aufhält; gesperrt, solange ein Ladelauf läuft. Ein veraltetes Suchbild sucht trotzdem und trägt „veraltet“.
+
 ## Stufenplan
 
 ### Teil I – was heute in der Datenbank steht
@@ -361,7 +392,7 @@ Festlegungen beim Bau von F2:
 | DB-Stufe | Studio | Inhalt |
 |---|---|---|
 | 5 Process | **F** Werkstatt | **F1** Process-Befehle zusammenklicken, Vorher/Nachher, Wasserzeichen, Rezepte, Ableitungsbaum. **F2** Galerie mit `vorschau` aus der DB, Ableitungen in Detailblatt und Betrachter, `ORDX_SI` im Labor |
-| 6 Still Image | **G** Ähnlichkeit | Merkmale sichtbar, „finde ähnliche“ mit Gewichtsreglern, COLOR_ADMIN-Paletten |
+| 6 Still Image | **G** Ähnlichkeit | **G1** Merkmale sichtbar, „Ähnliche suchen“ mit vier Reglern, Abgleich mit `KA_AEHNLICH`. **G2** eigene Datei oder Farbe, COLOR_ADMIN-Paletten, Fast-Dubletten und Karte, `SI_StillImage` im Labor |
 | 7 Metadaten | **H** Karte und Metadaten | EXIF/IPTC/XMP lesen und schreiben, Orte und GPS auf der Karte, GPX-Spur, Volltext über CTX |
 | 8 Migration | **I** Migration | klassisch und modern nebeneinander, JSON, Platzvergleich |
 | 9 Version 1.0 | **J** Dashboard 1.0 | Übersicht über Arten, Status, Sammlungen, Speicher, Läufe; Kompatibilitätsmatrix aus dem Selbsttest-Paket |
@@ -410,6 +441,7 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio.labor` | `LaborModul` (Katalog lesen, Medium, Fassung, Ausführen, Vergleichslauf, Laborbuch als Skript), `Methodenkatalog`, `Methode`, `Parameter`, `Gegenstueck`, `Aufrufbauer` (JDBC-Block und Skript), `Laborergebnis`, `Vergleich`, `Vergleichslauf`; Oberfläche `Methodenbaum`, `Formular`, `Seitenansicht` (ORDSYS bzw. ORDX: Ergebnis, Objekt, Aufruf, Vergleich), `JsonAnsicht`, `Laborbuch`, `Vergleichslaufansicht` | E1 |
 | `com.dan.ordstudio.pruefstand` | `PruefstandModul` (vier Reiter, Ausführen, Beenden), `Formatkatalog` mit `Sqlmmtabelle`, `Selbsttestquelle`, `Selbsttestlauf` (zweite Verbindung, implizite Ergebnisse, DBMS_OUTPUT), `Selbsttestablage`, `Kompatibilitaet` und `Matrixlauf`, `Konsole`, `Konsolsql`, `Konsolwert`; Oberfläche `FormateAnsicht`, `SelbsttestAnsicht`, `MatrixAnsicht`, `KonsoleAnsicht` | E2 |
 | `com.dan.ordstudio.werkstatt` | `WerkstattModul` (Quelle, Vorschrift, Ableiten, Baum pflegen), `Ableitungsbaum` (links), `Vergleichsflaeche`, `Baukasten` mit `Angabenzeile`, `Wasserzeichenform` mit `Positionsfeld`, `Bildwahl`; `Operatoren` und `Angabe` (was die Engine kennt), `Vorschrift` (Befehl, Text oder Bild), `Rechner` (Vorschau), `Gleichheit` (Abgleich), `Rezept`, `Rezeptablage` | F1 |
+| `com.dan.ordstudio.aehnlich` | `AehnlichModul` (Suchbild, Treffer, Filter, Verlauf, Nachrechnen, Abgleich), `Suche` (vergleichen, ordnen), `Gewichte` mit den Vorgaben, `Merkmalsbild` (Bild mit Farbfeld, Histogramm, 3 × 3 Feldern, Texturrose), `Gewichtsfeld` (Regler); dazu in `daten` `Aehnlichkeiten` und `Merkmalsatz` | G1 |
 | `com.dan.ordstudio.vorschau` | `VorschauDienst` (Rechenfaden, Vorrang; seit F2 zuerst die Vorschau der Datenbank), `Dekoder` (ImageIO und ORDX), `Filmbild`, `Karte`, `Vorschauablage`, `Vorschau` | A2 |
 | `com.dan.ordstudio.oberflaeche` | `Look` (Farben und Schriften des Themas), `Glyphe` (gemalte Symbole), `Befehlsleiste`, `Statuszeile`, `Kennzahl`, `Ampelliste`, `Ampel`, `Kachel`; seit C1a aus `archiv` `Abschnitt`, `Feldliste`, `XmlAnsicht`, `Schalterleiste`, `Suchfeld`, `Stapel`, `Breitenhoehe`, neu `Umbruchleiste`; seit F1 `Kurzfeld`, `Kippschalter` | A1 |
 
@@ -492,5 +524,6 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 - Nachtrag 0.9.1 zu ORD_DEMO 5c, gebaut: `KA_LADEN` meldet jetzt Stand „5c“; der Leitstand, die Startübersicht und der Umgebungscheck verglichen fest mit „4d“ und hätten keine Läufe mehr gestartet – jetzt gilt „ab 4d“ (`Laeufe.ab4d`). Dazu: die Schritte VORSCHAU und ABLEITEN in Zeitleiste und Schrittfilter; ABLEITEN zählt in der Laufbilanz nicht als Medium; ORDX 0.5.2 erwartet; Hinweise nennen `stufe5_aktualisieren.sql`; Teil 99 des Selbsttests schreibt kurz (Rückfrage, nicht während eines Laufs). Die SmokeTests kennen den Stand von ORD_DEMO nach 5a/5b/5c: Katalog 369 ORDX-Fassungen (vorher 312), `process` mit Ersatz, neun Selbsttest-Teile. Alle 13 SmokeTests ohne Fehler, `exe` gebaut; ORD_DEMO 5c ist eingespielt (Selbsttest 823 Tests, 0 Fehler). Die Checks gegen PDBORCL laufen mit Stufe F. Nicht enthalten: `ORDX_SI` im Labor und die Ansicht des Ableitungsbaums – beides Stufe F.
 - F1 geprüft (0.10.0 · F1): `F1SmokeTest` 100/0, `F1Check` 30/0 gegen PDBORCL im ersten Lauf ([pruefung/F1.md](pruefung/F1.md)): alle 64 Vorschauen und Ableitungen im Studio gerechnet wie in der Datenbank (63 Byte für Byte, eine nach Pixeln), Datenbank danach wie vorher. `C3Check` 15/0, `DCheck` 34/0, `D2Check` 43/0, `E2Check` 34/0. `E1Check` 5/2: der Check zählte acht Pakete, der Baum kannte `ORDX_SI` nicht – behoben, die Abschnitte 2 bis 5 liefen deshalb noch nicht mit 5c. `E2Check` startete fest die Teile 91 bis 97; er nimmt jetzt alle aus `selbsttest.sql` (auch 98 und 99). Zweiter Lauf: `E1Check` 38/0 (354 ORDX-Fassungen einmal gerufen, 291 ORDSYS-Methoden werfen), `E2Check` 34/0 mit allen neun Teilen (823 Tests, 0 FEHLER). Damit ist F1 abgeschlossen und gepusht.
 - F2 abgeschlossen (0.11.0 · F2): `F2SmokeTest` 64/0, `F2Check` 26/0 gegen PDBORCL im ersten Lauf ([pruefung/F2.md](pruefung/F2.md)): alle 52 Vorschaubilder und alle 71 Ableitungen geprüft, Datenbank danach wie vorher. 59 Bilder und Filme stehen mit den Vorschaubildern der Datenbank in 0,3 s, alle selbst gerechnet in 1,3 s. Damit ist F (Werkstatt) fertig; als Nächstes ORD_DEMO Stufe 6 (Still Image), dann G (Ähnlichkeit). Für Stufe 6 vorgemerkt: `Selbsttestquelle` erkennt nur zweistellige Teilnummern, nach 99 kommt 100.
-- Nachtrag 0.11.1 zu ORD_DEMO Stufe 6 (6a: `ORDX_SI`, 6b: Merkmale und Suche im Archiv), gebaut ([pruefung/Nachtrag_0.11.1.md](pruefung/Nachtrag_0.11.1.md)): ORDX 0.6.0 erwartet, Hinweise nennen `stufe6_aktualisieren.sql`; der Prüfstand liest dreistellige Teilnummern (100 und 101); der Schritt MERKMALE steht in Zeitleiste und Schrittfilter; die Matrix kennt SQL/MM Still Image (sieben Typen und 39 Funktionen, Umfang wie Teil 100); im Labor stehen die neuen `ORDX_SI`-Methoden unter „SQL/MM: Bild, Merkmale, Score“ und sind bis G gesperrt, weil das Labor `SI_StillImage` noch nicht bilden kann; „mit ORDX 0.5.2 geladen“ ist bei 0.6.0 keine Warnung mehr, denn seit 0.4.0 kamen nur neue Fähigkeiten dazu. Alle 15 SmokeTests ohne Fehler, der Lauf gegen PDBORCL steht aus.
+- Nachtrag 0.11.1 zu ORD_DEMO Stufe 6 (6a: `ORDX_SI`, 6b: Merkmale und Suche im Archiv), gebaut ([pruefung/Nachtrag_0.11.1.md](pruefung/Nachtrag_0.11.1.md)): ORDX 0.6.0 erwartet, Hinweise nennen `stufe6_aktualisieren.sql`; der Prüfstand liest dreistellige Teilnummern (100 und 101); der Schritt MERKMALE steht in Zeitleiste und Schrittfilter; die Matrix kennt SQL/MM Still Image (sieben Typen und 39 Funktionen, Umfang wie Teil 100); im Labor stehen die neuen `ORDX_SI`-Methoden unter „SQL/MM: Bild, Merkmale, Score“ und sind bis G gesperrt, weil das Labor `SI_StillImage` noch nicht bilden kann; „mit ORDX 0.5.2 geladen“ ist bei 0.6.0 keine Warnung mehr, denn seit 0.4.0 kamen nur neue Fähigkeiten dazu. Alle 15 SmokeTests ohne Fehler; gegen PDBORCL `A2Check` 51/0, `DCheck` 34/0, `D2Check` 43/0, `E1Check` 38/0, `E2Check` 35/0 (Matrix mit 315 ORDSYS-Methoden, 311 davon mit Ersatz).
+- G1 gebaut (0.12.0 · G1): `G1SmokeTest` 68/0 gegen den Stellvertreter, alle übrigen SmokeTests ohne Fehler; `G1Check` gegen PDBORCL steht aus ([pruefung/G1.md](pruefung/G1.md)). Wie viele Module noch geplant sind, zählt jetzt nur noch `A1SmokeTest` (drei).
 - Der Abbruch eines Laufs geht über den Abbruchwunsch, den `KA_LADEN` (4d) vor jedem Medium prüft; den Abbruch der Anweisung (ORA-01013) braucht das Studio nur noch als letzten Ausweg beim Beenden.

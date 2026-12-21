@@ -557,8 +557,8 @@ public final class E2SmokeTest {
         Thread.sleep(300);
 
         // Befehle
-        p.pruefe("Prüfstand gebaut, nicht mehr geplant; vier Module noch geplant (seit F1)", !h.modul("pruefstand").geplant()
-                && h.module().stream().filter(com.dan.ordstudio.modul.Modul::geplant).count() == 4, null);
+        p.pruefe("Prüfstand gebaut, nicht mehr geplant (wie viele noch fehlen, zählt A1SmokeTest)", !h.modul("pruefstand").geplant(),
+                null);
         p.pruefe("Befehle: Reiter, Selbsttest starten/abbrechen, Matrix prüfen, Formate neu; „Ausführen“ gemeinsam",
                 h.befehle().finde("pruefstand.formate") != null && h.befehle().finde("pruefstand.konsole") != null
                 && h.befehle().finde("pruefstand.selbsttest.starten") != null

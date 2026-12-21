@@ -77,6 +77,10 @@ public class Detailblatt extends JPanel {
         /** Das Medium in der Werkstatt öffnen (F2). */
         default void zuWerkstatt(Medium m) {
         }
+
+        /** Ähnliche Bilder und Filme suchen (G1). */
+        default void zuAehnlichen(Medium m) {
+        }
     }
 
     private final Supplier<Archiv> archiv;
@@ -218,6 +222,14 @@ public class Detailblatt extends JPanel {
         }
         stapel.revalidate();
         stapel.repaint();
+    }
+
+    /** Liest das gezeigte Medium noch einmal (seine Zeile in der Datenbank hat sich geändert). */
+    public void neuLesen() {
+        if (medium != null) {
+            satz = null;
+            zeigen(medium, stand);
+        }
     }
 
     /** Zeigt ein Medium: sofort, was der Stand weiß; der Rest kommt mit einem Auftrag. */
@@ -457,6 +469,10 @@ public class Detailblatt extends JPanel {
         } else if (medium.art() == Art.VIDEO) {
             l.add(new Feldliste.Feld("standbild", zusatz(o.zusatz(), "kein Standbild"), null,
                     o.zusatz() == null ? Look.leise() : null, null, true));
+        }
+        if ((medium.art() == Art.BILD || medium.art() == Art.VIDEO) && medium.status() == Status.ANALYSIERT) {
+            Medium m = medium;
+            l.add(new Feldliste.Feld("", "Ähnliche suchen", null, null, () -> spruenge.zuAehnlichen(m), false));
         }
         attribute.setzen(l);
         aAttribute.setzeVermerk(h.typ());

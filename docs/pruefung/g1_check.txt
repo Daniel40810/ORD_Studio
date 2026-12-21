@@ -1,0 +1,47 @@
+ORD_Studio · G1 Check – Ähnlichkeit gegen PDBORCL
+Lauf 21.12.2026 19:43:03 · Java 21.0.8 · ORD_Studio 0.12.0 (G1)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Stand
+  ok      KA_AEHNLICH vorhanden (sonst als SYS @install/stufe6b_aktualisieren.sql) – 6b
+  ok      ORDX in der Datenbank wie im Studio – 0.6.0
+  ok      kein Lauf unterwegs
+  ok      Merkmale da und aktuell (sonst als ORD_DEMO @install/merkmale.sql) – 52 Sätze, 0 veraltet
+  info    vorher: 92 Medien, 52 Merkmalsätze (Summen 110991850081 und 103245793810), 71 Ableitungen, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+
+== 2 Merkmale im Studio nachgerechnet
+  ok      alle Sätze aus KA_BILDMERKMALE gelesen – 52 Sätze in 46 ms
+  ok      im Studio aus dem Inhalt gerechnet: Zeichen für Zeichen wie in der Datenbank – 52 Medien, 914 ms []
+
+== 3 Jedes Bild als Suchbild gegen KA_AEHNLICH
+  ok      Reihenfolge, Rang und alle Scores wie in der Datenbank – 156 Suchen, 7956 Treffer []
+  info    je Suche: Studio 3,7 ms, Datenbank 54 ms
+
+== 4 Fenster
+  ok      „Ähnliche suchen“ zu B01: die ersten fünf wie KA_AEHNLICH – F14,B04,F03,V04,B16
+  ok      der erste Treffer steht mit Merkmalen rechts – Score 0
+  ok      Bilder oben und in den Kacheln – 4 Kacheln
+  info    Bild: docs/pruefung/g1_check_aehnlich.png
+  ok      Regler Farbe in 21 Schritten auf 0: jede Stellung sofort neu geordnet – 394 ms
+  ok      Abgleich (Strg+Enter) mit krummen Gewichten und Sammlung: gleich – Datenbank gleich: 10 Treffer, Reihenfolge und Scores (68 ms)
+  info    Bild: docs/pruefung/g1_check_nebel.png
+  ok      zurück zu B01
+
+== 5 Kopie: B01 verkleinert
+  ok      Hinzufügen gestartet
+  ok      Kopie im Archiv – 1 Medium hinzugefügt
+  ok      KA_LADEN hat die Merkmale im selben Lauf gerechnet (Schritt MERKMALE) – OK
+  ok      die verkleinerte Kopie findet B01 und seine Dublette F14 zuerst – B01,F14,B04,F03 · Score 0,2367
+  info    Bild: docs/pruefung/g1_check_kopie.png
+
+== 6 Veraltete Merkmale nachrechnen
+  ok      nach F5: als veraltet gekennzeichnet, der Knopf bietet genau dieses Medium an – 1 Medium nachrechnen
+  ok      nachgerechnet: wieder aktuell, dieselben Merkmale – 58 ms
+  ok      die Kopie steht bei B01 unter den ersten Treffern – F14,M1264,B04
+
+== 7 Aufräumen – am Ende nichts verändert
+  info    entfernt: [M1264] mit Merkmalen und Vorschau, dazu 1 Lauf (sein Protokoll mit ON DELETE CASCADE)
+  ok      Medien, Merkmale, Ableitungen, Läufe, Protokoll, KA_ROH wie vorher – 92 Medien, 52 Merkmalsätze (Summen 110991850081 und 103245793810), 71 Ableitungen, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+22 bestanden, 0 fehlgeschlagen, 7 Hinweise · 22702 ms

@@ -3,6 +3,8 @@ package com.dan.ordstudio.app;
 import com.dan.fframe.FFrame;
 import com.dan.ficons.FIconType;
 import com.dan.foptionpane.FOptionPane;
+import com.dan.ordstudio.aehnlich.AehnlichModul;
+import com.dan.ordstudio.aehnlich.Gewichte;
 import com.dan.ordstudio.Version;
 import com.dan.ordstudio.ablage.Ablage;
 import com.dan.ordstudio.ablage.Einstellungen;
@@ -114,6 +116,7 @@ public final class Hauptfenster {
     private final LaborModul laborModul;
     private final PruefstandModul pruefstandModul;
     private final WerkstattModul werkstattModul;
+    private final AehnlichModul aehnlichModul;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
     private final Inhaltsspeicher speicher = new Inhaltsspeicher();
@@ -190,12 +193,27 @@ public final class Hauptfenster {
                 () -> ladenModul.laeuft() || ladenModul.fuegtHinzu(), status::setzeMeldung);
         werkstattModul.rueckfrage(t -> rueckfrage.test(t));
         archivModul.beiWahl(werkstattModul::archivGewaehlt);
-        ladenModul.beiZustand(werkstattModul::aktualisieren);
         // Ableitungen (F2): aus Detailblatt und Werkstatt in den Betrachter; nach einer Änderung lesen beide neu
         betrachterModul.rueckfrage(t -> rueckfrage.test(t));
         archivModul.setzeAbleitungen(this::ableitungOeffnen, m -> {
             modulOeffnen(werkstattModul.kennung());
             werkstattModul.oeffnen(m);
+        });
+        // Ähnlichkeit (G1): Suchbild aus Archiv und Betrachter, das Detailblatt folgt dem gewählten Treffer
+        aehnlichModul = new AehnlichModul(() -> archiv, archivModul::gewaehlt, vorschau, einstellungen,
+                () -> ladenModul.laeuft() || ladenModul.fuegtHinzu(), status::setzeMeldung);
+        aehnlichModul.beiTreffer(this::betrachterVorn);
+        aehnlichModul.beiBetrachten(m -> {
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnen(m);
+        });
+        aehnlichModul.beiMerkmalen(archivModul::merkmaleGerechnet);
+        archivModul.beiWahl(aehnlichModul::archivGewaehlt);
+        archivModul.setzeAehnliche(this::aehnlicheSuchen);
+        betrachterModul.setzeAehnliche(this::aehnlicheSuchen);
+        ladenModul.beiZustand(() -> {
+            werkstattModul.aktualisieren();
+            aehnlichModul.aktualisieren();
         });
         werkstattModul.beiAenderung(id -> {
             archivModul.detailblatt().ableitungenNeuLesen(id);
@@ -215,6 +233,8 @@ public final class Hauptfenster {
                 uebrige.put(e.kennung(), pruefstandModul);
             } else if (e.kennung().equals(werkstattModul.kennung())) {
                 uebrige.put(e.kennung(), werkstattModul);
+            } else if (e.kennung().equals(aehnlichModul.kennung())) {
+                uebrige.put(e.kennung(), aehnlichModul);
             } else if (!e.kennung().equals("start")) {
                 uebrige.put(e.kennung(), new GeplantesModul(e));
             }
@@ -230,6 +250,8 @@ public final class Hauptfenster {
         archivModul.befehleSetzen(befehle);
         werkstattModul.befehleSetzen(befehle, List.of("werkstatt.laden", "werkstatt.betrachter",
                 "werkstatt.speichern", "werkstatt.erneuern", "werkstatt.entfernen"));
+        aehnlichModul.befehleSetzen(befehle, List.of("aehnlich.suchbild", "aehnlich.betrachter", "aehnlich.archiv",
+                "archiv.werkstatt"));
         bauen();
         verdrahten();
     }
@@ -304,6 +326,7 @@ public final class Hauptfenster {
         laborBefehle();
         pruefstandBefehle();
         werkstattBefehle();
+        aehnlichBefehle();
         neu("hilfe.ueber", "Hilfe", "Über ORD_Studio", null, () -> new UeberDialog(frame).zeigen());
     }
 
@@ -328,9 +351,21 @@ public final class Hauptfenster {
             ar.suchen();
         }).hilfe("Kennung, Titel, Beschreibung, Datei, Format, Schlagworte, Sammlung, Ort; "
                 + "ist im Betrachter ein Dokument oder der Struktur-Inspektor vorn, sucht Strg+F darin");
-        neu("archiv.zurueck", "Archiv", "Zurück", "alt LEFT", ar::zurueck,
-                () -> offen.getAsBoolean() && ar.kannZurueck());
-        neu("archiv.vor", "Archiv", "Vor", "alt RIGHT", ar::vor, () -> offen.getAsBoolean() && ar.kannVor());
+        // Alt+← und Alt+→ wirken in der Ähnlichkeit, wenn sie vorn ist (G1), sonst im Archiv
+        neu("archiv.zurueck", "Archiv", "Zurück", "alt LEFT", () -> {
+            if (aehnlichVorn()) {
+                aehnlichModul.zurueck();
+            } else {
+                ar.zurueck();
+            }
+        }, () -> aehnlichVorn() ? aehnlichModul.kannZurueck() : offen.getAsBoolean() && ar.kannZurueck());
+        neu("archiv.vor", "Archiv", "Vor", "alt RIGHT", () -> {
+            if (aehnlichVorn()) {
+                aehnlichModul.vor();
+            } else {
+                ar.vor();
+            }
+        }, () -> aehnlichVorn() ? aehnlichModul.kannVor() : offen.getAsBoolean() && ar.kannVor());
         neu("archiv.galerie", "Archiv/Ansicht", "Galerie", null, () -> {
             modulOeffnen(ar.kennung());
             ar.ansichtWaehlen(Filterleiste.GALERIE);
@@ -365,6 +400,10 @@ public final class Hauptfenster {
             modulOeffnen(werkstattModul.kennung());
             werkstattModul.oeffnen(m);
         }, ar::hatWahl).hilfe("Befehle und Wasserzeichen auf dieses Bild anwenden und ableiten (Stufe F1)");
+        neu("archiv.aehnlich", "Archiv", "Ähnliche suchen", "ctrl shift F", () -> aehnlicheSuchen(suchwunsch()),
+                () -> kannSuchen(suchwunsch()))
+                .hilfe("Bilder und Filme mit ähnlicher Farbe, ähnlichem Aufbau und ähnlicher Struktur (Stufe G1); "
+                        + "die Taste nimmt im Betrachter den vorderen Reiter, in der Ähnlichkeit den gewählten Treffer");
         neu("archiv.kopieren.kennung", "Archiv/Kopieren", "Kennung kopieren", null, () -> ar.kopieren("kennung"),
                 ar::hatWahl);
         neu("archiv.kopieren.sha", "Archiv/Kopieren", "SHA-256 kopieren", null, () -> ar.kopieren("sha"),
@@ -406,7 +445,7 @@ public final class Hauptfenster {
         }, () -> vorderesModul() != null && vorderesModul().kannAusfuehren())
                 .hilfe("Im vorderen Modul: im Labor die ORDX-Methode (vorher das ORDSYS-Gegenstück, beide auf einer "
                         + "Kopie mit ROLLBACK), im Prüfstand die Abfrage der Konsole unter der Schreibmarke, in der "
-                        + "Werkstatt das Ableiten in der Datenbank");
+                        + "Werkstatt das Ableiten in der Datenbank, in der Ähnlichkeit der Abgleich mit KA_AEHNLICH");
         neu("labor.vergleichslauf", "Labor", "Vergleichslauf starten", null, () -> {
             modulOeffnen(l.kennung());
             l.vergleichslaufStarten();
@@ -487,6 +526,60 @@ public final class Hauptfenster {
             neu("werkstatt.modus." + m.name().toLowerCase(java.util.Locale.ROOT), "Werkstatt/Vergleich", m.text(),
                     null, () -> w.modusWaehlen(m), vorn).schalter(() -> w.flaeche().wunsch() == m);
         }
+    }
+
+    /** Die Befehle der Ähnlichkeitssuche (Stufe G1). */
+    private void aehnlichBefehle() {
+        AehnlichModul x = aehnlichModul;
+        BooleanSupplier treffer = () -> aehnlichVorn() && x.gewaehlt() != null;
+        neu("aehnlich.suchbild", "Ähnlichkeit", "Danach suchen", null, x::trefferAlsSuchbild, treffer)
+                .hilfe("Der gewählte Treffer wird das Suchbild (wie ein Doppelklick auf die Kachel)");
+        neu("aehnlich.betrachter", "Ähnlichkeit", "Treffer im Betrachter öffnen", null, () -> {
+            com.dan.ordstudio.daten.Medium m = x.gewaehlt().medium();
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnen(m);
+        }, treffer);
+        neu("aehnlich.archiv", "Ähnlichkeit", "Treffer im Archiv zeigen", null, () -> {
+            com.dan.ordstudio.daten.Medium m = x.gewaehlt().medium();
+            modulOeffnen(archivModul.kennung());
+            archivModul.springen(m);
+        }, treffer);
+        neu("aehnlich.abgleichen", "Ähnlichkeit", "Mit der Datenbank abgleichen", null, x::abgleichen,
+                () -> aehnlichVorn() && x.kannAbgleichen())
+                .hilfe("Dieselbe Suche mit KA_AEHNLICH; Reihenfolge und Scores müssen gleich sein (auch Strg+Enter)");
+        neu("aehnlich.nachrechnen", "Ähnlichkeit", "Merkmale nachrechnen", null, x::nachrechnen, x::kannNachrechnen)
+                .hilfe("Fehlende und veraltete Merkmale in der Datenbank rechnen");
+        for (Gewichte.Vorgabe v : Gewichte.Vorgabe.values()) {
+            neu("aehnlich.vorgabe." + v.name().toLowerCase(java.util.Locale.ROOT), "Ähnlichkeit/Gewichte", v.text(),
+                    null, () -> x.vorgabeSetzen(v), this::aehnlichVorn)
+                    .schalter(() -> x.gewichtsfeld().gewichte().vorgabe() == v).hilfe(v.hilfe());
+        }
+    }
+
+    /** Ist die Ähnlichkeit vorn in der Mitte? */
+    private boolean aehnlichVorn() {
+        Ansicht a = dock.vorne(Zone.MITTE);
+        return a != null && a.kennung().equals(aehnlichModul.kennung());
+    }
+
+    /** Wonach „Ähnliche suchen“ sucht: im Betrachter der vordere Reiter, in der Ähnlichkeit der Treffer. */
+    private com.dan.ordstudio.daten.Medium suchwunsch() {
+        if (betrachterVorn() && betrachterModul.vorn() != null) {
+            return betrachterModul.vorn().medium();
+        }
+        if (aehnlichVorn() && aehnlichModul.gewaehlt() != null) {
+            return aehnlichModul.gewaehlt().medium();
+        }
+        return archivModul.gewaehlt();
+    }
+
+    private boolean kannSuchen(com.dan.ordstudio.daten.Medium m) {
+        return sitzung != null && m != null && AehnlichModul.hindernis(m) == null;
+    }
+
+    private void aehnlicheSuchen(com.dan.ordstudio.daten.Medium m) {
+        modulOeffnen(aehnlichModul.kennung());
+        aehnlichModul.oeffnen(m);
     }
 
     /** Ist im Baum der Werkstatt etwas mit Inhalt gewählt? */
@@ -1084,6 +1177,7 @@ public final class Hauptfenster {
         ladenModul.notbremse();
         pruefstandModul.beenden();
         werkstattModul.beenden();
+        aehnlichModul.beenden();
         verbindungen.beenden();
         vorschau.beenden();
         betrachterModul.beenden();
@@ -1152,6 +1246,10 @@ public final class Hauptfenster {
 
     public WerkstattModul werkstattModul() {
         return werkstattModul;
+    }
+
+    public AehnlichModul aehnlichModul() {
+        return aehnlichModul;
     }
 
     public ProtokollAnsicht protokollAnsicht() {

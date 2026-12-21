@@ -1,6 +1,6 @@
 # Nachtrag 0.11.1 – ORD_DEMO Stufe 6
 
-Stand: 21.12.2026, gebaut. Der Lauf gegen PDBORCL steht aus.
+Stand: 21.12.2026, abgeschlossen: gegen PDBORCL (ORD_DEMO 6b) im ersten Lauf ohne Fehler.
 
 ORD_DEMO Stufe 6 bringt SQL/MM Still Image: 6a das Paket `ORDX_SI` (ORDX 0.6.0), 6b die Merkmale im Küstenarchiv und die Ähnlichkeitssuche (`KA_AEHNLICH`, KA_LADEN 6b). Der Nachtrag hält das Studio dazu lauffähig. Die Oberfläche für die Ähnlichkeit ist Stufe G.
 
@@ -20,6 +20,8 @@ ORD_DEMO Stufe 6 bringt SQL/MM Still Image: 6a das Paket `ORDX_SI` (ORDX 0.6.0),
 | Klasse | Ergebnis |
 |---|---|
 | alle 15 SmokeTests gegen den Stellvertreter | ohne Fehler; `E1SmokeTest` 131, `E2SmokeTest` 109 |
-| `E1Check`, `E2Check`, `A2Check`, `DCheck`, `D2Check` gegen PDBORCL | offen |
+| gegen PDBORCL | `A2Check` 51/0, `DCheck` 34/0, `D2Check` 43/0, `E1Check` 38/0, `E2Check` 35/0 |
+| Matrix (`E2Check`) | 315 ORDSYS-Methoden, 311 mit ORDX-Ersatz; SQL/MM Still Image vollständig: 27 Methoden der sieben Typen und 39 Funktionen |
+| Labor (`E1Check`) | 466 Fassungen wie in den Paketköpfen, 108 gesperrt |
 
-`E1SmokeTest` zählt jetzt 466 ORDX-Fassungen aus den Paketköpfen (davon 93 in `ORDX_SI`), 101 davon gesperrt: 14 `export` und 87 mit SI-Typen. `E2Check` vergleicht die Matrix für die neun alten Quellen weiter Zeile für Zeile mit UMFANG in Teil 95; für SQL/MM verlangt er, dass jeder Name in `ORDX_SI` vorkommt.
+`E1SmokeTest` zählt jetzt 466 ORDX-Fassungen aus den Paketköpfen (davon 93 in `ORDX_SI`), 101 davon gesperrt: 14 `export` und 87 mit SI-Typen (in PDBORCL 108; dort kommen Fassungen dazu, deren Rückgabe das Labor nicht lesen kann). `E2Check` vergleicht die Matrix für die neun alten Quellen weiter Zeile für Zeile mit UMFANG in Teil 95; für SQL/MM verlangt er, dass jeder Name in `ORDX_SI` vorkommt.

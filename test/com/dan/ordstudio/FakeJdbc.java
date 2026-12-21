@@ -110,6 +110,8 @@ final class FakeJdbc {
     final Pruefstandsimulation pruefstand;
     /** Ableitungsbaum und KA_ABLEITEN (Stufe F1). */
     final Werkstattsimulation werkstatt;
+    /** Merkmale und KA_AEHNLICH (Stufe G1). */
+    final Aehnlichsimulation aehnlich;
     private final Map<Long, Integer> langsam = new java.util.concurrent.ConcurrentHashMap<>();
     /** Verzögerung je Medium im Vergleichslauf des Labors (ms; zum Anhalten im SmokeTest). */
     volatile int langsamLabor;
@@ -126,6 +128,7 @@ final class FakeJdbc {
         labor = new Laborsimulation(archiv);
         pruefstand = new Pruefstandsimulation(archiv);
         werkstatt = new Werkstattsimulation(archiv);
+        aehnlich = new Aehnlichsimulation(archiv);
         archiv(null);
     }
 
@@ -255,6 +258,7 @@ final class FakeJdbc {
         antwort("SELECT t.dokument FROM", (s, b) -> objektZeile(b, 1));
         // F1: der Ableitungsbaum
         werkstatt.anmelden(this);
+        aehnlich.anmelden(this);
         // E2: der Prüfstand (zuletzt: die Selbsttest-Blöcke enthalten Texte vieler anderer Antworten)
         if (pruefstand != null) {
             pruefstand.anmelden(this);

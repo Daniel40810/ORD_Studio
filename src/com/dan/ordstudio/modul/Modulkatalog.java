@@ -62,11 +62,11 @@ public final class Modulkatalog {
                             "Process-Befehle zusammenklicken, Vorschau mit der lokalen Engine",
                             "Vorher/Nachher mit Schieber, Ausschnitt und Wasserzeichen mit der Maus",
                             "Ableitungsbaum: ablegen, erneuern, entfernen; Rezepte")),
-            new Eintrag("aehnlich", "Ähnlichkeit", Glyphe.AEHNLICH, "G", "6", "SI_StillImage, finde ähnliche",
+            new Eintrag("aehnlich", "Ähnlichkeit", Glyphe.AEHNLICH, "G", "6", "Merkmale, ähnliche Bilder finden",
                     "Mit ORD_DEMO Stufe 6: Bildmerkmale und Ähnlichkeitssuche.", List.of(
                             "Merkmale sichtbar: Farbe, Histogramm, Positionen, Textur",
-                            "„finde ähnliche“ mit Gewichtsreglern",
-                            "COLOR_ADMIN-Paletten")),
+                            "„Ähnliche suchen“ mit vier Reglern, die sofort wirken",
+                            "Abgleich mit KA_AEHNLICH")),
             new Eintrag("karte", "Karte", Glyphe.KARTE, "H", "7", "Metadaten, GPS, Volltext",
                     "Mit ORD_DEMO Stufe 7: Metadaten, Orte und Volltext.", List.of(
                             "EXIF/IPTC/XMP lesen und schreiben",

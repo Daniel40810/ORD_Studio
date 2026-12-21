@@ -463,8 +463,8 @@ public final class F1SmokeTest {
             return antwort;
         });
         Thread.sleep(300);
-        p.pruefe("Werkstatt gebaut, nicht mehr geplant; vier Module noch geplant", !h.modul("werkstatt").geplant()
-                && h.module().stream().filter(com.dan.ordstudio.modul.Modul::geplant).count() == 4, null);
+        p.pruefe("Werkstatt gebaut, nicht mehr geplant (wie viele noch fehlen, zählt A1SmokeTest)", !h.modul("werkstatt").geplant(),
+                null);
         p.pruefe("Befehle der Werkstatt und Tasten ohne Fehler, eindeutig", h.befehle().finde("werkstatt.ableiten")
                 != null && h.befehle().finde("archiv.werkstatt") != null && h.befehle().tastenFehler().isEmpty()
                 && new java.util.HashSet<>(h.tasten()).size() == h.tasten().size(), h.befehle().tastenFehler()

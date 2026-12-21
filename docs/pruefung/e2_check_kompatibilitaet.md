@@ -1,6 +1,6 @@
 ## Methoden, live geprüft
 
-Stand: 21.12.2026 16:13. Erzeugt vom Prüfstand des ORD_Studio: je Methode der ORDSYS-Typen und der Pakete `ORD_*` (ohne Konstruktoren) die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.
+Stand: 21.12.2026 19:11. Erzeugt vom Prüfstand des ORD_Studio: je Methode der ORDSYS-Typen und der Pakete `ORD_*`, ab ORDX 0.6.0 auch von SQL/MM Still Image (ohne Konstruktoren), die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.
 
 Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fehler der Eingabe (Vorgaben NULL) · – nicht aufgerufen
 
@@ -15,6 +15,14 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 | `ORD_AUDIO` | `ORDX_AUDIO` | 3 von 3 | – |
 | `ORD_VIDEO` | `ORDX_VIDEO` | 3 von 3 | – |
 | `ORD_DOC` | `ORDX_DOC` | 3 von 3 | – |
+| `SI_StillImage` | `ORDX_SI` | 11 von 11 | – |
+| `SI_Color` | `ORDX_SI` | 1 von 1 | – |
+| `SI_AverageColor` | `ORDX_SI` | 1 von 1 | – |
+| `SI_ColorHistogram` | `ORDX_SI` | 2 von 2 | – |
+| `SI_PositionalColor` | `ORDX_SI` | 1 von 1 | – |
+| `SI_Texture` | `ORDX_SI` | 1 von 1 | – |
+| `SI_FeatureList` | `ORDX_SI` | 10 von 10 | – |
+| `SQL/MM` | `ORDX_SI` | 39 von 39 | – |
 
 ### ORDSource
 
@@ -309,3 +317,109 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 | `export` | 1 | – | – | `ordx.ordx_doc.export (3)` |
 | `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_doc.get_properties (6)` |
 | `importFrom` | 2 | ❌ | ⚠ | `ordx.ordx_doc.import_from (3)` |
+
+### SI_StillImage
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `SI_ChangeFormat` | 1 | – | – | `ordx.ordx_si.si_change_format` |
+| `SI_ClearFeatures` | 1 | – | – | `ordx.ordx_si.si_clear_features` |
+| `SI_Content` | 1 | – | – | `ordx.ordx_si.si_content` |
+| `SI_ContentLength` | 1 | – | – | `ordx.ordx_si.si_content_length` |
+| `SI_Format` | 1 | – | – | `ordx.ordx_si.si_format` |
+| `SI_Height` | 1 | – | – | `ordx.ordx_si.si_height` |
+| `SI_InitFeatures` | 1 | – | – | `ordx.ordx_si.si_init_features` |
+| `SI_RetainFeatures` | 1 | – | – | `ordx.ordx_si.si_retain_features` |
+| `SI_SetContent` | 1 | – | – | `ordx.ordx_si.si_set_content` |
+| `SI_Thumbnail` | 2 | – | – | `ordx.ordx_si.si_thumbnail (2)` |
+| `SI_Width` | 1 | – | – | `ordx.ordx_si.si_width` |
+
+### SI_Color
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `SI_RGBColor` | 1 | – | – | `ordx.ordx_si.si_rgb_color` |
+
+### SI_AverageColor
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `SI_Score` | 1 | – | – | `ordx.ordx_si.si_score (5)` |
+
+### SI_ColorHistogram
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `SI_Append` | 1 | – | – | `ordx.ordx_si.si_append` |
+| `SI_Score` | 1 | – | – | `ordx.ordx_si.si_score (5)` |
+
+### SI_PositionalColor
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `SI_Score` | 1 | – | – | `ordx.ordx_si.si_score (5)` |
+
+### SI_Texture
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `SI_Score` | 1 | – | – | `ordx.ordx_si.si_score (5)` |
+
+### SI_FeatureList
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `SI_AvgClrFtr` | 1 | – | – | `ordx.ordx_si.si_avg_clr_ftr` |
+| `SI_AvgClrFtrWght` | 1 | – | – | `ordx.ordx_si.si_avg_clr_ftr_wght` |
+| `SI_ClrHstgrFtr` | 1 | – | – | `ordx.ordx_si.si_clr_hstgr_ftr` |
+| `SI_ClrHstgrFtrWght` | 1 | – | – | `ordx.ordx_si.si_clr_hstgr_ftr_wght` |
+| `SI_PstnlClrFtr` | 1 | – | – | `ordx.ordx_si.si_pstnl_clr_ftr` |
+| `SI_PstnlClrFtrWght` | 1 | – | – | `ordx.ordx_si.si_pstnl_clr_ftr_wght` |
+| `SI_Score` | 1 | – | – | `ordx.ordx_si.si_score (5)` |
+| `SI_SetFeature` | 4 | – | – | `ordx.ordx_si.si_set_feature (4)` |
+| `SI_TextureFtr` | 1 | – | – | `ordx.ordx_si.si_texture_ftr` |
+| `SI_TextureFtrWght` | 1 | – | – | `ordx.ordx_si.si_texture_ftr_wght` |
+
+### SQL/MM
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `ORA_SI_MkStillImage` | 1 | – | – | `ordx.ordx_si.ora_si_mk_still_image` |
+| `SI_AppendClrHstgr` | 1 | – | – | `ordx.ordx_si.si_append_clr_hstgr` |
+| `SI_ArrayClrHstgr` | 1 | – | – | `ordx.ordx_si.si_array_clr_hstgr` |
+| `SI_ChgContent` | 1 | – | – | `ordx.ordx_si.si_chg_content` |
+| `SI_ConvertFormat` | 1 | – | – | `ordx.ordx_si.si_convert_format` |
+| `SI_FindAvgClr` | 1 | – | – | `ordx.ordx_si.si_find_avg_clr` |
+| `SI_FindClrHstgr` | 1 | – | – | `ordx.ordx_si.si_find_clr_hstgr` |
+| `SI_FindPstnlClr` | 1 | – | – | `ordx.ordx_si.si_find_pstnl_clr` |
+| `SI_FindTexture` | 1 | – | – | `ordx.ordx_si.si_find_texture` |
+| `SI_GetAvgClrFtr` | 1 | – | – | `ordx.ordx_si.si_get_avg_clr_ftr` |
+| `SI_GetAvgClrFtrW` | 1 | – | – | `ordx.ordx_si.si_get_avg_clr_ftr_w` |
+| `SI_GetClrHstgrFtr` | 1 | – | – | `ordx.ordx_si.si_get_clr_hstgr_ftr` |
+| `SI_GetClrHstgrFtrW` | 1 | – | – | `ordx.ordx_si.si_get_clr_hstgr_ftr_w` |
+| `SI_GetContent` | 1 | – | – | `ordx.ordx_si.si_get_content` |
+| `SI_GetContentLngth` | 1 | – | – | `ordx.ordx_si.si_get_content_lngth` |
+| `SI_GetFormat` | 1 | – | – | `ordx.ordx_si.si_get_format` |
+| `SI_GetHeight` | 1 | – | – | `ordx.ordx_si.si_get_height` |
+| `SI_GetPstnlClrFtr` | 1 | – | – | `ordx.ordx_si.si_get_pstnl_clr_ftr` |
+| `SI_GetPstnlClrFtrW` | 1 | – | – | `ordx.ordx_si.si_get_pstnl_clr_ftr_w` |
+| `SI_GetSizedThmbnl` | 1 | – | ✅ | `ordx.ordx_si.si_get_sized_thmbnl (4)` |
+| `SI_GetTextureFtr` | 1 | – | – | `ordx.ordx_si.si_get_texture_ftr` |
+| `SI_GetTextureFtrW` | 1 | – | – | `ordx.ordx_si.si_get_texture_ftr_w` |
+| `SI_GetThmbnl` | 1 | – | ✅ | `ordx.ordx_si.si_get_thmbnl (4)` |
+| `SI_GetWidth` | 1 | – | – | `ordx.ordx_si.si_get_width` |
+| `SI_MkAvgClr` | 1 | – | – | `ordx.ordx_si.si_mk_avg_clr` |
+| `SI_MkClrHstgr` | 1 | – | – | `ordx.ordx_si.si_mk_clr_hstgr` |
+| `SI_MkFtrList` | 1 | – | – | `ordx.ordx_si.si_mk_ftr_list` |
+| `SI_MkRGBClr` | 1 | – | – | `ordx.ordx_si.si_mk_rgb_clr` |
+| `SI_MkStillImage1` | 1 | – | – | `ordx.ordx_si.si_mk_still_image1` |
+| `SI_MkStillImage2` | 1 | – | – | `ordx.ordx_si.si_mk_still_image2` |
+| `SI_ScoreByAvgClr` | 1 | – | – | `ordx.ordx_si.si_score_by_avg_clr` |
+| `SI_ScoreByClrHstgr` | 1 | – | – | `ordx.ordx_si.si_score_by_clr_hstgr` |
+| `SI_ScoreByFtrList` | 1 | – | – | `ordx.ordx_si.si_score_by_ftr_list` |
+| `SI_ScoreByPstnlClr` | 1 | – | – | `ordx.ordx_si.si_score_by_pstnl_clr` |
+| `SI_ScoreByTexture` | 1 | – | – | `ordx.ordx_si.si_score_by_texture` |
+| `SI_SetAvgClrFtr` | 1 | – | – | `ordx.ordx_si.si_set_avg_clr_ftr` |
+| `SI_SetClrHstgrFtr` | 1 | – | – | `ordx.ordx_si.si_set_clr_hstgr_ftr` |
+| `SI_SetPstnlClrFtr` | 1 | – | – | `ordx.ordx_si.si_set_pstnl_clr_ftr` |
+| `SI_SetTextureFtr` | 1 | – | – | `ordx.ordx_si.si_set_texture_ftr` |

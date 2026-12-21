@@ -72,6 +72,8 @@ public class Reiter extends JPanel {
     private final Auswahlpille fassung = new Auswahlpille("Fassung");
     private final FButton speichernKnopf = knopf("Speichern …", "Diese Ableitung in eine Datei schreiben; die "
             + "Datenbank bleibt, wie sie ist");
+    private final FButton aehnlichKnopf = knopf("Ähnliche", "Ähnliche Bilder und Filme im Archiv suchen "
+            + "(Strg+Umschalt+F)");
     private final JLabel kopfText = new JLabel(" ");
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
     private Runnable beiStrukturWunsch = () -> { };
@@ -102,6 +104,8 @@ public class Reiter extends JPanel {
         kopf.add(strukturKnopf);
         kopf.add(fassung);
         kopf.add(speichernKnopf);
+        aehnlichKnopf.setVisible(com.dan.ordstudio.aehnlich.AehnlichModul.hindernis(m) == null);
+        kopf.add(aehnlichKnopf);
         kopf.add(kopfText);
         add(kopf, BorderLayout.NORTH);
         add(mitte, BorderLayout.CENTER);
@@ -225,6 +229,15 @@ public class Reiter extends JPanel {
 
     void beiSpeichern(Runnable r) {
         speichernKnopf.addActionListener(e -> r.run());
+    }
+
+    void beiAehnlichen(Runnable r) {
+        aehnlichKnopf.addActionListener(e -> r.run());
+    }
+
+    /** Der Knopf „Ähnliche“ (nur bei lesbaren Bildern und Filmen). */
+    public FButton aehnlichKnopf() {
+        return aehnlichKnopf;
     }
 
     /** Die Auswahl „Fassung“ im Kopf. */

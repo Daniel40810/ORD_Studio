@@ -1,0 +1,86 @@
+ORD_Studio · G1 SmokeTest – Ähnlichkeit
+Lauf 21.12.2026 19:41:36 · Java 21.0.8 · ORD_Studio 0.12.0 (G1)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-g1-17048622938242165899
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+
+== 1 Bausteine
+  info    ORD_Studio 0.12.0 · G1 (Ähnlichkeit seit 0.12.0)
+  ok      Gewichte: Text und zurück, Grenzen 0 bis 100
+  ok      unlesbare Einstellung: Vorgabe „Gleich“
+  ok      Vorgabe erkannt, sonst keine; leer ist nur 0 0 0 0
+  ok      Scores in Worten – 7,4 · 7,4395 · 0 · 0,5 · –
+  ok      Merkmale aus media/merkmale.json – 52
+  ok      die fünf ähnlichsten wie im Merkmallauf der Engine (und in Teil 101) – 52 von 52 Suchbildern []
+  ok      400 Reglerstellungen: Score wie NUMBER in PL/SQL gerundet, immer sortiert – 20196 Scores, 0 anders; Suche 11,7 ms, je Stellung 0,06 ms
+  ok      Filter: nur Filme, Rang beginnt bei 1; Gewichte 0: keine Treffer – 6 Filme
+  ok      das Suchbild fehlt, seine Dublette F14 ist mit 0 die erste
+
+== 2 Datenschicht gegen die Ähnlichkeitssimulation
+  ok      Stand von KA_AEHNLICH – 6b
+  ok      52 Merkmalsätze, sieben aus dem Standbild, alle aktuell, mit Zeit und Dauer – 52 / 7
+  ok      Suche der Datenbank: 51 Treffer in derselben Reihenfolge wie im Studio – Datenbanktreffer[rang=1, kennung=B16, score=5.0567, farbe=3.4112, histogramm=6.4907, position=14.0956, textur=9.3446] …
+  ok      mit Sammlung: weniger Treffer
+  ok      rechnen legt fehlende Merkmale an
+  ok      Datenbank ohne 6b: kein Stand, keine Ausnahme
+
+== 3 Hauptfenster
+  ok      Modul Ähnlichkeit gebaut, Befehle da, Tasten ohne Fehler – []
+  ok      nicht verbunden: sagt es – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      die Datenbank wurde noch nicht nach Merkmalen gefragt – 0
+  ok      Ton: „Ähnliche suchen“ ist gesperrt
+  ok      Kontextmenü des Archivs nennt „Ähnliche suchen“
+  ok      „Ähnliche suchen“: Modul vorn, B01 ist das Suchbild, 51 Treffer – 51 Treffer
+  ok      eine Abfrage für alle Merkmale, keine Suche in der Datenbank
+  ok      der erste Treffer steht rechts, mit Score und Einzelscores – Score 7,4395
+  ok      Bilder oben und in den Kacheln – 10 Kacheln mit Bild
+  ok      Fußzeile: verglichen in ms, was die Merkmale nicht können – 51 Medien in 20 ms verglichen · 0 = gleich, 100 = völlig verschieden · es zählen Farbe, Aufbau und Struktur, nicht das Motiv
+  info    Bild: docs/pruefung/g1_aehnlich.png
+  ok      Beginn: „Gleich“, alle Regler auf 100
+  ok      Regler Farbe auf 0: neue Reihenfolge sofort, keine Vorgabe mehr an, keine Abfrage – [B04, B45, V04, B39, B16]
+  ok      Vorgabe „Struktur“: Regler 0 0 0 100, sortiert nach Textur – 0 0 0 100
+  ok      noch ein Klick: „Struktur“ bleibt an
+  ok      „Farbe“ über das Menü
+  ok      alles auf 0: keine Treffer, die Fläche sagt warum, rechts leer – Alle Gewichte stehen auf 0 – mindestens ein Merkmal muss zählen
+  ok      zurück auf „Gleich“: wie am Anfang – [B04, B45, V04, B16, B39, B34, B10, B37, B22, B41, V03, B20, B40, B15, B23, B26, B13, B29, V02, V07, B03, B31, B27, B09, V06, B21, B42, B35, B07, B25, B05, B11, B12, B38, B28, B19, B14, B17, B30, B24, B33, B43, B36, B44, B06, V05, B32, B02, B18, V01, B08]
+  ok      Klick auf den schon gewählten ersten Treffer: das Detailblatt folgt auch dann – B04
+  ok      Klick auf den vierten Treffer: er steht rechts, das Detailblatt folgt, das Suchbild bleibt – B16
+  ok      nach einem Regler bleibt der gewählte Treffer gewählt – 4. B16
+  ok      Kontextmenü eines Treffers: suchen, Betrachter, Archiv, Werkstatt
+  ok      Doppelklick: der Treffer wird das Suchbild – B16
+  ok      Alt+← ist frei und führt zu B01 zurück
+  ok      zurück: B01, vor geht wieder
+  ok      andere Wahl im Archiv: die Suche bleibt, ein Knopf bietet B17 an – B17 als Suchbild
+  ok      Klick darauf: B17 ist das Suchbild, der Knopf ist weg
+  ok      Filter Sammlung: alle und die Sammlungen mit Bildern – [alle, Leuchttürme, Robben, Häfen, Strände, Wetter, Vögel, Küste]
+  ok      eine Sammlung: nur ihre Medien, Rang neu ab 1 – 7 Treffer
+  ok      nur Filme – [V04, V03, V02, V07, V06, V05, V01]
+  ok      alle Filter weg: 51 Treffer
+  ok      Strg+Enter gehört jetzt dem Abgleich
+  ok      krumme Gewichte: Datenbank gleich, Reihenfolge und Scores – Datenbank gleich: 51 Treffer, Reihenfolge und Scores (23 ms)
+  ok      ein Filter setzt die Aussage zurück
+  ok      mit Sammlung: auch gleich – Datenbank gleich: 7 Treffer, Reihenfolge und Scores (17 ms)
+  ok      rechnet die Datenbank anders, steht es da – Datenbank anders: B45 Rang 4, dort 5; B45 Score 8,46, dort 9,46 … (Protokoll)
+  ok      nach F5: zwei veraltet, eins ohne Merkmale; der Knopf nennt drei, gerechnet wird noch nichts – 3 Medien nachrechnen
+  info    Bild: docs/pruefung/g1_veraltet.png
+  ok      ein veraltetes Suchbild sucht trotzdem – 50 Treffer
+  ok      Suchbild ohne Merkmale: keine Treffer, die Fläche sagt es – B12 hat noch keine Merkmale – oben rechts nachrechnen
+  ok      während des Rechnens gesperrt
+  ok      zwei gerechnet, B16 bleibt offen; B12 hat danach Treffer – 51 Treffer
+  ok      noch einmal: alles aktuell, der Knopf ist weg
+  ok      Archiv ohne Merkmale: Hinweis und Knopf „Merkmale rechnen“ – Das Archiv hat noch keine Merkmale Hier rechnen oder als ORD_DEMO @install/merkmale.sql
+  info    Bild: docs/pruefung/g1_ohne_merkmale.png
+  ok      alle 52 im Studio angestoßen gerechnet, danach geht die Suche weiter – 52 Sätze
+  ok      Betrachter: Knopf „Ähnliche“ beim Film
+  ok      er sucht nach V02 (aus dem Standbild) – V02
+  ok      Treffer im Betrachter angesehen und zurück: die Suche nach V02 steht noch da – V07
+  ok      beim Ton kein Knopf
+  ok      auch aus dem Detailblatt – B09
+  info    Bild: docs/pruefung/g1_1536.png
+  ok      1536 × 816: eine ganze Reihe Kacheln ist zu sehen, die Regler ganz – 186 Pixel Höhe für die Kacheln
+  info    Bild: docs/pruefung/g1_labor.png
+  ok      getrennt: keine Suche mehr – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      Datenbank ohne 6b: sagt, was einzuspielen ist – Die Ähnlichkeitssuche braucht ORD_DEMO 6b als SYS @install/stufe6b_aktualisieren.sql, dann als ORD_DEMO @install/merkmale.sql
+  ok      neu verbunden: ohne Wahl im Archiv bittet das Modul um ein Bild, sonst sucht es danach – Ein Bild oder einen Film wählen im Archiv oder Betrachter „Ähnliche suchen“ (Strg+Umschalt+F)
+  ok      keine Ausnahme auf dem EDT
+
+68 bestanden, 0 fehlgeschlagen, 8 Hinweise · 31063 ms

@@ -464,8 +464,8 @@ public final class E1SmokeTest {
         Thread.sleep(300);
 
         // Befehle
-        p.pruefe("Labor gebaut, nicht mehr geplant; vier Module noch geplant (seit F1)", !h.modul("labor").geplant()
-                && h.module().stream().filter(com.dan.ordstudio.modul.Modul::geplant).count() == 4, null);
+        p.pruefe("Labor gebaut, nicht mehr geplant (wie viele noch fehlen, zählt A1SmokeTest)", !h.modul("labor").geplant(),
+                null);
         p.pruefe("Befehle: Strg+Enter „Ausführen“, Vergleichslauf, Anhalten, Laborbuch als Skript, „Im Labor öffnen“",
                 "ctrl ENTER".equals(h.befehle().finde("ausfuehren").taste)
                 && h.befehle().finde("labor.vergleichslauf") != null && h.befehle().finde("labor.anhalten") != null

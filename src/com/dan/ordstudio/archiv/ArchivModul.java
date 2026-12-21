@@ -123,6 +123,7 @@ public final class ArchivModul implements Modul {
     private Consumer<Medium> betrachten;
     private BiConsumer<Medium, Ableitung> ableitungOeffnen = (m, a) -> { };
     private Consumer<Medium> werkstatt = m -> { };
+    private Consumer<Medium> aehnliche = m -> { };
     private final List<Consumer<Medium>> wahlBeobachter = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     /**
@@ -162,6 +163,11 @@ public final class ArchivModul implements Modul {
             @Override
             public void zuWerkstatt(Medium m) {
                 werkstatt.accept(m);
+            }
+
+            @Override
+            public void zuAehnlichen(Medium m) {
+                aehnliche.accept(m);
             }
         });
         galerieRollen = new FScrollPane(galerie);
@@ -577,6 +583,18 @@ public final class ArchivModul implements Modul {
         werkstatt = inWerkstatt;
     }
 
+    /** „Ähnliche suchen“ im Detailblatt (G1). */
+    public void setzeAehnliche(Consumer<Medium> c) {
+        aehnliche = c;
+    }
+
+    /** Merkmale dieser Medien sind neu: zeigt das Detailblatt eines davon, liest es neu. */
+    public void merkmaleGerechnet(Set<Long> ids) {
+        if (gewaehlt != null && ids.contains(gewaehlt.id())) {
+            detail.neuLesen();
+        }
+    }
+
     /** Öffnet ein Medium im Betrachter (Doppelklick, Enter, Befehl). */
     public void betrachten(Medium m) {
         if (m == null) {
@@ -792,7 +810,7 @@ public final class ArchivModul implements Modul {
 
     /** Die Befehle des Kontextmenüs, in Reihenfolge; {@code null} ist ein Trenner. */
     static final List<String> KONTEXT = java.util.Arrays.asList("archiv.betrachter", "archiv.struktur",
-            "archiv.labor", "archiv.werkstatt", null,
+            "archiv.labor", "archiv.werkstatt", "archiv.aehnlich", null,
             "archiv.kopieren.kennung", "archiv.kopieren.sha", "archiv.kopieren.datei", null, "archiv.original",
             "archiv.speichern", "archiv.pruefsumme", null, "archiv.neuladen", "archiv.exportieren", "archiv.entfernen");
 

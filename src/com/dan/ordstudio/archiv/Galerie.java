@@ -58,6 +58,23 @@ public class Galerie extends JComponent implements Scrollable {
     private static final int INNEN = 8;
     private static final int TEXT = 44;
 
+    /**
+     * Zusätzliche Zeilen unter dem Titel jeder Kachel (Ähnlichkeit, G1). Damit die Kacheln nicht höher werden,
+     * ist ihre Bildfläche dann 4 : 3 statt quadratisch; außerdem meldet sich auch ein Klick auf die schon
+     * markierte Kachel, denn die Markierung kann vom Programm stammen.
+     */
+    public interface Zusatz {
+        int hoehe();
+
+        /** Malt in {@code r}; die Fläche liegt unter dem Titel und ist so breit wie das Bild. */
+        void malen(Graphics2D g2, Medium m, Rectangle r);
+
+        /** Eine Zeile für den Tooltip (HTML) oder {@code null}. */
+        default String tipp(Medium m) {
+            return null;
+        }
+    }
+
     private final VorschauDienst vorschau;
     private final List<Medium> medien = new ArrayList<>();
     private final Map<Long, BufferedImage> bilder = new HashMap<>();
@@ -74,6 +91,8 @@ public class Galerie extends JComponent implements Scrollable {
     private Consumer<Medium> beiDoppelklick = m -> { };
     private BiConsumer<MouseEvent, Medium> beiKontext = (e, m) -> { };
     private Runnable beiStufe = () -> { };
+    private transient Zusatz zusatz;
+    private String leertext = "Keine Medien für diese Auswahl";
 
     public Galerie(VorschauDienst vorschau) {
         this.vorschau = vorschau;
@@ -87,7 +106,7 @@ public class Galerie extends JComponent implements Scrollable {
                 int i = index(e.getX(), e.getY());
                 if (i >= 0) {
                     Medium m = medien.get(i);
-                    if (m != gewaehlt) {
+                    if (m != gewaehlt || zusatz != null) {
                         beiWahl.accept(m);
                     }
                     if (e.isPopupTrigger()) {
@@ -208,6 +227,23 @@ public class Galerie extends JComponent implements Scrollable {
         beiStufe = r;
     }
 
+    /** Mehr Angaben je Kachel; {@code null}: keine. */
+    public void zusatz(Zusatz z) {
+        zusatz = z;
+        revalidate();
+        repaint();
+    }
+
+    /** Was dasteht, wenn es keine Kachel gibt. */
+    public void leertext(String t) {
+        leertext = t;
+        repaint();
+    }
+
+    public String leertext() {
+        return leertext;
+    }
+
     /** Neue Medien; bei einem neuen Stand werden Vorschaubilder neu angefordert. */
     public void setzeMedien(List<Medium> neu, Archivstand s) {
         if (s != stand) {
@@ -286,6 +322,12 @@ public class Galerie extends JComponent implements Scrollable {
         return l;
     }
 
+    /** Wo die Kachel eines Mediums liegt oder {@code null}. */
+    public Rectangle flaeche(Medium m) {
+        int i = indexVon(m);
+        return i < 0 ? null : kachel(i);
+    }
+
     private int indexVon(Medium m) {
         if (m == null) {
             return -1;
@@ -324,12 +366,16 @@ public class Galerie extends JComponent implements Scrollable {
         return STUFEN[stufe];
     }
 
+    private int bildhoehe() {
+        return zusatz == null ? seite() : seite() * 3 / 4;
+    }
+
     private int kachelBreite() {
         return seite() + 2 * INNEN;
     }
 
     private int kachelHoehe() {
-        return seite() + INNEN + TEXT;
+        return bildhoehe() + INNEN + TEXT + (zusatz == null ? 0 : zusatz.hoehe());
     }
 
     private int breite() {
@@ -421,6 +467,10 @@ public class Galerie extends JComponent implements Scrollable {
         if (m.meldung() != null && !m.meldung().isBlank()) {
             t.append("<br>").append(html(m.meldung().lines().findFirst().orElse("")));
         }
+        String z = zusatz == null ? null : zusatz.tipp(m);
+        if (z != null) {
+            t.append("<br>").append(z);
+        }
         return t.append("</html>").toString();
     }
 
@@ -442,7 +492,7 @@ public class Galerie extends JComponent implements Scrollable {
             if (medien.isEmpty()) {
                 g2.setFont(Look.schrift(FFontRole.BODY));
                 g2.setColor(Look.leise());
-                String t = "Keine Medien für diese Auswahl";
+                String t = leertext;
                 g2.drawString(t, (getWidth() - g2.getFontMetrics().stringWidth(t)) / 2, 60);
                 return;
             }
@@ -510,25 +560,26 @@ public class Galerie extends JComponent implements Scrollable {
         g2.setClip(alt);
         // Bildfläche
         int s = seite();
-        Rectangle b = new Rectangle(r.x + INNEN, r.y + INNEN, s, s);
+        int sh = bildhoehe();
+        Rectangle b = new Rectangle(r.x + INNEN, r.y + INNEN, s, sh);
         g2.setColor(Look.alpha(Look.grund(), 230));
         g2.fillRoundRect(b.x, b.y, b.width, b.height, 8, 8);
         BufferedImage bild = bilder.get(m.id());
         if (bild != null) {
-            double f = Math.min((double) s / bild.getWidth(), (double) s / bild.getHeight());
+            double f = Math.min((double) s / bild.getWidth(), (double) sh / bild.getHeight());
             int w = Math.max(1, (int) Math.round(bild.getWidth() * f));
             int h = Math.max(1, (int) Math.round(bild.getHeight() * f));
-            g2.drawImage(bild, b.x + (s - w) / 2, b.y + (s - h) / 2, w, h, null);
+            g2.drawImage(bild, b.x + (s - w) / 2, b.y + (sh - h) / 2, w, h, null);
         } else {
             g2.setFont(Look.schrift(FFontRole.CAPTION));
             g2.setColor(Look.alpha(Anzeige.farbe(m.art()), 200));
             FontMetrics fm = g2.getFontMetrics();
             String t = m.art().text() + " …";
-            g2.drawString(t, b.x + (s - fm.stringWidth(t)) / 2, b.y + s / 2);
+            g2.drawString(t, b.x + (s - fm.stringWidth(t)) / 2, b.y + sh / 2);
         }
         marken(g2, m, b);
         // Text
-        int ty = b.y + s + 6;
+        int ty = b.y + sh + 6;
         g2.setFont(Look.mono(12f).deriveFont(Font.BOLD));
         FontMetrics fk = g2.getFontMetrics();
         g2.setColor(Look.text());
@@ -549,6 +600,9 @@ public class Galerie extends JComponent implements Scrollable {
         FontMetrics ft = g2.getFontMetrics();
         g2.setColor(gew ? Look.text() : Look.alpha(Look.text(), 210));
         g2.drawString(kuerzen(ft, m.titel() == null ? "" : m.titel(), s), b.x, ty + fk.getHeight() + ft.getAscent() + 2);
+        if (zusatz != null) {
+            zusatz.malen(g2, m, new Rectangle(b.x, r.y + r.height - zusatz.hoehe(), s, zusatz.hoehe()));
+        }
         // Rand
         g2.setStroke(new BasicStroke(gew ? 2f : 1f));
         g2.setColor(gew ? Look.alpha(p, 230) : hover ? Look.alpha(p, 120) : Look.haarlinie());
