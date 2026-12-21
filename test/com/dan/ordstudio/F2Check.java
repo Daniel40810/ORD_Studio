@@ -232,7 +232,7 @@ public final class F2Check {
 
     private void stand() throws Exception {
         String st = offen.sitzung().jetzt("Stand", Ableitungen::stand);
-        p.gleich("KA_ABLEITEN vorhanden (sonst als SYS @install/stufe5_aktualisieren.sql)", Ableitungen.STAND, st);
+        p.gleich("KA_ABLEITEN vorhanden (sonst als SYS @install/stufe6_aktualisieren.sql)", Ableitungen.STAND, st);
         p.gleich("ORDX in der Datenbank wie im Studio", Version.ORDX_ERWARTET, text(
                 "SELECT ordx.ordx_info.version FROM dual"));
         p.pruefe("kein Lauf unterwegs", zahl("SELECT COUNT(*) FROM ka_ladelauf WHERE status = 'LAEUFT'") == 0

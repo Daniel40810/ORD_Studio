@@ -221,8 +221,8 @@ public final class DSmokeTest {
                 && !Laeufe.ab4d(null), null);
         u.ladenStand = "4b";
         Ampelliste.Punkt alt4b = punkt(Umgebungscheck.pruefen(gut, u), "Lader (KA_LADEN)");
-        p.pruefe("Lader 4b: Warnung mit Hinweis auf stufe5_aktualisieren.sql", alt4b.ampel() == Ampel.WARNUNG
-                && alt4b.hinweis().contains("stufe5_aktualisieren.sql"), alt4b.hinweis());
+        p.pruefe("Lader 4b: Warnung mit Hinweis auf stufe6_aktualisieren.sql", alt4b.ampel() == Ampel.WARNUNG
+                && alt4b.hinweis().contains("stufe6_aktualisieren.sql"), alt4b.hinweis());
         u.ladenStand = null;
         u.probleme.add("Lader: ORA-00942: Tabelle oder View nicht vorhanden");
         p.gleich("Lader nicht lesbar: Fehler", Ampel.FEHLER, punkt(Umgebungscheck.pruefen(gut, u), "Lader (KA_LADEN)")
@@ -692,11 +692,11 @@ public final class DSmokeTest {
         warte(() -> !h.start().laedt(), 5000);
         Ampelliste.Punkt alt = punkt(edt(() -> h.start().ampeln().punkte()), "Lader (KA_LADEN)");
         p.pruefe("4b: Startübersicht warnt mit Hinweis", alt.ampel() == Ampel.WARNUNG
-                && alt.hinweis().contains("stufe5_aktualisieren.sql"), alt.hinweis());
+                && alt.hinweis().contains("stufe6_aktualisieren.sql"), alt.hinweis());
         edt(() -> h.befehle().finde("modul.laden").ausfuehren());
         warte(() -> "4b".equals(l.stand()) && !l.liest(), 5000);
         p.pruefe("4b: Läufe sichtbar, Start gesperrt mit Grund", !l.laeufe().isEmpty() && !l.kannStarten()
-                && l.grund().contains("stufe5_aktualisieren.sql") && l.standText().contains("Stand 4b")
+                && l.grund().contains("stufe6_aktualisieren.sql") && l.standText().contains("Stand 4b")
                 && !edt(() -> h.befehle().finde("laden.neu").geht()) && !edt(() -> l.neuKnopf().isEnabled()),
                 l.grund());
 

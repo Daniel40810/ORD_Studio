@@ -61,7 +61,8 @@ final class Ordxkatalog {
                 if (!erlaubt.contains(paket)) {
                     continue;
                 }
-                String rumpf = k.group(2).replaceAll("--[^\n]*", "");
+                // DOUBLE PRECISION steht in ALL_ARGUMENTS als FLOAT (ein Wort, damit der Ausdruck es fasst)
+                String rumpf = k.group(2).replaceAll("--[^\n]*", "").replaceAll("(?i)DOUBLE\\s+PRECISION", "FLOAT");
                 Matcher u = UNTER.matcher(rumpf);
                 Map<String, Integer> zahl = new LinkedHashMap<>();
                 List<String[]> unter = new ArrayList<>();
@@ -132,7 +133,7 @@ final class Ordxkatalog {
     static Object[] typ(String t) {
         String u = t.toUpperCase(Locale.ROOT);
         if (u.startsWith("ORDSYS.")) {
-            return new Object[] {"OBJECT", "ORDSYS", u.substring(7)};
+            return new Object[] {u.endsWith("SLIST") ? "VARRAY" : "OBJECT", "ORDSYS", u.substring(7)};
         }
         switch (u) {
             case "BOOLEAN":

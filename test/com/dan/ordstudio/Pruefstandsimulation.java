@@ -198,6 +198,17 @@ final class Pruefstandsimulation {
             String[] k = e.getKey().split("\\|");
             l.add(new Object[] {k[0].startsWith("ORD_") ? "P" : "T", k[0], k[1], new BigDecimal(e.getValue().size())});
         }
+        // SQL/MM Still Image: ein Ausschnitt mit den Namen, wie sie in ALL_TYPE_METHODS und ALL_OBJECTS stehen
+        for (String s : new String[] {"SI_STILLIMAGE|SI_SETCONTENT", "SI_STILLIMAGE|SI_THUMBNAIL",
+            "SI_STILLIMAGE|SI_RETAINFEATURES", "SI_COLOR|SI_RGBCOLOR", "SI_AVERAGECOLOR|SI_SCORE",
+            "SI_COLORHISTOGRAM|SI_APPEND", "SI_COLORHISTOGRAM|SI_SCORE", "SI_POSITIONALCOLOR|SI_SCORE",
+            "SI_TEXTURE|SI_SCORE", "SI_FEATURELIST|SI_SETFEATURE", "SI_FEATURELIST|SI_AVGCLRFTRWGHT",
+            "SQLMM|ORA_SI_MKSTILLIMAGE", "SQLMM|SI_FINDAVGCLR", "SQLMM|SI_GETAVGCLRFTRW", "SQLMM|SI_GETTHMBNL",
+            "SQLMM|SI_MKRGBCLR", "SQLMM|SI_SCOREBYFTRLIST"}) {
+            String[] k = s.split("\\|");
+            l.add(new Object[] {"SQLMM".equals(k[0]) ? "F" : "T", k[0], k[1], new BigDecimal(
+                    "SI_SETFEATURE".equals(k[1]) ? 4 : "SI_THUMBNAIL".equals(k[1]) ? 2 : 1)});
+        }
         return l;
     }
 

@@ -23,12 +23,22 @@ import java.util.Set;
  */
 public final class Kompatibilitaet {
 
-    /** ORDSYS-Quelle, Art (T = Typ, P = Paket), ORDX-Paket – wie Teil 95. */
+    /** ORDSYS-Quelle, Art (T = Typ, P = Paket, F = Funktionen ohne Paket), ORDX-Paket – wie die Teile 95 und 100. */
     public static final List<String[]> QUELLEN = List.of(new String[] {"ORDSOURCE", "T", "ORDX_SOURCE"},
             new String[] {"ORDIMAGE", "T", "ORDX_IMAGE"}, new String[] {"ORDAUDIO", "T", "ORDX_AUDIO"},
             new String[] {"ORDVIDEO", "T", "ORDX_VIDEO"}, new String[] {"ORDDOC", "T", "ORDX_DOC"},
             new String[] {"ORD_IMAGE", "P", "ORDX_IMAGE"}, new String[] {"ORD_AUDIO", "P", "ORDX_AUDIO"},
-            new String[] {"ORD_VIDEO", "P", "ORDX_VIDEO"}, new String[] {"ORD_DOC", "P", "ORDX_DOC"});
+            new String[] {"ORD_VIDEO", "P", "ORDX_VIDEO"}, new String[] {"ORD_DOC", "P", "ORDX_DOC"},
+            // SQL/MM Still Image (ab ORDX 0.6.0): die Typen und die Funktionen SI_… – wie Teil 100
+            new String[] {"SI_STILLIMAGE", "T", "ORDX_SI"}, new String[] {"SI_COLOR", "T", "ORDX_SI"},
+            new String[] {"SI_AVERAGECOLOR", "T", "ORDX_SI"}, new String[] {"SI_COLORHISTOGRAM", "T", "ORDX_SI"},
+            new String[] {"SI_POSITIONALCOLOR", "T", "ORDX_SI"}, new String[] {"SI_TEXTURE", "T", "ORDX_SI"},
+            new String[] {"SI_FEATURELIST", "T", "ORDX_SI"}, new String[] {"SQLMM", "F", "ORDX_SI"});
+
+    /** Gehört die Quelle zu SQL/MM Still Image (UMFANG in Teil 100 statt 95)? */
+    public static boolean sqlmm(String quelle) {
+        return quelle != null && (quelle.startsWith("SI_") || "SQLMM".equals(quelle));
+    }
 
     /** Was später kommt (Listen aus Teil 95). */
     static final Map<String, Set<String>> SPAETER5 = Map.of(
@@ -46,11 +56,16 @@ public final class Kompatibilitaet {
 
     /** Die Namen je Quelle mit der Zahl der Überladungen (Teil 95: ALL_TYPE_METHODS, ALL_PROCEDURES). */
     public static final String NAMEN_SQL = "SELECT 'T', type_name, method_name, COUNT(*) FROM all_type_methods"
-            + " WHERE owner = 'ORDSYS' AND type_name IN ('ORDSOURCE', 'ORDIMAGE', 'ORDAUDIO', 'ORDVIDEO', 'ORDDOC')"
+            + " WHERE owner = 'ORDSYS' AND type_name IN ('ORDSOURCE', 'ORDIMAGE', 'ORDAUDIO', 'ORDVIDEO', 'ORDDOC',"
+            + " 'SI_STILLIMAGE', 'SI_COLOR', 'SI_AVERAGECOLOR', 'SI_COLORHISTOGRAM', 'SI_POSITIONALCOLOR',"
+            + " 'SI_TEXTURE', 'SI_FEATURELIST')"
             + " AND method_name <> type_name GROUP BY type_name, method_name"
             + " UNION ALL SELECT 'P', object_name, procedure_name, COUNT(*) FROM all_procedures"
             + " WHERE owner = 'ORDSYS' AND object_name IN ('ORD_IMAGE', 'ORD_AUDIO', 'ORD_VIDEO', 'ORD_DOC')"
-            + " AND procedure_name IS NOT NULL GROUP BY object_name, procedure_name ORDER BY 2, 3";
+            + " AND procedure_name IS NOT NULL GROUP BY object_name, procedure_name"
+            + " UNION ALL SELECT 'F', 'SQLMM', object_name, 1 FROM all_objects WHERE owner = 'ORDSYS'"
+            + " AND object_type IN ('FUNCTION', 'PROCEDURE') AND (object_name LIKE 'SI\\_%' ESCAPE '\\'"
+            + " OR object_name LIKE 'ORA\\_SI\\_%' ESCAPE '\\') ORDER BY 2, 3";
 
     /** Wie weit eine Methode ist. */
     public enum Stufe {
@@ -231,7 +246,7 @@ public final class Kompatibilitaet {
                 int n = ((Number) z[3]).intValue();
                 List<Methode> ersatz = new ArrayList<>();
                 for (Methode m : k.ordx()) {
-                    if (m.paket().equals(q[2]) && m.name().replace("_", "").equals(name)) {
+                    if (m.paket().equals(q[2]) && m.name().replace("_", "").equals(name.replace("_", ""))) {
                         ersatz.add(m);
                     }
                 }
@@ -344,8 +359,8 @@ public final class Kompatibilitaet {
         s.append("## Methoden, live geprüft\n\n");
         s.append("Stand: ").append(stand == null ? LocalDateTime.now().format(DateTimeFormatter.ofPattern(
                 "dd.MM.yyyy HH:mm")) : stand).append(". Erzeugt vom Prüfstand des ORD_Studio: je Methode der "
-                + "ORDSYS-Typen und der Pakete `ORD_*` (ohne Konstruktoren) die Überladungen, was sie in Oracle 21c tun, "
-                + "der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.\n\n");
+                + "ORDSYS-Typen und der Pakete `ORD_*`, ab ORDX 0.6.0 auch von SQL/MM Still Image (ohne "
+                + "Konstruktoren), die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.\n\n");
         s.append("Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fehler der Eingabe "
                 + "(Vorgaben NULL) · – nicht aufgerufen\n\n");
         s.append("| ORDSYS | ORDX | Umfang | später |\n|---|---|---|---|\n");

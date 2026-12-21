@@ -46,6 +46,7 @@ public final class Methodenkatalog {
         LESEN("Lesen"),
         SETZEN("Setzen"),
         BEARBEITEN("Bearbeiten"),
+        MERKMALE("SQL/MM: Bild, Merkmale, Score"),
         INHALT("Inhalt"),
         QUELLE("Quelle"),
         KOMMENTAR("comments"),
@@ -72,7 +73,8 @@ public final class Methodenkatalog {
         this.ordx = List.copyOf(ordx);
         this.ordsys = List.copyOf(ordsys);
         for (Methode m : ordx) {
-            NAMEN.putIfAbsent(Parameter.schluessel(m.name()), kamel(m.name()));
+            NAMEN.putIfAbsent(Parameter.schluessel(m.name()), "ORDX_SI".equals(m.paket())
+                    ? Gegenstueck.sqlmmName(m.name()) : kamel(m.name()));
         }
     }
 
@@ -195,7 +197,8 @@ public final class Methodenkatalog {
             return Gruppe.ERKENNEN;
         }
         if ("ORDX_SI".equals(p)) {
-            return Gruppe.BEARBEITEN;   // alle drei Fassungen je Name beisammen
+            // die Thumbnails wie process (alle Fassungen je Name beisammen), der Rest (ab ORDX 0.6.0) für sich
+            return n.endsWith("THMBNL") || "SI_THUMBNAIL".equals(n) ? Gruppe.BEARBEITEN : Gruppe.MERKMALE;
         }
         if (List.of("PRUEFEN", "EINZELBILD", "QUELLART", "PRUEFSUMME", "LETZTES_ERGEBNIS", "WERT").contains(n)) {
             return Gruppe.ERKENNEN;
@@ -250,7 +253,23 @@ public final class Methodenkatalog {
             return "export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit "
                     + "„Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)";
         }
-        return m.nichtAufrufbar();
+        for (Parameter p : m.parameter()) {
+            if (sqlmmTyp(p)) {
+                return SQLMM_GESPERRT;
+            }
+        }
+        return sqlmmTyp(m.rueckgabe()) ? SQLMM_GESPERRT : m.nichtAufrufbar();
+    }
+
+    /** Warum das Labor Methoden mit SI-Typen nicht aufruft (kommt mit Stufe G). */
+    public static final String SQLMM_GESPERRT = "SI_StillImage und die Merkmalstypen kann das Labor noch nicht bilden "
+            + "(Stufe G) – der Selbsttest prüft diese Methoden in Teil 100";
+
+    /** Ein Typ von SQL/MM Still Image ({@code SI_STILLIMAGE}, {@code SI_COLOR} …) oder eine seiner Listen? */
+    private static boolean sqlmmTyp(Parameter p) {
+        return p != null && "ORDSYS".equals(p.typBesitzer()) && p.typName() != null
+                && (p.typName().startsWith("SI_") || List.of("COLORSLIST", "COLORFREQUENCIESLIST", "COLORPOSITIONS",
+                        "TEXTUREENCODING").contains(p.typName()));
     }
 
     /** Braucht die Methode ein Medium (Objekt, BLOB oder BFILE als Eingabe)? */
@@ -279,6 +298,26 @@ public final class Methodenkatalog {
                 return "ORDDoc";
             case "ORDSOURCE":
                 return "ORDSource";
+            case "SI_STILLIMAGE":
+                return "SI_StillImage";
+            case "SI_COLOR":
+                return "SI_Color";
+            case "SI_AVERAGECOLOR":
+                return "SI_AverageColor";
+            case "SI_COLORHISTOGRAM":
+                return "SI_ColorHistogram";
+            case "SI_POSITIONALCOLOR":
+                return "SI_PositionalColor";
+            case "SI_TEXTURE":
+                return "SI_Texture";
+            case "SI_FEATURELIST":
+                return "SI_FeatureList";
+            case "COLORSLIST":
+                return "colorsList";
+            case "COLORFREQUENCIESLIST":
+                return "colorFrequenciesList";
+            case "SQLMM":
+                return "SQL/MM";    // die Funktionen SI_… ohne Typ (Matrix)
             default:
                 return typ;
         }

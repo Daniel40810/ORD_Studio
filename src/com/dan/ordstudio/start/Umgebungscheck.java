@@ -160,7 +160,7 @@ public final class Umgebungscheck {
             if (!db) {
                 t.append(" · erwartet ").append(Version.ORDX_ERWARTET);
                 if (aelter(u.ordxVersion, Version.ORDX_ERWARTET)) {
-                    t.append(" – in ORD_DEMO als SYS: @install/stufe5_aktualisieren.sql");
+                    t.append(" – in ORD_DEMO als SYS: @install/stufe6_aktualisieren.sql");
                 }
             }
             t.append(u.jdkDb == null ? "" : " · OJVM Java " + u.jdkDb);
@@ -204,8 +204,9 @@ public final class Umgebungscheck {
             t.append(", Filter ").append(r.filter());
         }
         if (r.ordxVersion() != null && u.ordxVersion != null && !r.ordxVersion().equals(u.ordxVersion)) {
-            if (stand(r.ordxVersion()).equals(stand(u.ordxVersion))) {
-                // dritte Stelle: dieselben Ergebnisse (ORD_DEMO, Regel seit 0.4.1)
+            if (stand(r.ordxVersion()).equals(stand(u.ordxVersion)) || gleicheErgebnisse(r.ordxVersion(),
+                    u.ordxVersion)) {
+                // dritte Stelle, und von 0.4.0 bis 0.6.x auch die zweite: dieselben Ergebnisse (ORDX Version.java)
                 t.append(", mit ORDX ").append(r.ordxVersion()).append(" geladen (gleiche Ergebnisse)");
             } else {
                 a = Ampel.schlechter(a, Ampel.WARNUNG);
@@ -237,13 +238,26 @@ public final class Umgebungscheck {
             return new Punkt("Lader (KA_LADEN)", Ampel.OK, "Stand " + u.ladenStand + " – Läufe aus dem Studio (Laden, Strg+L)");
         }
         return new Punkt("Lader (KA_LADEN)", Ampel.WARNUNG, "Stand " + u.ladenStand
-                + " – für den Lade-Leitstand in ORD_DEMO als SYS: @install/stufe5_aktualisieren.sql");
+                + " – für den Lade-Leitstand in ORD_DEMO als SYS: @install/stufe6_aktualisieren.sql");
     }
 
     /** „0.4“ aus „0.4.1“: Hauptversion und Stufe; die dritte Stelle ändert keine Ergebnisse. */
     static String stand(String version) {
         String[] t = version.trim().split("\\.");
         return t.length >= 2 ? t[0] + "." + t[1] : version.trim();
+    }
+
+    /**
+     * Laden beide Versionen dieselben Ergebnisse? Von 0.4.0 bis zur erwarteten Version kamen in ORDX nur neue
+     * Fähigkeiten dazu (Werkstatt, Wasserzeichen, Merkmale); Erkennung und Kenndaten blieben gleich.
+     */
+    static boolean gleicheErgebnisse(String a, String b) {
+        for (String v : new String[] {a, b}) {
+            if (aelter(v, "0.4.0") || aelter(Version.ORDX_ERWARTET, v)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Ist {@code a} eine ältere Version als {@code b} (Stellen als Zahlen verglichen)? */

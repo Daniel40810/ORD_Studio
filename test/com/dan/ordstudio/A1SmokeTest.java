@@ -495,7 +495,7 @@ public final class A1SmokeTest {
         p.gleich("je Art", "{BILD=51, AUDIO=20, VIDEO=8, DOKUMENT=13}", u.jeArt.toString());
         p.gleich("Fehler je Art", "{BILD=6, AUDIO=2, VIDEO=1, DOKUMENT=1}", u.fehlerJeArt.toString());
         p.pruefe("Sammlungen und Orte", u.sammlungen == 7 && u.orte == 12, u.sammlungen + " / " + u.orte);
-        p.pruefe("ORDX 0.5.2, Stufe 5 (5c), ORDSYS aus", "0.5.2".equals(u.ordxVersion) && "5 (5c)".equals(u.ordxStufe)
+        p.pruefe("ORDX 0.6.0, Stufe 6 (6a), ORDSYS aus", "0.6.0".equals(u.ordxVersion) && "6 (6a)".equals(u.ordxStufe)
                 && "NEIN".equals(u.ordsysAktiv), u.ordxVersion + " · " + u.ordxStufe + " · " + u.ordsysAktiv);
         p.pruefe("letzter Ladelauf", u.lauf != null && u.lauf.id() == 1 && "FERTIG".equals(u.lauf.status())
                 && u.lauf.vollstaendig() && u.lauf.dauerMs() == 2166, String.valueOf(u.lauf));
@@ -711,7 +711,7 @@ public final class A1SmokeTest {
                 && db.stream().allMatch(q -> q.ampel() == Ampel.OK),
                 text(db));
         p.info("Umgebungscheck lokal: " + text(alle.subList(0, ab)));
-        p.gleich("Statuszeile: ORDX und JAR", "ORDX 0.5.2 · JAR " + Version.ORDX_ERWARTET, h.statuszeile().ordx());
+        p.gleich("Statuszeile: ORDX und JAR", "ORDX 0.6.0 · JAR " + Version.ORDX_ERWARTET, h.statuszeile().ordx());
         p.pruefe("verbunden: Trennen möglich", h.befehle().finde("verbindung.trennen").geht(), null);
         Map<String, Integer> faeden = fake.faeden();
         p.pruefe("alle Anweisungen auf dem Faden der Sitzung", faeden.keySet().stream()

@@ -1,19 +1,19 @@
 ORD_Studio · E1 Check – ORDX-Labor gegen PDBORCL
-Lauf 21.12.2026 16:10:35 · Java 21.0.8 · ORD_Studio 0.10.0 (F1)
+Lauf 21.12.2026 18:56:05 · Java 21.0.8 · ORD_Studio 0.11.1 (F2)
   info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-e1check-10598380236785212318
-  info    vorher: 92 Medien, zuletzt 2026-12-21 15:54:00, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH · Prüfwerte Bild 102192150965, Ton 39179794470, Film 18000693038, Dokument 25969997897
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-e1check-5972190971715693440
+  info    vorher: 92 Medien, zuletzt 2026-12-21 18:54:11, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH · Prüfwerte Bild 110179078700, Ton 38212523064, Film 21017015724, Dokument 25858589669
 
 == 1 Katalog
   ok      Katalog gelesen
-  ok      ORDX-Fassungen: alle aus ALL_PROCEDURES – 375
+  ok      ORDX-Fassungen: alle aus ALL_PROCEDURES – 466
   ok      jedes ORDX-Paket der Datenbank steht im Methodenbaum, auch ORDX_SI – 9 in der Datenbank, im Baum [ORDX_FORMAT, ORDX_IMAGE, ORDX_SI, ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC, ORDX_SOURCE, ORDX_INFO, ORDX_FEHLER]
-  info    Namen/Fassungen je Paket: ordx_audio 64/76  ordx_doc 33/45  ordx_fehler 4/4  ordx_format 11/25  ordx_image 51/94  ordx_info 6/6  ordx_si 2/6  ordx_source 30/36  ordx_video 70/83
-  ok      Signaturen wie in den Paketspezifikationen von ORD_DEMO (370) – nur Datenbank [] · nur Spezifikation []
+  info    Namen/Fassungen je Paket: ordx_audio 64/76  ordx_doc 33/45  ordx_fehler 4/4  ordx_format 13/29  ordx_image 51/94  ordx_info 6/6  ordx_si 72/93  ordx_source 30/36  ordx_video 70/83
+  ok      Signaturen wie in den Paketspezifikationen von ORD_DEMO (453) – nur Datenbank [] · nur Spezifikation []
   ok      ORDSYS-Katalog: Methoden der Typen und Pakete – 350 ORDSYS-Fassungen
-  info    320 von 375 Fassungen mit ORDSYS-Gegenstück {Konstruktor=4, Methode des Typs=228, Paket ORD_AUDIO=5, Paket ORD_DOC=5, Paket ORD_IMAGE=35, Paket ORD_VIDEO=5, statisch=38}, 55 neu in ORDX
+  info    320 von 466 Fassungen mit ORDSYS-Gegenstück {Konstruktor=4, Methode des Typs=228, Paket ORD_AUDIO=5, Paket ORD_DOC=5, Paket ORD_IMAGE=35, Paket ORD_VIDEO=5, statisch=38}, 146 neu in ORDX
   ok      set_properties(p_bild) → ORDImage.setProperties
-  info    21 Fassungen gesperrt (export schreibt eine Datei)
+  info    108 Fassungen gesperrt (export schreibt eine Datei, SI-Typen kommen mit Stufe G)
 
 == 2 Je Art ein Satz Aufrufe im Labor
   ok      B01, A01, V01, D01 im Archiv
@@ -46,7 +46,7 @@ Lauf 21.12.2026 16:10:35 · Java 21.0.8 · ORD_Studio 0.10.0 (F1)
   info    Laborbuch: docs/pruefung/e1_check_laborbuch.sql
 
 == 3 Jede ORDX-Fassung einmal
-  info    354 Fassungen in 7119 ms – läuft/wirft/Blockfehler je Paket: ordx_audio 51/22/0  ordx_doc 34/8/0  ordx_fehler 1/3/0  ordx_format 24/0/0  ordx_image 54/31/0  ordx_info 6/0/0  ordx_si 6/0/0  ordx_source 27/7/0  ordx_video 56/24/0
+  info    358 Fassungen in 13283 ms – läuft/wirft/Blockfehler je Paket: ordx_audio 51/22/0  ordx_doc 34/8/0  ordx_fehler 1/3/0  ordx_format 28/0/0  ordx_image 54/31/0  ordx_info 6/0/0  ordx_si 6/0/0  ordx_source 27/7/0  ordx_video 56/24/0
   ok      jede aufrufbare Fassung: der Block übersetzt und läuft (die Methode darf werfen) – 0 Blockfehler
   ok      kein Defekt in ORDX: keine Java-Ausnahme (ORA-29532 …), kein ungültiges Paket (ORA-04063, ORA-04068, ORA-06508), kein ORA-00600 – []
 
@@ -57,17 +57,17 @@ Lauf 21.12.2026 16:10:35 · Java 21.0.8 · ORD_Studio 0.10.0 (F1)
   ok      die ORDSYS-Blöcke übersetzen – 0 Blockfehler
 
 == 5 Vergleichslauf über alle Medien
-  info    91 Medien · tiefe=struktur · alle gleich · OJVM 850 ms, lokal 31 ms
+  info    91 Medien · tiefe=struktur · alle gleich · OJVM 823 ms, lokal 37 ms
   ok      Vergleichslauf alle Medien (tiefe=struktur): 91 mit Inhalt, Datenbank = lokal – 91 Zeilen, 0 anders
   info    Bild: docs/pruefung/e1_check_vergleichslauf_struktur.png
-  info    91 Medien · tiefe=voll; pruefsumme=ja · alle gleich · OJVM 6330 ms, lokal 1134 ms
+  info    91 Medien · tiefe=voll; pruefsumme=ja · alle gleich · OJVM 6464 ms, lokal 1153 ms
   ok      Vergleichslauf alle Medien (tiefe=voll; pruefsumme=ja): 91 mit Inhalt, Datenbank = lokal – 91 Zeilen, 0 anders
   info    Bild: docs/pruefung/e1_check_vergleichslauf_voll.png
 
 == 6 Nichts verändert
-  ok      Medien, Objekte (Prüfwert je Tabelle), Läufe, Protokoll, KA_ROH wie vorher – 92 Medien, zuletzt 2026-12-21 15:54:00, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
-Prüfwerte Bild 102192150965, Ton 39179794470, Film 18000693038, Dokument 25969997897
+  ok      Medien, Objekte (Prüfwert je Tabelle), Läufe, Protokoll, KA_ROH wie vorher – 92 Medien, zuletzt 2026-12-21 18:54:11, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+Prüfwerte Bild 110179078700, Ton 38212523064, Film 21017015724, Dokument 25858589669
   ok      keine offene Transaktion in der Studio-Sitzung
   info    temporäre LOBs der Studio-Sitzung (Cache / ohne): 0 / 0
 
-38 bestanden, 0 fehlgeschlagen, 18 Hinweise · 34517 ms
+38 bestanden, 0 fehlgeschlagen, 18 Hinweise · 45922 ms

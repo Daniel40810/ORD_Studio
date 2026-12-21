@@ -43,10 +43,25 @@ public record Gegenstueck(Methode ordsys, String art, Map<String, Parameter> zuo
         return (sqlmm() ? "SQL/MM – " : "neu in ORDX – ") + hinweis;
     }
 
-    /** {@code SI_GET_SIZED_THMBNL} → {@code SI_GetSizedThmbnl}, die Schreibweise von Oracle. */
-    static String sqlmmName(String name) {
-        String k = Methodenkatalog.kamel(name.replaceFirst("(?i)^SI_", ""));
-        return "SI_" + Character.toUpperCase(k.charAt(0)) + k.substring(1);
+    /** Was es in {@code ORDX_SI} gibt, bei Oracle aber nicht. */
+    private static final Map<String, String> SQLMM_NEU = Map.of(
+            "MERKMALSBILD", "ein SI_StillImage mit Merkmalen, aber ohne den Inhalt",
+            "MERKMALSTEXT", "die Merkmale als Text",
+            "VERGLEICHEN", "alle vier Scores zweier Bilder auf einmal",
+            "SI_RETAIN_FEATURES_NR", "SI_RetainFeatures für SQL, 1 oder 0");
+
+    /**
+     * {@code SI_GET_SIZED_THMBNL} → {@code SI_GetSizedThmbnl}, {@code ORA_SI_MK_STILL_IMAGE} →
+     * {@code ORA_SI_MkStillImage}, die Schreibweise von Oracle. Eigene Namen von ORDX bleiben klein.
+     */
+    public static String sqlmmName(String name) {
+        String n = name.toUpperCase(java.util.Locale.ROOT);
+        String vorn = n.startsWith("ORA_SI_") ? "ORA_SI_" : n.startsWith("SI_") ? "SI_" : null;
+        if (vorn == null) {
+            return Methodenkatalog.kamel(name);
+        }
+        String k = Methodenkatalog.kamel(n.substring(vorn.length()));
+        return vorn + (Character.toUpperCase(k.charAt(0)) + k.substring(1)).replace("Rgb", "RGB");
     }
 
     public static Gegenstueck neu(String hinweis) {
@@ -61,6 +76,9 @@ public record Gegenstueck(Methode ordsys, String art, Map<String, Parameter> zuo
         }
         if ("ORDX_INFO".equals(p) || "ORDX_FEHLER".equals(p)) {
             return neu(p.toLowerCase(java.util.Locale.ROOT) + " gehört zu ORDX selbst");
+        }
+        if ("ORDX_SI".equals(p) && SQLMM_NEU.containsKey(x.name())) {
+            return neu(x.anzeigeName() + " ist neu in ORDX (" + SQLMM_NEU.get(x.name()) + ")");
         }
         if ("ORDX_SI".equals(p)) {
             return new Gegenstueck(null, SQLMM, Map.of(), "ersetzt ORDSYS." + sqlmmName(x.name())

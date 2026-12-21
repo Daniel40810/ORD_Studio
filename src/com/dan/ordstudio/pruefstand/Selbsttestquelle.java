@@ -28,7 +28,7 @@ public final class Selbsttestquelle {
 
     private static final Pattern AUFRUF = Pattern.compile("^\\s*@@?(\\S+\\.sql)\\s*$", Pattern.CASE_INSENSITIVE);
     private static final Pattern TITEL = Pattern.compile("^PROMPT\\s+===\\s*(.+?)\\s*===\\s*$");
-    private static final Pattern NUMMER = Pattern.compile("(?:^|[/\\\\])(\\d{2})_[^/\\\\]*\\.sql$");
+    private static final Pattern NUMMER = Pattern.compile("(?:^|[/\\\\])(\\d{2,3})_[^/\\\\]*\\.sql$");
 
     /** Ein Teil des Selbsttests. */
     public record Teil(String nummer, File datei, String titel, String beschreibung, String block, String sha256) {

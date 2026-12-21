@@ -361,7 +361,7 @@ public final class A2Check {
         p.gleich("Maße und Dauer gleich dem Katalog", mitMassen, masseGleich);
         p.gleich("Standbilder der Filme", zahl("SELECT COUNT(*) FROM ka_video WHERE standbild IS NOT NULL"),
                 (long) standbilder);
-        p.gleich("StillImage (erst ab ORD_DEMO Stufe 6)", zahl("SELECT COUNT(*) FROM ka_bild WHERE stillimage IS NOT NULL"),
+        p.gleich("Merkmale in STILLIMAGE (ab ORD_DEMO 6b, @install/merkmale.sql)", zahl("SELECT COUNT(*) FROM ka_bild WHERE stillimage IS NOT NULL"),
                 (long) still);
         p.gleich("comments vorhanden", zahl("SELECT (SELECT COUNT(*) FROM ka_audio t WHERE t.audio.comments IS NOT NULL)"
                 + " + (SELECT COUNT(*) FROM ka_video t WHERE t.video.comments IS NOT NULL)"

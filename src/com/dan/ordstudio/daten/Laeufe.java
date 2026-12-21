@@ -74,7 +74,7 @@ public final class Laeufe {
 
     /**
      * Kann {@code KA_LADEN} mit diesem Stand, was der Lade-Leitstand braucht – {@value #STAND_4D} oder
-     * später? Stände sind Stufe und Buchstabe ({@code 4b}, {@code 4d}, {@code 5c}).
+     * später? Stände sind Stufe und Buchstabe ({@code 4b}, {@code 4d}, {@code 5c}, {@code 6b}).
      */
     public static boolean ab4d(String stand) {
         return stand != null && stand.compareTo(STAND_4D) >= 0;

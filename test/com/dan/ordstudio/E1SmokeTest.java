@@ -63,7 +63,7 @@ import javax.swing.SwingUtilities;
  * ORDSYS wirft, ORDX rechnet mit der lokalen Engine.
  *
  * <ol>
- *   <li>Bausteine: Version, Katalog (375 Fassungen seit ORD_DEMO 5b, ORDX_SI eingeschlossen), Gruppen, gesperrte Methoden, Gegenstücke,
+ *   <li>Bausteine: Version, Katalog (466 Fassungen seit ORD_DEMO 6a, ORDX_SI eingeschlossen), Gruppen, gesperrte Methoden, Gegenstücke,
  *       Blöcke (JDBC und Skript, nichts Schreibendes), Eingaben, Vergleich, die drei Leitstand-Stellen
  *       (Laufliste kürzt, Legende umbricht, Schritt als Auswahlliste).</li>
  *   <li>Datenschicht: Katalog über die Sitzung, ORDX-Block mit JSON und Objekt vorher/nachher,
@@ -159,7 +159,7 @@ public final class E1SmokeTest {
         p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (E1 kam mit 0.8.0)");
         katalog = new Methodenkatalog(Methodenkatalog.bauen("ORDX", Ordxkatalog.ordx()),
                 Methodenkatalog.bauen("ORDSYS", Ordxkatalog.ordsys()));
-        p.gleich("Katalog: 375 ORDX-Fassungen aus den Paketspezifikationen", 375, katalog.ordx().size());
+        p.gleich("Katalog: 466 ORDX-Fassungen aus den Paketspezifikationen", 466, katalog.ordx().size());
         Map<String, int[]> z = katalog.zaehlung();
         p.pruefe("neun Pakete, ORDX_SI dabei", z.size() == 9 && z.keySet().containsAll(Methodenkatalog.ORDX_PAKETE), z.keySet()
                 .toString());
@@ -171,22 +171,40 @@ public final class E1SmokeTest {
         Gegenstueck si = Gegenstueck.finden(katalog, katalog.fassungen("ORDX_SI", "SI_GET_SIZED_THMBNL").get(0));
         p.pruefe("ORDX_SI: SQL/MM statt „neu in ORDX“, mit dem Namen des Originals", si.neu() && si.sqlmm()
                 && si.ohneAufruf().startsWith("SQL/MM – ersetzt ORDSYS.SI_GetSizedThmbnl"), si.ohneAufruf());
-        p.pruefe("process(p_bild) und ORDX_SI unter „Bearbeiten“", katalog.inGruppe(Methodenkatalog.Gruppe.BEARBEITEN)
+        p.pruefe("process(p_bild) und die Thumbnails von ORDX_SI unter „Bearbeiten“", katalog.inGruppe(Methodenkatalog.Gruppe.BEARBEITEN)
                 .stream().map(Methode::name).collect(java.util.stream.Collectors.toCollection(java.util.TreeSet::new))
                 .equals(new java.util.TreeSet<>(List.of("PROCESS", "PROCESS_COPY", "SI_GET_SIZED_THMBNL",
-                        "SI_GET_THMBNL"))), null);
+                        "SI_GET_THMBNL", "SI_THUMBNAIL"))), null);
+        List<Methode> mm = katalog.inGruppe(Methodenkatalog.Gruppe.MERKMALE);
+        p.pruefe("die übrigen ORDX_SI-Methoden in der eigenen Gruppe (SQL/MM), alle bis Stufe G gesperrt",
+                mm.size() > 50 && mm.stream().allMatch(m -> "ORDX_SI".equals(m.paket())
+                        && Methodenkatalog.SQLMM_GESPERRT.equals(Methodenkatalog.gesperrt(m))), mm.size() + " Fassungen");
+        p.gleich("Schreibweise von Oracle", "[ORA_SI_MkStillImage, SI_MkRGBClr, SI_ScoreByFtrList, merkmalstext]",
+                List.of(Gegenstueck.sqlmmName("ORA_SI_MK_STILL_IMAGE"), Gegenstueck.sqlmmName("SI_MK_RGB_CLR"),
+                        Gegenstueck.sqlmmName("SI_SCORE_BY_FTR_LIST"), Gegenstueck.sqlmmName("MERKMALSTEXT"))
+                        .toString());
+        Gegenstueck eigen = Gegenstueck.finden(katalog, katalog.fassungen("ORDX_SI", "VERGLEICHEN").get(0));
+        p.pruefe("ordx_si.vergleichen: neu in ORDX, kein Name von SQL/MM", eigen.neu() && !eigen.sqlmm()
+                && eigen.hinweis().contains("neu in ORDX"), eigen.hinweis());
         p.pruefe("ORDX_IMAGE: 51 Namen, 94 Fassungen", z.get("ORDX_IMAGE")[0] == 51 && z.get("ORDX_IMAGE")[1] == 94,
                 z.get("ORDX_IMAGE")[0] + "/" + z.get("ORDX_IMAGE")[1]);
         int summe = 0;
         for (Methodenkatalog.Gruppe g : Methodenkatalog.Gruppe.values()) {
             summe += katalog.inGruppe(g).size();
         }
-        p.gleich("jede Fassung in genau einer Gruppe", 375, summe);
+        p.gleich("jede Fassung in genau einer Gruppe", 466, summe);
         p.gleich("ORDX_FORMAT.ANALYSIEREN: sechs Fassungen", 6, katalog.fassungen("ORDX_FORMAT", "ANALYSIEREN").size());
         long gesperrt = katalog.ordx().stream().filter(m -> Methodenkatalog.gesperrt(m) != null).count();
         long exporte = katalog.ordx().stream().filter(m -> "EXPORT".equals(m.name())).count();
-        p.pruefe("gesperrt sind genau die export-Fassungen (schreiben eine Datei)", gesperrt == exporte && gesperrt > 0,
-                gesperrt + " gesperrt, " + exporte + " export");
+        long mitSi = katalog.ordx().stream().filter(m -> Methodenkatalog.SQLMM_GESPERRT.equals(
+                Methodenkatalog.gesperrt(m))).count();
+        p.pruefe("gesperrt sind genau die export-Fassungen (schreiben eine Datei) und die mit SI-Typen (Stufe G)",
+                gesperrt == exporte + mitSi && exporte == 14 && mitSi == 87,
+                gesperrt + " gesperrt, " + exporte + " export, " + mitSi + " mit SI-Typen");
+        p.pruefe("offen bleiben in ORDX_SI die sechs Thumbnails aus BLOB, BFILE und ORDImage", katalog.ordx().stream()
+                .filter(m -> "ORDX_SI".equals(m.paket()) && Methodenkatalog.gesperrt(m) == null).count() == 6, null);
+        p.gleich("ORDX_FORMAT.MERKMALE: BLOB, BFILE und ORDSource, nicht gesperrt", 3L, katalog.fassungen(
+                "ORDX_FORMAT", "MERKMALE").stream().filter(m -> Methodenkatalog.gesperrt(m) == null).count());
         p.pruefe("Bild-Pakete: format, image, doc, source, info, fehler – ohne audio und video",
                 Methodenkatalog.passt("ORDX_IMAGE", Art.BILD) && !Methodenkatalog.passt("ORDX_AUDIO", Art.BILD)
                 && !Methodenkatalog.passt("ORDX_VIDEO", Art.BILD) && Methodenkatalog.passt("ORDX_DOC", Art.AUDIO),
@@ -207,7 +225,7 @@ public final class E1SmokeTest {
         Gegenstueck pr = Gegenstueck.finden(katalog, katalog.fassungen("ORDX_IMAGE", "PRUEFEN").get(0));
         p.pruefe("ordx_image.pruefen: neu in ORDX", pr.neu(), pr.hinweis());
         long mit = katalog.ordx().stream().filter(m -> !Gegenstueck.finden(katalog, m).neu()).count();
-        p.info(mit + " von 375 Fassungen mit ORDSYS-Gegenstück im Stellvertreter-Ausschnitt von ORDSYS");
+        p.info(mit + " von 466 Fassungen mit ORDSYS-Gegenstück im Stellvertreter-Ausschnitt von ORDSYS");
         p.pruefe("mindestens 30 Gegenstücke im Ausschnitt", mit >= 30, String.valueOf(mit));
 
         // Blöcke
@@ -368,7 +386,7 @@ public final class E1SmokeTest {
             return;
         }
         Methodenkatalog k = s.jetzt("katalog", Methodenkatalog::lesen);
-        p.pruefe("Katalog über die Sitzung: 375 ORDX, ORDSYS-Ausschnitt", k.ordx().size() == 375
+        p.pruefe("Katalog über die Sitzung: 466 ORDX, ORDSYS-Ausschnitt", k.ordx().size() == 466
                 && k.ordsys().size() > 20, k.ordx().size() + " / " + k.ordsys().size());
         Kuestenarchiv.Eintrag e1 = fake.archiv.medien.get(0);
         Aufrufbauer.Ziel ziel = new Aufrufbauer.Ziel(e1.id, e1.kennung, Art.BILD);
@@ -483,7 +501,7 @@ public final class E1SmokeTest {
         edt(() -> h.befehle().finde("archiv.labor").ausfuehren());
         warte(() -> lab.katalog() != null && lab.medium() != null, 8000);
         p.gleich("„Im Labor öffnen“: Labor vorn", "labor", edt(() -> h.dock().vorne(Zone.MITTE).kennung()));
-        p.pruefe("Katalog gelesen, Medium B01", lab.katalog() != null && lab.katalog().ordx().size() == 375
+        p.pruefe("Katalog gelesen, Medium B01", lab.katalog() != null && lab.katalog().ordx().size() == 466
                 && lab.medium() != null && "B01".equals(lab.medium().kennung()), lab.medium() == null ? null
                         : lab.medium().kennung());
         p.pruefe("links vorn der Methodenbaum, daneben der Baum des Archivs; rechts das Detailblatt von B01",
@@ -557,10 +575,11 @@ public final class E1SmokeTest {
         p.pruefe("get_content: BLOB als Bild oder Hex", gc != null && gc.ordx().blob() != null
                 && ("bild".equals(art) || "text".equals(art)), art);
 
-        // ORDX_SI (seit F1 im Baum): drei Fassungen mit gleichen Argumentnamen
+        // ORDX_SI (seit F1 im Baum): vier Fassungen mit gleichen Argumentnamen
         edt(() -> lab.waehle("ORDX_SI", "SI_GET_THMBNL", null));
         p.gleich("ordx_si.si_get_thmbnl: die Fassungen unterscheidet der Typ",
-                "[1 · (p_image BLOB), 2 · (p_image BFILE), 3 · (p_image ORDImage)]", edt(() -> lab.fassung().werte()
+                "[1 · (p_image BLOB), 2 · (p_image BFILE), 3 · (p_image ORDImage), "
+                + "4 · (p_image SI_StillImage)]", edt(() -> lab.fassung().werte()
                         .stream().map(Schalterleiste.Schalter::text).toList().toString()));
         p.pruefe("Gegenstück: SQL/MM, nicht „neu in ORDX“", edt(lab::gegenstueckText).startsWith(
                 "SQL/MM – ersetzt ORDSYS.SI_GetThmbnl"), edt(lab::gegenstueckText));
@@ -591,6 +610,13 @@ public final class E1SmokeTest {
         p.pruefe("process über die Nummer der Fassung, auch wenn sie in der anderen Gruppe steht", edt(() ->
                 lab.waehle("ORDX_IMAGE", "PROCESS", "2")) && "2".equals(lab.methode().ueberladung()),
                 lab.methode().kennung());
+
+        // mit SI-Typen gesperrt (bis Stufe G)
+        edt(() -> lab.waehle("ORDX_SI", "SI_SCORE_BY_AVG_CLR", null));
+        p.pruefe("SI_ScoreByAvgClr: gesperrt mit Hinweis auf Teil 100 und Stufe G", lab.hinweis() != null
+                && lab.hinweis().startsWith("gesperrt") && lab.hinweis().contains("Teil 100")
+                && !edt(lab::kannAusfuehren), (lab.methode() == null ? null : lab.methode().kennung()) + " · "
+                        + lab.hinweis());
 
         // export gesperrt
         edt(() -> lab.waehle("ORDX_IMAGE", "EXPORT", null));

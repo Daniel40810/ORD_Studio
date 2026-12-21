@@ -43,7 +43,7 @@ import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 
 /**
- * Prüflauf für Stufe E2 (Prüfstand) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab ORDX 0.5.2).
+ * Prüflauf für Stufe E2 (Prüfstand) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab Stufe 6b, ORDX 0.6.0).
  *
  * <ol>
  *   <li>Formate: der Katalog gegen eigene Abfragen (ORDX_FORMATE, SI_IMAGE_FORMATS, das Archiv je Format),
@@ -270,8 +270,8 @@ public final class E2Check {
     private void selbsttest() throws Exception {
         SelbsttestAnsicht st = pr.selbsttest();
         edt(() -> h.befehle().finde("pruefstand.selbsttest").ausfuehren());
-        p.pruefe("Quelle: neun Teile aus ORD_DEMO", edt(() -> st.quelle() != null && st.quelle().fehler() == null
-                && st.teilzeilen().size() == 9), edt(st::quelleText));
+        p.pruefe("Quelle: elf Teile aus ORD_DEMO", edt(() -> st.quelle() != null && st.quelle().fehler() == null
+                && st.teilzeilen().size() == 11), edt(st::quelleText));
         p.info(edt(st::quelleText));
         // alle, die selbsttest.sql nennt: ein neuer Teil von ORD_DEMO läuft von selbst mit
         List<String> alle = edt(() -> st.quelle().teile().stream().map(Selbsttestquelle.Teil::nummer).toList());
@@ -313,7 +313,7 @@ public final class E2Check {
         if (prot.getParentFile().isDirectory()) {
             boolean ok = edt(() -> st.protokollSichern(prot));
             String text = ok ? Files.readString(prot.toPath(), StandardCharsets.UTF_8) : "";
-            p.pruefe("Protokoll gespeichert (docs/pruefung/e2_check_selbsttest.txt)", ok && text.contains("=== 99 ")
+            p.pruefe("Protokoll gespeichert (docs/pruefung/e2_check_selbsttest.txt)", ok && text.contains("=== 101 ")
                     && text.contains("Tests: "), null);
         }
         edt(() -> st.teilWaehlen("94"));
@@ -350,10 +350,21 @@ public final class E2Check {
             }
         }
         List<String> matrix = new ArrayList<>();
+        List<String> luecken = new ArrayList<>();
+        int sqlmm = 0;
         for (Kompatibilitaet.Summe u : k.summen()) {
-            matrix.add(u.test() + " | " + u.meldung());
             p.info(u.test() + " – " + u.meldung());
+            if (Kompatibilitaet.sqlmm(u.quelle())) {
+                sqlmm += u.gesamt();
+                if (!u.ok()) {
+                    luecken.add(u.test() + " – " + u.meldung());
+                }
+            } else {
+                matrix.add(u.test() + " | " + u.meldung());
+            }
         }
+        p.pruefe("SQL/MM Still Image: alle Methoden der Typen und alle Funktionen in ORDX_SI", sqlmm > 39
+                && luecken.isEmpty(), sqlmm + " Zeilen, Lücken " + luecken);
         if (umfang.isEmpty()) {
             p.info("Teil 95 nicht gelaufen – Summen nicht verglichen");
         } else {

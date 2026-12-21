@@ -868,7 +868,7 @@ public final class F1SmokeTest {
         edt(() -> h.modulOeffnen("werkstatt"));
         warte(() -> String.valueOf(w.leertext()).contains("ORD_DEMO 5c"), 5000);
         p.pruefe("Datenbank ohne 5c: sagt, was einzuspielen ist", edt(w::leertext).contains(
-                "stufe5_aktualisieren.sql"), edt(w::leertext).replace('\n', ' '));
+                "stufe6_aktualisieren.sql"), edt(w::leertext).replace('\n', ' '));
         fake.werkstatt.stand = "5c";
     }
 

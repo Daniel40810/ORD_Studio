@@ -451,7 +451,8 @@ public class Detailblatt extends JPanel {
         if (medium.art() == Art.BILD) {
             l.add(new Feldliste.Feld("vorschau", zusatz(o.zusatz(), "ORD_DEMO: @install/ableiten.sql"), null,
                     o.zusatz() == null ? Look.leise() : null, null, true));
-            l.add(new Feldliste.Feld("stillimage", o.stillimage() ? "belegt" : "NULL (ab ORD_DEMO Stufe 6)", null,
+            l.add(new Feldliste.Feld("stillimage", o.stillimage() ? "Merkmale (SI_StillImage)"
+                    : "NULL (ORD_DEMO: @install/merkmale.sql)", null,
                     o.stillimage() ? null : Look.leise(), null, true));
         } else if (medium.art() == Art.VIDEO) {
             l.add(new Feldliste.Feld("standbild", zusatz(o.zusatz(), "kein Standbild"), null,

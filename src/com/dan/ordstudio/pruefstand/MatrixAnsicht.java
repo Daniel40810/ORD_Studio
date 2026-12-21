@@ -236,7 +236,7 @@ public final class MatrixAnsicht extends Flaeche {
         knoepfe();
     }
 
-    /** Die zweite Zeile: was Teil 95 für die gewählte Quelle meldet (oder wie viele Quellen vollständig sind). */
+    /** Die zweite Zeile: was Teil 95 (SQL/MM: Teil 100) für die gewählte Quelle meldet (oder wie viele Quellen vollständig sind). */
     private void teil95Setzen() {
         if (matrix == null) {
             teil95.setText(" ");
@@ -245,13 +245,14 @@ public final class MatrixAnsicht extends Flaeche {
         String q = quelleFilter;
         for (Kompatibilitaet.Summe u : matrix.summen()) {
             if (u.quelle().equals(q)) {
-                teil95.setText("Teil 95: " + u.test() + " – " + u.meldung());
+                teil95.setText((Kompatibilitaet.sqlmm(q) ? "Wie Teil 100: " : "Teil 95: ") + u.test() + " – "
+                        + u.meldung());
                 teil95.setToolTipText(teil95.getText());
                 return;
             }
         }
         long ok = matrix.summen().stream().filter(Kompatibilitaet.Summe::ok).count();
-        teil95.setText("Teil 95 UMFANG: " + ok + " von " + matrix.summen().size() + " Quellen ohne Lücke außer den "
+        teil95.setText("UMFANG wie in den Teilen 95 und 100: " + ok + " von " + matrix.summen().size() + " Quellen ohne Lücke außer den "
                 + "geplanten Stufen 5 und 7");
         teil95.setToolTipText(null);
     }
@@ -305,7 +306,8 @@ public final class MatrixAnsicht extends Flaeche {
     }
 
     private void zeigen(Kompatibilitaet.Zeile z) {
-        detailTitel.setText("ORDSYS." + z.quelleAnzeige() + "." + z.anzeige());
+        boolean mm = Kompatibilitaet.sqlmm(z.quelle());
+        detailTitel.setText("ORDSYS." + ("F".equals(z.art()) ? "" : z.quelleAnzeige() + ".") + z.anzeige());
         StringBuilder s = new StringBuilder();
         s.append(z.fassungen()).append(z.fassungen() == 1 ? " Fassung" : " Fassungen").append(" in ORDSYS · ")
                 .append(z.stufe().text()).append("\n\n");
@@ -314,7 +316,8 @@ public final class MatrixAnsicht extends Flaeche {
             s.append("  ").append(m.signatur()).append('\n');
         }
         if (o.isEmpty()) {
-            s.append("  (nicht im Katalog des Labors)\n");
+            s.append(mm ? "  (SQL/MM Still Image – das Studio ruft sie noch nicht auf, siehe Teil 100)\n"
+                    : "  (nicht im Katalog des Labors)\n");
         }
         s.append("\nOracle 21c: ").append(z.ordsys().text()).append('\n');
         if (z.ordsys().beispiel() != null) {
@@ -322,8 +325,8 @@ public final class MatrixAnsicht extends Flaeche {
         }
         s.append("\nORDX-Ersatz in ").append(z.paket()).append(":\n");
         if (z.ersatz().isEmpty()) {
-            s.append("  –  ").append(z.stufe() == Kompatibilitaet.Stufe.FEHLT ? "fehlt (Teil 95 meldet FEHLER)"
-                    : z.stufe().text()).append('\n');
+            s.append("  –  ").append(z.stufe() == Kompatibilitaet.Stufe.FEHLT ? "fehlt (Teil " + (mm ? "100" : "95")
+                    + " meldet FEHLER)" : z.stufe().text()).append('\n');
         }
         for (Methode m : z.ersatz()) {
             s.append("  ").append(m.vollName()).append(m.ueberladung() == null ? "" : " #" + m.ueberladung())

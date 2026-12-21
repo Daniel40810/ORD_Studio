@@ -52,7 +52,7 @@ import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 
 /**
- * Prüflauf für Stufe E1 (ORDX-Labor) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab ORDX 0.5.2).
+ * Prüflauf für Stufe E1 (ORDX-Labor) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab ORDX 0.6.0).
  * Er ändert nichts: jeder Block arbeitet auf einer Kopie und rollt zurück.
  *
  * <ol>
@@ -269,7 +269,7 @@ public final class E1Check {
         p.pruefe("set_properties(p_bild) → ORDImage.setProperties", g.values().stream().anyMatch(x -> !x.neu()
                 && "ORDIMAGE".equals(x.ordsys().paket()) && "SETPROPERTIES".equals(x.ordsys().name())), null);
         long gesperrt = k.ordx().stream().filter(m -> Methodenkatalog.gesperrt(m) != null).count();
-        p.info(gesperrt + " Fassungen gesperrt (export schreibt eine Datei)");
+        p.info(gesperrt + " Fassungen gesperrt (export schreibt eine Datei, SI-Typen kommen mit Stufe G)");
     }
 
     private static String namen(Methode m) {

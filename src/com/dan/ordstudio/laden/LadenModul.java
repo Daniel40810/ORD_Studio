@@ -453,7 +453,7 @@ public final class LadenModul implements Modul {
         String n = laeufe.size() + (laeufe.size() == 1 ? " Lauf" : " Läufe");
         if (!Laeufe.ab4d(stand)) {
             return n + " · KA_LADEN Stand " + stand + " – Läufe starten erst ab ORD_DEMO 4d: in ORD_DEMO als "
-                    + "SYS @install/stufe5_aktualisieren.sql";
+                    + "SYS @install/stufe6_aktualisieren.sql";
         }
         return n + " · KA_LADEN Stand " + stand;
     }
@@ -540,7 +540,7 @@ public final class LadenModul implements Modul {
             return "Ladeläufe noch nicht gelesen";
         }
         if (!Laeufe.ab4d(stand)) {
-            return "KA_LADEN hat Stand " + stand + " – erst in ORD_DEMO als SYS: @install/stufe5_aktualisieren.sql";
+            return "KA_LADEN hat Stand " + stand + " – erst in ORD_DEMO als SYS: @install/stufe6_aktualisieren.sql";
         }
         if (laeuft()) {
             return "Es läuft schon ein Lauf" + (laufendId == null ? "" : " (" + laufendId + ")");

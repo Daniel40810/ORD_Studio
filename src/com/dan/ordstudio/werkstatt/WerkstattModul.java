@@ -564,7 +564,7 @@ public final class WerkstattModul implements Modul {
             rezepteZeigen();
             if (stand == null) {
                 leerZeigen("Die Werkstatt braucht den Ableitungsbaum aus ORD_DEMO 5c\n"
-                        + "als SYS @install/stufe5_aktualisieren.sql, dann als ORD_DEMO @install/ableiten.sql");
+                        + "als SYS @install/stufe6_aktualisieren.sql, dann als ORD_DEMO @install/ableiten.sql");
             } else {
                 Medium m = wartend != null ? wartend : archivWahl.get();
                 wartend = null;

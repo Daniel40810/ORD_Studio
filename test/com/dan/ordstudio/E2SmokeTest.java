@@ -158,13 +158,13 @@ public final class E2SmokeTest {
             bloecke &= (b.startsWith("DECLARE") || b.startsWith("BEGIN")) && b.endsWith("END;")
                     && t.sha256().matches("[0-9a-f]{64}") && t.titel().startsWith(t.nummer() + " ");
         }
-        p.gleich("Teile aus install/selbsttest.sql", "[91, 92, 93, 94, 95, 96, 97, 98, 99]", nr.toString());
+        p.gleich("Teile aus install/selbsttest.sql", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101]", nr.toString());
         p.pruefe("je Teil ein Block DECLARE … END; mit Titel aus PROMPT und SHA-256", q.fehler() == null && bloecke,
                 q.fehler());
         p.pruefe("95, 97 und 99 schreiben kurz, 97 und 99 brauchen einen freien Leitstand", q.teil("95").schreibend()
                 && q.teil("99").schreibend() && q.teil("99").ohneLauf() && !q.teil("98").schreibend()
                 && q.teil("97").schreibend() && q.teil("97").ohneLauf() && !q.teil("95").ohneLauf()
-                && !q.teil("91").schreibend(), null);
+                && !q.teil("91").schreibend() && !q.teil("100").schreibend() && !q.teil("101").schreibend(), null);
 
         // Konsole: Anweisung unter der Schreibmarke und Regel
         String t = "SELECT 1 FROM dual;\n\n-- zweite\nSELECT ';' AS x\n  FROM dual\n/\nWITH a AS (SELECT 2 n FROM dual)"
@@ -239,6 +239,15 @@ public final class E2SmokeTest {
         p.pruefe("Summe wie Teil 95: „ORDIMAGE: x von y in ORDX_IMAGE“, alle vorhanden", su.test()
                 .matches("ORDIMAGE: (\\d+) von \\1 in ORDX_IMAGE") && su.meldung().equals("alle vorhanden"),
                 su.test() + " – " + su.meldung());
+        Kompatibilitaet.Zeile sc = k.zeile("SQLMM", "SI_SCOREBYFTRLIST");
+        p.pruefe("SQL/MM: SI_ScoreByFtrList, Ersatz ordx_si.si_score_by_ftr_list", sc != null
+                && sc.stufe() == Kompatibilitaet.Stufe.DA && "SI_ScoreByFtrList".equals(sc.anzeige())
+                && "SQL/MM".equals(sc.quelleAnzeige()) && "ordx.ordx_si.si_score_by_ftr_list".equals(sc.ersatzText()),
+                sc == null ? null : sc.anzeige() + " → " + sc.ersatzText());
+        List<Kompatibilitaet.Summe> mm = k.summen().stream().filter(u -> Kompatibilitaet.sqlmm(u.quelle())).toList();
+        p.pruefe("SQL/MM: sieben Typen und die Funktionen, alle Namen des Ausschnitts in ORDX_SI", mm.size() == 8
+                && mm.stream().allMatch(u -> u.ok() && u.da() == u.gesamt() && "ORDX_SI".equals(u.paket())), mm.stream()
+                .map(Kompatibilitaet.Summe::test).toList().toString());
         List<String> fehlen = new ArrayList<>();
         for (Kompatibilitaet.Summe u : k.summen()) {
             fehlen.addAll(u.fehlen());
@@ -566,7 +575,7 @@ public final class E2SmokeTest {
                 && !edt(() -> h.befehle().finde("ausfuehren").geht())
                 && !edt(() -> h.befehle().finde("pruefstand.selbsttest.starten").geht()), pr.leertext());
         p.pruefe("Selbsttest kennt die Quelle schon ohne Verbindung", edt(() -> pr.selbsttest().quelle() != null
-                && pr.selbsttest().teilzeilen().size() == 9 && pr.selbsttest().quelleText().contains("selbsttest.sql")),
+                && pr.selbsttest().teilzeilen().size() == 11 && pr.selbsttest().quelleText().contains("selbsttest.sql")),
                 edt(() -> pr.selbsttest().quelleText()));
 
         verbinden(v);
@@ -605,7 +614,7 @@ public final class E2SmokeTest {
         File ablageOrdner = new File(heim, "selbsttest");
         edt(() -> h.befehle().finde("pruefstand.selbsttest").ausfuehren());
         p.gleich("vorn: Selbsttest", PruefstandModul.SELBSTTEST, edt(pr::vorderer));
-        p.gleich("alle neun Teile gewählt", "[91, 92, 93, 94, 95, 96, 97, 98, 99]", edt(() -> st.gewaehlteTeile().toString()));
+        p.gleich("alle neun Teile gewählt", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101]", edt(() -> st.gewaehlteTeile().toString()));
         antwort[0] = false;
         int f0 = fragen.get();
         boolean gestartet = edt(st::starten);
@@ -710,9 +719,9 @@ public final class E2SmokeTest {
         edt(() -> h.befehle().finde("pruefstand.matrix").ausfuehren());
         warte(() -> pr.matrix().gelesen(), 8000);
         int namen = fake.pruefstand.matrixNamen().size();
-        p.pruefe("Matrix gelesen: Auswahl „alle“ und neun Quellen mit Summe, Zeilen je Methode", edt(() -> pr.matrix()
-                .quelle().werte().size() == 10 && pr.matrix().tafel().zeilen().size() == namen
-                && pr.matrix().teil95Text().startsWith("Teil 95 UMFANG: ")), edt(pr.matrix()::summeText));
+        p.pruefe("Matrix gelesen: Auswahl „alle“ und 17 Quellen mit Summe, Zeilen je Methode", edt(() -> pr.matrix()
+                .quelle().werte().size() == 18 && pr.matrix().tafel().zeilen().size() == namen
+                && pr.matrix().teil95Text().startsWith("UMFANG wie in den Teilen 95 und 100: ")), edt(pr.matrix()::summeText));
         edt(() -> pr.matrix().quelle().waehle("ORDIMAGE"));
         p.pruefe("Quelle ORDImage: nur ihre Methoden, Zeile wie Teil 95", edt(() -> pr.matrix().tafel().angezeigt()
                 .stream().allMatch(z -> z.quelle().equals("ORDIMAGE")) && pr.matrix().teil95Text().matches(
@@ -739,6 +748,19 @@ public final class E2SmokeTest {
         p.pruefe("Detail setProperties: Signatur, Oracle wirft, Ersatz mit Signatur", edt(() -> pr.matrix().detailText()
                 .contains("setProperties(") && pr.matrix().detailText().contains("Oracle 21c: 1 wirft")
                 && pr.matrix().detailText().contains("ordx.ordx_image.set_properties")), null);
+        edt(() -> pr.matrix().quelle().waehle("SQLMM"));
+        p.pruefe("Quelle SQL/MM: die Funktionen ohne Typ, Zeile wie Teil 100", edt(() -> pr.matrix().tafel()
+                .angezeigt().stream().allMatch(z -> z.quelle().equals("SQLMM")) && pr.matrix().teil95Text().matches(
+                        "Wie Teil 100: SQLMM: (\\d+) von \\1 in ORDX_SI – alle vorhanden")),
+                edt(pr.matrix()::teil95Text));
+        edt(() -> pr.matrix().waehle("SQLMM", "SI_SCOREBYFTRLIST"));
+        p.pruefe("Detail SI_ScoreByFtrList: ohne Typ im Titel, nicht aufgerufen mit Grund", edt(() -> pr.matrix()
+                .detailText().contains("siehe Teil 100") && pr.matrix().detailText().contains(
+                        "ordx.ordx_si.si_score_by_ftr_list") && pr.matrix().detailText().contains("Stufe G")),
+                edt(() -> pr.matrix().detailText().replace('\n', ' ')));
+        bild(h.frame(), "e2_matrix_sqlmm.png");
+        edt(() -> pr.matrix().filterSetzen(null, null));
+        edt(() -> pr.matrix().waehle("ORDIMAGE", "SETPROPERTIES"));
         File mdf = new File(heim, "KOMPATIBILITAET_live.md");
         boolean mdok = edt(() -> pr.matrix().markdownSichern(mdf));
         String mdt = mdok ? Files.readString(mdf.toPath(), StandardCharsets.UTF_8) : "";
