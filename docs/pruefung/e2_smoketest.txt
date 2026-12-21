@@ -1,0 +1,137 @@
+ORD_Studio · E2 SmokeTest – Prüfstand
+Lauf 21.12.2026 05:47:02 · Java 21.0.8 · ORD_Studio 0.9.0 (E2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-e2-13014171017864768278
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 3c)
+
+== 1 Bausteine
+  ok      Version 0.9.0 · E2 – 0.9.0 · E2
+  ok      Teile aus install/selbsttest.sql – [91, 92, 93, 94, 95, 96, 97]
+  ok      je Teil ein Block DECLARE … END; mit Titel aus PROMPT und SHA-256
+  ok      95 und 97 schreiben kurz, 97 braucht einen freien Leitstand
+  ok      Schreibmarke in der ersten – SELECT 1 FROM dual
+  ok      Schreibmarke in der zweiten (Semikolon im Text zählt nicht) – -- zweite
+SELECT ';' AS x
+  FROM dual
+  ok      Schreibmarke in der dritten (nach /) – WITH a AS (SELECT 2 n FROM dual)
+SELECT * FROM a
+  ok      Auswahl geht vor – SELECT 2 n FROM dual
+  ok      drei Anweisungen – 3
+  ok      Regel: SELECT, WITH und Kommentar davor gehen
+  ok      Regel: DELETE, UPDATE, BEGIN, FOR UPDATE, zwei Anweisungen, WITH FUNCTION, leer – nein – Die Konsole führt nur Abfragen aus (SELECT, WITH) – „DELETE“ nicht. Schreiben gehört ins Labor (mit ROLLBACK) oder in den Lade-Leitstand
+  ok      Formate: 27 ORDX, 17 Oracle – 12 in beiden, 15 nur ORDX, 5 nur Oracle – 27 Formate in ORDX · 17 Bildformate bei Oracle (SQL/MM) · 12 in beiden, 15 nur ORDX, 5 nur Oracle · Engine im Studio = Datenbank
+  ok      Engine im Studio = Engine der Sicht – 27 Formate in ORDX · 17 Bildformate bei Oracle (SQL/MM) · 12 in beiden, 15 nur ORDX, 5 nur Oracle · Engine im Studio = Datenbank
+  ok      MP4A: Kennung MP4, Ton, nur ORDX – Eintrag[name=MP4A, kennung=MP4, art=AUDIO, mime=audio/mp4, endungen=m4a,m4b, text=false, herkunft=NUR_ORDX, engine=gleich, archiv=0, manifest=0, pruef=0, fehler=0]
+  ok      JFIF: Medien im Manifest (Archiv, Prüfdateien) – 20 / 2 / 3
+  ok      eine andere MIME in der Sicht: Engine ≠ Datenbank, Eintrag sagt was – anders: MIME image/png
+  ok      Matrix: je ORDSYS-Methode eine Zeile, Konstruktor nicht – 27 Zeilen
+  ok      setProperties: vorhanden, Ersatz ordx_image.set_properties – ordx.ordx_image.set_properties (2)
+  ok      getProperties: zwei Überladungen – 2
+  ok      process: später, Stufe 5 (Liste aus Teil 95) – Zeile[quelle=ORDIMAGE, art=T, name=PROCESS, fassungen=1, paket=ORDX_IMAGE, ersatz=[], stufe=SPAETER5, ordsys=Live[laeuft=0, wirft=0, meldung=0, eingabe=0, defekt=0, nicht=0, beispiel=null], ordx=Live[laeuft=0, wirft=0, meldung=0, eingabe=0, defekt=0, nicht=0, beispiel=null]]
+  ok      Summe wie Teil 95: „ORDIMAGE: x von y in ORDX_IMAGE“, später Stufe 5 PROCESS – ORDIMAGE: 12 von 13 in ORDX_IMAGE – spaeter: Stufe 5 PROCESS
+  info    Ausschnitt: 27 Methoden, fehlen im ORDX-Ersatz: []
+  ok      Markdown: Übersicht und je Typ eine Tabelle
+  ok      Ablage: Lauf gemerkt und gelesen (gleicher Test zweimal: #2) – {91|A|eins=OK, 91|A|zwei=FEHLER, 91|B|drei=OK, 91|B|drei#2=OK}
+  ok      Vergleich: neu FEHLER, wieder OK, wie vorher, neu – [neu FEHLER, wieder OK, wie vorher, neu]
+  ok      entfallen: B/drei#2 – 1
+  ok      ohne früheren Lauf: keine Veränderung
+  ok      Teilergebnis: INFO zählt nicht als FEHLER; Zeilen = Summenzeile – Tests: 4   OK: 2   FEHLER: 1   INFO: 1
+  ok      Protokoll wie SQL*Plus: Überschrift, Ausgabe, Abschluss
+  ok      Kopf eines Inhalts: JPEG, PNG, PDF
+  ok      XMLType: Wurzel im Kurztext – <ordImageAttributes> · 58 Zeichen
+
+== 2 Datenschicht gegen die Prüfstandsimulation
+  ok      verbunden
+  ok      Formate über die Sitzung: Sicht und fünf SQL/MM-Sichten gelesen – 27 Formate in ORDX · 17 Bildformate bei Oracle (SQL/MM) · 12 in beiden, 15 nur ORDX, 5 nur Oracle · Engine im Studio = Datenbank
+  ok      SQL/MM-Spalten aus den Metadaten – [SI_SOURCE_FORMAT, SI_TARGET_FORMAT]
+  ok      Matrix über die Sitzung – 27 Zeilen
+  ok      Medien der Matrix – [A01, B01, D01, V01]
+  ok      setProperties: ORDSYS wirft (SQLCODE 1), ORDX läuft – 1 wirft | 2 läuft
+  ok      je Fassung ein Block des Labors – 3 Blöcke
+  ok      process: ORDSYS wirft, kein ORDX-Ersatz („–“) – 1 wirft | –
+  ok      ohne Medien: nicht aufgerufen, mit Grund – nicht aufgerufen
+  ok      91 und 93: alle Tests OK, Zeilen = melde-Aufrufe – Tests: 25   OK: 25   FEHLER: 0 / Tests: 15   OK: 15   FEHLER: 0
+  ok      Spalten nach Namen, DBMS_OUTPUT mit Summenzeile, Zeilen = Summenzeile – Tests: 25   OK: 25   FEHLER: 0   -> Teil 91 bestanden
+  ok      zweite Verbindung „ORD_Studio-Selbsttest“, danach zurückgerollt und geschlossen – 3 Rollbacks
+  ok      eigener Faden, nicht der der Sitzung
+  ok      92 mit einem FEHLER, 94 gescheitert (ORA-06550), 96 läuft danach weiter – [FEHLER, GESCHEITERT, OK]
+  ok      abbrechen: Teil ABGEBROCHEN (ORA-01013), der nächste läuft nicht – [91 ABGEBROCHEN]
+  ok      Konsole: DELETE abgewiesen, ohne Anweisung an die Datenbank – Die Konsole führt nur Abfragen aus (SELECT, WITH) – „DELETE“ nicht. Schreiben gehört ins Labor (mit ROLLBACK) oder in den Lade-Leitstand
+  ok      Bilder: Spalten aus den Metadaten, MEDIUM_ID erkannt – [Spalte[name=MEDIUM_ID, typ=NUMBER], Spalte[name=KENNUNG, typ=VARCHAR2], Spalte[name=BILD, typ=ORDSYS.ORDIMAGE], Spalte[name=STILLIMAGE, typ=ORDSYS.SI_STILLIMAGE]]
+  ok      eigene Verbindung „ORD_Studio-Konsole“ mit ORDSYS-Typen, SET TRANSACTION READ ONLY
+  ok      ORDImage: Kurztext mit Format und Größe, Daumennagel, Attribute mit SOURCE. – ORDImage JFIF 640×480 · 67,3 KB
+  ok      SI_StillImage: Objekt mit Attributen und Bild – SI_STILLIMAGE · 5 Attribute · 67,3 KB
+  ok      ORDAudio: comments als XML – ORDAudio WAVE · 3,4 MB
+  ok      Rohdaten: BLOB mit Kopf und Daumennagel, XMLType mit Wurzel – 67,3 KB · Bild JPEG · 360×203 | <ordImageAttributes> · 329 Zeichen
+  ok      XMLType-Spalte: dieselbe Abfrage mit XMLSERIALIZE (ohne xdb.jar lesbar)
+  ok      1200 Zeilen: 500, weitere 500, dann 200 und Schluss – 500/500/200
+  ok      Fehler der Datenbank als Meldung – ORA-00942: Tabelle oder View nicht vorhanden (FakeJdbc kennt: SELECT * FROM gibt_es_nicht)
+  ok      Konsole geschlossen: Verbindung zu, zurückgerollt, kein Commit – 7
+  ok      die Sitzung hat nichts bestätigt – 0 Commits
+
+== 3 Hauptfenster
+  ok      Prüfstand gebaut, nicht mehr geplant; fünf Module noch geplant
+  ok      Befehle: Reiter, Selbsttest starten/abbrechen, Matrix prüfen, Formate neu; „Ausführen“ gemeinsam
+  ok      Tasten ohne Fehler und eindeutig – []
+  ok      ohne Verbindung: „Nicht verbunden“, nichts ausführbar – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      Selbsttest kennt die Quelle schon ohne Verbindung – Quelle: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\install\selbsttest.sql · 7 Teile
+  ok      Formate: 32 Zeilen, Zusammenfassung – 27 Formate in ORDX · 17 Bildformate bei Oracle (SQL/MM) · 12 in beiden, 15 nur ORDX, 5 nur Oracle · Engine im Studio = Datenbank
+  ok      Archiv zählt mit: JFIF hat Medien – 51
+  ok      Detail JFIF: Felder und SQL/MM-Zeilen (Konversionen, Merkmale, SI_VALUES)
+  ok      Filter: 5 Audio, 5 nur Oracle – 5 / 5
+  info    Bild: docs/pruefung/e2_formate.png
+  ok      „Ausführen“ geht nicht, solange Formate vorn ist
+  ok      vorn: Selbsttest – Selbsttest
+  ok      alle sieben Teile gewählt – [91, 92, 93, 94, 95, 96, 97]
+  ok      mit 95 und 97: Rückfrage, „nein“ startet nichts – Teil 95 schreibt kurz eine Datei nach ORD_DEMO_EXPORT und eine Testzeile in KA_MEDIUM.
+Teil 97 lädt mit KA_LADEN ein Testmedium (eigener Ladelauf, mit COMMIT).
+Beide räumen danach auf. Fortfahren?
+  ok      nur lesende Teile: ohne Rückfrage, fünf Teile nacheinander, alle OK – Selbsttest: 5 Teile · 140 Tests · 139 OK · 0 FEHLER · 1 INFO · 8 ms · gemerkt
+  ok      Tafeln: je Teil eine Zeile, alle Tests, Summe – Selbsttest: 5 Teile · 140 Tests · 139 OK · 0 FEHLER · 1 INFO · 8 ms · gemerkt
+  ok      Lauf gemerkt unter ~/.ordstudio/selbsttest/ – [C:\Users\Dan40810\AppData\Local\Temp\ordstudio-e2-13014171017864768278\selbsttest\selbsttest-20261221-054709-117.tsv]
+  ok      erster Lauf: „erster Lauf“ in der Spalte letzter Lauf
+  ok      zweiter Lauf: 93 FEHLER, „1 neu FEHLER · seit …“; 91 „wie am …“ – 1 neu FEHLER · seit 2026-12-21 05:47
+  ok      Summe rot mit „1 neu FEHLER“ – Selbsttest: 2 Teile · 40 Tests · 39 OK · 1 FEHLER · 3 ms · gegenüber dem letzten Lauf: 1 neu FEHLER, 0 wieder OK · gemerkt
+  ok      Teil 93 gewählt, „nur FEHLER“: eine Zeile
+  ok      „verändert“: dieselbe Zeile
+  ok      DBMS_OUTPUT von Teil 93 daneben, mit Summenzeile
+  info    Bild: docs/pruefung/e2_selbsttest.png
+  ok      Protokoll gespeichert: wie SQL*Plus, beide Teile mit Summenzeile
+  ok      95 nach „ja“: läuft
+  ok      97 bei laufendem Ladelauf: startet nicht, sagt warum – Teil 97 wartet: im Lade-Leitstand läuft ein Lauf. Ohne Teil 97 starten oder den Lauf abwarten.
+  ok      während des Laufs: Abbrechen geht, Starten nicht
+  ok      abgebrochen: Summe sagt es, Teil ABGEBROCHEN – Abgebrochen nach 1 Teil · 0 Tests · 0 OK · 0 FEHLER · 415 ms · gemerkt
+  ok      Matrix gelesen: Auswahl „alle“ und neun Quellen mit Summe, Zeilen je Methode – 27 ORDSYS-Methoden · 26 mit ORDX-Ersatz · 1 später oder fehlend
+  ok      Quelle ORDImage: nur ihre Methoden, Zeile wie Teil 95 – Teil 95: ORDIMAGE: 12 von 13 in ORDX_IMAGE – spaeter: Stufe 5 PROCESS
+  ok      Prüfen: alle Zeilen, ORDSYS läuft nie, ORDX ohne Defekt – 75 Aufrufe, 75 Blöcke
+  ok      Summe: „geprüft …: 21c … ORDX …“ – 27 ORDSYS-Methoden · 26 mit ORDX-Ersatz · 1 später oder fehlend · geprüft 21.12.2026 05:47: 21c 29 wirft · ORDX 46 läuft
+  ok      Detail setProperties: Signatur, Oracle wirft, Ersatz mit Signatur
+  ok      Als Markdown: mit Zeichen der Prüfung
+  info    Bild: docs/pruefung/e2_matrix.png
+  ok      Strg+Enter nimmt die Anweisung unter der Schreibmarke – SELECT m.medium_id, m.kennung, b.bild, b.stillimage
+  FROM ka_medium m JOIN ka_bild b ON b.medium_id = m.medium_id
+ ORDER BY m.kennung
+  ok      „Ausführen“ geht mit der Konsole vorn
+  ok      Ergebnis: Bilder mit ORDImage und SI_StillImage – 51 Zeilen · 403 ms · READ ONLY
+  ok      Detail ORDImage: Bild vorn, dazu Attribute und Hex, MEDIUM_ID der Zeile – BILD  ·  ORDSYS.ORDIMAGE [attribute, bild, hex]
+  info    Bild: docs/pruefung/e2_konsole.png
+  ok      „Im Betrachter öffnen“: B01 im Betrachter
+  ok      „Im Labor öffnen“: Labor mit B01
+  ok      eine einfache Zelle: die ganze Zeile als Felder – Zeile 1  ·  KENNUNG
+  ok      XMLType: Karte XML mit Baum – [attribute, xml, text]
+  ok      1200 Zeilen: 500 und „weitere …“ – 500 Zeilen (weitere vorhanden) · 1 ms · READ ONLY
+  ok      „weitere …“ zweimal: 1200, Schluss – 1200 Zeilen · 1 ms · READ ONLY
+  ok      Schreibversuch: abgewiesen mit Grund, keine Anweisung an die Datenbank – Die Konsole führt nur Abfragen aus (SELECT, WITH) – „DELETE“ nicht. Schreiben gehört ins Labor (mit ROLLBACK) oder in den Lade-Leitstand
+  ok      Verlauf: drei Abfragen, neueste zuerst – [SELECT level AS n FROM dual CONNECT BY level <= 1200, SELECT r.medium_id, m.kennung, r.format, r.inhalt, r.eigenschaften
+  FROM ka_roh r JOIN ka_medium m ON m.medium_id = r.medium_id
+ ORDER BY m.kennung, SELECT m.medium_id, m.kennung, b.bild, b.stillimage
+  FROM ka_medium m JOIN ka_bild b ON b.medium_id = m.medium_id
+ ORDER BY m.kennung]
+  ok      „Ausführen“ gehört dem vorderen Modul: im Labor die Methode
+  info    Bild: docs/pruefung/e2_konsole_1536.png
+  info    Bild: docs/pruefung/e2_selbsttest_1536.png
+  info    Bild: docs/pruefung/e2_labor_1536.png
+  ok      Trennen: Prüfstand leer, Konsole-Verbindung zu
+  ok      nichts bestätigt, nichts Schreibendes außerhalb der Selbsttest-Blöcke – 0 Commits, 0 schreibend
+  ok      keine Ausnahme auf dem EDT
+
+106 bestanden, 0 fehlgeschlagen, 10 Hinweise · 14054 ms

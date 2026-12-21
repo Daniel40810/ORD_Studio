@@ -279,12 +279,17 @@ public final class Methodenbaum extends JPanel {
         private static final long serialVersionUID = 1L;
         private Knoten k;
         private boolean gewaehlt;
+        /** Bis wohin die Zeile sichtbar ist (Zonenrand), gemessen ab ihrem Anfang; 0 = unbekannt. */
+        private int verfuegbar;
 
         @Override
         public Component getTreeCellRendererComponent(JTree t, Object value, boolean sel, boolean expanded,
                 boolean leaf, int row, boolean hasFocus) {
             k = value instanceof DefaultMutableTreeNode n && n.getUserObject() instanceof Knoten x ? x : null;
             gewaehlt = sel;
+            java.awt.Rectangle r = row >= 0 ? t.getRowBounds(row) : null;
+            java.awt.Rectangle v = t.getVisibleRect();
+            verfuegbar = r == null || v.width <= 0 ? 0 : v.x + v.width - r.x;
             return this;
         }
 
@@ -315,19 +320,34 @@ public final class Methodenbaum extends JPanel {
                         13f));
                 FontMetrics fm = g2.getFontMetrics();
                 int y = (getHeight() + fm.getAscent() - fm.getDescent()) / 2;
+                // Zahl und Abzeichen bleiben ganz zu sehen: reicht die Zone nicht, rücken sie an ihren Rand
+                // und der Name wird mit „…“ gekürzt (E2: „ORDS…“ am Zonenrand)
+                java.awt.Font klein = Look.schrift(FFontRole.CAPTION).deriveFont(11f);
+                FontMetrics km = g2.getFontMetrics(klein);
+                String z = !k.blatt() || k.zahl() > 1 ? (k.blatt() ? "×" + k.zahl() : Integer.toString(k.zahl())) : null;
+                String a = k.abzeichen();
+                int rechts = (z == null ? 0 : km.stringWidth(z) + 8) + (a == null ? 0 : km.stringWidth(a) + 10 + 4);
+                int grenze = verfuegbar > 0 ? Math.min(getWidth(), verfuegbar) : getWidth();
+                String text = k.text();
+                int frei = grenze - 4 - 8 - rechts;
+                if (fm.stringWidth(text) > frei && frei > 20) {
+                    int n = text.length();
+                    while (n > 1 && fm.stringWidth(text.substring(0, n) + "…") > frei) {
+                        n--;
+                    }
+                    text = text.substring(0, n) + "…";
+                }
                 g2.setColor(gesperrt ? Look.alpha(Look.leise(), 150) : Look.text());
-                g2.drawString(k.text(), 4, y);
-                int x = 4 + fm.stringWidth(k.text()) + 8;
-                g2.setFont(Look.schrift(FFontRole.CAPTION).deriveFont(11f));
-                fm = g2.getFontMetrics();
-                if (!k.blatt() || k.zahl() > 1) {
-                    String z = k.blatt() ? "×" + k.zahl() : Integer.toString(k.zahl());
+                g2.drawString(text, 4, y);
+                int x = 4 + fm.stringWidth(text) + 8;
+                g2.setFont(klein);
+                fm = km;
+                if (z != null) {
                     g2.setColor(Look.leise());
                     g2.drawString(z, x, y);
                     x += fm.stringWidth(z) + 8;
                 }
-                if (k.abzeichen() != null) {
-                    String a = k.abzeichen();
+                if (a != null) {
                     Color c = "ORDSYS".equals(a) ? Look.primaer() : "neu".equals(a) ? Look.ok() : Look.leise();
                     int w = fm.stringWidth(a) + 10;
                     g2.setColor(Look.alpha(c, 50));

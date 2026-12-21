@@ -45,6 +45,26 @@ final class FakeJdbc {
     record Anweisung(String sql, List<Object> binde, String faden) {
     }
 
+    /** Erste Zeile einer Antwort mit Spaltennamen und -typen (für ResultSetMetaData, seit E2). */
+    static final Object KOPF = new Object() {
+        @Override
+        public String toString() {
+            return "KOPF";
+        }
+    };
+
+    /** Eine Antwort mit Kopf: Namen und Typen der Spalten (Typen wie {@code NUMBER}, {@code ORDSYS.ORDIMAGE}). */
+    static List<Object[]> mitKopf(String[] namen, String[] typen, List<Object[]> zeilen) {
+        List<Object[]> l = new ArrayList<>();
+        l.add(new Object[] {KOPF, namen, typen});
+        l.addAll(zeilen);
+        return l;
+    }
+
+    static boolean hatKopf(List<Object[]> l) {
+        return !l.isEmpty() && l.get(0).length == 3 && l.get(0)[0] == KOPF;
+    }
+
     private final Map<String, Antwort> antworten = new LinkedHashMap<>();
     private final List<Anweisung> ausgefuehrt = Collections.synchronizedList(new ArrayList<>());
     private final List<Verbindung> verbindungen = Collections.synchronizedList(new ArrayList<>());
@@ -86,6 +106,8 @@ final class FakeJdbc {
     final Ladesimulation lader;
     /** Die Blöcke des ORDX-Labors (Stufe E1). */
     final Laborsimulation labor;
+    /** Formate, Selbsttest, Matrix und Konsole (Stufe E2). */
+    final Pruefstandsimulation pruefstand;
     private final Map<Long, Integer> langsam = new java.util.concurrent.ConcurrentHashMap<>();
     /** Verzögerung je Medium im Vergleichslauf des Labors (ms; zum Anhalten im SmokeTest). */
     volatile int langsamLabor;
@@ -100,6 +122,7 @@ final class FakeJdbc {
         lader = new Ladesimulation(archiv);
         lader.leben(this::lebt);
         labor = new Laborsimulation(archiv);
+        pruefstand = new Pruefstandsimulation(archiv);
         archiv(null);
     }
 
@@ -227,7 +250,22 @@ final class FakeJdbc {
         antwort("SELECT t.video, t.standbild", (s, b) -> objektZeile(b, 3));
         antwort("SELECT t.audio FROM", (s, b) -> objektZeile(b, 1));
         antwort("SELECT t.dokument FROM", (s, b) -> objektZeile(b, 1));
+        // E2: der Prüfstand (zuletzt: die Selbsttest-Blöcke enthalten Texte vieler anderer Antworten)
+        if (pruefstand != null) {
+            pruefstand.anmelden(this);
+        }
         return this;
+    }
+
+    /** Die Sitzungskennung der Verbindung, auf der die laufende Antwort ausgeführt wird. */
+    static String sitzung() {
+        Verbindung v = AKTUELL.get();
+        return v == null ? null : v.sitzungId;
+    }
+
+    /** Der Abbruch der laufenden Antwort (zählt herunter bei cancel). */
+    static CountDownLatch abbruch() {
+        return ABBRUCH.get();
     }
 
     private List<Object[]> objektZeile(List<Object> b, int spalten) {
@@ -453,6 +491,9 @@ final class FakeJdbc {
                 case "prepareCall":
                     pruefeOffen();
                     return proxy(CallableStatement.class, new AnweisungsHandler((String) a[0], v));
+                case "createStatement":
+                    pruefeOffen();
+                    return proxy(java.sql.Statement.class, new StatementHandler(v));
                 case "commit":
                     v.commits.incrementAndGet();
                     return null;
@@ -571,6 +612,9 @@ final class FakeJdbc {
         }
 
         private Object raus(Object[] a) {
+            if (hatKopf(letzte)) {
+                letzte = letzte.subList(1, letzte.size());
+            }
             if (letzte.isEmpty() || letzte.get(0).length == 0) {
                 return null;
             }
@@ -620,6 +664,68 @@ final class FakeJdbc {
         }
     }
 
+    /**
+     * Eine {@link java.sql.Statement} (seit E2: Selbsttest-Blöcke mit impliziten Ergebnissen, Konsole). Eine
+     * nicht leere Antwort auf {@code execute} ist das eine implizite Ergebnis ({@code DBMS_SQL.RETURN_RESULT}).
+     */
+    private final class StatementHandler implements InvocationHandler {
+        private final Verbindung v;
+        private volatile AnweisungsHandler aktuell;
+        private List<Object[]> implizit;
+        private int stand;
+
+        StatementHandler(Verbindung v) {
+            this.v = v;
+        }
+
+        @Override
+        public Object invoke(Object p, Method m, Object[] a) throws Throwable {
+            switch (m.getName()) {
+                case "execute": {
+                    aktuell = new AnweisungsHandler((String) a[0], v);
+                    implizit = aktuell.ausfuehren();
+                    stand = 0;
+                    return false;
+                }
+                case "executeQuery":
+                    aktuell = new AnweisungsHandler((String) a[0], v);
+                    return ergebnis(aktuell.ausfuehren());
+                case "executeUpdate":
+                    aktuell = new AnweisungsHandler((String) a[0], v);
+                    aktuell.ausfuehren();
+                    return 0;
+                case "getMoreResults":
+                    if (implizit != null && !implizit.isEmpty() && stand == 0) {
+                        stand = 1;
+                        return true;
+                    }
+                    stand = 2;
+                    return false;
+                case "getResultSet":
+                    return stand == 1 ? ergebnis(implizit) : null;
+                case "getUpdateCount":
+                    return -1;
+                case "cancel": {
+                    AnweisungsHandler h = aktuell;
+                    if (h != null) {
+                        h.abgebrochen.countDown();
+                    }
+                    return null;
+                }
+                case "getConnection":
+                    return v.proxy;
+                case "toString":
+                    return "FakeJdbc-Statement";
+                case "hashCode":
+                    return System.identityHashCode(p);
+                case "equals":
+                    return p == a[0];
+                default:
+                    return leer(m.getReturnType());
+            }
+        }
+    }
+
     /** Ein BLOB zum Beschreiben (Connection.createBlob, seit D2 für ka_laden.hinzufuegen). */
     private static java.sql.Blob schreibBlob() {
         java.io.ByteArrayOutputStream puffer = new java.io.ByteArrayOutputStream();
@@ -651,8 +757,33 @@ final class FakeJdbc {
         });
     }
 
-    private static ResultSet ergebnis(List<Object[]> zeilen) {
-        int spalten = zeilen.isEmpty() ? 1 : zeilen.get(0).length;
+    /** {@code java.sql.Types} zu einem Oracle-Typnamen. */
+    static int sqlTyp(String t) {
+        switch (t) {
+            case "NUMBER":
+                return java.sql.Types.NUMERIC;
+            case "DATE":
+            case "TIMESTAMP":
+                return java.sql.Types.TIMESTAMP;
+            case "BLOB":
+                return java.sql.Types.BLOB;
+            case "CLOB":
+                return java.sql.Types.CLOB;
+            case "RAW":
+                return java.sql.Types.VARBINARY;
+            case "SYS.XMLTYPE":
+            case "XMLTYPE":
+                return java.sql.Types.SQLXML;
+            default:
+                return t.contains(".") ? java.sql.Types.STRUCT : java.sql.Types.VARCHAR;
+        }
+    }
+
+    private static ResultSet ergebnis(List<Object[]> alle) {
+        String[] namen = hatKopf(alle) ? (String[]) alle.get(0)[1] : null;
+        String[] typen = hatKopf(alle) ? (String[]) alle.get(0)[2] : null;
+        List<Object[]> zeilen = hatKopf(alle) ? alle.subList(1, alle.size()) : alle;
+        int spalten = namen != null ? namen.length : zeilen.isEmpty() ? 1 : zeilen.get(0).length;
         int[] pos = {-1};
         boolean[] warNull = {false};
         return proxy(ResultSet.class, (p, m, a) -> {
@@ -686,7 +817,22 @@ final class FakeJdbc {
                 case "getBlob": {
                     Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
                     warNull[0] = o == null;
-                    return o;
+                    return o instanceof byte[] d ? new javax.sql.rowset.serial.SerialBlob(d) : o;
+                }
+                case "getClob": {
+                    Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
+                    warNull[0] = o == null;
+                    return o instanceof String t ? new javax.sql.rowset.serial.SerialClob(t.toCharArray()) : o;
+                }
+                case "getSQLXML": {
+                    Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
+                    warNull[0] = o == null;
+                    if (o == null) {
+                        return null;
+                    }
+                    String t = o.toString();
+                    return proxy(java.sql.SQLXML.class, (q, mm, aa) -> "getString".equals(mm.getName()) ? t
+                            : leer(mm.getReturnType()));
                 }
                 case "getBytes": {
                     Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
@@ -699,8 +845,21 @@ final class FakeJdbc {
                 case "wasNull":
                     return warNull[0];
                 case "getMetaData":
-                    return proxy(ResultSetMetaData.class, (q, mm, aa) ->
-                            "getColumnCount".equals(mm.getName()) ? spalten : leer(mm.getReturnType()));
+                    return proxy(ResultSetMetaData.class, (q, mm, aa) -> {
+                        switch (mm.getName()) {
+                            case "getColumnCount":
+                                return spalten;
+                            case "getColumnLabel":
+                            case "getColumnName":
+                                return namen == null ? "SPALTE" + aa[0] : namen[(Integer) aa[0] - 1];
+                            case "getColumnTypeName":
+                                return typen == null ? "VARCHAR2" : typen[(Integer) aa[0] - 1];
+                            case "getColumnType":
+                                return sqlTyp(typen == null ? "VARCHAR2" : typen[(Integer) aa[0] - 1]);
+                            default:
+                                return leer(mm.getReturnType());
+                        }
+                    });
                 case "close":
                     return null;
                 default:

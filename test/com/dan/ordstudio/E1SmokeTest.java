@@ -156,7 +156,7 @@ public final class E1SmokeTest {
     // ================================================================ 1 Bausteine
 
     private void bausteine() throws Exception {
-        p.gleich("Version 0.8.0 · E1", "0.8.0 · E1", Version.STUDIO + " · " + Version.STUFE);
+        p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (E1 kam mit 0.8.0)");
         katalog = new Methodenkatalog(Methodenkatalog.bauen("ORDX", Ordxkatalog.ordx()),
                 Methodenkatalog.bauen("ORDSYS", Ordxkatalog.ordsys()));
         p.gleich("Katalog: 312 ORDX-Fassungen aus den Paketspezifikationen", 312, katalog.ordx().size());
@@ -434,10 +434,10 @@ public final class E1SmokeTest {
         Thread.sleep(300);
 
         // Befehle
-        p.pruefe("Labor gebaut, nicht mehr geplant; sechs Module noch geplant", !h.modul("labor").geplant()
-                && h.module().stream().filter(com.dan.ordstudio.modul.Modul::geplant).count() == 6, null);
+        p.pruefe("Labor gebaut, nicht mehr geplant; fünf Module noch geplant (seit E2)", !h.modul("labor").geplant()
+                && h.module().stream().filter(com.dan.ordstudio.modul.Modul::geplant).count() == 5, null);
         p.pruefe("Befehle: Strg+Enter „Ausführen“, Vergleichslauf, Anhalten, Laborbuch als Skript, „Im Labor öffnen“",
-                "ctrl ENTER".equals(h.befehle().finde("labor.ausfuehren").taste)
+                "ctrl ENTER".equals(h.befehle().finde("ausfuehren").taste)
                 && h.befehle().finde("labor.vergleichslauf") != null && h.befehle().finde("labor.anhalten") != null
                 && h.befehle().finde("labor.skript") != null && h.befehle().finde("archiv.labor") != null, null);
         List<String> tasten = h.tasten();
@@ -445,7 +445,7 @@ public final class E1SmokeTest {
                 && new java.util.HashSet<>(tasten).size() == tasten.size(), h.befehle().tastenFehler().toString());
         edt(() -> h.befehle().finde("modul.labor").ausfuehren());
         p.pruefe("ohne Verbindung: Hinweis „Nicht verbunden“, nichts ausführbar", lab.leertext() != null
-                && lab.leertext().startsWith("Nicht verbunden") && !edt(() -> h.befehle().finde("labor.ausfuehren")
+                && lab.leertext().startsWith("Nicht verbunden") && !edt(() -> h.befehle().finde("ausfuehren")
                         .geht()) && !edt(() -> h.befehle().finde("labor.vergleichslauf").geht()), lab.leertext());
         p.gleich("links: Methodenbaum des Labors", "[labor.methoden]", kennungen(Zone.LINKS));
         edt(() -> h.dock().entfernen("labor"));
@@ -515,7 +515,7 @@ public final class E1SmokeTest {
         });
         p.pruefe("Gegenstück: ORDImage.setProperties", edt(lab::gegenstueckText).contains("setProperties"),
                 edt(lab::gegenstueckText));
-        Laborbuch.Eintrag sp = ausfuehren(() -> h.befehle().finde("labor.ausfuehren").ausfuehren());
+        Laborbuch.Eintrag sp = ausfuehren(() -> h.befehle().finde("ausfuehren").ausfuehren());
         p.pruefe("Strg+Enter (Befehl): ORDSYS wirft (SQLCODE 1), ORDX läuft; Laborbuch „wirft SQLCODE 1“", sp != null
                 && sp.ordsys() != null && sp.ordsys().benutzerdefiniert() && !sp.ordx().wirft()
                 && "wirft SQLCODE 1".equals(sp.ordsysText()), sp == null ? null : sp.ordsysText() + " / "
@@ -549,7 +549,7 @@ public final class E1SmokeTest {
         edt(() -> lab.waehle("ORDX_IMAGE", "EXPORT", null));
         p.pruefe("export gesperrt: Hinweis auf D2, Ausführen geht nicht", lab.hinweis() != null
                 && lab.hinweis().startsWith("gesperrt") && lab.hinweis().contains("ORD_DEMO_EXPORT")
-                && !edt(lab::kannAusfuehren) && !edt(() -> h.befehle().finde("labor.ausfuehren").geht()),
+                && !edt(lab::kannAusfuehren) && !edt(() -> h.befehle().finde("ausfuehren").geht()),
                 lab.hinweis());
 
         // Fehlerfall

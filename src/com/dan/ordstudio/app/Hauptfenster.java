@@ -19,6 +19,7 @@ import com.dan.ordstudio.dock.DockBeobachter;
 import com.dan.ordstudio.dock.Zone;
 import com.dan.ordstudio.laden.LadenModul;
 import com.dan.ordstudio.labor.LaborModul;
+import com.dan.ordstudio.pruefstand.PruefstandModul;
 import com.dan.ordstudio.modul.GeplantesModul;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
@@ -109,6 +110,7 @@ public final class Hauptfenster {
     private final BetrachterModul betrachterModul;
     private final LadenModul ladenModul;
     private final LaborModul laborModul;
+    private final PruefstandModul pruefstandModul;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
     private final Inhaltsspeicher speicher = new Inhaltsspeicher();
@@ -171,6 +173,16 @@ public final class Hauptfenster {
         laborModul = new LaborModul(() -> archiv, archivModul::gewaehlt, archivModul::treffer, status::setzeMeldung);
         archivModul.beiWahl(laborModul::archivGewaehlt);
         laborModul.beiMedium(m -> betrachterVorn(m));
+        pruefstandModul = new PruefstandModul(() -> archiv, verbindungen,
+                () -> ladenModul.laufendId() != null || ladenModul.fuegtHinzu(), status::setzeMeldung);
+        pruefstandModul.rueckfrage(t -> rueckfrage.test(t));
+        pruefstandModul.beiMedium(m -> {
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnen(m);
+        }, m -> {
+            modulOeffnen(laborModul.kennung());
+            laborModul.oeffnen(m);
+        });
         Map<String, Modul> uebrige = new LinkedHashMap<>();
         for (Modulkatalog.Eintrag e : Modulkatalog.ALLE) {
             if (e.kennung().equals(archivModul.kennung())) {
@@ -181,6 +193,8 @@ public final class Hauptfenster {
                 uebrige.put(e.kennung(), ladenModul);
             } else if (e.kennung().equals(laborModul.kennung())) {
                 uebrige.put(e.kennung(), laborModul);
+            } else if (e.kennung().equals(pruefstandModul.kennung())) {
+                uebrige.put(e.kennung(), pruefstandModul);
             } else if (!e.kennung().equals("start")) {
                 uebrige.put(e.kennung(), new GeplantesModul(e));
             }
@@ -266,6 +280,7 @@ public final class Hauptfenster {
         betrachterBefehle();
         ladenBefehle();
         laborBefehle();
+        pruefstandBefehle();
         neu("hilfe.ueber", "Hilfe", "Über ORD_Studio", null, () -> new UeberDialog(frame).zeigen());
     }
 
@@ -354,14 +369,15 @@ public final class Hauptfenster {
     /** Die Befehle des ORDX-Labors (Stufe E1). */
     private void laborBefehle() {
         LaborModul l = laborModul;
-        BooleanSupplier vorn = () -> {
-            Ansicht a = dock.vorne(Zone.MITTE);
-            return a != null && a.kennung().equals(l.kennung());
-        };
-        neu("labor.ausfuehren", "Labor", "Ausführen", "ctrl ENTER", l::ausfuehren,
-                () -> vorn.getAsBoolean() && l.kannAusfuehren())
-                .hilfe("Die gewählte ORDX-Methode auf das Medium anwenden, vorher das ORDSYS-Gegenstück; "
-                        + "beide auf einer Kopie mit ROLLBACK");
+        // „Ausführen“ (Strg+Enter) gehört seit E2 dem vorderen Modul: Labor oder Konsole im Prüfstand
+        neu("ausfuehren", "Verbindung", "Ausführen", "ctrl ENTER", () -> {
+            Modul m = vorderesModul();
+            if (m != null) {
+                m.ausfuehren();
+            }
+        }, () -> vorderesModul() != null && vorderesModul().kannAusfuehren())
+                .hilfe("Im vorderen Modul: im Labor die ORDX-Methode (vorher das ORDSYS-Gegenstück, beide auf einer "
+                        + "Kopie mit ROLLBACK), im Prüfstand die Abfrage der Konsole unter der Schreibmarke");
         neu("labor.vergleichslauf", "Labor", "Vergleichslauf starten", null, () -> {
             modulOeffnen(l.kennung());
             l.vergleichslaufStarten();
@@ -370,6 +386,43 @@ public final class Hauptfenster {
                 l::vergleichslaufAktiv);
         neu("labor.skript", "Labor", "Laborbuch als SQL-Skript …", null, l::skriptSichernFragen, l::kannSkript)
                 .hilfe("Alle Aufrufe dieser Sitzung als Blöcke mit ROLLBACK – läuft in SQL*Plus oder SQL Developer");
+    }
+
+    /** Das Modul vorn in der Mitte oder {@code null}. */
+    private Modul vorderesModul() {
+        Ansicht a = dock.vorne(Zone.MITTE);
+        return a == null ? null : module.get(a.kennung());
+    }
+
+    /** Die Befehle des Prüfstands (Stufe E2). */
+    private void pruefstandBefehle() {
+        PruefstandModul p = pruefstandModul;
+        for (String r : List.of(PruefstandModul.FORMATE, PruefstandModul.SELBSTTEST, PruefstandModul.MATRIX,
+                PruefstandModul.KONSOLE)) {
+            neu("pruefstand." + r.toLowerCase(java.util.Locale.ROOT), "Prüfstand", r, null, () -> {
+                modulOeffnen(p.kennung());
+                p.reiterWaehlen(r);
+            });
+        }
+        neu("pruefstand.selbsttest.starten", "Prüfstand", "Selbsttest starten", null, () -> {
+            modulOeffnen(p.kennung());
+            p.reiterWaehlen(PruefstandModul.SELBSTTEST);
+            p.selbsttest().starten();
+        }, () -> p.selbsttest().kannStarten())
+                .hilfe("Die gewählten Teile 91–97 aus ORD_DEMO nacheinander auf einer zweiten Verbindung");
+        neu("pruefstand.selbsttest.abbrechen", "Prüfstand", "Selbsttest abbrechen", null,
+                () -> p.selbsttest().abbrechen(), () -> p.selbsttest().laeuft());
+        neu("pruefstand.matrix.pruefen", "Prüfstand", "Matrix prüfen", null, () -> {
+            modulOeffnen(p.kennung());
+            p.reiterWaehlen(PruefstandModul.MATRIX);
+            p.matrix().pruefen();
+        }, () -> p.matrix().kannPruefen())
+                .hilfe("Jede ORDSYS-Methode und ihren ORDX-Ersatz einmal aufrufen (Kopie, ROLLBACK)");
+        neu("pruefstand.formate.neu", "Prüfstand", "Formate neu lesen", null, () -> {
+            modulOeffnen(p.kennung());
+            p.reiterWaehlen(PruefstandModul.FORMATE);
+            p.formateNeu();
+        }, () -> sitzung != null);
     }
 
     /** Die Befehle des Lade-Leitstands (Stufe D1). */
@@ -826,7 +879,7 @@ public final class Hauptfenster {
         }
         for (Modul m : module.values()) {
             // der Leitstand hört immer zu: ein Lauf läuft weiter, auch wenn sein Reiter zu ist
-            if (m == start || m == ladenModul || dock.istOffen(m.kennung())) {
+            if (m == start || m == ladenModul || m == pruefstandModul || dock.istOffen(m.kennung())) {
                 m.sitzungGeaendert(s);
             }
         }
@@ -939,6 +992,7 @@ public final class Hauptfenster {
             sitzung.nichtMehrBeobachten(fadenBeobachter);
         }
         ladenModul.notbremse();
+        pruefstandModul.beenden();
         verbindungen.beenden();
         vorschau.beenden();
         betrachterModul.beenden();
@@ -999,6 +1053,10 @@ public final class Hauptfenster {
 
     public LaborModul laborModul() {
         return laborModul;
+    }
+
+    public PruefstandModul pruefstandModul() {
+        return pruefstandModul;
     }
 
     public ProtokollAnsicht protokollAnsicht() {

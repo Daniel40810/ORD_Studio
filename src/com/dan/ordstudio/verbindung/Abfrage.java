@@ -37,6 +37,11 @@ public final class Abfrage {
         T mit(CallableStatement cs) throws SQLException;
     }
 
+    /** Liest nach einem Block (E2: Selbsttest) – implizite Ergebnisse mit {@code getMoreResults}. */
+    public interface Blockleser<T> {
+        T lesen(Statement st) throws SQLException;
+    }
+
     /** Liest einen BLOB als Strom; {@code laenge} ist die Länge des LOBs. */
     public interface Stromleser<T> {
         T lesen(InputStream in, long laenge) throws IOException, SQLException;
@@ -163,6 +168,28 @@ public final class Abfrage {
             return t;
         } catch (SQLException | RuntimeException x) {
             Protokoll.sql(sql, Arrays.asList(protokollWerte), ms(t0), -1, x);
+            throw x;
+        } finally {
+            laufend = null;
+        }
+    }
+
+    /**
+     * Ein PL/SQL-Block ohne Bindewerte als einfache Anweisung (ohne Escape-Verarbeitung, ohne
+     * Platzhalter – ein {@code ?} in einem Text bleibt ein Zeichen); danach liest {@code leser}, etwa die
+     * impliziten Ergebnisse aus {@code DBMS_SQL.RETURN_RESULT}. Im Protokoll steht der Block.
+     */
+    public <T> T block(String sql, Blockleser<T> leser) throws SQLException {
+        long t0 = System.nanoTime();
+        try (Statement st = verbindung.createStatement()) {
+            st.setEscapeProcessing(false);
+            laufend = st;
+            st.execute(sql);
+            T t = leser.lesen(st);
+            gut(sql, List.of(), ms(t0), -1);
+            return t;
+        } catch (SQLException | RuntimeException x) {
+            Protokoll.sql(sql, List.of(), ms(t0), -1, x);
             throw x;
         } finally {
             laufend = null;

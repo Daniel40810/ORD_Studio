@@ -172,6 +172,17 @@ public final class Aufrufbauer {
     }
 
     /**
+     * Baut den Block für eine Methode mit ihren eigenen Eingaben – ORDX oder ORDSYS (E2: die Matrix ruft
+     * jede ORDSYS-Methode, auch ohne ORDX-Gegenstück).
+     */
+    public static Block fuer(Methode m, Ziel ziel, Map<String, String> eingaben) {
+        Seite s = "ORDSYS".equals(m.besitzer()) ? Seite.ORDSYS : Seite.ORDX;
+        return new Block(new Aufrufbauer(false).bauen(m, ziel, eingaben, null),
+                new Aufrufbauer(true).bauen(m, ziel, eingaben, null), rein(m, ziel, eingaben, null),
+                marke(s, m), s, m);
+    }
+
+    /**
      * Baut den Block für das ORDSYS-Gegenstück; die Eingaben gehören zur ORDX-Methode, die Zuordnung
      * überträgt sie.
      */
@@ -206,7 +217,7 @@ public final class Aufrufbauer {
     }
 
     private String bauen(Methode m, Ziel ziel, Map<String, String> eingaben, Gegenstueck g) {
-        Seite seite = g == null ? Seite.ORDX : Seite.ORDSYS;
+        Seite seite = g != null || "ORDSYS".equals(m.besitzer()) ? Seite.ORDSYS : Seite.ORDX;
         String fehlt = m.nichtAufrufbar();
         if (fehlt != null) {
             throw new IllegalArgumentException(fehlt);

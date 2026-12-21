@@ -578,6 +578,7 @@ public final class LaborModul implements Modul {
 
     // ------------------------------------------------------------------ Ausführen
 
+    @Override
     public boolean kannAusfuehren() {
         return sitzung != null && katalog != null && methode != null && !laeuft && !laufAktiv
                 && Methodenkatalog.gesperrt(methode) == null
@@ -585,6 +586,7 @@ public final class LaborModul implements Modul {
     }
 
     /** Führt die Methode aus: erst das ORDSYS-Gegenstück, dann ORDX (E-7 A); auf dem Faden der Sitzung. */
+    @Override
     public void ausfuehren() {
         if (!kannAusfuehren()) {
             return;

@@ -1,0 +1,311 @@
+## Methoden, live geprüft
+
+Stand: 21.12.2026 05:48. Erzeugt vom Prüfstand des ORD_Studio: je Methode der ORDSYS-Typen und der Pakete `ORD_*` (ohne Konstruktoren) die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.
+
+Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fehler der Eingabe (Vorgaben NULL) · – nicht aufgerufen
+
+| ORDSYS | ORDX | Umfang | später |
+|---|---|---|---|
+| `ORDSource` | `ORDX_SOURCE` | 25 von 25 | – |
+| `ORDImage` | `ORDX_IMAGE` | 35 von 40 | Stufe 5: `applyWatermark`, `process`, `processCopy` · Stufe 7: `getMetadata`, `putMetadata` |
+| `ORDAudio` | `ORDX_AUDIO` | 61 von 61 | – |
+| `ORDVideo` | `ORDX_VIDEO` | 66 von 66 | – |
+| `ORDDoc` | `ORDX_DOC` | 31 von 31 | – |
+| `ORD_IMAGE` | `ORDX_IMAGE` | 3 von 17 | Stufe 5: `applyWatermark`, `convert`, `crop`, `flip`, `grayscale`, `mirror`, `page`, `process`, `processCopy`, `rotate`, `scale`, `thumbnail` · Stufe 7: `getMetadata`, `putMetadata` |
+| `ORD_AUDIO` | `ORDX_AUDIO` | 3 von 3 | – |
+| `ORD_VIDEO` | `ORDX_VIDEO` | 3 von 3 | – |
+| `ORD_DOC` | `ORDX_DOC` | 3 von 3 | – |
+
+### ORDSource
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `clearLocal` | 1 | ❌ | ✅ | `ordx.ordx_source.clear_local` |
+| `close` | 1 | ❌ | ✅ | `ordx.ordx_source.close` |
+| `deleteLocalContent` | 1 | ❌ | ✅ | `ordx.ordx_source.delete_local_content` |
+| `export` | 1 | – | – | `ordx.ordx_source.export (2)` |
+| `getBfile` | 1 | ❌ | ✅ | `ordx.ordx_source.get_bfile` |
+| `getContentInTempLob` | 1 | ❌ | ✅ | `ordx.ordx_source.get_content_in_temp_lob` |
+| `getContentLength` | 1 | ❌ | ✅ | `ordx.ordx_source.get_content_length` |
+| `getLocalContent` | 1 | ❌ | ✅ | `ordx.ordx_source.get_local_content` |
+| `getSourceAddress` | 1 | ❌ | ✅ | `ordx.ordx_source.get_source_address` |
+| `getSourceInformation` | 1 | ❌ | ✅ | `ordx.ordx_source.get_source_information` |
+| `getSourceLocation` | 1 | ❌ | ✅ | `ordx.ordx_source.get_source_location` |
+| `getSourceName` | 1 | ❌ | ✅ | `ordx.ordx_source.get_source_name` |
+| `getSourceType` | 1 | ❌ | ✅ | `ordx.ordx_source.get_source_type` |
+| `getUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_source.get_update_time` |
+| `import` | 2 | ❌ | ✅ | `ordx.ordx_source.import (2)` |
+| `importFrom` | 2 | ❌ | ⚠ | `ordx.ordx_source.import_from (3)` |
+| `isLocal` | 1 | ❌ | ✅ | `ordx.ordx_source.is_local` |
+| `open` | 1 | ❌ | ✅ | `ordx.ordx_source.open` |
+| `processCommand` | 1 | ❌ | ⚠ | `ordx.ordx_source.process_command` |
+| `read` | 1 | ❌ | ⚠ | `ordx.ordx_source.read` |
+| `setLocal` | 1 | ❌ | ✅ | `ordx.ordx_source.set_local` |
+| `setSourceInformation` | 1 | ❌ | ✅ | `ordx.ordx_source.set_source_information` |
+| `setUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_source.set_update_time` |
+| `trim` | 1 | ❌ | ⚠ | `ordx.ordx_source.trim` |
+| `write` | 1 | ❌ | ⚠ | `ordx.ordx_source.write` |
+
+### ORDImage
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `applyWatermark` | 6 | – | – | später: Stufe 5 |
+| `checkProperties` | 1 | ❌ | ✅ | `ordx.ordx_image.check_properties`, `ordx.ordx_image.check_properties_nr` |
+| `clearLocal` | 1 | ❌ | ✅ | `ordx.ordx_image.clear_local` |
+| `closeSource` | 1 | ❌ | ✅ | `ordx.ordx_image.close_source` |
+| `copy` | 1 | ❌ | ✅ | `ordx.ordx_image.copy` |
+| `deleteContent` | 1 | ❌ | ✅ | `ordx.ordx_image.delete_content` |
+| `export` | 2 | – | – | `ordx.ordx_image.export (3)` |
+| `getBfile` | 1 | ❌ | ✅ | `ordx.ordx_image.get_bfile` |
+| `getCompressionFormat` | 1 | ❌ | ✅ | `ordx.ordx_image.get_compression_format` |
+| `getContent` | 1 | ❌ | ✅ | `ordx.ordx_image.get_content` |
+| `getContentFormat` | 1 | ❌ | ✅ | `ordx.ordx_image.get_content_format` |
+| `getContentLength` | 1 | ❌ | ✅ | `ordx.ordx_image.get_content_length` |
+| `getFileFormat` | 1 | ❌ | ✅ | `ordx.ordx_image.get_file_format` |
+| `getHeight` | 1 | ❌ | ✅ | `ordx.ordx_image.get_height` |
+| `getMetadata` | 3 | – | – | später: Stufe 7 |
+| `getMimeType` | 1 | ❌ | ✅ | `ordx.ordx_image.get_mime_type` |
+| `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_image.get_properties (6)` |
+| `getSource` | 1 | ❌ | ✅ | `ordx.ordx_image.get_source` |
+| `getSourceLocation` | 1 | ❌ | ✅ | `ordx.ordx_image.get_source_location` |
+| `getSourceName` | 1 | ❌ | ✅ | `ordx.ordx_image.get_source_name` |
+| `getSourceType` | 1 | ❌ | ✅ | `ordx.ordx_image.get_source_type` |
+| `getUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_image.get_update_time` |
+| `getWidth` | 1 | ❌ | ✅ | `ordx.ordx_image.get_width` |
+| `import` | 1 | ❌ | ✅ | `ordx.ordx_image.import` |
+| `importFrom` | 3 | ❌ | ⚠ | `ordx.ordx_image.import_from (3)` |
+| `init` | 2 | ❌ | ✅ | `ordx.ordx_image.init (2)` |
+| `isLocal` | 1 | ❌ | ✅ | `ordx.ordx_image.is_local` |
+| `openSource` | 1 | ❌ | ✅ | `ordx.ordx_image.open_source` |
+| `process` | 3 | ❌ | – | später: Stufe 5 |
+| `processCopy` | 5 | ❌ | – | später: Stufe 5 |
+| `processSourceCommand` | 1 | ❌ | ⚠ | `ordx.ordx_image.process_source_command` |
+| `putMetadata` | 3 | – | – | später: Stufe 7 |
+| `readFromSource` | 1 | ❌ | ⚠ | `ordx.ordx_image.read_from_source` |
+| `setLocal` | 1 | ❌ | ✅ | `ordx.ordx_image.set_local` |
+| `setMimeType` | 1 | ❌ | ✅ | `ordx.ordx_image.set_mime_type` |
+| `setProperties` | 2 | ❌ | ✅ | `ordx.ordx_image.set_properties (2)` |
+| `setSource` | 1 | ❌ | ✅ | `ordx.ordx_image.set_source` |
+| `setUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_image.set_update_time` |
+| `trimSource` | 1 | ❌ | ⚠ | `ordx.ordx_image.trim_source` |
+| `writeToSource` | 1 | ❌ | ⚠ | `ordx.ordx_image.write_to_source` |
+
+### ORDAudio
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `appendToComments` | 1 | ❌ | ⚠ | `ordx.ordx_audio.append_to_comments` |
+| `checkProperties` | 1 | ❌ | ✅ | `ordx.ordx_audio.check_properties`, `ordx.ordx_audio.check_properties_nr` |
+| `clearLocal` | 1 | ❌ | ✅ | `ordx.ordx_audio.clear_local` |
+| `closeSource` | 1 | ❌ | ✅ | `ordx.ordx_audio.close_source` |
+| `compareComments` | 1 | ❌ | ✅ | `ordx.ordx_audio.compare_comments` |
+| `copyCommentsOut` | 1 | ❌ | ⚠ | `ordx.ordx_audio.copy_comments_out` |
+| `deleteComments` | 1 | ❌ | ✅ | `ordx.ordx_audio.delete_comments` |
+| `deleteContent` | 1 | ❌ | ✅ | `ordx.ordx_audio.delete_content` |
+| `eraseFromComments` | 1 | ❌ | ⚠ | `ordx.ordx_audio.erase_from_comments` |
+| `export` | 2 | – | – | `ordx.ordx_audio.export (3)` |
+| `getAllAttributes` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_all_attributes` |
+| `getAttribute` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_attribute` |
+| `getAudioDuration` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_audio_duration` |
+| `getBfile` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_bfile` |
+| `getCommentLength` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_comment_length` |
+| `getCompressionType` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_compression_type` |
+| `getContent` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_content` |
+| `getContentInLob` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_content_in_lob` |
+| `getContentLength` | 2 | ❌ | ✅ | `ordx.ordx_audio.get_content_length` |
+| `getDescription` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_description` |
+| `getEncoding` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_encoding` |
+| `getFormat` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_format` |
+| `getMimeType` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_mime_type` |
+| `getNumberOfChannels` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_number_of_channels` |
+| `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_audio.get_properties (6)` |
+| `getSampleSize` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_sample_size` |
+| `getSamplingRate` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_sampling_rate` |
+| `getSource` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_source` |
+| `getSourceLocation` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_source_location` |
+| `getSourceName` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_source_name` |
+| `getSourceType` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_source_type` |
+| `getUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_audio.get_update_time` |
+| `import` | 1 | ❌ | ✅ | `ordx.ordx_audio.import` |
+| `importFrom` | 3 | ❌ | ⚠ | `ordx.ordx_audio.import_from (3)` |
+| `init` | 2 | ❌ | ✅ | `ordx.ordx_audio.init (2)` |
+| `isLocal` | 1 | ❌ | ✅ | `ordx.ordx_audio.is_local` |
+| `loadCommentsFromFile` | 1 | ❌ | ⚠ | `ordx.ordx_audio.load_comments_from_file` |
+| `locateInComments` | 1 | ❌ | ✅ | `ordx.ordx_audio.locate_in_comments` |
+| `openSource` | 1 | ❌ | ✅ | `ordx.ordx_audio.open_source` |
+| `processAudioCommand` | 1 | ❌ | ⚠ | `ordx.ordx_audio.process_audio_command` |
+| `processSourceCommand` | 1 | ❌ | ⚠ | `ordx.ordx_audio.process_source_command` |
+| `readFromComments` | 1 | ❌ | ⚠ | `ordx.ordx_audio.read_from_comments` |
+| `readFromSource` | 1 | ❌ | ⚠ | `ordx.ordx_audio.read_from_source` |
+| `setAudioDuration` | 1 | ❌ | ⚠ | `ordx.ordx_audio.set_audio_duration` |
+| `setCompressionType` | 1 | ❌ | ⚠ | `ordx.ordx_audio.set_compression_type` |
+| `setDescription` | 1 | ❌ | ✅ | `ordx.ordx_audio.set_description` |
+| `setEncoding` | 1 | ❌ | ⚠ | `ordx.ordx_audio.set_encoding` |
+| `setFormat` | 1 | ❌ | ⚠ | `ordx.ordx_audio.set_format` |
+| `setKnownAttributes` | 1 | ❌ | ✅ | `ordx.ordx_audio.set_known_attributes` |
+| `setLocal` | 1 | ❌ | ✅ | `ordx.ordx_audio.set_local` |
+| `setMimeType` | 1 | ❌ | ✅ | `ordx.ordx_audio.set_mime_type` |
+| `setNumberOfChannels` | 1 | ❌ | ⚠ | `ordx.ordx_audio.set_number_of_channels` |
+| `setProperties` | 2 | ❌ | ✅ | `ordx.ordx_audio.set_properties (3)` |
+| `setSampleSize` | 1 | ❌ | ⚠ | `ordx.ordx_audio.set_sample_size` |
+| `setSamplingRate` | 1 | ❌ | ⚠ | `ordx.ordx_audio.set_sampling_rate` |
+| `setSource` | 1 | ❌ | ✅ | `ordx.ordx_audio.set_source` |
+| `setUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_audio.set_update_time` |
+| `trimComments` | 1 | ❌ | ⚠ | `ordx.ordx_audio.trim_comments` |
+| `trimSource` | 1 | ❌ | ⚠ | `ordx.ordx_audio.trim_source` |
+| `writeToComments` | 1 | ❌ | ⚠ | `ordx.ordx_audio.write_to_comments` |
+| `writeToSource` | 1 | ❌ | ⚠ | `ordx.ordx_audio.write_to_source` |
+
+### ORDVideo
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `appendToComments` | 1 | ❌ | ⚠ | `ordx.ordx_video.append_to_comments` |
+| `checkProperties` | 1 | ❌ | ✅ | `ordx.ordx_video.check_properties`, `ordx.ordx_video.check_properties_nr` |
+| `clearLocal` | 1 | ❌ | ✅ | `ordx.ordx_video.clear_local` |
+| `closeSource` | 1 | ❌ | ✅ | `ordx.ordx_video.close_source` |
+| `compareComments` | 1 | ❌ | ✅ | `ordx.ordx_video.compare_comments` |
+| `copyCommentsOut` | 1 | ❌ | ⚠ | `ordx.ordx_video.copy_comments_out` |
+| `deleteComments` | 1 | ❌ | ✅ | `ordx.ordx_video.delete_comments` |
+| `deleteContent` | 1 | ❌ | ✅ | `ordx.ordx_video.delete_content` |
+| `eraseFromComments` | 1 | ❌ | ⚠ | `ordx.ordx_video.erase_from_comments` |
+| `export` | 2 | – | – | `ordx.ordx_video.export (3)` |
+| `getAllAttributes` | 1 | ❌ | ✅ | `ordx.ordx_video.get_all_attributes` |
+| `getAttribute` | 1 | ❌ | ✅ | `ordx.ordx_video.get_attribute` |
+| `getBfile` | 1 | ❌ | ✅ | `ordx.ordx_video.get_bfile` |
+| `getBitRate` | 1 | ❌ | ✅ | `ordx.ordx_video.get_bit_rate` |
+| `getCommentLength` | 1 | ❌ | ✅ | `ordx.ordx_video.get_comment_length` |
+| `getCompressionType` | 1 | ❌ | ✅ | `ordx.ordx_video.get_compression_type` |
+| `getContent` | 1 | ❌ | ✅ | `ordx.ordx_video.get_content` |
+| `getContentInLob` | 1 | ❌ | ✅ | `ordx.ordx_video.get_content_in_lob` |
+| `getContentLength` | 2 | ❌ | ✅ | `ordx.ordx_video.get_content_length` |
+| `getDescription` | 1 | ❌ | ✅ | `ordx.ordx_video.get_description` |
+| `getFormat` | 1 | ❌ | ✅ | `ordx.ordx_video.get_format` |
+| `getFrameRate` | 1 | ❌ | ✅ | `ordx.ordx_video.get_frame_rate` |
+| `getFrameResolution` | 1 | ❌ | ✅ | `ordx.ordx_video.get_frame_resolution` |
+| `getFrameSize` | 1 | ❌ | ✅ | `ordx.ordx_video.get_frame_size` |
+| `getMimeType` | 1 | ❌ | ✅ | `ordx.ordx_video.get_mime_type` |
+| `getNumberOfColors` | 1 | ❌ | ✅ | `ordx.ordx_video.get_number_of_colors` |
+| `getNumberOfFrames` | 1 | ❌ | ✅ | `ordx.ordx_video.get_number_of_frames` |
+| `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_video.get_properties (6)` |
+| `getSource` | 1 | ❌ | ✅ | `ordx.ordx_video.get_source` |
+| `getSourceLocation` | 1 | ❌ | ✅ | `ordx.ordx_video.get_source_location` |
+| `getSourceName` | 1 | ❌ | ✅ | `ordx.ordx_video.get_source_name` |
+| `getSourceObject` | 1 | ❌ | ✅ | `ordx.ordx_video.get_source_object` |
+| `getSourceType` | 1 | ❌ | ✅ | `ordx.ordx_video.get_source_type` |
+| `getUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_video.get_update_time` |
+| `getVideoDuration` | 1 | ❌ | ✅ | `ordx.ordx_video.get_video_duration` |
+| `import` | 1 | ❌ | ✅ | `ordx.ordx_video.import` |
+| `importFrom` | 3 | ❌ | ⚠ | `ordx.ordx_video.import_from (3)` |
+| `init` | 2 | ❌ | ✅ | `ordx.ordx_video.init (2)` |
+| `isLocal` | 1 | ❌ | ✅ | `ordx.ordx_video.is_local` |
+| `loadCommentsFromFile` | 1 | ❌ | ⚠ | `ordx.ordx_video.load_comments_from_file` |
+| `locateInComments` | 1 | ❌ | ✅ | `ordx.ordx_video.locate_in_comments` |
+| `openSource` | 1 | ❌ | ✅ | `ordx.ordx_video.open_source` |
+| `processSourceCommand` | 1 | ❌ | ⚠ | `ordx.ordx_video.process_source_command` |
+| `processVideoCommand` | 1 | ❌ | ⚠ | `ordx.ordx_video.process_video_command` |
+| `readFromComments` | 1 | ❌ | ⚠ | `ordx.ordx_video.read_from_comments` |
+| `readFromSource` | 1 | ❌ | ⚠ | `ordx.ordx_video.read_from_source` |
+| `setBitRate` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_bit_rate` |
+| `setCompressionType` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_compression_type` |
+| `setDescription` | 1 | ❌ | ✅ | `ordx.ordx_video.set_description` |
+| `setFormat` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_format` |
+| `setFrameRate` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_frame_rate` |
+| `setFrameResolution` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_frame_resolution` |
+| `setFrameSize` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_frame_size` |
+| `setKnownAttributes` | 1 | ❌ | ✅ | `ordx.ordx_video.set_known_attributes` |
+| `setLocal` | 1 | ❌ | ✅ | `ordx.ordx_video.set_local` |
+| `setMimeType` | 1 | ❌ | ✅ | `ordx.ordx_video.set_mime_type` |
+| `setNumberOfColors` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_number_of_colors` |
+| `setNumberOfFrames` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_number_of_frames` |
+| `setProperties` | 2 | ❌ | ✅ | `ordx.ordx_video.set_properties (3)` |
+| `setSource` | 1 | ❌ | ✅ | `ordx.ordx_video.set_source` |
+| `setUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_video.set_update_time` |
+| `setVideoDuration` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_video_duration` |
+| `trimComments` | 1 | ❌ | ⚠ | `ordx.ordx_video.trim_comments` |
+| `trimSource` | 1 | ❌ | ⚠ | `ordx.ordx_video.trim_source` |
+| `writeToComments` | 1 | ❌ | ⚠ | `ordx.ordx_video.write_to_comments` |
+| `writeToSource` | 1 | ❌ | ⚠ | `ordx.ordx_video.write_to_source` |
+
+### ORDDoc
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `clearLocal` | 1 | ❌ | ✅ | `ordx.ordx_doc.clear_local` |
+| `closeSource` | 1 | ❌ | ✅ | `ordx.ordx_doc.close_source` |
+| `deleteContent` | 1 | ❌ | ✅ | `ordx.ordx_doc.delete_content` |
+| `export` | 2 | – | – | `ordx.ordx_doc.export (3)` |
+| `getBfile` | 1 | ❌ | ✅ | `ordx.ordx_doc.get_bfile` |
+| `getContent` | 1 | ❌ | ✅ | `ordx.ordx_doc.get_content` |
+| `getContentInLob` | 1 | ❌ | ✅ | `ordx.ordx_doc.get_content_in_lob` |
+| `getContentLength` | 1 | ❌ | ✅ | `ordx.ordx_doc.get_content_length` |
+| `getFormat` | 1 | ❌ | ✅ | `ordx.ordx_doc.get_format` |
+| `getMimeType` | 1 | ❌ | ✅ | `ordx.ordx_doc.get_mime_type` |
+| `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_doc.get_properties (6)` |
+| `getSource` | 1 | ❌ | ✅ | `ordx.ordx_doc.get_source` |
+| `getSourceLocation` | 1 | ❌ | ✅ | `ordx.ordx_doc.get_source_location` |
+| `getSourceName` | 1 | ❌ | ✅ | `ordx.ordx_doc.get_source_name` |
+| `getSourceType` | 1 | ❌ | ✅ | `ordx.ordx_doc.get_source_type` |
+| `getUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_doc.get_update_time` |
+| `import` | 1 | ❌ | ✅ | `ordx.ordx_doc.import` |
+| `importFrom` | 3 | ❌ | ⚠ | `ordx.ordx_doc.import_from (3)` |
+| `init` | 2 | ❌ | ✅ | `ordx.ordx_doc.init (2)` |
+| `isLocal` | 1 | ❌ | ✅ | `ordx.ordx_doc.is_local` |
+| `openSource` | 1 | ❌ | ✅ | `ordx.ordx_doc.open_source` |
+| `processSourceCommand` | 1 | ❌ | ⚠ | `ordx.ordx_doc.process_source_command` |
+| `readFromSource` | 1 | ❌ | ⚠ | `ordx.ordx_doc.read_from_source` |
+| `setFormat` | 1 | ❌ | ⚠ | `ordx.ordx_doc.set_format` |
+| `setLocal` | 1 | ❌ | ✅ | `ordx.ordx_doc.set_local` |
+| `setMimeType` | 1 | ❌ | ✅ | `ordx.ordx_doc.set_mime_type` |
+| `setProperties` | 1 | ❌ | ✅ | `ordx.ordx_doc.set_properties (3)` |
+| `setSource` | 1 | ❌ | ✅ | `ordx.ordx_doc.set_source` |
+| `setUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_doc.set_update_time` |
+| `trimSource` | 1 | ❌ | ⚠ | `ordx.ordx_doc.trim_source` |
+| `writeToSource` | 1 | ❌ | ⚠ | `ordx.ordx_doc.write_to_source` |
+
+### ORD_IMAGE
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `applyWatermark` | 4 | – | – | später: Stufe 5 |
+| `convert` | 3 | ❌ | – | später: Stufe 5 |
+| `crop` | 3 | ❌ | – | später: Stufe 5 |
+| `export` | 1 | – | – | `ordx.ordx_image.export (3)` |
+| `flip` | 3 | ❌ | – | später: Stufe 5 |
+| `getMetadata` | 2 | – | – | später: Stufe 7 |
+| `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_image.get_properties (6)` |
+| `grayscale` | 3 | ❌ | – | später: Stufe 5 |
+| `importFrom` | 2 | ❌ | ⚠ | `ordx.ordx_image.import_from (3)` |
+| `mirror` | 3 | ❌ | – | später: Stufe 5 |
+| `page` | 3 | ❌ | – | später: Stufe 5 |
+| `process` | 1 | ❌ | – | später: Stufe 5 |
+| `processCopy` | 2 | ❌ | – | später: Stufe 5 |
+| `putMetadata` | 2 | – | – | später: Stufe 7 |
+| `rotate` | 3 | ❌ | – | später: Stufe 5 |
+| `scale` | 6 | ❌ | – | später: Stufe 5 |
+| `thumbnail` | 3 | ❌ | – | später: Stufe 5 |
+
+### ORD_AUDIO
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `export` | 1 | – | – | `ordx.ordx_audio.export (3)` |
+| `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_audio.get_properties (6)` |
+| `importFrom` | 2 | ❌ | ⚠ | `ordx.ordx_audio.import_from (3)` |
+
+### ORD_VIDEO
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `export` | 1 | – | – | `ordx.ordx_video.export (3)` |
+| `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_video.get_properties (6)` |
+| `importFrom` | 2 | ❌ | ⚠ | `ordx.ordx_video.import_from (3)` |
+
+### ORD_DOC
+
+| Methode | Überladungen | 21c | ORDX | Ersatz |
+|---|:---:|:---:|:---:|---|
+| `export` | 1 | – | – | `ordx.ordx_doc.export (3)` |
+| `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_doc.get_properties (6)` |
+| `importFrom` | 2 | ❌ | ⚠ | `ordx.ordx_doc.import_from (3)` |

@@ -76,6 +76,9 @@ public final class Verbindungen {
     /** JDBC-Eigenschaften eines Profils; öffentlich, damit sie prüfbar bleiben. */
     /** {@code v$session.program} der zweiten Verbindung für einen Ladelauf (Stufe D1). */
     public static final String PROGRAMM_LAUF = "ORD_Studio-Lauf";
+    /** Programmnamen der zweiten Verbindungen des Prüfstands (E2). */
+    public static final String PROGRAMM_SELBSTTEST = "ORD_Studio-Selbsttest";
+    public static final String PROGRAMM_KONSOLE = "ORD_Studio-Konsole";
 
     public Properties eigenschaften(Profil p, char[] passwort) {
         Properties e = new Properties();
@@ -182,6 +185,16 @@ public final class Verbindungen {
      * Ladelauf, Stufe D). Nicht auf dem EDT rufen; schließen mit {@link Nebenverbindung#close()}.
      */
     public Nebenverbindung nebenverbindung() throws SQLException {
+        return nebenverbindung(PROGRAMM_LAUF, "einen Lauf");
+    }
+
+    /**
+     * Eine zweite Verbindung mit eigenem Programmnamen (E2: Selbsttest und Konsole); nicht auf dem EDT.
+     *
+     * @param programm der Name in {@code V$SESSION.PROGRAM}: nur Buchstaben, Ziffern, _ und -
+     * @param wofuer   für die Meldung im Protokoll („einen Lauf“, „den Selbsttest“ …)
+     */
+    public Nebenverbindung nebenverbindung(String programm, String wofuer) throws SQLException {
         if (SwingUtilities.isEventDispatchThread()) {
             throw new IllegalStateException("nebenverbindung() blockiert und darf nicht auf dem EDT laufen");
         }
@@ -194,7 +207,7 @@ public final class Verbindungen {
         Properties e = eigenschaften(p, pw);
         // der Name geht in den Verbindungsdeskriptor (PROGRAM=…): Klammern und Leerzeichen bringen den Listener
         // dazu, die Verbindung abzuweisen (ORA-18958 im Treiber) – also nur Buchstaben, Ziffern, _ und -
-        e.setProperty("v$session.program", PROGRAMM_LAUF);
+        e.setProperty("v$session.program", programm);
         Connection c;
         try {
             c = fabrik.oeffnen(p.url(), e);
@@ -206,7 +219,7 @@ public final class Verbindungen {
         }
         try {
             Nebenverbindung n = new Nebenverbindung(c, p.kurz());
-            Protokoll.info("Zweite Verbindung für einen Lauf: " + p.kurz());
+            Protokoll.info("Zweite Verbindung für " + wofuer + ": " + p.kurz());
             return n;
         } catch (SQLException | RuntimeException x) {
             try {

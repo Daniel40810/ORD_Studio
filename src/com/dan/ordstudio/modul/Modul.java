@@ -34,6 +34,18 @@ public interface Modul {
     default void gezeigt() {
     }
 
+    /**
+     * Kann „Ausführen“ (Strg+Enter) jetzt etwas tun? Der gemeinsame Befehl wirkt im vorderen Modul (seit E2):
+     * im Labor die Methode, im Prüfstand die Anweisung der Konsole.
+     */
+    default boolean kannAusfuehren() {
+        return false;
+    }
+
+    /** „Ausführen“ (Strg+Enter) im vorderen Modul; auf dem EDT. */
+    default void ausfuehren() {
+    }
+
     /** Weitere Ansichten in Randzonen des Docks; sie öffnen und schließen mit dem Modul. */
     default List<Nebenansicht> nebenansichten() {
         return List.of();
