@@ -229,8 +229,10 @@ public final class Abfrage {
                     }
                 }
             }
-            Protokoll.sql(sql, Arrays.asList(binde), ms(t0), laenge < 0 ? 0 : 1, null,
-                    laenge < 0 ? "kein Inhalt" : groesse(gelesen[0]));
+            if (leise == 0) {
+                Protokoll.sql(sql, Arrays.asList(binde), ms(t0), laenge < 0 ? 0 : 1, null,
+                        laenge < 0 ? "kein Inhalt" : groesse(gelesen[0]));
+            }
             return t;
         } catch (CancellationException x) {
             Protokoll.sql(sql, Arrays.asList(binde), ms(t0), -1, null,

@@ -47,7 +47,7 @@ final class Ordxkatalog {
         }
         java.util.Arrays.sort(f);
         java.util.Set<String> erlaubt = java.util.Set.of("ORDX_INFO", "ORDX_FEHLER", "ORDX_SOURCE", "ORDX_FORMAT",
-                "ORDX_IMAGE", "ORDX_AUDIO", "ORDX_VIDEO", "ORDX_DOC");
+                "ORDX_IMAGE", "ORDX_SI", "ORDX_AUDIO", "ORDX_VIDEO", "ORDX_DOC");
         for (File d : f) {
             String text;
             try {

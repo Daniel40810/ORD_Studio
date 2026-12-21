@@ -153,6 +153,7 @@ public final class Methodenbaum extends JPanel {
     private String abzeichen(List<Methode> f) {
         boolean alleGesperrt = true;
         boolean ordsys = false;
+        boolean sqlmm = false;
         for (Methode m : f) {
             if (Methodenkatalog.gesperrt(m) == null) {
                 alleGesperrt = false;
@@ -160,9 +161,11 @@ public final class Methodenbaum extends JPanel {
             Gegenstueck g = gegenstuecke.get(m.kennung());
             if (g != null && !g.neu()) {
                 ordsys = true;
+            } else if (g != null && g.sqlmm()) {
+                sqlmm = true;
             }
         }
-        return alleGesperrt ? "gesperrt" : ordsys ? "ORDSYS" : "neu";
+        return alleGesperrt ? "gesperrt" : ordsys ? "ORDSYS" : sqlmm ? "SQL/MM" : "neu";
     }
 
     private void bauen() {
@@ -175,7 +178,7 @@ public final class Methodenbaum extends JPanel {
         }
         String q = suche.getText() == null ? "" : suche.getText().trim().toLowerCase(Locale.ROOT);
         int gesamt = 0;
-        for (String paket : Methodenkatalog.ORDX_PAKETE) {
+        for (String paket : katalog.pakete()) {
             if (art != null && !Methodenkatalog.passt(paket, art)) {
                 continue;
             }
@@ -348,7 +351,7 @@ public final class Methodenbaum extends JPanel {
                     x += fm.stringWidth(z) + 8;
                 }
                 if (a != null) {
-                    Color c = "ORDSYS".equals(a) ? Look.primaer() : "neu".equals(a) ? Look.ok() : Look.leise();
+                    Color c = "ORDSYS".equals(a) || "SQL/MM".equals(a) ? Look.primaer() : "neu".equals(a) ? Look.ok() : Look.leise();
                     int w = fm.stringWidth(a) + 10;
                     g2.setColor(Look.alpha(c, 50));
                     g2.fillRoundRect(x, 4, w, getHeight() - 8, 8, 8);

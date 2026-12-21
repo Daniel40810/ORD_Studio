@@ -63,7 +63,7 @@ import javax.swing.SwingUtilities;
  * ORDSYS wirft, ORDX rechnet mit der lokalen Engine.
  *
  * <ol>
- *   <li>Bausteine: Version, Katalog (369 Fassungen seit ORD_DEMO 5b), Gruppen, gesperrte Methoden, Gegenstücke,
+ *   <li>Bausteine: Version, Katalog (375 Fassungen seit ORD_DEMO 5b, ORDX_SI eingeschlossen), Gruppen, gesperrte Methoden, Gegenstücke,
  *       Blöcke (JDBC und Skript, nichts Schreibendes), Eingaben, Vergleich, die drei Leitstand-Stellen
  *       (Laufliste kürzt, Legende umbricht, Schritt als Auswahlliste).</li>
  *   <li>Datenschicht: Katalog über die Sitzung, ORDX-Block mit JSON und Objekt vorher/nachher,
@@ -159,17 +159,29 @@ public final class E1SmokeTest {
         p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (E1 kam mit 0.8.0)");
         katalog = new Methodenkatalog(Methodenkatalog.bauen("ORDX", Ordxkatalog.ordx()),
                 Methodenkatalog.bauen("ORDSYS", Ordxkatalog.ordsys()));
-        p.gleich("Katalog: 369 ORDX-Fassungen aus den Paketspezifikationen", 369, katalog.ordx().size());
+        p.gleich("Katalog: 375 ORDX-Fassungen aus den Paketspezifikationen", 375, katalog.ordx().size());
         Map<String, int[]> z = katalog.zaehlung();
-        p.pruefe("acht Pakete", z.size() == 8 && z.keySet().containsAll(Methodenkatalog.ORDX_PAKETE), z.keySet()
+        p.pruefe("neun Pakete, ORDX_SI dabei", z.size() == 9 && z.keySet().containsAll(Methodenkatalog.ORDX_PAKETE), z.keySet()
                 .toString());
+        List<Methode> mitNeuem = new ArrayList<>(katalog.ordx());
+        mitNeuem.add(new Methode("ORDX", "ORDX_NEUES", "PROBE", null, 1, null, List.of()));
+        List<String> pk = new Methodenkatalog(mitNeuem, List.of()).pakete();
+        p.pruefe("ein Paket, das das Studio nicht kennt, steht am Ende statt zu fehlen", pk.size() == 10
+                && "ORDX_NEUES".equals(pk.get(9)) && "ORDX_SI".equals(pk.get(2)), pk.toString());
+        Gegenstueck si = Gegenstueck.finden(katalog, katalog.fassungen("ORDX_SI", "SI_GET_SIZED_THMBNL").get(0));
+        p.pruefe("ORDX_SI: SQL/MM statt „neu in ORDX“, mit dem Namen des Originals", si.neu() && si.sqlmm()
+                && si.ohneAufruf().startsWith("SQL/MM – ersetzt ORDSYS.SI_GetSizedThmbnl"), si.ohneAufruf());
+        p.pruefe("process(p_bild) und ORDX_SI unter „Bearbeiten“", katalog.inGruppe(Methodenkatalog.Gruppe.BEARBEITEN)
+                .stream().map(Methode::name).collect(java.util.stream.Collectors.toCollection(java.util.TreeSet::new))
+                .equals(new java.util.TreeSet<>(List.of("PROCESS", "PROCESS_COPY", "SI_GET_SIZED_THMBNL",
+                        "SI_GET_THMBNL"))), null);
         p.pruefe("ORDX_IMAGE: 51 Namen, 94 Fassungen", z.get("ORDX_IMAGE")[0] == 51 && z.get("ORDX_IMAGE")[1] == 94,
                 z.get("ORDX_IMAGE")[0] + "/" + z.get("ORDX_IMAGE")[1]);
         int summe = 0;
         for (Methodenkatalog.Gruppe g : Methodenkatalog.Gruppe.values()) {
             summe += katalog.inGruppe(g).size();
         }
-        p.gleich("jede Fassung in genau einer Gruppe", 369, summe);
+        p.gleich("jede Fassung in genau einer Gruppe", 375, summe);
         p.gleich("ORDX_FORMAT.ANALYSIEREN: sechs Fassungen", 6, katalog.fassungen("ORDX_FORMAT", "ANALYSIEREN").size());
         long gesperrt = katalog.ordx().stream().filter(m -> Methodenkatalog.gesperrt(m) != null).count();
         long exporte = katalog.ordx().stream().filter(m -> "EXPORT".equals(m.name())).count();
@@ -195,7 +207,7 @@ public final class E1SmokeTest {
         Gegenstueck pr = Gegenstueck.finden(katalog, katalog.fassungen("ORDX_IMAGE", "PRUEFEN").get(0));
         p.pruefe("ordx_image.pruefen: neu in ORDX", pr.neu(), pr.hinweis());
         long mit = katalog.ordx().stream().filter(m -> !Gegenstueck.finden(katalog, m).neu()).count();
-        p.info(mit + " von 369 Fassungen mit ORDSYS-Gegenstück im Stellvertreter-Ausschnitt von ORDSYS");
+        p.info(mit + " von 375 Fassungen mit ORDSYS-Gegenstück im Stellvertreter-Ausschnitt von ORDSYS");
         p.pruefe("mindestens 30 Gegenstücke im Ausschnitt", mit >= 30, String.valueOf(mit));
 
         // Blöcke
@@ -356,7 +368,7 @@ public final class E1SmokeTest {
             return;
         }
         Methodenkatalog k = s.jetzt("katalog", Methodenkatalog::lesen);
-        p.pruefe("Katalog über die Sitzung: 369 ORDX, ORDSYS-Ausschnitt", k.ordx().size() == 369
+        p.pruefe("Katalog über die Sitzung: 375 ORDX, ORDSYS-Ausschnitt", k.ordx().size() == 375
                 && k.ordsys().size() > 20, k.ordx().size() + " / " + k.ordsys().size());
         Kuestenarchiv.Eintrag e1 = fake.archiv.medien.get(0);
         Aufrufbauer.Ziel ziel = new Aufrufbauer.Ziel(e1.id, e1.kennung, Art.BILD);
@@ -434,8 +446,8 @@ public final class E1SmokeTest {
         Thread.sleep(300);
 
         // Befehle
-        p.pruefe("Labor gebaut, nicht mehr geplant; fünf Module noch geplant (seit E2)", !h.modul("labor").geplant()
-                && h.module().stream().filter(com.dan.ordstudio.modul.Modul::geplant).count() == 5, null);
+        p.pruefe("Labor gebaut, nicht mehr geplant; vier Module noch geplant (seit F1)", !h.modul("labor").geplant()
+                && h.module().stream().filter(com.dan.ordstudio.modul.Modul::geplant).count() == 4, null);
         p.pruefe("Befehle: Strg+Enter „Ausführen“, Vergleichslauf, Anhalten, Laborbuch als Skript, „Im Labor öffnen“",
                 "ctrl ENTER".equals(h.befehle().finde("ausfuehren").taste)
                 && h.befehle().finde("labor.vergleichslauf") != null && h.befehle().finde("labor.anhalten") != null
@@ -471,7 +483,7 @@ public final class E1SmokeTest {
         edt(() -> h.befehle().finde("archiv.labor").ausfuehren());
         warte(() -> lab.katalog() != null && lab.medium() != null, 8000);
         p.gleich("„Im Labor öffnen“: Labor vorn", "labor", edt(() -> h.dock().vorne(Zone.MITTE).kennung()));
-        p.pruefe("Katalog gelesen, Medium B01", lab.katalog() != null && lab.katalog().ordx().size() == 369
+        p.pruefe("Katalog gelesen, Medium B01", lab.katalog() != null && lab.katalog().ordx().size() == 375
                 && lab.medium() != null && "B01".equals(lab.medium().kennung()), lab.medium() == null ? null
                         : lab.medium().kennung());
         p.pruefe("links vorn der Methodenbaum, daneben der Baum des Archivs; rechts das Detailblatt von B01",
@@ -480,7 +492,7 @@ public final class E1SmokeTest {
                 && "archiv.detail".equals(edt(() -> h.dock().vorne(Zone.RECHTS).kennung()))
                 && edt(() -> ar.detailblatt().medium() != null && "B01".equals(ar.detailblatt().medium().kennung())),
                 kennungen(Zone.LINKS));
-        p.gleich("Methodenbaum für ein Bild: ohne Audio und Video", List.of("ordx_format", "ordx_image", "ordx_doc",
+        p.gleich("Methodenbaum für ein Bild: ohne Audio und Video", List.of("ordx_format", "ordx_image", "ordx_si", "ordx_doc",
                 "ordx_source", "ordx_info", "ordx_fehler"), edt(() -> lab.baum().pakete()));
         p.pruefe("ohne Methode: Ausführen gesperrt", !edt(lab::kannAusfuehren), null);
 
@@ -544,6 +556,41 @@ public final class E1SmokeTest {
         String art = edt(() -> lab.ordxSeite().detailArt());
         p.pruefe("get_content: BLOB als Bild oder Hex", gc != null && gc.ordx().blob() != null
                 && ("bild".equals(art) || "text".equals(art)), art);
+
+        // ORDX_SI (seit F1 im Baum): drei Fassungen mit gleichen Argumentnamen
+        edt(() -> lab.waehle("ORDX_SI", "SI_GET_THMBNL", null));
+        p.gleich("ordx_si.si_get_thmbnl: die Fassungen unterscheidet der Typ",
+                "[1 · (p_image BLOB), 2 · (p_image BFILE), 3 · (p_image ORDImage)]", edt(() -> lab.fassung().werte()
+                        .stream().map(Schalterleiste.Schalter::text).toList().toString()));
+        p.pruefe("Gegenstück: SQL/MM, nicht „neu in ORDX“", edt(lab::gegenstueckText).startsWith(
+                "SQL/MM – ersetzt ORDSYS.SI_GetThmbnl"), edt(lab::gegenstueckText));
+        p.pruefe("der Text steht neben der Fassung, auch wenn er gekürzt wird", edt(() -> {
+            java.awt.Rectangle b = SwingUtilities.convertRectangle(lab.gegenstueckFeld().getParent(),
+                    lab.gegenstueckFeld().getBounds(), lab.fassung().getParent());
+            java.awt.Rectangle f = lab.fassung().getBounds();
+            return lab.gegenstueckFeld().isShowing() && b.width > 100 && b.x >= f.x + f.width
+                    && Math.abs(b.getCenterY() - f.getCenterY()) < 12;
+        }), null);
+        Laborbuch.Eintrag si = ausfuehren(() -> lab.ausfuehren());
+        BufferedImage tb = si == null || si.ordx().blob() == null ? null : ImageIO.read(
+                new java.io.ByteArrayInputStream(si.ordx().blob()));
+        p.pruefe("Thumbnail als BLOB: höchstens 80 × 80, im Detail als Bild", tb != null && Math.max(tb.getWidth(),
+                tb.getHeight()) == 80 && "bild".equals(edt(() -> lab.ordxSeite().detailArt()))
+                && "SQL/MM".equals(si.ordsysText()), tb == null ? null : tb.getWidth() + " × " + tb.getHeight());
+        edt(() -> lab.waehle("ORDX_SI", "SI_GET_SIZED_THMBNL", "3"));
+        p.gleich("si_get_sized_thmbnl(ORDImage): Höhe und Breite 80 vorbelegt",
+                "{P_IMAGE=medium, P_HEIGHT=80, P_WIDTH=80}", edt(() -> lab.formular().eingaben().toString()));
+        edt(() -> {
+            lab.formular().setze("P_HEIGHT", "60");
+            lab.formular().setze("P_WIDTH", "100");
+        });
+        Laborbuch.Eintrag sg = ausfuehren(() -> lab.ausfuehren());
+        p.pruefe("Ergebnis ORDImage 100 × 60", sg != null && sg.ordx().ausgabe("RETURN") != null
+                && sg.ordx().ausgabe("RETURN").wert().contains("height=60") && sg.ordx().ausgabe("RETURN").wert()
+                        .contains("width=100"), sg == null ? null : sg.ordxText());
+        p.pruefe("process über die Nummer der Fassung, auch wenn sie in der anderen Gruppe steht", edt(() ->
+                lab.waehle("ORDX_IMAGE", "PROCESS", "2")) && "2".equals(lab.methode().ueberladung()),
+                lab.methode().kennung());
 
         // export gesperrt
         edt(() -> lab.waehle("ORDX_IMAGE", "EXPORT", null));

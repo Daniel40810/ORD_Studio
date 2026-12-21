@@ -33,7 +33,8 @@ public final class Laborbuch extends JPanel {
 
         public String ordsysText() {
             if (ordsys == null) {
-                return gegenstueck == null || gegenstueck.neu() ? "neu in ORDX" : "–";
+                return gegenstueck == null || gegenstueck.neu() && !gegenstueck.sqlmm() ? "neu in ORDX"
+                        : gegenstueck.sqlmm() ? "SQL/MM" : "–";
             }
             return ordsys.wirft() ? "wirft " + ordsys.fehlernummer() : "läuft (!)";
         }

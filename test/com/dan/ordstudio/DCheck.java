@@ -67,7 +67,8 @@ public final class DCheck {
     private Connection ref;
     private Hauptfenster h;
     private LadenModul l;
-    private long laufVorher;
+    /** Bis zum Lesen so groß, dass das Aufräumen nach einem frühen Abbruch nichts löscht. */
+    private long laufVorher = Long.MAX_VALUE;
     private final List<String> fragen = new ArrayList<>();
 
     private DCheck(File heim) {

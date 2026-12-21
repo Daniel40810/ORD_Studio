@@ -57,11 +57,11 @@ public final class Modulkatalog {
                             "Selbsttest starten und auswerten",
                             "Kompatibilitätsmatrix live",
                             "kleine SQL-Konsole mit Medienspalten")),
-            new Eintrag("werkstatt", "Werkstatt", Glyphe.WERKSTATT, "F", "5", "Process, Thumbnails, Wasserzeichen",
+            new Eintrag("werkstatt", "Werkstatt", Glyphe.WERKSTATT, "F", "5", "Process, Wasserzeichen, Ableitungen",
                     "Mit ORD_DEMO Stufe 5: Medien bearbeiten und ableiten.", List.of(
-                            "Process-Befehle zusammenklicken",
-                            "Vorher/Nachher-Schieber, Thumbnails, Wasserzeichen",
-                            "Ableitungsbaum")),
+                            "Process-Befehle zusammenklicken, Vorschau mit der lokalen Engine",
+                            "Vorher/Nachher mit Schieber, Ausschnitt und Wasserzeichen mit der Maus",
+                            "Ableitungsbaum: ablegen, erneuern, entfernen; Rezepte")),
             new Eintrag("aehnlich", "Ähnlichkeit", Glyphe.AEHNLICH, "G", "6", "SI_StillImage, finde ähnliche",
                     "Mit ORD_DEMO Stufe 6: Bildmerkmale und Ähnlichkeitssuche.", List.of(
                             "Merkmale sichtbar: Farbe, Histogramm, Positionen, Textur",

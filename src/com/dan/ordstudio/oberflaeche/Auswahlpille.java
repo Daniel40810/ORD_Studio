@@ -39,8 +39,10 @@ public class Auswahlpille extends JComponent {
     private String gewaehlt;
     private boolean ueber;
     private JPopupMenu offen;
+    /** {@code null}: hervorgehoben, sobald nicht der erste Wert gewählt ist (Filter). */
+    private Boolean betont;
 
-    /** @param titel steht vor dem Wert („Schritt“) */
+    /** @param titel steht vor dem Wert („Schritt“); leer: nur der Wert (Werkstatt, F1) */
     public Auswahlpille(String titel) {
         this.titel = titel;
         setOpaque(false);
@@ -82,6 +84,12 @@ public class Auswahlpille extends JComponent {
 
     public void beobachten(Runnable r) {
         beobachter.add(r);
+    }
+
+    /** Hebt die Pille hervor oder nicht, egal welcher Wert gewählt ist (Werkstatt: Angabe an oder aus). */
+    public void betonen(boolean ja) {
+        betont = ja;
+        repaint();
     }
 
     /** Setzt die Werte; der erste ist gewählt, wenn der bisherige fehlt. */
@@ -176,7 +184,7 @@ public class Auswahlpille extends JComponent {
     /** Was die Pille zeigt („Schritt: Analyse“). */
     public String text() {
         Schalterleiste.Schalter s = wert();
-        return titel + ": " + (s == null ? "–" : s.text());
+        return (titel == null || titel.isEmpty() ? "" : titel + ": ") + (s == null ? "–" : s.text());
     }
 
     private Font schrift() {
@@ -211,7 +219,8 @@ public class Auswahlpille extends JComponent {
             int y = (getHeight() - HOEHE) / 2;
             int w = getWidth() - 2;
             Schalterleiste.Schalter s = wert();
-            boolean gefiltert = !werte.isEmpty() && s != null && !s.kennung().equals(werte.get(0).kennung());
+            boolean gefiltert = betont != null ? betont
+                    : !werte.isEmpty() && s != null && !s.kennung().equals(werte.get(0).kennung());
             Color p = Look.primaer();
             if (gefiltert) {
                 g2.setColor(Look.alpha(p, 70));

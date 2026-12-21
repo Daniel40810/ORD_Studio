@@ -25,8 +25,28 @@ public record Gegenstueck(Methode ordsys, String art, Map<String, Parameter> zuo
     static final Set<String> NEU = Set.of("PRUEFEN", "EINZELBILD", "QUELLART", "PRUEFSUMME", "LETZTES_ERGEBNIS",
             "WERT");
 
+    /** Kein Gegenstück, das das Labor aufrufen könnte. */
     public boolean neu() {
         return ordsys == null;
+    }
+
+    /** Art der Zuordnung für {@code ORDX_SI}: das Vorbild ist eine SQL/MM-Funktion. */
+    static final String SQLMM = "SQL/MM";
+
+    /** Ersetzt die Methode eine SQL/MM-Funktion von ORDSYS, die das Labor (noch) nicht aufrufen kann? */
+    public boolean sqlmm() {
+        return SQLMM.equals(art);
+    }
+
+    /** Was im Kopf und neben dem Ergebnis steht, wenn es nichts zum Aufrufen gibt. */
+    public String ohneAufruf() {
+        return (sqlmm() ? "SQL/MM – " : "neu in ORDX – ") + hinweis;
+    }
+
+    /** {@code SI_GET_SIZED_THMBNL} → {@code SI_GetSizedThmbnl}, die Schreibweise von Oracle. */
+    static String sqlmmName(String name) {
+        String k = Methodenkatalog.kamel(name.replaceFirst("(?i)^SI_", ""));
+        return "SI_" + Character.toUpperCase(k.charAt(0)) + k.substring(1);
     }
 
     public static Gegenstueck neu(String hinweis) {
@@ -41,6 +61,10 @@ public record Gegenstueck(Methode ordsys, String art, Map<String, Parameter> zuo
         }
         if ("ORDX_INFO".equals(p) || "ORDX_FEHLER".equals(p)) {
             return neu(p.toLowerCase(java.util.Locale.ROOT) + " gehört zu ORDX selbst");
+        }
+        if ("ORDX_SI".equals(p)) {
+            return new Gegenstueck(null, SQLMM, Map.of(), "ersetzt ORDSYS." + sqlmmName(x.name())
+                    + "; das Original nimmt SI_StillImage, den Typ kann das Labor noch nicht bilden (Stufe G)");
         }
         if (NEU.contains(x.name())) {
             return neu(x.anzeigeName() + " ist neu in ORDX (" + switch (x.name()) {

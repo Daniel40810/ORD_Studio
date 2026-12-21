@@ -42,6 +42,8 @@ import com.dan.ordstudio.verbindung.Tresor;
 import com.dan.ordstudio.verbindung.Verbindungen;
 import com.dan.ordstudio.vorschau.VorschauDienst;
 import com.dan.ordstudio.vorschau.Vorschauablage;
+import com.dan.ordstudio.werkstatt.Vergleichsflaeche;
+import com.dan.ordstudio.werkstatt.WerkstattModul;
 import com.dan.steuerhaus.Befehl;
 import com.dan.steuerhaus.Befehle;
 import com.dan.steuerhaus.thema.Faerber;
@@ -111,6 +113,7 @@ public final class Hauptfenster {
     private final LadenModul ladenModul;
     private final LaborModul laborModul;
     private final PruefstandModul pruefstandModul;
+    private final WerkstattModul werkstattModul;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
     private final Inhaltsspeicher speicher = new Inhaltsspeicher();
@@ -174,7 +177,7 @@ public final class Hauptfenster {
         archivModul.beiWahl(laborModul::archivGewaehlt);
         laborModul.beiMedium(m -> betrachterVorn(m));
         pruefstandModul = new PruefstandModul(() -> archiv, verbindungen,
-                () -> ladenModul.laufendId() != null || ladenModul.fuegtHinzu(), status::setzeMeldung);
+                () -> ladenModul.laeuft() || ladenModul.fuegtHinzu(), status::setzeMeldung);
         pruefstandModul.rueckfrage(t -> rueckfrage.test(t));
         pruefstandModul.beiMedium(m -> {
             modulOeffnen(betrachterModul.kennung());
@@ -183,6 +186,11 @@ public final class Hauptfenster {
             modulOeffnen(laborModul.kennung());
             laborModul.oeffnen(m);
         });
+        werkstattModul = new WerkstattModul(() -> archiv, archivModul::gewaehlt, vorschau,
+                () -> ladenModul.laeuft() || ladenModul.fuegtHinzu(), status::setzeMeldung);
+        werkstattModul.rueckfrage(t -> rueckfrage.test(t));
+        archivModul.beiWahl(werkstattModul::archivGewaehlt);
+        ladenModul.beiZustand(werkstattModul::aktualisieren);
         Map<String, Modul> uebrige = new LinkedHashMap<>();
         for (Modulkatalog.Eintrag e : Modulkatalog.ALLE) {
             if (e.kennung().equals(archivModul.kennung())) {
@@ -195,6 +203,8 @@ public final class Hauptfenster {
                 uebrige.put(e.kennung(), laborModul);
             } else if (e.kennung().equals(pruefstandModul.kennung())) {
                 uebrige.put(e.kennung(), pruefstandModul);
+            } else if (e.kennung().equals(werkstattModul.kennung())) {
+                uebrige.put(e.kennung(), werkstattModul);
             } else if (!e.kennung().equals("start")) {
                 uebrige.put(e.kennung(), new GeplantesModul(e));
             }
@@ -208,6 +218,7 @@ public final class Hauptfenster {
         ladenModul.nachLauf(start::aktualisieren);
         befehleAnlegen();
         archivModul.befehleSetzen(befehle);
+        werkstattModul.befehleSetzen(befehle, List.of("werkstatt.laden", "werkstatt.erneuern", "werkstatt.entfernen"));
         bauen();
         verdrahten();
     }
@@ -281,6 +292,7 @@ public final class Hauptfenster {
         ladenBefehle();
         laborBefehle();
         pruefstandBefehle();
+        werkstattBefehle();
         neu("hilfe.ueber", "Hilfe", "Über ORD_Studio", null, () -> new UeberDialog(frame).zeigen());
     }
 
@@ -337,6 +349,11 @@ public final class Hauptfenster {
             modulOeffnen(laborModul.kennung());
             laborModul.oeffnen(m);
         }, ar::hatWahl).hilfe("ORDX-Methoden auf dieses Medium anwenden, daneben ORDSYS (Stufe E1)");
+        neu("archiv.werkstatt", "Archiv", "In der Werkstatt öffnen", null, () -> {
+            com.dan.ordstudio.daten.Medium m = ar.gewaehlt();
+            modulOeffnen(werkstattModul.kennung());
+            werkstattModul.oeffnen(m);
+        }, ar::hatWahl).hilfe("Befehle und Wasserzeichen auf dieses Bild anwenden und ableiten (Stufe F1)");
         neu("archiv.kopieren.kennung", "Archiv/Kopieren", "Kennung kopieren", null, () -> ar.kopieren("kennung"),
                 ar::hatWahl);
         neu("archiv.kopieren.sha", "Archiv/Kopieren", "SHA-256 kopieren", null, () -> ar.kopieren("sha"),
@@ -377,7 +394,8 @@ public final class Hauptfenster {
             }
         }, () -> vorderesModul() != null && vorderesModul().kannAusfuehren())
                 .hilfe("Im vorderen Modul: im Labor die ORDX-Methode (vorher das ORDSYS-Gegenstück, beide auf einer "
-                        + "Kopie mit ROLLBACK), im Prüfstand die Abfrage der Konsole unter der Schreibmarke");
+                        + "Kopie mit ROLLBACK), im Prüfstand die Abfrage der Konsole unter der Schreibmarke, in der "
+                        + "Werkstatt das Ableiten in der Datenbank");
         neu("labor.vergleichslauf", "Labor", "Vergleichslauf starten", null, () -> {
             modulOeffnen(l.kennung());
             l.vergleichslaufStarten();
@@ -425,6 +443,44 @@ public final class Hauptfenster {
         }, () -> sitzung != null);
     }
 
+    /** Die Befehle der Werkstatt (Stufe F1). */
+    private void werkstattBefehle() {
+        WerkstattModul w = werkstattModul;
+        BooleanSupplier vorn = this::werkstattVorn;
+        neu("werkstatt.ableiten", "Werkstatt", "Ableiten", null, w::ableiten, w::kannAbleiten)
+                .hilfe("In der Datenbank rechnen und als Ableitung ablegen; in der Werkstatt auch Strg+Enter");
+        neu("werkstatt.laden", "Werkstatt", "Rechenweg der Ableitung laden", null, () -> {
+            com.dan.ordstudio.daten.Ableitung a = w.baum().gewaehlt();
+            w.baum().doppelklick(a.id());
+        }, () -> vorn.getAsBoolean() && w.baum().gewaehlt() != null && w.baum().gewaehlt().hatVorschrift())
+                .hilfe("Wie ein Doppelklick im Baum: Befehl oder Wasserzeichen übernehmen, Quelle sind ihre Eltern");
+        neu("werkstatt.erneuern", "Werkstatt", "Ableitung erneuern", null, w::erneuern, w::kannErneuern)
+                .hilfe("Neu rechnen, dazu alles darunter, was dann veraltet ist");
+        neu("werkstatt.erneuern.alle", "Werkstatt", "Alle veralteten Ableitungen erneuern", null, w::erneuernAlle,
+                w::kannErneuernAlle).hilfe("Im ganzen Archiv, nicht nur beim gewählten Medium");
+        neu("werkstatt.entfernen", "Werkstatt", "Ableitung entfernen …", null, w::entfernen, w::kannEntfernen)
+                .hilfe("Mit allem darunter, nach Rückfrage; Vorschau und Standbild gehören dem Lader");
+        neu("werkstatt.ausschnitt", "Werkstatt", "Ausschnitt aufziehen", null, w::aufziehen,
+                () -> vorn.getAsBoolean() && w.zoom() != null);
+        neu("werkstatt.leeren", "Werkstatt", "Vorschrift leeren", null, w::leeren,
+                () -> vorn.getAsBoolean() && w.kannMerken());
+        for (Vergleichsflaeche.Modus m : Vergleichsflaeche.Modus.values()) {
+            neu("werkstatt.modus." + m.name().toLowerCase(java.util.Locale.ROOT), "Werkstatt/Vergleich", m.text(),
+                    null, () -> w.modusWaehlen(m), vorn).schalter(() -> w.flaeche().wunsch() == m);
+        }
+    }
+
+    /** Ist die Werkstatt vorn in der Mitte? */
+    private boolean werkstattVorn() {
+        Ansicht a = dock.vorne(Zone.MITTE);
+        return a != null && a.kennung().equals(werkstattModul.kennung());
+    }
+
+    /** Worauf die Zoom-Befehle wirken: der vordere Reiter des Betrachters oder das Bild der Werkstatt. */
+    private com.dan.ordstudio.betrachter.Zoombar zoomVorn() {
+        return werkstattVorn() ? werkstattModul.zoom() : betrachterVorn() ? betrachterModul.zoomVorn() : null;
+    }
+
     /** Die Befehle des Lade-Leitstands (Stufe D1). */
     private void ladenBefehle() {
         LadenModul l = ladenModul;
@@ -458,18 +514,18 @@ public final class Hauptfenster {
     private void betrachterBefehle() {
         BetrachterModul b = betrachterModul;
         BooleanSupplier vorn = this::betrachterVorn;
-        BooleanSupplier zoom = () -> vorn.getAsBoolean() && b.zoomVorn() != null;
+        BooleanSupplier zoom = () -> zoomVorn() != null;
         BooleanSupplier treffer = () -> strukturVorn() != null ? strukturVorn().hatSuche()
                 : dokumentVorn() != null && dokumentVorn().hatSuche();
         BooleanSupplier seiten = () -> dokumentVorn() != null && dokumentVorn().pdf() != null
                 && dokumentVorn().pdf().dokument().seitenzahl() > 1;
         neu("betrachter.schliessen", "Betrachter", "Reiter schließen", "ctrl W", b::schliessen,
                 () -> vorn.getAsBoolean() && b.anzahl() > 0);
-        neu("betrachter.einpassen", "Betrachter", "Einpassen", "ctrl 0", () -> b.zoomVorn().einpassen(), zoom);
-        neu("betrachter.hundert", "Betrachter", "Originalgröße (100 %)", "ctrl 1", () -> b.zoomVorn().setzeZoom(1),
+        neu("betrachter.einpassen", "Betrachter", "Einpassen", "ctrl 0", () -> zoomVorn().einpassen(), zoom);
+        neu("betrachter.hundert", "Betrachter", "Originalgröße (100 %)", "ctrl 1", () -> zoomVorn().setzeZoom(1),
                 zoom);
-        neu("betrachter.groesser", "Betrachter", "Vergrößern", "ctrl PLUS", () -> b.zoomVorn().groesser(), zoom);
-        neu("betrachter.kleiner", "Betrachter", "Verkleinern", "ctrl MINUS", () -> b.zoomVorn().kleiner(), zoom);
+        neu("betrachter.groesser", "Betrachter", "Vergrößern", "ctrl PLUS", () -> zoomVorn().groesser(), zoom);
+        neu("betrachter.kleiner", "Betrachter", "Verkleinern", "ctrl MINUS", () -> zoomVorn().kleiner(), zoom);
         neu("betrachter.weiter", "Betrachter", "Nächster Treffer", "F3", () -> {
             if (strukturVorn() != null) {
                 strukturVorn().weiter();
@@ -993,6 +1049,7 @@ public final class Hauptfenster {
         }
         ladenModul.notbremse();
         pruefstandModul.beenden();
+        werkstattModul.beenden();
         verbindungen.beenden();
         vorschau.beenden();
         betrachterModul.beenden();
@@ -1057,6 +1114,10 @@ public final class Hauptfenster {
 
     public PruefstandModul pruefstandModul() {
         return pruefstandModul;
+    }
+
+    public WerkstattModul werkstattModul() {
+        return werkstattModul;
     }
 
     public ProtokollAnsicht protokollAnsicht() {

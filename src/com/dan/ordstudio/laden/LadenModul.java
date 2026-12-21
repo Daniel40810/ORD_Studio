@@ -429,6 +429,7 @@ public final class LadenModul implements Modul {
             sel = laufendId;
             laufliste.waehle(sel);
             takt.start();
+            beiZustand.run();
         }
         if (sel != null) {
             Ladelauf l = lauf(sel);

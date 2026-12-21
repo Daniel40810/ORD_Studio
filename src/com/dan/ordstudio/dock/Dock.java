@@ -291,6 +291,12 @@ public class Dock extends JPanel {
             private static final long serialVersionUID = 1L;
 
             @Override
+            public void updateUI() {
+                super.updateUI();
+                setUI(new ReiterUI());
+            }
+
+            @Override
             public void removeTabAt(int index) {
                 // Der Schließen-Knopf des Tabs landet hier: erst den Wächter fragen.
                 if (!internalChange && waechter != null && index >= 0 && index < getTabCount()) {
@@ -403,8 +409,18 @@ public class Dock extends JPanel {
             all = leftSplit;
         }
         add(all, BorderLayout.CENTER);
+        teilerFaerben();
         revalidate();
         repaint();
+    }
+
+    /** Den angeschnittenen Reiter füllt Swing mit dem Grund des Elternteils auf – ohne Farbe stünde dort Weiß. */
+    private void teilerFaerben() {
+        for (FSplitPane s : new FSplitPane[] {leftSplit, bottomSplit, rightSplit}) {
+            if (s != null) {
+                s.setBackground(FTheme.getInstance().getBackground());
+            }
+        }
     }
 
     private void captureRatios() {
@@ -433,11 +449,13 @@ public class Dock extends JPanel {
             tp.setLiquidColorTop(t.getPrimary());
             tp.setLiquidColorBottom(t.getAccent());
             tp.setContentColor(t.getBackground());
+            tp.setBackground(t.getBackground());
             tp.setTabTextColor(t.getTextMuted());
             tp.setHoverTextColor(t.getText());
             tp.setSelectedTextColor(t.getText());
             tp.setGlassRim(t.getGlassRim());
         }
+        teilerFaerben();
         repaint();
     }
 

@@ -1,17 +1,17 @@
 ## Methoden, live geprüft
 
-Stand: 21.12.2026 05:48. Erzeugt vom Prüfstand des ORD_Studio: je Methode der ORDSYS-Typen und der Pakete `ORD_*` (ohne Konstruktoren) die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.
+Stand: 21.12.2026 16:13. Erzeugt vom Prüfstand des ORD_Studio: je Methode der ORDSYS-Typen und der Pakete `ORD_*` (ohne Konstruktoren) die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.
 
 Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fehler der Eingabe (Vorgaben NULL) · – nicht aufgerufen
 
 | ORDSYS | ORDX | Umfang | später |
 |---|---|---|---|
 | `ORDSource` | `ORDX_SOURCE` | 25 von 25 | – |
-| `ORDImage` | `ORDX_IMAGE` | 35 von 40 | Stufe 5: `applyWatermark`, `process`, `processCopy` · Stufe 7: `getMetadata`, `putMetadata` |
+| `ORDImage` | `ORDX_IMAGE` | 38 von 40 | Stufe 7: `getMetadata`, `putMetadata` |
 | `ORDAudio` | `ORDX_AUDIO` | 61 von 61 | – |
 | `ORDVideo` | `ORDX_VIDEO` | 66 von 66 | – |
 | `ORDDoc` | `ORDX_DOC` | 31 von 31 | – |
-| `ORD_IMAGE` | `ORDX_IMAGE` | 3 von 17 | Stufe 5: `applyWatermark`, `convert`, `crop`, `flip`, `grayscale`, `mirror`, `page`, `process`, `processCopy`, `rotate`, `scale`, `thumbnail` · Stufe 7: `getMetadata`, `putMetadata` |
+| `ORD_IMAGE` | `ORDX_IMAGE` | 15 von 17 | Stufe 7: `getMetadata`, `putMetadata` |
 | `ORD_AUDIO` | `ORDX_AUDIO` | 3 von 3 | – |
 | `ORD_VIDEO` | `ORDX_VIDEO` | 3 von 3 | – |
 | `ORD_DOC` | `ORDX_DOC` | 3 von 3 | – |
@@ -50,7 +50,7 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 
 | Methode | Überladungen | 21c | ORDX | Ersatz |
 |---|:---:|:---:|:---:|---|
-| `applyWatermark` | 6 | – | – | später: Stufe 5 |
+| `applyWatermark` | 6 | – | – | `ordx.ordx_image.apply_watermark (6)` |
 | `checkProperties` | 1 | ❌ | ✅ | `ordx.ordx_image.check_properties`, `ordx.ordx_image.check_properties_nr` |
 | `clearLocal` | 1 | ❌ | ✅ | `ordx.ordx_image.clear_local` |
 | `closeSource` | 1 | ❌ | ✅ | `ordx.ordx_image.close_source` |
@@ -78,8 +78,8 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 | `init` | 2 | ❌ | ✅ | `ordx.ordx_image.init (2)` |
 | `isLocal` | 1 | ❌ | ✅ | `ordx.ordx_image.is_local` |
 | `openSource` | 1 | ❌ | ✅ | `ordx.ordx_image.open_source` |
-| `process` | 3 | ❌ | – | später: Stufe 5 |
-| `processCopy` | 5 | ❌ | – | später: Stufe 5 |
+| `process` | 3 | ❌ | ✅ | `ordx.ordx_image.process (3)` |
+| `processCopy` | 5 | ❌ | ✅ | `ordx.ordx_image.process_copy (5)` |
 | `processSourceCommand` | 1 | ❌ | ⚠ | `ordx.ordx_image.process_source_command` |
 | `putMetadata` | 3 | – | – | später: Stufe 7 |
 | `readFromSource` | 1 | ❌ | ⚠ | `ordx.ordx_image.read_from_source` |
@@ -268,23 +268,23 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 
 | Methode | Überladungen | 21c | ORDX | Ersatz |
 |---|:---:|:---:|:---:|---|
-| `applyWatermark` | 4 | – | – | später: Stufe 5 |
-| `convert` | 3 | ❌ | – | später: Stufe 5 |
-| `crop` | 3 | ❌ | – | später: Stufe 5 |
+| `applyWatermark` | 4 | – | – | `ordx.ordx_image.apply_watermark (6)` |
+| `convert` | 3 | ❌ | ⚠ | `ordx.ordx_image.convert (3)` |
+| `crop` | 3 | ❌ | ⚠ | `ordx.ordx_image.crop (3)` |
 | `export` | 1 | – | – | `ordx.ordx_image.export (3)` |
-| `flip` | 3 | ❌ | – | später: Stufe 5 |
+| `flip` | 3 | ❌ | ✅ | `ordx.ordx_image.flip (3)` |
 | `getMetadata` | 2 | – | – | später: Stufe 7 |
 | `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_image.get_properties (6)` |
-| `grayscale` | 3 | ❌ | – | später: Stufe 5 |
+| `grayscale` | 3 | ❌ | ✅ | `ordx.ordx_image.grayscale (3)` |
 | `importFrom` | 2 | ❌ | ⚠ | `ordx.ordx_image.import_from (3)` |
-| `mirror` | 3 | ❌ | – | später: Stufe 5 |
-| `page` | 3 | ❌ | – | später: Stufe 5 |
-| `process` | 1 | ❌ | – | später: Stufe 5 |
-| `processCopy` | 2 | ❌ | – | später: Stufe 5 |
+| `mirror` | 3 | ❌ | ✅ | `ordx.ordx_image.mirror (3)` |
+| `page` | 3 | ❌ | ⚠ | `ordx.ordx_image.page (3)` |
+| `process` | 1 | ❌ | ✅ | `ordx.ordx_image.process (3)` |
+| `processCopy` | 2 | ❌ | ✅ | `ordx.ordx_image.process_copy (5)` |
 | `putMetadata` | 2 | – | – | später: Stufe 7 |
-| `rotate` | 3 | ❌ | – | später: Stufe 5 |
-| `scale` | 6 | ❌ | – | später: Stufe 5 |
-| `thumbnail` | 3 | ❌ | – | später: Stufe 5 |
+| `rotate` | 3 | ❌ | ⚠ | `ordx.ordx_image.rotate (3)` |
+| `scale` | 6 | ❌ | ⚠ | `ordx.ordx_image.scale (6)` |
+| `thumbnail` | 3 | ❌ | ✅ | `ordx.ordx_image.thumbnail (3)` |
 
 ### ORD_AUDIO
 

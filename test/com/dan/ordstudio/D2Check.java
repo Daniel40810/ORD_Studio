@@ -75,8 +75,9 @@ public final class D2Check {
     private Hauptfenster h;
     private LadenModul l;
     private ArchivModul ar;
-    private long laufVorher;
-    private long mediumVorher;
+    /** Bis zum Lesen so groß, dass das Aufräumen nach einem frühen Abbruch nichts löscht. */
+    private long laufVorher = Long.MAX_VALUE;
+    private long mediumVorher = Long.MAX_VALUE;
     private final List<String> fragen = new ArrayList<>();
     private String sammlung;
     private String ort;

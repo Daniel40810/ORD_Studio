@@ -7,6 +7,8 @@ import com.dan.ordstudio.archiv.ArchivModul;
 import com.dan.ordstudio.betrachter.ton.Wiedergabe;
 import com.dan.ordstudio.daten.Art;
 import com.dan.ordstudio.daten.Medium;
+import com.dan.ordstudio.daten.Objekte;
+import com.dan.ordstudio.daten.Teil;
 import com.dan.ordstudio.labor.Aufrufbauer;
 import com.dan.ordstudio.labor.Gegenstueck;
 import com.dan.ordstudio.labor.LaborModul;
@@ -21,6 +23,9 @@ import com.dan.ordstudio.verbindung.ProfilAblage;
 import com.dan.ordstudio.verbindung.Sitzung;
 import com.dan.ordstudio.verbindung.SpeicherTresor;
 import com.dan.ordstudio.verbindung.Verbindungen;
+import com.dan.ordstudio.werkstatt.Gleichheit;
+import com.dan.ordstudio.werkstatt.Rechner;
+import com.dan.ordstudio.werkstatt.Vorschrift;
 import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
@@ -217,9 +222,12 @@ public final class E1Check {
             return;
         }
         long db = zahl("SELECT COUNT(*) FROM all_procedures WHERE owner = 'ORDX' AND object_type = 'PACKAGE'"
-                + " AND procedure_name IS NOT NULL AND object_name IN ('ORDX_INFO', 'ORDX_FEHLER', 'ORDX_SOURCE',"
-                + " 'ORDX_FORMAT', 'ORDX_IMAGE', 'ORDX_AUDIO', 'ORDX_VIDEO', 'ORDX_DOC')");
+                + " AND procedure_name IS NOT NULL");
         p.gleich("ORDX-Fassungen: alle aus ALL_PROCEDURES", db, (long) k.ordx().size());
+        long pakete = zahl("SELECT COUNT(DISTINCT object_name) FROM all_procedures WHERE owner = 'ORDX'"
+                + " AND object_type = 'PACKAGE' AND procedure_name IS NOT NULL");
+        p.pruefe("jedes ORDX-Paket der Datenbank steht im Methodenbaum, auch ORDX_SI", pakete == k.pakete().size()
+                && Methodenkatalog.ORDX_PAKETE.equals(k.pakete()), pakete + " in der Datenbank, im Baum " + k.pakete());
         Map<String, int[]> z = k.zaehlung();
         StringBuilder je = new StringBuilder();
         for (Map.Entry<String, int[]> e : z.entrySet()) {
@@ -333,6 +341,15 @@ public final class E1Check {
                 && au.ordx().wirft() && "ORA-20707".equals(au.ordx().fehlernummer())
                 && au.ordx().fehlerzeile().contains("ORDX: Probe aus dem Labor"), text(au));
 
+        byte[] inhalt = s.jetzt("Inhalt B01", q -> Objekte.inhalt(q, b01, Teil.HAUPT, null)).daten();
+        Laborbuch.Eintrag si = aufruf("ORDX_SI", "SI_GET_THMBNL", null, Map.of());
+        p.pruefe("B01 ordx_si.si_get_thmbnl(BLOB): gleich der Engine im Studio (maxScale=80 80)", si != null
+                && si.ordx().blob() != null && gleichLokal(si.ordx().blob(), inhalt, "maxScale=80 80"), text(si));
+        Laborbuch.Eintrag sz = aufruf("ORDX_SI", "SI_GET_SIZED_THMBNL", null, Map.of("P_HEIGHT", "60", "P_WIDTH",
+                "100"));
+        p.pruefe("B01 ordx_si.si_get_sized_thmbnl(BLOB, 60, 100): 100 × 60, gleich der Engine im Studio", sz != null
+                && sz.ordx().blob() != null && gleichLokal(sz.ordx().blob(), inhalt, "fixedScale=100 60"), text(sz));
+
         String[][] je = {{"A01", "ORDX_AUDIO", "GET_SAMPLING_RATE"}, {"V01", "ORDX_VIDEO", "GET_FRAME_RATE"},
             {"D01", "ORDX_DOC", "GET_MIME_TYPE"}};
         for (String[] x : je) {
@@ -361,6 +378,13 @@ public final class E1Check {
             Files.copy(sql.toPath(), ziel.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             p.info("Laborbuch: docs/pruefung/e1_check_laborbuch.sql");
         }
+    }
+
+    /** Rechnet {@code befehl} mit der Engine im Studio und vergleicht: Bytes, sonst Pixel. */
+    private static boolean gleichLokal(byte[] db, byte[] inhalt, String befehl) throws Exception {
+        Rechner.Ergebnis e = Rechner.rechnen(0, new Rechner.Quelle(inhalt, null), Vorschrift.befehl(befehl), null);
+        return e.gut() && Gleichheit.vergleichen(e.daten(), "x." + Rechner.endung(e.format()), Objekte.sha256(db),
+                () -> db) != Gleichheit.ANDERS;
     }
 
     /** Wählt die Fassung, setzt Eingaben, führt aus und wartet auf den Eintrag im Laborbuch. */

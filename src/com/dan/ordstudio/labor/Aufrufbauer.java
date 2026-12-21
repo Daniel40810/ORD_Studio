@@ -152,7 +152,8 @@ public final class Aufrufbauer {
                     }
                     break;
                 case ZAHL:
-                    w = "P_NR".equals(n) ? "1" : "";
+                    // ORDX_SI: die 80 × 80, die auch SI_GetThmbnl ohne Angaben nimmt
+                    w = "P_NR".equals(n) ? "1" : "ORDX_SI".equals(m.paket()) ? "80" : "";
                     break;
                 default:
                     w = "";

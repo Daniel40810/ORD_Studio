@@ -79,6 +79,8 @@ public final class LaborModul implements Modul {
     private final JLabel mediumText = new JLabel(" ");
     private final FButton ausfuehrenKnopf = new FButton("Ausführen");
     private final JLabel gegenText = new JLabel(" ");
+    /** Platz neben der Fassung: Gegenstück oder Hinweis. */
+    private final JPanel kopfText = new JPanel(new BorderLayout());
     private final JLabel hinweis = new JLabel(" ");
     private final Formular formular = new Formular();
     private final Seitenansicht ordsysSeite = new Seitenansicht(false);
@@ -153,11 +155,17 @@ public final class LaborModul implements Modul {
         mediumText.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 6));
         z1.add(methodeTitel, BorderLayout.CENTER);
         z1.add(rechts, BorderLayout.EAST);
-        JPanel z2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 2));
+        // der Text bekommt den Rest der Zeile und wird mit „…“ gekürzt; in einer FlowLayout-Zeile brach er
+        // um und war ganz weg, sobald er neben der Fassung nicht passte
+        JPanel links = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 2));
+        links.setOpaque(false);
+        links.add(fassung);
+        JPanel z2 = new JPanel(new BorderLayout());
         z2.setOpaque(false);
-        z2.add(fassung);
-        z2.add(gegenText);
-        z2.add(hinweis);
+        kopfText.setOpaque(false);
+        kopfText.add(gegenText, BorderLayout.CENTER);
+        z2.add(links, BorderLayout.WEST);
+        z2.add(kopfText, BorderLayout.CENTER);
         JPanel kopf = new JPanel();
         kopf.setOpaque(false);
         kopf.setLayout(new BoxLayout(kopf, BoxLayout.Y_AXIS));
@@ -456,7 +464,7 @@ public final class LaborModul implements Modul {
         List<Schalterleiste.Schalter> w = new ArrayList<>();
         int i = 1;
         for (Methode m : fassungen) {
-            w.add(new Schalterleiste.Schalter(fassungsKennung(m), i++ + " · " + namen(m)));
+            w.add(new Schalterleiste.Schalter(fassungsKennung(m), i++ + " · " + beschriftung(m)));
         }
         stumm = true;
         try {
@@ -496,6 +504,16 @@ public final class LaborModul implements Modul {
         return "(" + String.join(", ", n) + ")";
     }
 
+    /** Wie {@link #namen}; heißen die Argumente mehrerer Fassungen gleich ({@code ordx_si}), steht der Typ des ersten dabei. */
+    private String beschriftung(Methode m) {
+        String n = namen(m);
+        if (m.argumente().isEmpty() || fassungen.stream().filter(x -> namen(x).equals(n)).count() < 2) {
+            return n;
+        }
+        Parameter p = m.argumente().get(0);
+        return n.replaceFirst("[,)]", " " + java.util.regex.Matcher.quoteReplacement(p.typ()) + "$0");
+    }
+
     /** Setzt die Methode; {@code eingaben} (aus dem Laborbuch) überschreiben die Vorgaben. */
     private void methodeSetzen(Methode m, Map<String, String> eingaben) {
         methode = m;
@@ -513,8 +531,7 @@ public final class LaborModul implements Modul {
             }
             formular.setzen(m, v, medium == null ? null : medium.art());
             Gegenstueck g = gegenstuecke.get(m.kennung());
-            ordsysSeite.leeren(g == null || g.neu() ? "ORDSYS – kein Gegenstück" : g.ordsys().vollName(),
-                    g == null ? " " : g.neu() ? g.hinweis() : g.art());
+            ordsysSeite.leeren(ordsysTitel(g), g == null ? " " : g.neu() ? g.hinweis() : g.art());
             ordxSeite.leeren(m.vollName(), "noch nicht ausgeführt");
         } else {
             formular.setzen(null, Map.of(), medium == null ? null : medium.art());
@@ -529,12 +546,12 @@ public final class LaborModul implements Modul {
             methodeTitel.setText(katalog == null ? "Methoden werden gelesen …" : "Methode im Baum links wählen");
             methodeTitel.setToolTipText(null);
             gegenText.setText(katalog == null ? " " : katalog.ordx().size() + " ORDX-Methoden in "
-                    + Methodenkatalog.ORDX_PAKETE.size() + " Paketen – je Name ein Blatt, Überladungen als Fassungen");
+                    + katalog.pakete().size() + " Paketen – je Name ein Blatt, Überladungen als Fassungen");
         } else {
             methodeTitel.setText(methode.vollName() + (methode.funktion() ? " → " + methode.rueckgabe().typ() : ""));
             methodeTitel.setToolTipText(methode.signatur());
             Gegenstueck g = gegenstuecke.get(methode.kennung());
-            gegenText.setText(g == null ? " " : g.neu() ? "neu in ORDX – " + g.hinweis()
+            gegenText.setText(g == null ? " " : g.neu() ? g.ohneAufruf()
                     : "ORDSYS-Gegenstück: " + g.ordsys().vollName() + " · " + g.art()
                     + (g.hinweis() == null ? "" : " · " + g.hinweis()));
             gegenText.setToolTipText(g == null ? null : gegenText.getText());
@@ -552,8 +569,16 @@ public final class LaborModul implements Modul {
     /** Der Hinweis steht in der zweiten Kopfzeile statt des Gegenstücks. */
     private void hinweisSetzen(String h) {
         hinweis.setText(h == null ? "" : h);
+        hinweis.setToolTipText(h);
         hinweis.setVisible(h != null);
         gegenText.setVisible(h == null);
+        JLabel vorn = h == null ? gegenText : hinweis;
+        if (vorn.getParent() != kopfText) {
+            kopfText.removeAll();
+            kopfText.add(vorn, BorderLayout.CENTER);
+            kopfText.revalidate();
+            kopfText.repaint();
+        }
         letzterHinweis = h;
     }
 
@@ -709,12 +734,16 @@ public final class LaborModul implements Modul {
         return false;
     }
 
+    private static String ordsysTitel(Gegenstueck g) {
+        return g == null || g.neu() && !g.sqlmm() ? "ORDSYS – kein Gegenstück"
+                : g.neu() ? "ORDSYS – SQL/MM, nicht aufgerufen" : g.ordsys().vollName();
+    }
+
     private void zeigen(Laborbuch.Eintrag e, String ohneVergleich) {
         angezeigt = e;
         if (e.ordsys() == null) {
-            ordsysSeite.leeren(e.gegenstueck() == null || e.gegenstueck().neu() ? "ORDSYS – kein Gegenstück"
-                    : e.gegenstueck().ordsys().vollName(), e.gegenstueck() == null ? " " : e.gegenstueck().neu()
-                            ? "neu in ORDX – " + e.gegenstueck().hinweis() : "nicht ausgeführt");
+            Gegenstueck g = e.gegenstueck();
+            ordsysSeite.leeren(ordsysTitel(g), g == null ? " " : g.neu() ? g.ohneAufruf() : "nicht ausgeführt");
         } else {
             ordsysSeite.zeigen(e.ordsys().block().methode().vollName(), e.ordsys(), null, null);
         }
@@ -758,7 +787,7 @@ public final class LaborModul implements Modul {
             List<Schalterleiste.Schalter> w = new ArrayList<>();
             int i = 1;
             for (Methode f : fassungen) {
-                w.add(new Schalterleiste.Schalter(fassungsKennung(f), i++ + " · " + namen(f)));
+                w.add(new Schalterleiste.Schalter(fassungsKennung(f), i++ + " · " + beschriftung(f)));
             }
             fassung.setzen(w);
         } finally {
@@ -951,6 +980,10 @@ public final class LaborModul implements Modul {
         return methodeTitel.getText();
     }
 
+    public JLabel gegenstueckFeld() {
+        return gegenText;
+    }
+
     public String gegenstueckText() {
         return gegenText.getText();
     }
@@ -976,6 +1009,9 @@ public final class LaborModul implements Modul {
             methodenWahl(f);
         }
         if (ueberladung != null) {
+            if (fassungen.stream().noneMatch(m -> ueberladung.equals(m.ueberladung()))) {
+                methodenWahl(f);   // im Baum steht der Name in zwei Gruppen, die Fassung in der anderen
+            }
             for (Methode m : fassungen) {
                 if (ueberladung.equals(m.ueberladung())) {
                     methodeSetzen(m, null);

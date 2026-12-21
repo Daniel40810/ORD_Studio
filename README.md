@@ -2,7 +2,9 @@
 
 Studio für Oracle Multimedia (ORDSYS) auf Oracle 21c – Schaufenster und Prüfstand für das Beispielschema [ORD_DEMO](https://github.com/Daniel40810/ORD_DEMO) und seine Ersatz-Engine ORDX. Swing im F-Style, Java 21, NetBeans mit Ant.
 
-**Stand:** 0.9.1, Stufe E2 mit dem Nachtrag zu ORD_DEMO 5c (Lade-Leitstand ab KA_LADEN 4d statt genau 4d, Schritte VORSCHAU und ABLEITEN, ORDX 0.5.2). E2 (Prüfstand: Formatkatalog `ORDX_FORMATE` gegen Oracles SQL/MM-Sichten und die Engine im Studio; der Selbsttest 91–99 aus ORD_DEMO auf einer zweiten Verbindung mit Vergleich zum letzten Lauf und Protokoll wie SQL*Plus; die Kompatibilitätsmatrix ORDSYS ↔ ORDX wie Teil 95, live geprüft und als Markdown; eine kleine SQL-Konsole – nur Abfragen, READ ONLY – mit ORDSYS-Objekten, BLOB und XMLType als Zellen); davor E1 (ORDX-Labor: jede ORDX-Methode auf ein Medium anwenden – auf einer Kopie, mit ROLLBACK –, daneben das ORDSYS-Original, das wirft; Vergleich Datenbank gegen lokale Engine; Laborbuch), D2 (Medien hinzufügen, entfernen, exportieren), D1 (Lade-Leitstand: Läufe mit Zeitleiste, Schritten, Dubletten und Spuren; neuer Lauf mit Filter und Tiefe auf einer zweiten Verbindung, live verfolgt und abbrechbar; erwartet ORD_DEMO 4d), C3 (Struktur-Inspektor), C2 (Ton und Film), C1 (Bild und Dokument) und B (Archiv).
+**Stand:** 0.10.0, Stufe F1: die **Werkstatt**. Process-Befehle aus Karten oder als Text, live gerechnet mit der Engine im Studio; Vorher/Nachher mit Schieber, nebeneinander, Umschalten und Differenz; Ausschnitt und Wasserzeichen mit der Maus; „Ableiten“ rechnet in der Datenbank (`KA_ABLEITEN`) und gleicht das Ergebnis mit der Vorschau ab; Ableitungsbaum mit Erneuern und Entfernen; eigene Rezepte. Davor E2 (Prüfstand: Formatkatalog `ORDX_FORMATE` gegen Oracles SQL/MM-Sichten und die Engine im Studio; der Selbsttest 91–99 aus ORD_DEMO auf einer zweiten Verbindung mit Vergleich zum letzten Lauf und Protokoll wie SQL*Plus; die Kompatibilitätsmatrix ORDSYS ↔ ORDX wie Teil 95, live geprüft und als Markdown; eine kleine SQL-Konsole – nur Abfragen, READ ONLY – mit ORDSYS-Objekten, BLOB und XMLType als Zellen); davor E1 (ORDX-Labor: jede ORDX-Methode auf ein Medium anwenden – auf einer Kopie, mit ROLLBACK –, daneben das ORDSYS-Original, das wirft; Vergleich Datenbank gegen lokale Engine; Laborbuch), D2 (Medien hinzufügen, entfernen, exportieren), D1 (Lade-Leitstand: Läufe mit Zeitleiste, Schritten, Dubletten und Spuren; neuer Lauf mit Filter und Tiefe auf einer zweiten Verbindung, live verfolgt und abbrechbar; erwartet ORD_DEMO 4d), C3 (Struktur-Inspektor), C2 (Ton und Film), C1 (Bild und Dokument) und B (Archiv).
+
+![Werkstatt](docs/pruefung/f1_werkstatt.png)
 
 ![Prüfstand: Selbsttest](docs/pruefung/e2_selbsttest.png)
 
@@ -26,7 +28,7 @@ Das Studio startet ohne Datenbank; „Verbinden …“ (Strg+Umschalt+C) wählt 
 ## Voraussetzungen
 
 - JDK 21 und NetBeans (Ant)
-- Oracle 21c mit ORD_DEMO und ORDX (Installation siehe ORD_DEMO), PDB `PDBORCL`; seit 0.9.1 ORDX 0.5.2 und KA_LADEN mit Stand 5c – eine ältere Datenbank bringt in ORD_DEMO als SYS `@install/stufe5_aktualisieren.sql` auf diesen Stand, ohne Neuinstallation (der Umgebungscheck weist darauf hin); der Leitstand braucht mindestens KA_LADEN 4d, sonst zeigt er die Läufe nur
+- Oracle 21c mit ORD_DEMO und ORDX (Installation siehe ORD_DEMO), PDB `PDBORCL`; seit 0.9.1 ORDX 0.5.2 und KA_LADEN mit Stand 5c – eine ältere Datenbank bringt in ORD_DEMO als SYS `@install/stufe5_aktualisieren.sql` auf diesen Stand, ohne Neuinstallation (der Umgebungscheck weist darauf hin); der Leitstand braucht mindestens KA_LADEN 4d, sonst zeigt er die Läufe nur; die Werkstatt braucht ORD_DEMO 5c
 - das Repo ORD_DEMO als Nachbarordner (`NetBeansProjects/ORD_DEMO`) – von dort kommen die ORDX-Engine und die Medien für die Prüfläufe
 
 **Bibliotheken** in `lib/`:
@@ -70,6 +72,8 @@ Rechtsklick → Run File (Umschalt+F6) auf
 | `E1SmokeTest` | das ORDX-Labor gegen einen Stellvertreter (Katalog aus den Paketspezifikationen von ORD_DEMO, ORDSYS wirft, ORDX über die lokale Engine): Katalog, Gegenstücke, Blöcke, Ausführen, Vergleich, Laborbuch, Vergleichslauf; die Leitstand-Stellen bei 1536 × 816 – ohne Datenbank |
 | `E1Check` | das Labor gegen PDBORCL: Katalog vollständig, je Art ein Satz Aufrufe, jede ORDX-Fassung einmal, jedes ORDSYS-Gegenstück wirft, Vergleichslauf aller Medien; ändert nichts (Prüfwerte der Tabellen vorher/nachher, keine offene Transaktion) |
 | `E2SmokeTest` | der Prüfstand gegen einen Stellvertreter (Formate aus der Engine, die Selbsttest-Teile aus ORD_DEMO, Matrix, Konsole): Formate, Selbsttest mit Rückfrage, Vergleich und Abbrechen, Matrix prüfen und Markdown, Konsole mit Strg+Enter, Medienspalten, „weitere …“, Schreibversuch abgewiesen – ohne Datenbank |
-| `E2Check` | der Prüfstand gegen PDBORCL: Formate gegen eigene Abfragen, Selbsttest 91–97 mit 0 FEHLER wie in SQL*Plus, Matrix-Summen gleich Teil 95 und live geprüft, alle Vorlagen der Konsole; 95 und 97 schreiben kurz und räumen auf – danach ist die Datenbank wie vorher |
+| `E2Check` | der Prüfstand gegen PDBORCL: Formate gegen eigene Abfragen, Selbsttest mit allen Teilen (91–99) und 0 FEHLER wie in SQL*Plus, Matrix-Summen gleich Teil 95 und live geprüft, alle Vorlagen der Konsole; 95, 97 und 99 schreiben kurz und räumen auf – danach ist die Datenbank wie vorher |
+| `F1SmokeTest` | die Werkstatt gegen einen Stellvertreter, der `KA_ABLEITEN` mit der lokalen Engine nachspielt: Baukasten, Rezepte gegen die Sollwerte aus ORD_DEMO, Vergleich, Ausschnitt und Wasserzeichen mit der Maus, Ableiten mit Abgleich, Erneuern, Entfernen – ohne Datenbank |
+| `F1Check` | die Werkstatt gegen PDBORCL: alle Vorschauen und Demo-Ableitungen im Studio nachgerechnet, dann Ableiten, Erneuern und Entfernen auf einer hinzugefügten Kopie von B01; entfernt die Kopie am Ende (Zählung und Prüfsummen wie vorher) |
 
 Berichte: [docs/pruefung/](docs/pruefung/).

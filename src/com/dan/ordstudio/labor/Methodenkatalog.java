@@ -18,9 +18,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Methodenkatalog {
 
-    /** Die ORDX-Pakete in der Reihenfolge des Baums. */
-    public static final List<String> ORDX_PAKETE = List.of("ORDX_FORMAT", "ORDX_IMAGE", "ORDX_AUDIO", "ORDX_VIDEO",
-            "ORDX_DOC", "ORDX_SOURCE", "ORDX_INFO", "ORDX_FEHLER");
+    /** Die bekannten ORDX-Pakete in der Reihenfolge des Baums; was sonst im Katalog steht, folgt ({@link #pakete()}). */
+    public static final List<String> ORDX_PAKETE = List.of("ORDX_FORMAT", "ORDX_IMAGE", "ORDX_SI", "ORDX_AUDIO",
+            "ORDX_VIDEO", "ORDX_DOC", "ORDX_SOURCE", "ORDX_INFO", "ORDX_FEHLER");
 
     /** Die ORDSYS-Typen und relationalen Pakete, die ein Gegenstück haben können. */
     public static final List<String> ORDSYS_PAKETE = List.of("ORDIMAGE", "ORDAUDIO", "ORDVIDEO", "ORDDOC",
@@ -45,6 +45,7 @@ public final class Methodenkatalog {
         EIGENSCHAFTEN("Eigenschaften"),
         LESEN("Lesen"),
         SETZEN("Setzen"),
+        BEARBEITEN("Bearbeiten"),
         INHALT("Inhalt"),
         QUELLE("Quelle"),
         KOMMENTAR("comments"),
@@ -129,6 +130,22 @@ public final class Methodenkatalog {
         return ordsys;
     }
 
+    /**
+     * Die ORDX-Pakete des Katalogs: erst die bekannten in fester Folge, dann alle übrigen. So steht ein neues Paket
+     * auch dann im Baum, wenn das Studio es noch nicht kennt.
+     */
+    public List<String> pakete() {
+        java.util.Set<String> da = new java.util.TreeSet<>();
+        for (Methode m : ordx) {
+            da.add(m.paket());
+        }
+        List<String> l = new ArrayList<>(ORDX_PAKETE);
+        l.retainAll(da);
+        da.removeAll(l);
+        l.addAll(da);
+        return l;
+    }
+
     /** Die Überladungen einer ORDX-Methode. */
     public List<Methode> fassungen(String paket, String name) {
         List<Methode> l = new ArrayList<>();
@@ -177,6 +194,9 @@ public final class Methodenkatalog {
         if ("ORDX_FORMAT".equals(p)) {
             return Gruppe.ERKENNEN;
         }
+        if ("ORDX_SI".equals(p)) {
+            return Gruppe.BEARBEITEN;   // alle drei Fassungen je Name beisammen
+        }
         if (List.of("PRUEFEN", "EINZELBILD", "QUELLART", "PRUEFSUMME", "LETZTES_ERGEBNIS", "WERT").contains(n)) {
             return Gruppe.ERKENNEN;
         }
@@ -184,6 +204,9 @@ public final class Methodenkatalog {
         if (!a.isEmpty() && !"ORDX_SOURCE".equals(p) && (a.get(0).sorte() == Parameter.Sorte.BLOB
                 || a.get(0).sorte() == Parameter.Sorte.BFILE)) {
             return Gruppe.RELATIONAL;
+        }
+        if ("PROCESS".equals(n) || "PROCESS_COPY".equals(n)) {
+            return Gruppe.BEARBEITEN;
         }
         if (n.contains("COMMENT")) {
             return Gruppe.KOMMENTAR;
@@ -210,6 +233,7 @@ public final class Methodenkatalog {
     public static boolean passt(String paket, Art art) {
         switch (paket) {
             case "ORDX_IMAGE":
+            case "ORDX_SI":
                 return art == Art.BILD;
             case "ORDX_AUDIO":
                 return art == Art.AUDIO;

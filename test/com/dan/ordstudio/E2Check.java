@@ -14,6 +14,7 @@ import com.dan.ordstudio.pruefstand.Konsolwert;
 import com.dan.ordstudio.pruefstand.PruefstandModul;
 import com.dan.ordstudio.pruefstand.SelbsttestAnsicht;
 import com.dan.ordstudio.pruefstand.Selbsttestlauf;
+import com.dan.ordstudio.pruefstand.Selbsttestquelle;
 import com.dan.ordstudio.pruefstand.Sqlmmtabelle;
 import com.dan.ordstudio.verbindung.ProfilAblage;
 import com.dan.ordstudio.verbindung.Sitzung;
@@ -47,15 +48,16 @@ import javax.swing.SwingUtilities;
  * <ol>
  *   <li>Formate: der Katalog gegen eigene Abfragen (ORDX_FORMATE, SI_IMAGE_FORMATS, das Archiv je Format),
  *       Engine im Studio = Engine in der Datenbank, die fünf SQL/MM-Sichten lesbar.</li>
- *   <li>Selbsttest: alle Teile 91–97 aus ORD_DEMO auf der zweiten Verbindung (95 und 97 nach Rückfrage);
+ *   <li>Selbsttest: alle Teile aus ORD_DEMO (91–99) auf der zweiten Verbindung (95, 97 und 99 nach Rückfrage);
  *       0 FEHLER, die Zeilen stimmen mit der Summenzeile in DBMS_OUTPUT überein wie in SQL*Plus;
  *       Protokoll als {@code docs/pruefung/e2_check_selbsttest.txt}; ein zweiter Lauf von 91 ist „wie am …“.</li>
  *   <li>Matrix: die Summen gleich den UMFANG-Zeilen von Teil 95; „Prüfen“ ruft alles auf – ORDSYS läuft
  *       nie, ORDX ohne Defekt; Markdown als {@code docs/pruefung/e2_check_kompatibilitaet.md}.</li>
  *   <li>Konsole: alle Vorlagen ohne Fehler, Medienspalten (ORDImage mit Daumennagel, ORDAudio mit comments,
  *       BLOB, XMLType), „weitere …“, ein Schreibversuch abgewiesen, READ ONLY im Protokoll.</li>
- *   <li>Nichts verändert: Medien, Objekte, Läufe, Protokoll, KA_ROH wie vorher (95 und 97 räumen auf);
- *       keine offene Transaktion; Konsole und Selbsttest ohne offene Verbindung nach dem Trennen.</li>
+ *   <li>Nichts verändert: Medien, Objekte, Läufe, Protokoll, KA_ROH, Ableitungen wie vorher (95, 97 und 99
+ *       räumen auf; 99 lädt B41 und B06 neu, die Zeitstempel der Bilder zählen darum nicht); keine offene
+ *       Transaktion; Konsole und Selbsttest ohne offene Verbindung nach dem Trennen.</li>
  * </ol>
  *
  * <p>Start in NetBeans: Rechtsklick → Run File (Umschalt+F6); Passwort im Dialog des Studios.
@@ -130,7 +132,7 @@ public final class E2Check {
             vorher = schnappschuss();
             p.info("vorher: " + vorher.replace("\n", " · "));
             schritt("1 Formate", this::formate);
-            schritt("2 Selbsttest 91–97", this::selbsttest);
+            schritt("2 Selbsttest, alle Teile", this::selbsttest);
             schritt("3 Matrix", this::matrix);
             schritt("4 Konsole", this::konsole);
         } catch (Throwable t) {
@@ -140,8 +142,9 @@ public final class E2Check {
             p.abschnitt("5 Nichts verändert");
             if (vorher != null) {
                 String nachher = schnappschuss();
-                p.gleich("Medien, Objekte (Prüfwert je Tabelle), Läufe, Protokoll, KA_ROH wie vorher", vorher,
-                        nachher);
+                p.info("nachher: " + nachher.replace("\n", " · "));
+                p.gleich("Medien, Objekte (Prüfwert je Tabelle), Läufe, Protokoll, KA_ROH, Ableitungen wie vorher",
+                        ohneZeit(vorher), ohneZeit(nachher));
             }
             String tx = s.jetzt("Transaktion", a -> a.text("SELECT dbms_transaction.local_transaction_id FROM dual"));
             p.pruefe("keine offene Transaktion in der Studio-Sitzung", tx == null, tx);
@@ -267,14 +270,16 @@ public final class E2Check {
     private void selbsttest() throws Exception {
         SelbsttestAnsicht st = pr.selbsttest();
         edt(() -> h.befehle().finde("pruefstand.selbsttest").ausfuehren());
-        p.pruefe("Quelle: sieben Teile aus ORD_DEMO", edt(() -> st.quelle() != null && st.quelle().fehler() == null
+        p.pruefe("Quelle: neun Teile aus ORD_DEMO", edt(() -> st.quelle() != null && st.quelle().fehler() == null
                 && st.teilzeilen().size() == 9), edt(st::quelleText));
         p.info(edt(st::quelleText));
-        edt(() -> st.teileWaehlen(Set.of("91", "92", "93", "94", "95", "96", "97")));
+        // alle, die selbsttest.sql nennt: ein neuer Teil von ORD_DEMO läuft von selbst mit
+        List<String> alle = edt(() -> st.quelle().teile().stream().map(Selbsttestquelle.Teil::nummer).toList());
+        edt(() -> st.teileWaehlen(Set.copyOf(alle)));
         int f0 = fragen.get();
         long t0 = System.currentTimeMillis();
         boolean los = edt(st::starten);
-        p.pruefe("gestartet, nach einer Rückfrage (95, 97)", los && fragen.get() == f0 + 1, edt(st::summeText));
+        p.pruefe("gestartet, nach einer Rückfrage (95, 97, 99)", los && fragen.get() == f0 + 1, edt(st::summeText));
         st.warten(30 * 60_000L);
         warte(() -> !st.laeuft() && !st.letzte().isEmpty(), 30000);
         selbsttest = edt(st::letzte);
@@ -290,7 +295,7 @@ public final class E2Check {
                 }
             }
         }
-        p.gleich("alle sieben Teile gelaufen", "[91, 92, 93, 94, 95, 96, 97]", nr.toString());
+        p.gleich("alle Teile gelaufen", alle.toString(), nr.toString());
         List<String> schlecht = new ArrayList<>();
         List<String> summen = new ArrayList<>();
         for (Selbsttestlauf.Teilergebnis e : selbsttest) {
@@ -308,7 +313,7 @@ public final class E2Check {
         if (prot.getParentFile().isDirectory()) {
             boolean ok = edt(() -> st.protokollSichern(prot));
             String text = ok ? Files.readString(prot.toPath(), StandardCharsets.UTF_8) : "";
-            p.pruefe("Protokoll gespeichert (docs/pruefung/e2_check_selbsttest.txt)", ok && text.contains("=== 97 ")
+            p.pruefe("Protokoll gespeichert (docs/pruefung/e2_check_selbsttest.txt)", ok && text.contains("=== 99 ")
                     && text.contains("Tests: "), null);
         }
         edt(() -> st.teilWaehlen("94"));
@@ -495,32 +500,39 @@ public final class E2Check {
                 + " (SELECT TO_CHAR(MAX(NVL(geaendert_am, angelegt_am)), 'YYYY-MM-DD HH24:MI:SS') FROM ka_medium),"
                 + " (SELECT COUNT(*) FROM ka_ladelauf), (SELECT COUNT(*) FROM ka_ladeprotokoll),"
                 + " (SELECT COUNT(*) FROM ka_roh), (SELECT COUNT(*) FROM ka_sammlung),"
+                + " (SELECT COUNT(*) || ' (Summe ' || SUM(ORA_HASH(ableitung_id || pruefsumme || eltern_pruefsumme)) || ')'"
+                + " FROM ka_ableitung),"
                 + " (SELECT SUM(ORA_HASH(t.bild.height || '|' || t.bild.width || '|' || t.bild.contentLength || '|'"
-                + " || t.bild.fileFormat || '|' || t.bild.mimeType || '|' || " + quelle("t.bild") + ")) FROM ka_bild t),"
+                + " || t.bild.fileFormat || '|' || t.bild.mimeType || '|' || " + quelle("t.bild", false) + ")) FROM ka_bild t),"
                 + " (SELECT SUM(ORA_HASH(t.audio.format || '|' || t.audio.mimeType || '|' || t.audio.samplingRate"
                 + " || '|' || t.audio.audioDuration || '|' || DBMS_LOB.GETLENGTH(t.audio.comments) || '|' || "
-                + quelle("t.audio") + ")) FROM ka_audio t),"
+                + quelle("t.audio", true) + ")) FROM ka_audio t),"
                 + " (SELECT SUM(ORA_HASH(t.video.format || '|' || t.video.mimeType || '|' || t.video.frameRate"
                 + " || '|' || t.video.width || '|' || t.video.height || '|' || t.video.videoDuration || '|'"
-                + " || DBMS_LOB.GETLENGTH(t.video.comments) || '|' || " + quelle("t.video") + ")) FROM ka_video t),"
+                + " || DBMS_LOB.GETLENGTH(t.video.comments) || '|' || " + quelle("t.video", true) + ")) FROM ka_video t),"
                 + " (SELECT SUM(ORA_HASH(t.dokument.format || '|' || t.dokument.mimeType || '|'"
                 + " || t.dokument.contentLength || '|' || DBMS_LOB.GETLENGTH(t.dokument.comments) || '|' || "
-                + quelle("t.dokument") + ")) FROM ka_dokument t)"
+                + quelle("t.dokument", true) + ")) FROM ka_dokument t)"
                 + " FROM dual";
         try (PreparedStatement ps = ref.prepareStatement(q); ResultSet rs = ps.executeQuery()) {
             rs.next();
             String r = String.format(Locale.ROOT, "%d Medien, zuletzt %s, %d Läufe, %d Protokollzeilen, %d KA_ROH,"
-                    + " %d Sammlungen\nPrüfwerte Bild %s, Ton %s, Film %s, Dokument %s", rs.getLong(1), rs.getString(2),
-                    rs.getLong(3), rs.getLong(4), rs.getLong(5), rs.getLong(6), rs.getString(7), rs.getString(8),
-                    rs.getString(9), rs.getString(10));
+                    + " %d Sammlungen, %s Ableitungen\nPrüfwerte Bild %s, Ton %s, Film %s, Dokument %s",
+                    rs.getLong(1), rs.getString(2), rs.getLong(3), rs.getLong(4), rs.getLong(5), rs.getLong(6), rs.getString(7), rs.getString(8),
+                    rs.getString(9), rs.getString(10), rs.getString(11));
             ref.rollback();
             return r;
         }
     }
 
-    private static String quelle(String o) {
+    private static String ohneZeit(String s) {
+        return s.replaceAll(", zuletzt [^,]*", "");
+    }
+
+    /** Attribute der Quelle; bei Bildern ohne {@code updateTime}, weil Teil 99 zwei davon neu lädt. */
+    private static String quelle(String o, boolean mitZeit) {
         return o + ".source.srcType || '|' || " + o + ".source.srcName || '|' || " + o + ".source.local || '|'"
-                + " || TO_CHAR(" + o + ".source.updateTime, 'YYYYMMDDHH24MISS') || '|'"
+                + (mitZeit ? " || TO_CHAR(" + o + ".source.updateTime, 'YYYYMMDDHH24MISS') || '|'" : "")
                 + " || DBMS_LOB.GETLENGTH(" + o + ".source.localData)";
     }
 

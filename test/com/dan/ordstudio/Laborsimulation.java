@@ -289,6 +289,24 @@ final class Laborsimulation {
         if (e == null) {
             return 0.1;
         }
+        if ("ORDX_SI".equals(p)) {
+            // wie das Paket: maxScale=80 80 bzw. fixedScale=breite hoehe, gerechnet mit der lokalen Engine
+            String befehl = "SI_GET_THMBNL".equals(n) ? "maxScale=80 80"
+                    : "fixedScale=" + rein.get("p_width") + " " + rein.get("p_height");
+            com.dan.ordx.bearbeitung.Werkstueck w = com.dan.ordx.bearbeitung.Werkstatt.bearbeiten(new com.dan.ordx.quelle.ByteQuelle(e.inhalt),
+                    null, befehl);
+            if (w.daten == null) {
+                throw new Wurf(-20707, "ORDX: " + w.ergebnis.ersterFehler().text());
+            }
+            if (m.rueckgabe().sorte() == com.dan.ordstudio.labor.Parameter.Sorte.BLOB) {
+                aus.put(Aufrufbauer.RUECKGABE, w.daten);
+            } else {
+                aus.put(Aufrufbauer.RUECKGABE, "height=" + w.ergebnis.wert("hoehe") + "\nwidth="
+                        + w.ergebnis.wert("breite") + "\ncontentLength=" + w.daten.length + "\nfileFormat="
+                        + w.ergebnis.wert("format") + "\nsource.local=1");
+            }
+            return 6;
+        }
         switch (n) {
             case "IS_LOCAL":
             case "CHECK_PROPERTIES":

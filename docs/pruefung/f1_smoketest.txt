@@ -1,0 +1,121 @@
+ORD_Studio · F1 SmokeTest – Werkstatt
+Lauf 21.12.2026 15:50:44 · Java 21.0.8 · ORD_Studio 0.10.0 (F1)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-f1-1717864762089611222
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
+
+== 1 Bausteine
+  ok      Version 0.10.0 · F1 – 0.10.0 F1
+  ok      25 Operatoren in vier Gruppen; jeder angebotene Wert gilt bei der Engine, drei sind gesperrt – 89 Werte []
+  ok      Befehl → Karten → Befehl bleibt gleich (6 Befehle) – []
+  ok      Zerlegen: Schalter ohne Wert, mehrteilige Werte – {cut=1 2 3 4, mirror=, gamma=1.5}
+  ok      nur eine Skalierung: maxScale verdrängt scale, xScale, yScale, fixedScale; xScale nicht yScale
+  ok      Kompressionen TIFF aus der Engine – [NONE, PACKBITS, LZW, LZWHDIFF, DEFLATE]
+  ok      Farbname zu 255 128 0 – orange
+  ok      alle Demo-Rezepte (12) hier gerechnet wie im Rezeptlauf der Engine – []
+  ok      Lage des Textes auf den Pixel, auch bei JPEG und 20 % Deckkraft: ab 200/150 – java.awt.Rectangle[x=208,y=158,width=166,height=48]
+  ok      Lage eines Bilds: 100 × 75 oben links – java.awt.Rectangle[x=0,y=0,width=100,height=75]
+  ok      durchsichtig (transparency=0): keine Lage
+  ok      Befehl, der nicht geht: Befund statt Ausnahme – ORDX-0603: Wert fuer cut ungueltig: 2000 0 10 10 (das Fenster liegt nicht im Bild mit 1280 x 720 Pixeln)
+  ok      Abgleich: Bytes gleich, nur Pixel gleich (PNG anders gepackt), anders – 17352 / 68015 Byte
+  ok      Rezepte merken und lesen: Umlaute, Zeilen, gleicher Name ersetzt, kaputte Datei übersprungen – [groesse-fuer-kuestenseite.properties, moewe.properties, schriftzug-2026.properties]
+  ok      Rezept gelöscht
+
+== 2 Datenschicht gegen die Werkstattsimulation
+  ok      Stand von KA_ABLEITEN – 5c
+  ok      Baum B01: Original, Vorschau und fünf Demo-Ableitungen, Eltern vor Kindern – [Original, Vorschau, Webfassung, Webfassung mit Schriftzug, Kleines GIF, Graustufen, Graustufen mit mehr Kontrast]
+  ok      R02: Text-Wasserzeichen mit Eigenschaften auf Ebene 2 unter R01 – Wasserzeichen "Küstenarchiv © 2026"
+  ok      Vorschrift einer Ableitung: R02 Text, Original keine, Bild ohne Kennung keine
+  ok      Medium ohne Ableitung: nur das Original aus dem Kopfsatz
+  ok      ableiten: Zeile mit kanonischem Befehl, EIGEN, Eltern Original – fileFormat=PNGF maxScale=200 200
+  ok      Wasserzeichen als Kette; darunter() findet den Teilbaum – [Original, Klein, Wasserzeichen "Nebel", Möwe]
+  ok      inhalt: SHA-256 wie im Baum
+  ok      veraltet: Teilbaum mit, Zahl im Archiv
+  ok      erneuern(id): eine, darunter passt danach wieder – 1
+  ok      erneuern (alle): zwei veraltete – 2
+  ok      Fehler kommen mit ihrer Nummer an – [20707, 20812, 20811, 20812, 20816]
+  ok      entfernen nimmt den Teilbaum mit – 1
+  ok      Demo-Rezepte aus der Datenbank: Befehl, Text und Bild mit Kennung – [R01, R02, R03, R04, R05, R06, R07, R08]
+  ok      Datenbank ohne 5c: Stand null statt Ausnahme
+
+== 3 Hauptfenster
+  ok      Werkstatt gebaut, nicht mehr geplant; vier Module noch geplant
+  ok      Befehle der Werkstatt und Tasten ohne Fehler, eindeutig – []
+  ok      ohne Verbindung: Hinweis, nichts ausführbar – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      Kontextmenü des Archivs: „In der Werkstatt öffnen“ nach „Im Labor öffnen“
+  ok      Werkstatt vorn mit B01, links der Ableitungsbaum, rechts das Detailblatt
+  ok      Baum: sieben Zeilen, Quelle Original, Bild 1280 × 720 gelesen – B01 · Titel B01 · 6 Ableitungen
+  ok      kleine Bilder für alle Zeilen, ohne Eintrag je Bild im Protokoll
+  ok      ohne Befehl: kein Nachher, Ableiten gesperrt – aus: Original · JFIF 1280×720 · 67,3 KB | noch kein Befehl |  
+  ok      22 schnelle Änderungen, höchstens zwei Vorschauen gerechnet – 1
+  ok      Karten → Befehl in fester Form; Nachher 640 × 360 – scale=0.5 gamma=2
+  ok      maxScale verdrängt scale – maxScale=320 320 gamma=2
+  ok      getippter Befehl stellt die Karten – aus: Original · JFIF 1280×720 · 67,3 KB | → TIFF 1280×720 24BITRGB · 627,6 KB (933 %) · 51 ms | ORDX-0611: Metadaten der Quelle nicht uebernommen (EXIF, XMP, GPS)
+  ok      Dateiformat gewechselt: LZW fällt weg, mit Meldung – compressionFormat entfernt – gibt es bei PNGF nicht
+  ok      ungültiger Befehl: Befund, Feld rot, kein Nachher, Ableiten gesperrt – ORDX-0603: Wert fuer gamma ungueltig: 0 (muss groesser als 0 sein)
+  ok      gesperrte Operatoren lassen sich nicht einschalten
+  ok      gültig, geht aber bei diesem Bild nicht (RGBA in JPEG): Befund der Engine in der Zeile – aus: Original · JFIF 1280×720 · 67,3 KB | ORDX-0605: Nicht unterstuetzt: contentFormat=32BITRGBA in fileFormat=JFIF |  
+  ok      Schieber: gleiche Fläche, Bild im Rahmen der Quelle – aus: Original · JFIF 1280×720 · 67,3 KB | → JFIF 640×360 8BITGRAYSCALE · 11,7 KB (17 %) · 20 ms | ORDX-0611: Metadaten der Quelle nicht uebernommen (EXIF, XMP, GPS)
+  ok      links farbig, rechts grau – ff86a3c5 ffbbbbbb
+  ok      Schieber mit der Maus nach rechts – 0.9381009615384615
+  info    Bild: docs/pruefung/f1_werkstatt.png
+  ok      Zoom-Befehle wirken in der Werkstatt (Strg+1, Strg+0) – 0.3611111111111111 → 1.0
+  ok      Schwenken mit der Maus – java.awt.geom.Rectangle2D$Double[x=-302.6153846153845,y=-262.0,w=1280.0,h=720.0]
+  ok      Einpassen
+  ok      Differenz mit Zahlen – größte 122 · Mittel 18,6
+  ok      Umschalten mit einem Klick
+  ok      verzerrt: nebeneinander statt Schieber, mit Hinweis – aus: Original · JFIF 1280×720 · 67,3 KB | → JFIF 300×300 24BITRGB · 7,0 KB (10 %) · 17 ms | Schieber geht nur, wenn sich die Bilder decken · ORDX-0611: Metadaten der Quelle nicht uebernommen (EXIF, XMP, GPS)
+  ok      „Ausschnitt aufziehen“: bereit, linkes Bild ganz – Im linken Bild den Ausschnitt aufziehen
+  ok      aufgezogen: cut im Befehl, Nachher so groß wie der Ausschnitt – cut=300 101 500 398
+  ok      verschoben: gleiche Größe, andere Stelle – java.awt.Rectangle[x=401,y=150,width=500,height=398]
+  ok      Ecke gezogen: kleiner, linke obere Ecke bleibt – java.awt.Rectangle[x=401,y=150,width=297,height=297]
+  info    Bild: docs/pruefung/f1_ausschnitt.png
+  ok      Karte aus: Ausschnitt weg
+  ok      Text unten rechts, Rahmen um die Schrift – java.awt.Rectangle[x=818,y=646,width=457,height=57]
+  ok      Eigenschaften: nur, was eingeschaltet ist – font_size=70
+text_color=white
+position=bottomright
+  ok      gezogen: die sichtbare Schrift liegt, wo sie losgelassen wurde – java.awt.Rectangle[x=198,y=100,width=457,height=57] java.awt.Point[x=189,y=93]
+  ok      freie Lage: keines der neun Felder gewählt
+  info    Bild: docs/pruefung/f1_wasserzeichen.png
+  ok      zu große Schrift: logging steht im Formular – logging: WARNING: font_size 9999 is too large, 1000 used. WARNING: text is too long and truncated.
+  ok      Bild B41 oben rechts, 240 breit; Schrift-Eigenschaften gehen nicht mit – java.awt.Rectangle[x=1040,y=0,width=240,height=180] width=240 position=topright
+  ok      Wechsel zu „Befehl“ und zurück behält beides
+  ok      „Ableiten“ geht, auch über Strg+Enter
+  ok      während die Datenbank rechnet: Ableiten gesperrt
+  ok      abgelegt als EIGEN mit Namen, Byte für Byte wie die Vorschau – „Für die Karte“ abgelegt, Byte für Byte wie die Vorschau · 12 ms in der Datenbank
+  ok      die Quelle bleibt das Original, der Name ist geleert
+  ok      Ableitung gewählt: Vorher ist sie, der Befehl bleibt – aus: Für die Karte · JFIF 500×281 · 10,1 KB | → JFIF 500×281 24BITRGB · 10,1 KB (100 %) · 5 ms |  
+  ok      Wasserzeichen darauf: Kind der Ableitung, ohne Namen steht der Rechenweg – Wasserzeichen "Probe"
+  ok      rechnet die Datenbank anders, steht es da – „maxScale=100 100“ abgelegt, anders als die Vorschau · 12 ms in der Datenbank
+  info    Bild: docs/pruefung/f1_ableitungen.png
+  ok      acht Demo-Rezepte aus der Datenbank
+  ok      eigenes Rezept gemerkt, steht vorn – Rezept „Heller fürs Web“ gemerkt
+  ok      gleicher Name: fragt; „nein“ ersetzt nichts – [Das Rezept „Heller fürs Web“ gibt es schon.
+
+Ersetzen?]
+  ok      Doppelklick auf R02: Formular mit Text und Eigenschaften, Reiter Wasserzeichen – Rezept „Webfassung mit Schriftzug“ geladen
+  ok      Doppelklick im Baum auf R03: Befehl geladen, Quelle ist R02, Ergebnis gleich – Rechenweg von „Kleines GIF“ geladen, gerechnet wird aus „Webfassung mit Schriftzug“
+  ok      F5 liest den Baum neu: R01 mit R02 und R03 veraltet, Zahl am Knopf – B01 · Titel B01 · 9 Ableitungen · 3 veraltet
+  ok      Quelle und Befehl überstehen F5
+  ok      Erneuern: R01 aktuell, die Kinder auch – „Webfassung“ erneuert
+  ok      Alle veralteten: auch die eines anderen Mediums (B23) – 4 Ableitungen im Archiv erneuert
+  ok      Vorschau: Erneuern geht, Entfernen nicht
+  ok      Entfernen fragt mit den Namen darunter und nennt die Demo-Regel; „nein“ lässt alles – [„Webfassung“ von B01 entfernen?  Darunter hängen 2 Ableitungen, sie gehen mit: Webfassung mit Schriftzug, Kleines GIF  Demo-Ableitungen legt der nächste Ladelauf (oder ableiten.sql) wieder an.]
+  ok      „ja“: drei weg, die Quelle springt zum Original – „Webfassung“ entfernt, dazu 2 darunter
+  ok      Film: Quelle ist das Standbild – aus: Standbild · JFIF 640×360 · 11,4 KB | → GIFF 320×180 8BITLUTRGB · 18,1 KB (158 %) · 18 ms |  
+  ok      Original eines Films gewählt: bleibt beim Standbild
+  ok      aus dem Standbild abgeleitet – „maxScale=200 200“ abgelegt, Byte für Byte wie die Vorschau · 12 ms in der Datenbank
+  ok      Ton: Hinweis statt Fehler – A01 ist ein Ton – die Werkstatt arbeitet mit Bildern und Filmen
+  ok      nicht lesbares Bild: Hinweis mit Status – B50 hat den Status Fehler – ORDX kann den Inhalt nicht lesen
+  ok      Bild ohne Ableitungen: nur das Original, der Befehl wirkt weiter – B05 · Titel B05 · noch keine Ableitung
+  ok      1536 × 816 mit Protokoll: Bild mindestens 120 hoch, drei Kartenzeilen zu sehen – 686 × 149
+  info    Bild: docs/pruefung/f1_werkstatt_1536.png
+  ok      Dock-Reiter, die nicht passen: Pfeile im Aussehen des Studios, keine hellen Knöpfe – 0 helle Pixel
+  ok      und die Pfeile zählen nicht als Reiter – 7
+  ok      während eines Ladelaufs: Ableiten, Erneuern und Entfernen gesperrt, mit Grund am Knopf – Ein Ladelauf läuft – danach geht es weiter
+  ok      Ladelauf fertig: Ableiten geht wieder – 370 ms
+  ok      getrennt: leer, nichts ausführbar
+  ok      Datenbank ohne 5c: sagt, was einzuspielen ist – Die Werkstatt braucht den Ableitungsbaum aus ORD_DEMO 5c als SYS @install/stufe5_aktualisieren.sql, dann als ORD_DEMO @install/ableiten.sql
+  ok      keine Ausnahme auf dem EDT
+
+100 bestanden, 0 fehlgeschlagen, 7 Hinweise · 26004 ms
