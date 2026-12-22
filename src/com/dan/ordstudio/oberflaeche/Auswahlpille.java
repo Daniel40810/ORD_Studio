@@ -193,7 +193,7 @@ public class Auswahlpille extends JComponent {
 
     @Override
     public Dimension getPreferredSize() {
-        FontMetrics fm = getFontMetrics(schrift());
+        FontMetrics fm = Look.masse(this, schrift());
         Schalterleiste.Schalter s = wert();
         int w = 20 + fm.stringWidth(text()) + 16 + (s != null && s.farbe() != null ? 14 : 0);
         return new Dimension(w, HOEHE + 2);

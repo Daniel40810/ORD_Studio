@@ -72,6 +72,9 @@ public final class Laeufe {
     /** Der Stand mit Metadaten und Text je Medium (Schritte METADATEN ab 7b und TEXT). */
     public static final String STAND_7C = "7c";
 
+    /** Der Stand, der jedes Medium auch nach {@code KA_MODERN} überführt (Schritt MODERN). */
+    public static final String STAND_8A = "8a";
+
     /** Der Stand mit Vorschaubildern und Demo-Ableitungen (Schritte VORSCHAU und ABLEITEN). */
     public static final String STAND_5C = "5c";
 

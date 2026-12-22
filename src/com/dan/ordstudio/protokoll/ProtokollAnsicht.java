@@ -67,7 +67,8 @@ public class ProtokollAnsicht extends JPanel {
         knoepfe.add(skript);
         kopf.setOpaque(true);
         kopf.setBorder(BorderFactory.createEmptyBorder(2, 12, 2, 6));
-        kopf.add(zaehler, BorderLayout.WEST);
+        // in der Mitte statt links: dort bekommt der Text allen Platz bis zu den Knöpfen und wird nicht beschnitten
+        kopf.add(zaehler, BorderLayout.CENTER);
         kopf.add(knoepfe, BorderLayout.EAST);
 
         add(kopf, BorderLayout.NORTH);

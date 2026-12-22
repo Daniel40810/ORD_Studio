@@ -278,7 +278,7 @@ public class Schlagwortfeld extends JComponent implements Breitenhoehe {
     }
 
     private FontMetrics masse() {
-        return getFontMetrics(getFont());
+        return Look.masse(this, getFont());
     }
 
     private int auslegen(int breite, List<Rectangle> l, Rectangle feld) {
@@ -287,7 +287,7 @@ public class Schlagwortfeld extends JComponent implements Breitenhoehe {
         int y = RAND;
         int kreuz = isEnabled() ? 18 : 8;
         for (String w : worte) {
-            int b = Math.min(breite - 2 * RAND, 9 + fm.stringWidth(w) + kreuz);
+            int b = Math.min(breite - 2 * RAND, 10 + fm.stringWidth(w) + kreuz);
             if (x > RAND && x + b > breite - RAND) {
                 x = RAND;
                 y += HOEHE + LUECKE;
@@ -311,6 +311,11 @@ public class Schlagwortfeld extends JComponent implements Breitenhoehe {
         Rectangle f = new Rectangle();
         auslegen(getWidth(), lagen, f);
         eingabe.setBounds(f);
+    }
+
+    /** Die Plättchen in der Folge der Worte (für Prüfklassen). */
+    public List<Rectangle> plaettchen() {
+        return List.copyOf(lagen);
     }
 
     @Override

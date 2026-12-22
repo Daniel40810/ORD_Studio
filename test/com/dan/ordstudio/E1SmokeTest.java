@@ -77,8 +77,11 @@ import javax.swing.SwingUtilities;
  */
 public final class E1SmokeTest {
 
-    /** Alle Fassungen in den Paketköpfen von ORDX 0.7.1 (install/20_ordx): 466 aus 0.6.0 und 15 für Metadaten und Text. */
-    private static final int FASSUNGEN = 481;
+    /**
+     * Alle Fassungen in den Paketköpfen von ORDX 0.7.2 (install/20_ordx): 466 aus 0.6.0, 15 für Metadaten und Text,
+     * 12 von ORDX_MODERN und zwei neue in ORDX_INFO (8b).
+     */
+    private static final int FASSUNGEN = 495;
 
     private static final Pattern SCHREIBEND = Pattern.compile(
             "(?i)\\bUPDATE\\s+\\w|\\bINSERT\\s+INTO\\b|\\bDELETE\\s+FROM\\b|\\bCOMMIT\\b|\\bMERGE\\s+INTO\\b");
@@ -164,13 +167,13 @@ public final class E1SmokeTest {
                 Methodenkatalog.bauen("ORDSYS", Ordxkatalog.ordsys()));
         p.gleich("Katalog: " + FASSUNGEN + " ORDX-Fassungen aus den Paketspezifikationen", FASSUNGEN, katalog.ordx().size());
         Map<String, int[]> z = katalog.zaehlung();
-        p.pruefe("neun Pakete, ORDX_SI dabei", z.size() == 9 && z.keySet().containsAll(Methodenkatalog.ORDX_PAKETE), z.keySet()
+        p.pruefe("zehn Pakete, ORDX_SI und ORDX_MODERN dabei", z.size() == 10 && z.keySet().containsAll(Methodenkatalog.ORDX_PAKETE), z.keySet()
                 .toString());
         List<Methode> mitNeuem = new ArrayList<>(katalog.ordx());
         mitNeuem.add(new Methode("ORDX", "ORDX_NEUES", "PROBE", null, 1, null, List.of()));
         List<String> pk = new Methodenkatalog(mitNeuem, List.of()).pakete();
-        p.pruefe("ein Paket, das das Studio nicht kennt, steht am Ende statt zu fehlen", pk.size() == 10
-                && "ORDX_NEUES".equals(pk.get(9)) && "ORDX_SI".equals(pk.get(2)), pk.toString());
+        p.pruefe("ein Paket, das das Studio nicht kennt, steht am Ende statt zu fehlen", pk.size() == 11
+                && "ORDX_NEUES".equals(pk.get(10)) && "ORDX_SI".equals(pk.get(2)), pk.toString());
         Gegenstueck si = Gegenstueck.finden(katalog, katalog.fassungen("ORDX_SI", "SI_GET_SIZED_THMBNL").get(0));
         p.pruefe("ORDX_SI: SQL/MM statt „neu in ORDX“, mit dem Namen des Originals", si.neu() && si.sqlmm()
                 && si.ohneAufruf().startsWith("SQL/MM – ersetzt ORDSYS.SI_GetSizedThmbnl"), si.ohneAufruf());
@@ -204,8 +207,15 @@ public final class E1SmokeTest {
         p.gleich("ORDX_FORMAT.ANALYSIEREN: sechs Fassungen", 6, katalog.fassungen("ORDX_FORMAT", "ANALYSIEREN").size());
         long gesperrt = katalog.ordx().stream().filter(m -> Methodenkatalog.gesperrt(m) != null).count();
         long exporte = katalog.ordx().stream().filter(m -> "EXPORT".equals(m.name())).count();
-        p.pruefe("gesperrt sind genau die export-Fassungen (schreiben eine Datei), seit G2 keine mit SI-Typen mehr",
-                gesperrt == exporte && exporte == 14, gesperrt + " gesperrt, " + exporte + " export");
+        List<Methode> modern = katalog.inGruppe(Methodenkatalog.Gruppe.MODERN);
+        long json = modern.stream().filter(m -> m.rueckgabe() != null && "JSON".equals(m.rueckgabe().datentyp())).count();
+        p.pruefe("ORDX_MODERN in eigener Gruppe: offen sind version und pruefsumme, der Typ JSON noch nicht",
+                modern.size() == 12 && json == 10 && modern.stream().allMatch(m -> "ORDX_MODERN".equals(m.paket())
+                        && (Methodenkatalog.gesperrt(m) == null) == List.of("VERSION", "PRUEFSUMME").contains(m.name())),
+                modern.size() + " Fassungen, " + json + " mit JSON");
+        p.pruefe("gesperrt sind export (schreibt eine Datei), der Typ JSON und die zwei Listen von ORDX_INFO",
+                gesperrt == exporte + json + 2 && exporte == 14 && katalog.fassungen("ORDX_INFO", "KANTEN").stream()
+                        .allMatch(m -> Methodenkatalog.gesperrt(m) != null), gesperrt + " gesperrt, " + exporte + " export");
         p.pruefe("offen sind alle 93 Fassungen von ORDX_SI", katalog.ordx().stream()
                 .filter(m -> "ORDX_SI".equals(m.paket()) && Methodenkatalog.gesperrt(m) == null).count() == 93, null);
         p.gleich("ORDX_FORMAT.MERKMALE: BLOB, BFILE und ORDSource, nicht gesperrt", 3L, katalog.fassungen(
@@ -546,7 +556,7 @@ public final class E1SmokeTest {
                 && edt(() -> ar.detailblatt().medium() != null && "B01".equals(ar.detailblatt().medium().kennung())),
                 kennungen(Zone.LINKS));
         p.gleich("Methodenbaum für ein Bild: ohne Audio und Video", List.of("ordx_format", "ordx_image", "ordx_si", "ordx_doc",
-                "ordx_source", "ordx_info", "ordx_fehler"), edt(() -> lab.baum().pakete()));
+                "ordx_source", "ordx_modern", "ordx_info", "ordx_fehler"), edt(() -> lab.baum().pakete()));
         p.pruefe("ohne Methode: Ausführen gesperrt", !edt(lab::kannAusfuehren), null);
 
         // analysieren(p_quelle) – neu in ORDX, mit Vergleich

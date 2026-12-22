@@ -85,7 +85,7 @@ class Detailkopf extends JComponent implements Breitenhoehe {
         if (m == null) {
             return 60;
         }
-        FontMetrics ft = getFontMetrics(titelSchrift());
+        FontMetrics ft = Look.masse(this, titelSchrift());
         int zeilen = Math.min(3, Feldliste.umbrechen(ft, m.titel() == null ? "" : m.titel(), breite).size());
         return BILD + 12 + 22 + zeilen * ft.getHeight() + 22 + 30;
     }

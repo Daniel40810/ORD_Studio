@@ -23,9 +23,9 @@ import java.util.regex.Pattern;
 public final class Selbsttestquelle {
 
     /** Teile, die schreiben (und selbst aufräumen) – sie laufen nur nach Rückfrage (E-5 A). */
-    public static final Set<String> SCHREIBEND = Set.of("95", "97", "99", "103", "104");
+    public static final Set<String> SCHREIBEND = Set.of("95", "97", "99", "103", "104", "105", "106");
     /** Teile, die nicht laufen dürfen, solange ein Ladelauf läuft. */
-    public static final Set<String> OHNE_LAUF = Set.of("97", "99", "103", "104");
+    public static final Set<String> OHNE_LAUF = Set.of("97", "99", "103", "104", "105", "106");
 
     private static final Pattern AUFRUF = Pattern.compile("^\\s*@@?(\\S+\\.sql)\\s*$", Pattern.CASE_INSENSITIVE);
     private static final Pattern TITEL = Pattern.compile("^PROMPT\\s+===\\s*(.+?)\\s*===\\s*$");

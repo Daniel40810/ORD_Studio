@@ -79,10 +79,11 @@ public final class Modulkatalog {
                             "Treffer mit Ausschnitt und markierten Fundworten",
                             "Filter nach Art und Umkreis, Treffer auch auf der Karte",
                             "Sprung zur Fundstelle im Betrachter")),
-            new Eintrag("migration", "Migration", Glyphe.MIGRATION, "I", "8", "klassisch und modern",
+            new Eintrag("migration", "Migration", Glyphe.MIGRATION, "I1", "8", "klassisch und modern",
                     "Mit ORD_DEMO Stufe 8: SecureFiles und JSON neben ORDSYS.", List.of(
-                            "klassisch und modern nebeneinander",
-                            "JSON-Ansicht, Platzvergleich")),
+                            "Zehn Fragen an beide Archive: Antwort, Zeiten, Zugriffsweg, SQL",
+                            "Platz je Spur, belegt und benutzt",
+                            "Trockenlauf 26ai: was ohne Oracle Multimedia fällt und was es ersetzt")),
             new Eintrag("dashboard", "Dashboard", Glyphe.DASHBOARD, "J", "9", "Übersicht 1.0",
                     "Mit ORD_DEMO Stufe 9: das Gesamtbild in Version 1.0.", List.of(
                             "Arten, Status, Sammlungen, Speicher, Läufe",

@@ -232,7 +232,7 @@ public final class Fundliste extends JComponent implements Scrollable {
     private List<Lage> lagen() {
         int w = breite();
         if (lagen == null || lagenBreite != w) {
-            FontMetrics fm = getFontMetrics(Markiertext.schrift());
+            FontMetrics fm = Look.masse(this, Markiertext.schrift());
             List<Lage> l = new ArrayList<>();
             int y = 4;
             for (Eintrag e : eintraege) {

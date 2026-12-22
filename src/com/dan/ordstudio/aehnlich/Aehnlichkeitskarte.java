@@ -549,7 +549,7 @@ public final class Aehnlichkeitskarte extends JComponent {
         if (stand == null || abstaende == null) {
             return zeilen;
         }
-        FontMetrics fm = getFontMetrics(legendenschrift());
+        FontMetrics fm = Look.masse(this, legendenschrift());
         Set<Long> da = new HashSet<>();
         abstaende.medien().forEach(m -> da.add(m.sammlungId()));
         int x = 8;

@@ -192,7 +192,7 @@ final class Formzeile extends JComponent implements Breitenhoehe {
     }
 
     private List<String> hinweiszeilen(int breite) {
-        return hinweis.isEmpty() ? List.of() : Feldliste.umbrechen(getFontMetrics(hinweisSchrift()), hinweis, breite - 8);
+        return hinweis.isEmpty() ? List.of() : Feldliste.umbrechen(Look.masse(this, hinweisSchrift()), hinweis, breite - 8);
     }
 
     private static int feldX(int breite) {
@@ -204,7 +204,7 @@ final class Formzeile extends JComponent implements Breitenhoehe {
         int x = feldX(breite);
         int h = Stapel.hoehe(feld, breite - x);
         List<String> z = hinweiszeilen(breite - x);
-        int unten = z.isEmpty() ? 0 : z.size() * getFontMetrics(hinweisSchrift()).getHeight() + 3;
+        int unten = z.isEmpty() ? 0 : z.size() * Look.masse(this, hinweisSchrift()).getHeight() + 3;
         return (x == 0 ? KOPF : 0) + Math.max(x == 0 ? 0 : 34, h) + unten;
     }
 

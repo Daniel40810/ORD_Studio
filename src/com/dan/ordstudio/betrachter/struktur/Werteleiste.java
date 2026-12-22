@@ -150,7 +150,7 @@ public final class Werteleiste extends JComponent {
 
     @Override
     public Dimension getPreferredSize() {
-        FontMetrics fm = getFontMetrics(Look.mono(12f));
+        FontMetrics fm = Look.masse(this, Look.mono(12f));
         return new Dimension(200, 3 * fm.getHeight() + 16);
     }
 

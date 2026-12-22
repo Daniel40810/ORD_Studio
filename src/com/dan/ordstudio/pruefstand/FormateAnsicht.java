@@ -105,7 +105,7 @@ public final class FormateAnsicht extends Flaeche {
     }
 
     @Override
-    void faerben() {
+    protected void faerben() {
         text(summe, 13f, katalog != null && !katalog.engineGleich() ? Look.fehler() : Look.text());
         detailTitel.setFont(Look.mono(14f).deriveFont(java.awt.Font.BOLD));
         detailTitel.setForeground(Look.text());

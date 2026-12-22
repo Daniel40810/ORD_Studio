@@ -5,10 +5,19 @@ import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import com.dan.steuerhaus.thema.Thema;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Kurzwege zu den Farben und Schriften des aktuellen Themas. Die Flächen des
@@ -16,6 +25,24 @@ import java.awt.RenderingHints;
  * (Vorbild: {@code OraLook} aus Oracle_Developer).
  */
 public final class Look {
+
+    /** Schriften, die einspringen, wenn der Schrift des Themas ein Zeichen fehlt (Emoji, Symbole). */
+    private static final List<String> ERSATZ = List.of(Font.DIALOG, "Segoe UI Emoji", "Segoe UI Symbol", "Noto Emoji",
+            "DejaVu Sans");
+
+    /** Eine Schrift auf einem Bildschirm mit dieser Skalierung. */
+    private record Messart(Font schrift, double sx, double sy) {
+    }
+
+    private static final Map<Messart, FontMetrics> MASSE = Collections.synchronizedMap(new LinkedHashMap<>(64, 0.75f,
+            true) {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Messart, FontMetrics> e) {
+            return size() > 200;
+        }
+    });
 
     private static String monoFamilie;
 
@@ -106,11 +133,63 @@ public final class Look {
         return new Font(monoFamilie, Font.PLAIN, 12).deriveFont(groesse);
     }
 
-    /** Glättung für Flächen und Schrift. */
+    /**
+     * Glättung für Flächen und Schrift. Mit gebrochenen Zeichenbreiten ist ein Text bei jeder Skalierung gleich breit;
+     * gerundete hängen davon ab: bei 125 % gemessen und mit 100 % gemalt fehlte am Wortende ein Pixel.
+     */
     public static void glatt(Graphics2D g2) {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
         g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+    }
+
+    /**
+     * Die Maße einer Schrift, wie {@code paintComponent} sie nach {@link #glatt} bekommt. Wer in
+     * {@code getPreferredSize} oder beim Umbrechen misst und selbst mit {@code glatt} malt, misst hiermit:
+     * {@link Component#getFontMetrics} rechnet mit der Glättung des Betriebssystems und gerundeten Zeichenbreiten,
+     * und ein Pixel zu wenig kürzt ein Wort. Für Text, den Swing malt
+     * ({@code JTextArea}, {@code JLabel}), bleibt {@code getFontMetrics} richtig.
+     */
+    public static FontMetrics masse(Component c, Font f) {
+        GraphicsConfiguration gc = c == null ? null : c.getGraphicsConfiguration();
+        if (gc == null && !GraphicsEnvironment.isHeadless()) {
+            gc = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
+        }
+        AffineTransform t = gc == null ? new AffineTransform() : gc.getDefaultTransform();
+        return masse(f, t.getScaleX(), t.getScaleY());
+    }
+
+    /** Wie {@link #masse(Component, Font)} für eine Skalierung des Bildschirms (1,25 bei 125 %). */
+    public static FontMetrics masse(Font f, double sx, double sy) {
+        return MASSE.computeIfAbsent(new Messart(f, sx, sy), k -> {
+            Graphics2D g2 = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
+            try {
+                g2.scale(k.sx(), k.sy());
+                glatt(g2);
+                return g2.getFontMetrics(k.schrift());
+            } finally {
+                g2.dispose();
+            }
+        });
+    }
+
+    /**
+     * {@code f}, wenn sie jedes Zeichen von {@code text} hat, sonst die erste Ersatzschrift, die alle hat – damit
+     * 🌊 nicht als Kästchen erscheint. Hat keine alle, bleibt es bei {@code f}.
+     */
+    public static Font fuerText(Font f, String text) {
+        String t = text == null ? "" : text.replaceAll("\\s", " ");
+        if (f.canDisplayUpTo(t) < 0) {
+            return f;
+        }
+        for (String n : ERSATZ) {
+            Font e = new Font(n, f.getStyle(), f.getSize()).deriveFont(f.getSize2D());
+            if (e.canDisplayUpTo(t) < 0) {
+                return e;
+            }
+        }
+        return f;
     }
 
     /** Farbe mit Deckkraft 0–255. */

@@ -164,7 +164,7 @@ public class Feldliste extends JComponent implements Breitenhoehe {
     public int hoeheBei(int breite) {
         int h = 0;
         for (Feld f : felder) {
-            FontMetrics fm = getFontMetrics(wertSchrift(f));
+            FontMetrics fm = Look.masse(this, wertSchrift(f));
             int wb = breite - nameBreite(breite) - 12 - (f.punkt() != null ? 14 : 0);
             int n = Math.max(1, umbrechen(fm, f.wert() == null ? "" : f.wert(), wb).size());
             h += n * fm.getHeight() + ZEILENABSTAND;

@@ -189,7 +189,7 @@ public class Schalterleiste extends JComponent {
 
     @Override
     public Dimension getPreferredSize() {
-        FontMetrics fm = getFontMetrics(schrift());
+        FontMetrics fm = Look.masse(this, schrift());
         int w = 0;
         for (Schalter s : schalter) {
             w += breite(fm, s) + ABSTAND;

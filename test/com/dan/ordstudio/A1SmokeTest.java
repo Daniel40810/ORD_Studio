@@ -496,7 +496,7 @@ public final class A1SmokeTest {
         p.gleich("je Art", "{BILD=51, AUDIO=20, VIDEO=8, DOKUMENT=13}", u.jeArt.toString());
         p.gleich("Fehler je Art", "{BILD=6, AUDIO=2, VIDEO=1, DOKUMENT=1}", u.fehlerJeArt.toString());
         p.pruefe("Sammlungen und Orte", u.sammlungen == 7 && u.orte == 12, u.sammlungen + " / " + u.orte);
-        p.pruefe("ORDX 0.7.1, Stufe 7 (7c), ORDSYS aus", "0.7.1".equals(u.ordxVersion) && "7 (7c)".equals(u.ordxStufe)
+        p.pruefe("ORDX 0.7.2, Stufe 8 (8b), ORDSYS aus", "0.7.2".equals(u.ordxVersion) && "8 (8b)".equals(u.ordxStufe)
                 && "NEIN".equals(u.ordsysAktiv), u.ordxVersion + " · " + u.ordxStufe + " · " + u.ordsysAktiv);
         p.pruefe("letzter Ladelauf", u.lauf != null && u.lauf.id() == 1 && "FERTIG".equals(u.lauf.status())
                 && u.lauf.vollstaendig() && u.lauf.dauerMs() == 2166, String.valueOf(u.lauf));
@@ -637,11 +637,12 @@ public final class A1SmokeTest {
         p.gleich("Abschnitte der Modulleiste", Arrays.asList(Hauptfenster.ABSCHNITT_STUDIO, Hauptfenster.ABSCHNITT_DB),
                 h.modulleiste().abschnitte());
         long geplant = h.module().stream().filter(Modul::geplant).count();
-        p.pruefe("Start, Archiv, Betrachter, Laden, Labor, Prüfstand, Werkstatt, Ähnlichkeit, Karte, Suche gebaut, zwei geplant (seit H2)", geplant == 2
+        p.pruefe("Start, Archiv, Betrachter, Laden, Labor, Prüfstand, Werkstatt, Ähnlichkeit, Karte, Suche, Migration gebaut, eins geplant (seit I1)", geplant == 1
                 && !h.modul("start").geplant() && !h.modul("archiv").geplant() && !h.modul("betrachter").geplant()
                 && !h.modul("laden").geplant() && !h.modul("labor").geplant() && !h.modul("pruefstand").geplant()
                 && !h.modul("werkstatt").geplant() && !h.modul("aehnlich").geplant()
-                && !h.modul("karte").geplant() && !h.modul("suche").geplant(),
+                && !h.modul("karte").geplant() && !h.modul("suche").geplant()
+                && !h.modul("migration").geplant(),
                 geplant + " geplant");
 
         // Dock
@@ -655,9 +656,9 @@ public final class A1SmokeTest {
         p.gleich("Karte Medien ohne Verbindung", "–", start.karte("Medien").angezeigt());
         p.gleich("Umgebungscheck: Datenbank offen", Ampel.OFFEN, punkt(start.ampeln().punkte(), "Datenbank"));
         p.pruefe("Unterzeile: nicht verbunden", start.unterzeile().startsWith("Nicht verbunden"), start.unterzeile());
-        p.pruefe("elf Kacheln, zwei geplant (Archiv seit B, Betrachter seit C1, Laden seit D1, Labor seit E1, Prüfstand "
-                + "seit E2, Werkstatt seit F1, Ähnlichkeit seit G1, Karte seit H1, Suche seit H2)", start.kacheln().size() == 11
-                && start.kacheln().stream().filter(Kachel::geplant).count() == 2, null);
+        p.pruefe("elf Kacheln, eine geplant (Archiv seit B, Betrachter seit C1, Laden seit D1, Labor seit E1, Prüfstand "
+                + "seit E2, Werkstatt seit F1, Ähnlichkeit seit G1, Karte seit H1, Suche seit H2, Migration seit I1)", start.kacheln().size() == 11
+                && start.kacheln().stream().filter(Kachel::geplant).count() == 1, null);
         p.pruefe("Statuszeile: JAR, nicht verbunden", h.statuszeile().ordx().contains("JAR " + Version.ORDX_ERWARTET)
                 && h.statuszeile().sitzung().isEmpty(), h.statuszeile().ordx());
 

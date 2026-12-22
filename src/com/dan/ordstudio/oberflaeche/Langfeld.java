@@ -4,6 +4,7 @@ import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import java.awt.BasicStroke;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.KeyboardFocusManager;
@@ -11,6 +12,7 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import javax.swing.BorderFactory;
 import javax.swing.JTextArea;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
@@ -68,6 +70,8 @@ public class Langfeld extends JTextArea implements Breitenhoehe {
     }
 
     private void geaendert() {
+        // nicht hier: während der Meldung des Dokuments darf die Schrift nicht wechseln
+        SwingUtilities.invokeLater(this::schriftSetzen);
         revalidate();
         repaint();
         if (!still) {
@@ -93,6 +97,15 @@ public class Langfeld extends JTextArea implements Breitenhoehe {
         } finally {
             still = false;
         }
+        schriftSetzen();
+    }
+
+    /** Die Schrift des Themas, oder eine Ersatzschrift, solange im Text ein Zeichen steht, das ihr fehlt. */
+    private void schriftSetzen() {
+        Font f = Look.fuerText(Look.schrift(FFontRole.BODY).deriveFont(12.5f), getText());
+        if (!f.equals(getFont())) {
+            setFont(f);
+        }
     }
 
     @Override
@@ -109,7 +122,7 @@ public class Langfeld extends JTextArea implements Breitenhoehe {
     }
 
     private void faerben() {
-        setFont(Look.schrift(FFontRole.BODY).deriveFont(12.5f));
+        schriftSetzen();
         setForeground(Look.text());
         setDisabledTextColor(Look.leise());
         setCaretColor(Look.primaer());

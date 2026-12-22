@@ -12,13 +12,13 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 
-/** Grundlage der Reiter im Prüfstand: hört auf das Thema und färbt neu. */
-abstract class Flaeche extends JPanel {
+/** Grundlage der Reiter in Prüfstand und Migration: hört auf das Thema und färbt neu. */
+public abstract class Flaeche extends JPanel {
 
     private static final long serialVersionUID = 1L;
     private final transient FTheme.ThemeListener themenBeobachter = t -> faerben();
 
-    Flaeche(LayoutManager l) {
+    protected Flaeche(LayoutManager l) {
         super(l);
         setOpaque(false);
     }
@@ -36,21 +36,21 @@ abstract class Flaeche extends JPanel {
         super.removeNotify();
     }
 
-    abstract void faerben();
+    protected abstract void faerben();
 
-    static void text(JLabel l, float groesse, Color farbe) {
+    protected static void text(JLabel l, float groesse, Color farbe) {
         l.setFont(Look.schrift(FFontRole.BODY).deriveFont(groesse));
         l.setForeground(farbe);
     }
 
-    static void mono(JTextArea t, float groesse) {
+    protected static void mono(JTextArea t, float groesse) {
         t.setFont(Look.mono(groesse));
         t.setForeground(Look.text());
         t.setBackground(Look.flaeche());
         t.setCaretColor(Look.text());
     }
 
-    static JTextArea textfeld() {
+    protected static JTextArea textfeld() {
         JTextArea t = new JTextArea();
         t.setEditable(false);
         t.setLineWrap(false);
@@ -59,10 +59,10 @@ abstract class Flaeche extends JPanel {
     }
 
     /** Ein Panel, das in einer Rollfläche der Breite folgt und nur senkrecht rollt. */
-    static final class Rollspalte extends JPanel implements javax.swing.Scrollable {
+    public static final class Rollspalte extends JPanel implements javax.swing.Scrollable {
         private static final long serialVersionUID = 1L;
 
-        Rollspalte(LayoutManager l) {
+        public Rollspalte(LayoutManager l) {
             super(l);
             setOpaque(false);
         }
@@ -94,11 +94,11 @@ abstract class Flaeche extends JPanel {
     }
 
     /** Ein schmaler Verweis statt eines Knopfs (wie im Laborbuch). */
-    static final class Verweis extends JLabel {
+    public static final class Verweis extends JLabel {
         private static final long serialVersionUID = 1L;
         private transient Runnable aktion = () -> { };
 
-        Verweis(String text) {
+        public Verweis(String text) {
             super(text);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             addMouseListener(new MouseAdapter() {
@@ -111,11 +111,11 @@ abstract class Flaeche extends JPanel {
             });
         }
 
-        void beiKlick(Runnable r) {
+        public void beiKlick(Runnable r) {
             aktion = r;
         }
 
-        void faerben() {
+        public void faerben() {
             setFont(Look.schrift(FFontRole.CAPTION).deriveFont(12.5f));
             setForeground(isEnabled() ? Look.primaer() : Look.leise());
         }
@@ -127,7 +127,7 @@ abstract class Flaeche extends JPanel {
         }
 
         /** Für Prüfklassen. */
-        void klicken() {
+        public void klicken() {
             if (isEnabled()) {
                 aktion.run();
             }

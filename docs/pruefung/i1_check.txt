@@ -1,0 +1,70 @@
+ORD_Studio · I1 Check – Migration gegen PDBORCL
+Lauf 22.12.2026 19:35:45 · Java 21.0.8 · ORD_Studio 0.17.0 (I1)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Stand
+  ok      KA_VERGLEICH 8b vorhanden (sonst in ORD_DEMO als SYS: @install/stufe8b_aktualisieren.sql, dann als ORD_DEMO @install/vergleich.sql) – 8b
+  ok      ein Eintrag je Medium – 92
+  ok      aktuell wie KA_MODERNSTAND – 92
+  info    alle Medien aktuell
+  ok      Byte in KA_MODERN – 44665047
+  ok      Bilder in KA_MODERN_BILD – 71
+  ok      drei Indizes auf KA_MODERN, alle gültig (sonst als ORD_DEMO @install/vergleich.sql) – [Suchindex[name=KA_MODERN_BREITE_IX, gueltig=true], Suchindex[name=KA_MODERN_SUCH_IX, gueltig=true], Suchindex[name=KA_MODERN_WORT_IX, gueltig=true]]
+  info    Stand gelesen in 112 ms
+  ok      zehn Fragen – 10
+  info    vorher: 92 Medien, 92 in KA_MODERN, zuletzt 2026-12-22 18:51:55, 71 Bilder, 2 Läufe, 71 Ableitungen
+
+== 2 Antworten gegen das SQL
+  ok      jede Antwort im Studio ist die ihres SQL (20) – []
+  ok      nebeneinandergelegt: jede Zeile hat ihre Entsprechung – []
+  info    Zeilen je Frage: 1: 22, 2: 31, 3: 23, 4: 3, 5: 6, 6: 6, 7: 6, 8: 5, 9: 6, 10: 6
+
+== 3 Vergleich im Fenster
+  ok      die vier Reiter gelesen
+  ok      der Vergleich läuft, die Sitzung bleibt frei
+  ok      zehn Antworten, alle gleich, kein Fehler – 10 von 10 Fragen gleich beantwortet · Zeiten nur als Größenordnung, die Uhr misst auf etwa 16 ms genau
+  ok      Treffer wie in Schritt 2 – []
+  ok      überall Zugriffsweg und Zeiten – []
+  info    Vergleich mit 5 Rufen je Seite: 3954 ms
+  info    Frage  1: klassisch     0,2 ms, modern     0,0 ms (Mittel) – Bilder breiter als 1000 Pixel
+  info    Frage  2: klassisch     0,2 ms, modern     0,0 ms (Mittel) – Medien mit dem Schlagwort Nordsee
+  info    Frage  3: klassisch     0,4 ms, modern     2,4 ms (Mittel) – Bilder mit dem EXIF-Hersteller Kuestenarchiv
+  info    Frage  4: klassisch     0,2 ms, modern     0,2 ms (Mittel) – Byte aller Filme je Format
+  info    Frage  5: klassisch     2,4 ms, modern    19,8 ms (Mittel) – Medien bis 30 km um Buesum
+  info    Frage  6: klassisch    27,0 ms, modern     0,2 ms (Mittel) – Aufnahmen zwischen 5 und 8 Uhr (EXIF)
+  info    Frage  7: klassisch    28,2 ms, modern     3,0 ms (Mittel) – Volltext: Kutter
+  info    Frage  8: klassisch    46,6 ms, modern    59,4 ms (Mittel) – Die fuenf aehnlichsten Bilder zu B01
+  info    Frage  9: klassisch     1,0 ms, modern     0,0 ms (Mittel) – Der Ableitungsbaum von B01
+  info    Frage 10: klassisch   290,2 ms, modern    77,6 ms (Mittel) – XMP-Titel mit Leuchtturm
+  ok      Frage 8 im Fenster: beide Seiten gleich, nichts markiert – 01 F14 0.0000|02 B04 7.4395|03 F03 7.4395|04 V04 8.0895|05 B16 8.3355|
+  info    Bild: docs/pruefung/i1_check_antwort.png
+  info    Bild: docs/pruefung/i1_check_weg.png
+  info    Bild: docs/pruefung/i1_check_stand.png
+
+== 4 Platz
+  ok      jede Tabelle wie in KA_PLATZVERGLEICH (dort auf 0,01 MB gerundet) – 23 Tabellen []
+  ok      belegt höchstens, was ORD_DEMO in USER_SEGMENTS hat – 418381824 von 419954688
+  ok      benutzt höchstens belegt, LOB und Index darin
+  info    Platz gemessen in 188 ms
+  ok      vier Balken und ein Satz – Modern benutzt 48,6 MB, klassisch 49,0 MB: 1 % weniger
+  info    Bild: docs/pruefung/i1_check_platz.png
+
+== 5 Trockenlauf
+  ok      so viele Objekte fallen wie in KA_TROCKENLAUF – 38
+  ok      so viele ohne Ersatz – 2
+  ok      jeder Weg endet bei Oracle Multimedia – []
+  ok      jeder Schritt ist eine Abhängigkeit aus USER_DEPENDENCIES oder ORDX_INFO.kanten – []
+  info    der längste Weg: ORD_DEMO.KA_SUCHE → ORD_DEMO.KA_VOLLTEXT → ORD_DEMO.KA_SUCHTEXT_DOK → ORD_DEMO.KA_METADATEN → ORDSYS.GPS_DIRECTION_ORD_IMG_T
+  info    Trockenlauf gelesen in 231 ms
+  ok      im Fenster gewählt: derselbe Weg – Ohne Oracle Multimedia (26ai) fallen 38 von 78 Objekten, 2 ohne Ersatz (gerechnet, nicht ausgeführt)
+  info    Bild: docs/pruefung/i1_check_trockenlauf.png
+
+== 6 SQL in die Konsole
+  ok      alle zwanzig SQL laufen in der Konsole (READ ONLY) mit derselben Zahl von Zeilen – []
+  info    Bild: docs/pruefung/i1_check_konsole.png
+
+== 7 Nichts verändert
+  ok      Medien, KA_MODERN, Läufe, Ableitungen wie vorher – 92 Medien, 92 in KA_MODERN, zuletzt 2026-12-22 18:51:55, 71 Bilder, 2 Läufe, 71 Ableitungen
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+27 bestanden, 0 fehlgeschlagen, 25 Hinweise · 26638 ms

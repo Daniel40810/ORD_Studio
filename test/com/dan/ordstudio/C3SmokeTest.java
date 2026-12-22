@@ -706,7 +706,7 @@ public final class C3SmokeTest {
     private void version() throws Exception {
         p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (C3 kam mit 0.6.0)");
         p.gleich("ORDX erwartet = Engine im JAR", Version.ORDX_ERWARTET, Engine.version());
-        p.gleich("Teilstufe der Engine", "7c", Engine.teilstufe());
+        p.gleich("Teilstufe der Engine", "8a", Engine.teilstufe());
         p.pruefe("PDF-Leser aus der Engine (zusammengeführt): keine Kopie im Studio",
                 klasse("com.dan.ordx.dokument.PdfDatei") && klasse("com.dan.ordx.dokument.PdfParser")
                 && !klasse("com.dan.ordstudio.betrachter.dokument.pdf.PdfDatei")
@@ -731,12 +731,12 @@ public final class C3SmokeTest {
         u.engineDb = "0.7.0";
         db = Umgebungscheck.pruefen(gut, u).stream().filter(q -> q.name().equals("ORDX (Datenbank)")).findFirst()
                 .orElse(null);
-        p.pruefe("ORDX 0.7.0: Warnung mit stufe7c_ordx.sql, ohne neue Installation", db != null
-                && db.ampel() == Ampel.WARNUNG && db.hinweis().contains("@install/stufe7c_ordx.sql")
+        p.pruefe("ORDX 0.7.0: Warnung mit stufe8a_aktualisieren.sql, ohne neue Installation", db != null
+                && db.ampel() == Ampel.WARNUNG && db.hinweis().contains("@install/stufe8a_aktualisieren.sql")
                 && !db.hinweis().contains("install.sql,"), db == null ? null : db.hinweis());
         u.ordxVersion = Version.ORDX_ERWARTET;
         u.engineDb = Version.ORDX_ERWARTET;
-        u.ordxStufe = "7 (7c)";
+        u.ordxStufe = "8 (8b)";
         u.lauf = new Uebersicht.Ladelauf(1, "FERTIG", "20.12.2026 16:31", 2166, "STRUKTUR", null, "0.5.0", "3c",
                 92, 82, 8, 10, 4);
         u.anzahl = 92;
@@ -747,7 +747,7 @@ public final class C3SmokeTest {
                 .orElse(null);
         p.pruefe("ORDX wie erwartet in der Datenbank: OK", db2 != null && db2.ampel() == Ampel.OK, db2 == null ? null
                 : db2.hinweis());
-        p.pruefe("Ladelauf mit 0.5.0, Datenbank 0.7.1: OK (gleiche Ergebnisse)", lauf != null
+        p.pruefe("Ladelauf mit 0.5.0, Datenbank 0.7.2: OK (gleiche Ergebnisse)", lauf != null
                 && lauf.ampel() == Ampel.OK && lauf.hinweis().contains("gleiche Ergebnisse"), lauf == null ? null
                         : lauf.hinweis());
         u.lauf = new Uebersicht.Ladelauf(1, "FERTIG", "20.12.2026 16:31", 2166, "STRUKTUR", null, "0.3.0", "3c",

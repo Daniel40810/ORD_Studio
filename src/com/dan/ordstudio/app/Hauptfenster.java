@@ -15,6 +15,7 @@ import com.dan.ordstudio.betrachter.BetrachterModul;
 import com.dan.ordstudio.daten.Archiv;
 import com.dan.ordstudio.daten.Archivstand;
 import com.dan.ordstudio.daten.Inhaltsspeicher;
+import com.dan.ordstudio.daten.Migration;
 import com.dan.ordstudio.dock.Ansicht;
 import com.dan.ordstudio.dock.Dock;
 import com.dan.ordstudio.dock.DockBeobachter;
@@ -25,6 +26,7 @@ import com.dan.ordstudio.karte.Kartengrund;
 import com.dan.ordstudio.laden.LadenModul;
 import com.dan.ordstudio.labor.LaborModul;
 import com.dan.ordstudio.pruefstand.PruefstandModul;
+import com.dan.ordstudio.migration.MigrationModul;
 import com.dan.ordstudio.modul.GeplantesModul;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
@@ -123,6 +125,7 @@ public final class Hauptfenster {
     private final AehnlichModul aehnlichModul;
     private final KarteModul karteModul;
     private final SucheModul sucheModul;
+    private final MigrationModul migrationModul;
     private final Kartengrund kartengrund;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
@@ -244,6 +247,17 @@ public final class Hauptfenster {
             }
         });
         karteModul.beiSuchkreis(sucheModul::umkreisSetzen);
+        // Migration (I1): klassisch und modern nebeneinander; eine Frage wandert als SQL in die Konsole
+        migrationModul = new MigrationModul(() -> archiv, verbindungen, status::setzeMeldung);
+        migrationModul.beiMedium(this::betrachterVorn, m -> {
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnen(m);
+        });
+        migrationModul.beiKonsole(sql -> {
+            modulOeffnen(pruefstandModul.kennung());
+            pruefstandModul.reiterWaehlen(PruefstandModul.KONSOLE);
+            pruefstandModul.konsole().einfuegen(sql);
+        });
         ladenModul.beiZustand(() -> {
             werkstattModul.aktualisieren();
             aehnlichModul.aktualisieren();
@@ -281,6 +295,8 @@ public final class Hauptfenster {
                 uebrige.put(e.kennung(), karteModul);
             } else if (e.kennung().equals(sucheModul.kennung())) {
                 uebrige.put(e.kennung(), sucheModul);
+            } else if (e.kennung().equals(migrationModul.kennung())) {
+                uebrige.put(e.kennung(), migrationModul);
             } else if (!e.kennung().equals("start")) {
                 uebrige.put(e.kennung(), new GeplantesModul(e));
             }
@@ -379,6 +395,7 @@ public final class Hauptfenster {
         aehnlichBefehle();
         karteBefehle();
         sucheBefehle();
+        migrationBefehle();
         neu("hilfe.ueber", "Hilfe", "Über ORD_Studio", null, () -> new UeberDialog(frame).zeigen());
     }
 
@@ -674,6 +691,33 @@ public final class Hauptfenster {
                 .schalter(kartengrund::an).hilfe("Kacheln vom Kartenserver; ohne sie bleiben Gitter, Medien und Spuren");
         neu("karte.einstellen", "Karte", "Kartengrund einstellen …", null, () -> Grunddialog.zeigen(frame, kartengrund))
                 .hilfe("Kachelserver, Quellenangabe und die Ablage auf der Platte");
+    }
+
+    /** Die Befehle der Migration (Stufe I1). */
+    private void migrationBefehle() {
+        MigrationModul x = migrationModul;
+        for (String r : MigrationModul.REITER) {
+            neu("migration." + r.toLowerCase(java.util.Locale.ROOT), "Migration", r, null, () -> {
+                modulOeffnen(x.kennung());
+                x.reiterWaehlen(r);
+            });
+        }
+        neu("migration.vergleichen", "Migration", "Vergleichen", null, () -> {
+            modulOeffnen(x.kennung());
+            x.reiterWaehlen(MigrationModul.FRAGEN);
+            x.fragen().starten();
+        }, () -> x.fragen().kannStarten())
+                .hilfe("Zehn Fragen an das klassische und das moderne Archiv, auf einer zweiten Verbindung (auch Strg+Enter)");
+        neu("migration.abbrechen", "Migration", "Vergleich abbrechen", null, () -> x.fragen().abbrechen(),
+                () -> x.fragen().laeuft());
+        for (Migration.Seite s : Migration.Seite.values()) {
+            neu("migration.konsole." + s.name().toLowerCase(java.util.Locale.ROOT), "Migration", "SQL " + s.text()
+                    .toLowerCase(java.util.Locale.ROOT) + " in die Konsole", null, () -> x.inDieKonsole(s),
+                    x::kannInDieKonsole).hilfe("Das SQL der gewählten Frage im Prüfstand ändern und ausführen");
+        }
+        neu("migration.platz.neu", "Migration", "Platz neu messen", null, () -> x.neu(MigrationModul.PLATZ), x::kannLesen);
+        neu("migration.trockenlauf.neu", "Migration", "Trockenlauf neu rechnen", null,
+                () -> x.neu(MigrationModul.TROCKENLAUF), x::kannLesen);
     }
 
     /** Die Befehle der Volltextsuche (Stufe H2). */
@@ -1289,7 +1333,8 @@ public final class Hauptfenster {
         }
         for (Modul m : module.values()) {
             // der Leitstand hört immer zu: ein Lauf läuft weiter, auch wenn sein Reiter zu ist
-            if (m == start || m == ladenModul || m == pruefstandModul || dock.istOffen(m.kennung())) {
+            if (m == start || m == ladenModul || m == pruefstandModul || m == migrationModul
+                    || dock.istOffen(m.kennung())) {
                 m.sitzungGeaendert(s);
             }
         }
@@ -1403,6 +1448,7 @@ public final class Hauptfenster {
         }
         ladenModul.notbremse();
         pruefstandModul.beenden();
+        migrationModul.beenden();
         werkstattModul.beenden();
         aehnlichModul.beenden();
         kartengrund.beenden();
@@ -1482,6 +1528,10 @@ public final class Hauptfenster {
 
     public SucheModul sucheModul() {
         return sucheModul;
+    }
+
+    public MigrationModul migrationModul() {
+        return migrationModul;
     }
 
     public KarteModul karteModul() {

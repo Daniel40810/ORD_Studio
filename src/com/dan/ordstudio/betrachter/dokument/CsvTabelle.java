@@ -77,7 +77,7 @@ public class CsvTabelle extends JPanel implements Durchsuchbar {
         tabelle.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabelle.setFillsViewportHeight(true);
         tabelle.getTableHeader().setReorderingAllowed(false);
-        FontMetrics fm = getFontMetrics(Look.schrift(FFontRole.BODY).deriveFont(12.5f));
+        FontMetrics fm = Look.masse(this, Look.schrift(FFontRole.BODY).deriveFont(12.5f));
         for (int s = 0; s < arten.length; s++) {
             TableColumn c = tabelle.getColumnModel().getColumn(s);
             c.setHeaderValue(csv.name(s, this.kopf));

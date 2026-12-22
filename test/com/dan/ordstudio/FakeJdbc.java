@@ -118,6 +118,8 @@ final class FakeJdbc {
     final Suchsimulation suche;
     /** KA_METADATEN und KA_META (Stufe H3). */
     final Metasimulation meta;
+    /** KA_VERGLEICH und KA_MODERNSTAND (Stufe I1). */
+    final Migrationssimulation migration;
     private final Map<Long, Integer> langsam = new java.util.concurrent.ConcurrentHashMap<>();
     /** Verzögerung je Medium im Vergleichslauf des Labors (ms; zum Anhalten im SmokeTest). */
     volatile int langsamLabor;
@@ -138,6 +140,7 @@ final class FakeJdbc {
         meta = new Metasimulation(archiv, werkstatt);
         raum = new Raumsimulation(archiv);
         suche = new Suchsimulation(archiv);
+        migration = new Migrationssimulation(archiv);
         archiv(null);
     }
 
@@ -156,7 +159,7 @@ final class FakeJdbc {
         antwort("FROM dual", (s, b) -> zeilen(new Object[] {new BigDecimal(1)}));
         antwort("SYS_CONTEXT('USERENV','CON_NAME')", (s, b) -> zeilen(new Object[] {"ORD_DEMO", "PDBORCL", dbaWert, "ORCL"}));
         antwort("CLIENT_PROGRAM_NAME", (s, b) -> zeilen(new Object[] {"ORD_Studio"}));
-        antwort("ordx.ordx_info.version", (s, b) -> zeilen(new Object[] {"0.7.1", new BigDecimal(7), "7c", "0.7.1",
+        antwort("ordx.ordx_info.version", (s, b) -> zeilen(new Object[] {"0.7.2", new BigDecimal(8), "8b", "0.7.2",
             "1.8.0_301", "NEIN"}));
         // Startübersicht
         antwort("TO_CHAR(gestartet_am", (s, b) -> zeilen(new Object[] {new BigDecimal(1), "FERTIG", "20.12.2026 16:31",
@@ -271,6 +274,7 @@ final class FakeJdbc {
         raum.anmelden(this);
         suche.anmelden(this);
         meta.anmelden(this);
+        migration.anmelden(this);
         // E2: der Prüfstand (zuletzt: die Selbsttest-Blöcke enthalten Texte vieler anderer Antworten)
         if (pruefstand != null) {
             pruefstand.anmelden(this);

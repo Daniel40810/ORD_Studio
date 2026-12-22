@@ -438,7 +438,7 @@ public class PdfObjektbaum extends JPanel implements Durchsuchbar {
 
         @Override
         public Dimension getPreferredSize() {
-            FontMetrics fm = getFontMetrics(Look.mono(12f));
+            FontMetrics fm = Look.masse(this, Look.mono(12f));
             return new Dimension(fm.stringWidth(text) + 14, 22);
         }
 

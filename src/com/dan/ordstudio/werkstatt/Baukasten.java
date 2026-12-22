@@ -76,7 +76,7 @@ public final class Baukasten extends JPanel {
         for (Operatoren.Gruppe gr : Operatoren.Gruppe.values()) {
             Umbruchleiste l = new Umbruchleiste(12, 3, new Insets(3, 10, 4, 6));
             int breit = 0;
-            FontMetrics fm = getFontMetrics(Look.mono(11.5f));
+            FontMetrics fm = Look.masse(this, Look.mono(11.5f));
             for (Angabe a : Operatoren.angaben(gr)) {
                 breit = Math.max(breit, fm.stringWidth(a.name()));
             }

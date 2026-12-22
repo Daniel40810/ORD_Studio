@@ -404,7 +404,7 @@ public class XmlAnsicht extends JPanel implements Breitenhoehe {
             if (b == null) {
                 return new Dimension(40, 22);
             }
-            FontMetrics fm = getFontMetrics(Look.mono(12f));
+            FontMetrics fm = Look.masse(this, Look.mono(12f));
             return new Dimension(12 + fm.stringWidth("<" + b.name() + attribute() + ">  " + textKurz()), 22);
         }
 

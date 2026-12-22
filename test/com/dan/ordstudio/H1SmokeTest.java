@@ -1041,7 +1041,7 @@ public final class H1SmokeTest {
         ruhe();
         p.pruefe("Datenbank ohne KA_RAUM: die Fundorte stehen da, der Umkreis ruht, die Fußzeile nennt das Skript", edt(
                 x::leertext) == null && edt(() -> x.stapel().size()) > 0 && !edt(() -> h.befehle().finde("karte.umkreis")
-                        .geht()) && edt(x::fusstext).contains("stufe7c_aktualisieren.sql") && !edt(() -> x.spurPille()
+                        .geht()) && edt(x::fusstext).contains("stufe8a_aktualisieren.sql") && !edt(() -> x.spurPille()
                                 .isVisible()), edt(x::fusstext));
         fake.raum.stand = "7b";
     }

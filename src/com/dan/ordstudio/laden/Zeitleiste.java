@@ -47,9 +47,10 @@ public final class Zeitleiste extends JComponent implements Scrollable {
     private static final long serialVersionUID = 1L;
 
     /** Die Schritte von KA_LADEN in ihrer Reihenfolge (VORSCHAU und ABLEITEN ab ORD_DEMO 5c, MERKMALE ab 6b,
-     * METADATEN ab 7b, TEXT ab 7c). */
+     * METADATEN ab 7b, TEXT ab 7c, MODERN ab 8a). */
     public static final List<String> SCHRITTE = List.of("STAMMDATEN", "KOPF", "LADEN", "PRUEFSUMME", "ANALYSE",
-            "VOLL", "STANDBILD", "VORSCHAU", "MERKMALE", "METADATEN", "TEXT", "ROH", "SPEICHERN", "ABLEITEN");
+            "VOLL", "STANDBILD", "VORSCHAU", "MERKMALE", "METADATEN", "TEXT", "ROH", "SPEICHERN", "ABLEITEN",
+            "MODERN");
     /** Zeile der Schritte ohne Medium. */
     public static final String STAMMDATEN = "Stammdaten";
 
@@ -472,6 +473,7 @@ public final class Zeitleiste extends JComponent implements Scrollable {
             case "ROH" -> new Color(0x8C9A52);
             case "SPEICHERN" -> new Color(0x3E9E62);
             case "ABLEITEN" -> new Color(0xA8654A);
+            case "MODERN" -> new Color(0x2E8B7A);
             default -> new Color(0x999999);
         };
         return Look.nautik() ? c : FColors.blend(c, Color.WHITE, 0.08f);
@@ -669,7 +671,7 @@ public final class Zeitleiste extends JComponent implements Scrollable {
             if (b <= 0) {
                 return 1;
             }
-            return Math.max(1, zeilen(getFontMetrics(legendenSchrift()), b).size());
+            return Math.max(1, zeilen(Look.masse(this, legendenSchrift()), b).size());
         }
 
         int hoehe() {

@@ -1,6 +1,6 @@
 # ORD_Studio – Konzept
 
-Stand: 22.12.2026 (0.16.0: Stufe H abgeschlossen – Karte, Suche, Metadaten; als Nächstes ORD_DEMO Stufe 8, dann I)
+Stand: 22.12.2026 (0.16.1: Nachtrag zu ORD_DEMO Stufe 8 gebaut; Stufe H abgeschlossen; als Nächstes der Plan für I)
 
 ## Ziel
 
@@ -453,6 +453,37 @@ Festlegungen beim Bau von H3:
 - **Werte aus XML DB:** Zeiten kommen mit sechs Nullen, Zahlen mit Exponent zurück. `Dateimetadaten` zeigt sie wie die Engine; die XML-Ansicht zeigt das Dokument, wie es in der Datenbank steht.
 - **Leser:** `Bildmetadaten` ist entfernt. `Dateimetadaten` übernimmt EXIF, IPTC und XMP von der Engine, im Formular wie in der Seitenleiste der Bildansicht, die damit auch IPTC zeigt.
 
+### Entscheidungen zu I (22.12.2026)
+
+Zum Plan I elf Entscheidungen, alle wie empfohlen („1–11 A“). ORDX (0.7.2) und ORD_DEMO (8b) bleiben unverändert:
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | zwei Teilstufen: **I1** Vergleich, Platz, Trockenlauf (0.17.0), **I2** Dokumente, Überführen, Labor (0.18.0) |
+| 2 | Ort | eigenes Modul „Migration“ mit den Ansichten Stand, Fragen, Platz, Trockenlauf |
+| 3 | Fragen | Liste mit Treffern und „gleich“; darunter beide SQL, Antworten und Zugriffswege nebeneinander |
+| 4 | Vergleich starten | auf Knopfdruck, auf der zweiten Verbindung |
+| 5 | Eigene Frage | das SQL geht an die Konsole im Prüfstand |
+| 6 | Platz | ein Balken je Spur, belegt und benutzt; darunter die Tabellen |
+| 7 | Trockenlauf | Liste nach Wirkung und Ersatz; ein Klick zeigt den Weg zu ORDSYS |
+| 8 | Dokument (I2) | Sicht „Modern“ im Betrachter: JSON als Baum und Text, abweichende Felder markiert |
+| 9 | Überführen (I2) | veraltete Medien mit Grund; einzeln oder alle nachholen, mit Rückfrage |
+| 10 | Labor (I2) | Typ `JSON` hinein und heraus, damit alle Methoden von `ORDX_MODERN` aufrufbar sind |
+| 11 | Prüfen | je Teilstufe ein SmokeTest und ein Check gegen PDBORCL |
+
+Festlegungen beim Bau von I1:
+
+- **Wer vergleicht:** die Datenbank mit `KA_VERGLEICH`. Das Studio stellt die Fragen einzeln (`vergleichen(nr, rufe)`), damit jede Antwort sofort erscheint und nach einem Abbruch bleibt, was schon da ist. Die Zeilen zum Ansehen liest die Sitzung mit `antwort`.
+- **Lesen:** Der Stand wird jedes Mal gelesen, wenn das Modul nach vorn kommt, denn jede Änderung am Archiv kann ihn ändern. Fragen, Platz und Trockenlauf liest es einmal je Verbindung, die letzten beiden auf Wunsch neu. Je Thema läuft höchstens ein Auftrag.
+- **Zeiten** nur als Größenordnung, und die Oberfläche sagt es: Die Uhr unter Windows misst auf etwa 16 ms genau. In der Liste steht deshalb das Mittel; der Median springt zwischen 0 und 16. Unter 1 ms steht „< 1“.
+- **Nebeneinander:** Beide Antworten werden Zeile für Zeile einander zugeordnet. Hat eine Seite eine Zeile nicht, steht dort ein Strich, und beide Stellen sind markiert.
+- **Eine Seite fällt aus:** Ohne Oracle Multimedia scheitert die klassische Seite. Dann steht dort der Fehler, und die moderne antwortet weiter.
+- **Zugriffsweg:** `KA_VERGLEICH` liefert die Schritte von außen nach innen ohne ihre Tiefe. Das Studio zeigt sie nummeriert und nicht eingerückt; eine Verschachtelung wäre geraten.
+- **Platz:** aus `ka_vergleich.platz` in Byte; die Sicht `KA_PLATZVERGLEICH` rundet auf 0,01 MB. Eine Farbe für alle Spuren, hell belegt, kräftig benutzt, auf einer gemeinsamen Skala.
+- **Weg im Trockenlauf:** Die Sicht nennt je Objekt nur den nächsten Schritt. Das Studio verkettet sie bis zum Objekt von Oracle und zeigt umgekehrt, was ein Objekt mitzieht.
+- **Konsole:** Das SQL einer Frage wird an den Text angehängt; was dort steht, bleibt.
+- **Ohne KA_VERGLEICH** nennt das Modul die Skripte (`Einspielen.vergleich`), nach dem Einspielen genügt es, den Reiter neu zu öffnen.
+
 ## Stufenplan
 
 ### Teil I – was heute in der Datenbank steht
@@ -477,7 +508,7 @@ Festlegungen beim Bau von H3:
 | 5 Process | **F** Werkstatt | **F1** Process-Befehle zusammenklicken, Vorher/Nachher, Wasserzeichen, Rezepte, Ableitungsbaum. **F2** Galerie mit `vorschau` aus der DB, Ableitungen in Detailblatt und Betrachter, `ORDX_SI` im Labor |
 | 6 Still Image | **G** Ähnlichkeit | **G1** Merkmale sichtbar, „Ähnliche suchen“ mit vier Reglern, Abgleich mit `KA_AEHNLICH`. **G2** eigene Datei oder Farbe, COLOR_ADMIN-Paletten, Fast-Dubletten und Karte, `SI_StillImage` im Labor |
 | 7 Metadaten | **H** Karte und Metadaten | **H1** Medien und GPX-Spur auf der Karte (OpenStreetMap), Umkreissuche. **H2** Volltextsuche mit Ausschnitt und Sprung zur Fundstelle. **H3** Metadaten lesen, bearbeiten und in die Datei schreiben |
-| 8 Migration | **I** Migration | klassisch und modern nebeneinander, JSON, Platzvergleich |
+| 8 Migration | **I** Migration | **I1** klassisch und modern nebeneinander: zehn Fragen, Platz, Trockenlauf. **I2** das JSON-Dokument im Betrachter, Medien überführen, `JSON` im Labor |
 | 9 Version 1.0 | **J** Dashboard 1.0 | Übersicht über Arten, Status, Sammlungen, Speicher, Läufe; Kompatibilitätsmatrix aus dem Selbsttest-Paket |
 
 Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
@@ -528,6 +559,7 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio.karte` | `KarteModul` (Stapel, Umkreis, Spur, Filter, Treffer), `Kartenflaeche` (auf `FGeoChart`), `Ebene` mit `Medienebene`, `Umkreisebene` und `Spurebene`, `Hoehenprofil`, `Stapel`, `Fundstelle`, `Umkreis`, `Geodaesie`; Kacheln: `Kartengrund` (Server, Angabe, an und aus), `Kachellader`, `Kachelablage`, `Kachelserver`, `Kachelquelle`, `Kachelnr`, `Grunddialog`; dazu in `daten` `Raum` (`KA_RAUM`), `Position`, `Spur`, `Spurpunkt` | H1 |
 | `com.dan.ordstudio.suche` | `SucheModul` (Suchfeld, Filter, Umkreis, Verlauf, Öffnen), `Trefferliste`, `Fundliste` (alle Fundstellen eines Treffers), `Markiertext` (Umbruch mit Fundworten), `Startseite` (Beispiele und letzte Suchen), `Suchtreffer`; dazu in `daten` `Volltext` (`KA_SUCHE`, `CTX_DOC`) und `Markierung`, in `betrachter.dokument` `Fundziel`, `Fundwahl`, `Rollen` und `Suchmuster` | H2 |
 | `com.dan.ordstudio.betrachter.metadaten` | `MetadatenAnsicht` (Zustand, Knöpfe, Formular, Vergleich, XML), `Formzeile` (eine Angabe), `Metadatensteuerung` (lesen und schreiben auf den richtigen Fäden); dazu in `daten` `Metadaten` (`KA_META`), `Metadatensatz`, `Dateimetadaten` (Engine), `XmpDokument`, `Angabenfeld`, in `oberflaeche` `Langfeld`, `Schlagwortfeld`, `Wahlknopf` | H3 |
+| `com.dan.ordstudio.migration` | `MigrationModul` (vier Reiter, lesen, Konsole), `Vergleichslauf` (Frage für Frage auf der zweiten Verbindung), `Trockenlauf` (der ganze Weg zu Oracle Multimedia); Oberfläche `StandAnsicht`, `FragenAnsicht`, `PlatzAnsicht` mit `Platzbalken`, `TrockenlaufAnsicht` mit `Wegkette`; dazu in `daten` `Migration` (`KA_VERGLEICH`, `KA_MODERNSTAND`, `KA_TROCKENLAUF`) | I1 |
 | `com.dan.ordstudio.vorschau` | `VorschauDienst` (Rechenfaden, Vorrang; seit F2 zuerst die Vorschau der Datenbank), `Dekoder` (ImageIO und ORDX), `Filmbild`, `Karte`, `Vorschauablage`, `Vorschau` | A2 |
 | `com.dan.ordstudio.oberflaeche` | `Look` (Farben und Schriften des Themas), `Glyphe` (gemalte Symbole), `Befehlsleiste`, `Statuszeile`, `Kennzahl`, `Ampelliste`, `Ampel`, `Kachel`; seit C1a aus `archiv` `Abschnitt`, `Feldliste`, `XmlAnsicht`, `Schalterleiste`, `Suchfeld`, `Stapel`, `Breitenhoehe`, neu `Umbruchleiste`; seit F1 `Kurzfeld`, `Kippschalter` | A1 |
 
@@ -577,9 +609,11 @@ Wie bei Oracle_Developer: Jede Prüfklasse läuft in NetBeans mit Rechtsklick �
 | `H2Check` | gegen PDBORCL: 16 Suchen in drei Einstellungen und nach Art gegen `ka_suche.suche`, die Fundstellen gegen den Text in `KA_TEXT`, 33 Umkreise gegen `ka_suche.suche_umkreis`, der Sprung zu jeder Fundstelle von 21 Suchworten in allen Dokumenten, Fenster mit Karte | PDBORCL mit ORD_DEMO 7c, Benutzer ORD_DEMO; Bildschirm; ändert nichts |
 | `H3SmokeTest` | das XMP jedes Bilds aus dem Manifest geändert, mit der Engine in die Datei geschrieben und wieder gelesen; Sonderformen (Kurzform, fremde Präfixe, Sprachen, ohne XMP); jedes Bild unverändert durchs Formular; Datenschicht und Hauptfenster gegen den Stellvertreter mit `Metasimulation`: Formular und XML, speichern, in die Datei schreiben, verwerfen, überholt, aus der Suche, Rückfragen, nur lesen, 1536 × 816, ohne KA_META | Bildschirm, ORD_DEMO daneben |
 | `H3Check` | gegen PDBORCL: `KA_METADATEN` jedes Bilds gegen die Engine im Studio, das geänderte XMP gegen Oracles Schema, vier eigene Bilder (JPEG, PNG, TIFF, GIF) im Fenster bearbeitet, gesucht, in die Datei geschrieben, verworfen; die Sicht „Metadaten“ für jedes Medium; entfernt Kopien und Läufe | PDBORCL mit ORD_DEMO ab 7b, Benutzer ORD_DEMO; Bildschirm; verändert etwas und am Ende nichts |
+| `I1SmokeTest` | Antworten nebeneinander, Zugriffsweg, Weg zu Oracle Multimedia (auch bei Namensgleichheit und im Kreis); Datenschicht und Hauptfenster gegen den Stellvertreter mit `Migrationssimulation` (die Fragen aus dem Paket von ORD_DEMO, Zahlen des ersten Laufs): Vergleich auf der zweiten Verbindung, abbrechen, eine andere Antwort, ohne Oracle Multimedia, SQL in die Konsole, Trennen, ohne KA_VERGLEICH, 1536 × 816 | Bildschirm, ORD_DEMO ab 8b daneben |
+| `I1Check` | gegen PDBORCL: Stand gegen eigene Abfragen, jedes der zwanzig SQL direkt ausgeführt gegen die Antwort im Studio, der Vergleich im Fenster, Platz gegen `KA_PLATZVERGLEICH`, jeder Schritt jedes Wegs gegen `USER_DEPENDENCIES`, alle zwanzig SQL in der Konsole | PDBORCL mit ORD_DEMO 8b, Benutzer ORD_DEMO; Bildschirm; ändert nichts |
 | `SymbolExport` | schreibt `packaging/ORD_Studio.ico` aus dem gemalten Symbol | – |
 
-Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md), [pruefung/C2a.md](pruefung/C2a.md), [pruefung/C2b.md](pruefung/C2b.md), [pruefung/C3.md](pruefung/C3.md), [pruefung/D1.md](pruefung/D1.md), [pruefung/D2.md](pruefung/D2.md), [pruefung/E1.md](pruefung/E1.md), [pruefung/E2.md](pruefung/E2.md), [pruefung/F1.md](pruefung/F1.md), [pruefung/F2.md](pruefung/F2.md), [pruefung/G1.md](pruefung/G1.md), [pruefung/G2.md](pruefung/G2.md), [pruefung/H1.md](pruefung/H1.md), [pruefung/H2.md](pruefung/H2.md), [pruefung/H3.md](pruefung/H3.md). Nachträge: [pruefung/Nachtrag_0.11.1.md](pruefung/Nachtrag_0.11.1.md), [pruefung/Nachtrag_0.13.1.md](pruefung/Nachtrag_0.13.1.md).
+Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md), [pruefung/C2a.md](pruefung/C2a.md), [pruefung/C2b.md](pruefung/C2b.md), [pruefung/C3.md](pruefung/C3.md), [pruefung/D1.md](pruefung/D1.md), [pruefung/D2.md](pruefung/D2.md), [pruefung/E1.md](pruefung/E1.md), [pruefung/E2.md](pruefung/E2.md), [pruefung/F1.md](pruefung/F1.md), [pruefung/F2.md](pruefung/F2.md), [pruefung/G1.md](pruefung/G1.md), [pruefung/G2.md](pruefung/G2.md), [pruefung/H1.md](pruefung/H1.md), [pruefung/H2.md](pruefung/H2.md), [pruefung/H3.md](pruefung/H3.md), [pruefung/I1.md](pruefung/I1.md). Nachträge: [pruefung/Nachtrag_0.11.1.md](pruefung/Nachtrag_0.11.1.md), [pruefung/Nachtrag_0.13.1.md](pruefung/Nachtrag_0.13.1.md), [pruefung/Nachtrag_0.16.1.md](pruefung/Nachtrag_0.16.1.md).
 
 ## Ablage
 
@@ -628,4 +662,6 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 - H1 abgeschlossen (0.14.0 · H1): `H1SmokeTest` 105/0, `H1Check` 21/0 gegen PDBORCL im ersten Lauf ([pruefung/H1.md](pruefung/H1.md)): Entfernungen und Umkreise wie Oracle Spatial, Datenbank danach wie vorher.
 - H2 abgeschlossen (0.15.0 · H2): `H2SmokeTest` 97/0, `H2Check` 21/0 gegen PDBORCL im zweiten Lauf ([pruefung/H2.md](pruefung/H2.md)): Suchen, Fundstellen und Umkreise wie `KA_SUCHE`, alle 193 Sprünge im Bild; im ersten Lauf lagen sechs außerhalb schmaler Spalten.
 - H3 abgeschlossen (0.16.0 · H3): `H3SmokeTest` 75/0, `H3Check` 42/0 gegen PDBORCL im zweiten Lauf, `C1aCheck` 22/0 ([pruefung/H3.md](pruefung/H3.md)). Der erste Lauf (13/27) fand, dass das Studio CLOB-Spalten falsch las. Damit ist H (Karte und Metadaten) fertig; als Nächstes ORD_DEMO Stufe 8 (Migration), dann I. Für den nächsten Nachtrag vorgemerkt: Textbreiten werden mit anderen Einstellungen gemessen als gemalt, unter Windows kürzt das Schlagworte ohne Not und schneidet Hinweise ab.
+- Nachtrag 0.16.1 zu ORD_DEMO Stufe 8 (8a: `ORDX_MODERN`, `KA_MODERN`, KA_LADEN 8a; 8b: `KA_VERGLEICH`), gebaut ([pruefung/Nachtrag_0.16.1.md](pruefung/Nachtrag_0.16.1.md)): ORDX 0.7.2 erwartet, `Einspielen` nennt `stufe8a_aktualisieren.sql`; Schritt MODERN; Selbsttest 105 und 106 nur nach Rückfrage; `ORDX_MODERN` im Labor; `Look.masse` misst, wie gemalt wird. Alle 20 SmokeTests ohne Fehler; gegen PDBORCL `DCheck` 34/0, `E1Check` 42/0, `H3Check` 42/0, `E2Check` 19/1: Die Matrix blieb stehen, weil ihr Reiter sie doppelt las (behoben in 0.17.0). Für I: `ORDX_MODERN` gibt den Typ `JSON` zurück, den das Labor noch nicht liest.
+- I1 gebaut (0.17.0 · I1): `I1SmokeTest` 67/0, alle 21 SmokeTests ohne Fehler ([pruefung/I1.md](pruefung/I1.md)); `I1Check` gegen PDBORCL steht aus. Dazu berichtigt: der Stillstand der Matrix, Textbreiten unabhängig von der Skalierung, Kopfzeilen, die beim ersten Zeigen umbrechen. Danach I2.
 - Der Abbruch eines Laufs geht über den Abbruchwunsch, den `KA_LADEN` (4d) vor jedem Medium prüft; den Abbruch der Anweisung (ORA-01013) braucht das Studio nur noch als letzten Ausweg beim Beenden.

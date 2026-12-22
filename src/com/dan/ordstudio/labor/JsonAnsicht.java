@@ -242,7 +242,7 @@ public final class JsonAnsicht extends JPanel {
             if (e == null) {
                 return new java.awt.Dimension(40, 21);
             }
-            java.awt.FontMetrics fm = getFontMetrics(Look.mono(12f));
+            java.awt.FontMetrics fm = Look.masse(this, Look.mono(12f));
             return new java.awt.Dimension(14 + fm.stringWidth(e.schluessel() + ": " + wert()), 21);
         }
 

@@ -220,7 +220,7 @@ public final class SelbsttestAnsicht extends Flaeche {
     }
 
     @Override
-    void faerben() {
+    protected void faerben() {
         text(quelleText, 12.5f, quelle == null || quelle.fehler() != null ? Look.gold() : Look.leise());
         text(summe, 13f, summeSchlecht ? Look.fehler() : Look.text());
         text(zeilenKopf, 12.5f, Look.leise());
@@ -415,6 +415,13 @@ public final class SelbsttestAnsicht extends Flaeche {
         }
         if (schreibend.contains("104")) {
             s.append("Teil 104 lädt eine Kopie von B01 und einen Text (KA_LADEN, mit COMMIT) und sucht sie.\n");
+        }
+        if (schreibend.contains("105")) {
+            s.append("Teil 105 lädt eine Kopie von B01, bearbeitet ihr XMP, leitet ein Bild ab und überführt sie nach"
+                    + " KA_MODERN (mit COMMIT).\n");
+        }
+        if (schreibend.contains("106")) {
+            s.append("Teil 106 lädt eine Kopie von B01, überführt sie nach KA_MODERN und sucht sie (mit COMMIT).\n");
         }
         return s.append("Danach räumt der Selbsttest wieder auf. Fortfahren?").toString();
     }

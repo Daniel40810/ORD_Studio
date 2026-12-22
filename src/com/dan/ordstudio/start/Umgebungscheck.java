@@ -270,8 +270,13 @@ public final class Umgebungscheck {
         if (u.ladenStand == null) {
             return new Punkt("Lader (KA_LADEN)", Ampel.FEHLER, "nicht lesbar" + problem(u, "Lader"));
         }
-        if (Laeufe.ab(u.ladenStand, Laeufe.STAND_7C)) {
+        if (Laeufe.ab(u.ladenStand, Laeufe.STAND_8A)) {
             return new Punkt("Lader (KA_LADEN)", Ampel.OK, "Stand " + u.ladenStand + " – Läufe aus dem Studio (Laden, Strg+L)");
+        }
+        if (Laeufe.ab(u.ladenStand, Laeufe.STAND_7C)) {
+            return new Punkt("Lader (KA_LADEN)", Ampel.INFO, "Stand " + u.ladenStand + " – Läufe aus dem Studio gehen; "
+                    + "das Archiv ohne Oracle Multimedia (KA_MODERN) ab " + Laeufe.STAND_8A + " "
+                    + Einspielen.lader(u.ladenStand));
         }
         if (Laeufe.ab4d(u.ladenStand)) {
             return new Punkt("Lader (KA_LADEN)", Ampel.INFO, "Stand " + u.ladenStand + " – Läufe aus dem Studio gehen; "

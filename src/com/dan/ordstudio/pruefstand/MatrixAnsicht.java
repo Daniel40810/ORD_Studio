@@ -63,6 +63,7 @@ public final class MatrixAnsicht extends Flaeche {
 
     private Sitzung sitzung;
     private Kompatibilitaet matrix;
+    private boolean liest;
     private String quelleFilter;
     private volatile boolean laeuft;
     private volatile boolean anhaltenGewuenscht;
@@ -159,7 +160,7 @@ public final class MatrixAnsicht extends Flaeche {
     }
 
     @Override
-    void faerben() {
+    protected void faerben() {
         text(summe, 13f, Look.text());
         text(teil95, 12.5f, Look.leise());
         detailTitel.setFont(Look.mono(13.5f).deriveFont(java.awt.Font.BOLD));
@@ -177,6 +178,7 @@ public final class MatrixAnsicht extends Flaeche {
         anhaltenGewuenscht = true;
         laeuft = false;
         sitzung = s;
+        liest = false;
         matrix = null;
         stand = null;
         quelle.setzen(List.of());
@@ -197,9 +199,10 @@ public final class MatrixAnsicht extends Flaeche {
     /** Liest die Matrix (beim ersten Zeigen). */
     public void lesen() {
         Sitzung s = sitzung;
-        if (s == null || matrix != null) {
+        if (s == null || liest || matrix != null) {
             return;
         }
+        liest = true;    // ein zweiter Auftrag ersetzte die Matrix mitten im Prüfen
         summeText = "Die Matrix wird gelesen …";
         summe.setText(summeText);
         long t = System.nanoTime();
@@ -207,6 +210,7 @@ public final class MatrixAnsicht extends Flaeche {
             if (s != sitzung) {
                 return;
             }
+            liest = false;
             setzen(k);
             Protokoll.info("Prüfstand: Matrix mit " + k.zeilen().size() + " ORDSYS-Methoden gelesen in "
                     + (System.nanoTime() - t) / 1_000_000L + " ms");
@@ -214,6 +218,7 @@ public final class MatrixAnsicht extends Flaeche {
             if (s != sitzung) {
                 return;
             }
+            liest = false;
             summeText = "Matrix nicht gelesen: " + Protokoll.kurz(x);
             summe.setText(summeText);
             Protokoll.fehler("Kompatibilitätsmatrix nicht gelesen", x);
@@ -386,7 +391,13 @@ public final class MatrixAnsicht extends Flaeche {
         gerade = z.quelleAnzeige() + "." + z.anzeige();
         summeSetzen();
         s.auftrag("Matrix " + gerade, a -> Matrixlauf.pruefen(a, k, z, medien), r -> {
-            if (s != sitzung || matrix != k) {
+            if (s != sitzung) {
+                return;
+            }
+            if (matrix != k) {
+                anhaltenGewuenscht = true;    // darf nicht vorkommen – aber dann enden, statt still stehen zu bleiben
+                Protokoll.warnung("Prüfstand: die Matrix wurde beim Prüfen ersetzt – angehalten nach " + i);
+                enden(i);
                 return;
             }
             matrix = k.mitLive(z, r[0], r[1]);

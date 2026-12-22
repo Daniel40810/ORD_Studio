@@ -20,7 +20,7 @@ public final class Methodenkatalog {
 
     /** Die bekannten ORDX-Pakete in der Reihenfolge des Baums; was sonst im Katalog steht, folgt ({@link #pakete()}). */
     public static final List<String> ORDX_PAKETE = List.of("ORDX_FORMAT", "ORDX_IMAGE", "ORDX_SI", "ORDX_AUDIO",
-            "ORDX_VIDEO", "ORDX_DOC", "ORDX_SOURCE", "ORDX_INFO", "ORDX_FEHLER");
+            "ORDX_VIDEO", "ORDX_DOC", "ORDX_SOURCE", "ORDX_MODERN", "ORDX_INFO", "ORDX_FEHLER");
 
     /** Die ORDSYS-Typen und relationalen Pakete, die ein Gegenstück haben können. */
     public static final List<String> ORDSYS_PAKETE = List.of("ORDIMAGE", "ORDAUDIO", "ORDVIDEO", "ORDDOC",
@@ -57,6 +57,7 @@ public final class Methodenkatalog {
         BEARBEITEN("Bearbeiten"),
         MERKMALE("SQL/MM: Bild, Merkmale, Score"),
         METADATEN("Metadaten und Text"),
+        MODERN("Ohne ORDSYS (BLOB, JSON)"),
         INHALT("Inhalt"),
         QUELLE("Quelle"),
         KOMMENTAR("comments"),
@@ -207,6 +208,9 @@ public final class Methodenkatalog {
         String n = m.name();
         if ("ORDX_INFO".equals(p) || "ORDX_FEHLER".equals(p)) {
             return Gruppe.INFO;
+        }
+        if ("ORDX_MODERN".equals(p)) {
+            return Gruppe.MODERN;       // BLOB hinein, JSON heraus: für sich, auch wo der Name schon vorkommt
         }
         if (METADATEN.contains(n)) {
             return Gruppe.METADATEN;    // alle Fassungen beisammen, auch die für BLOB und BFILE

@@ -1,5 +1,6 @@
 package com.dan.ordstudio;
 
+import com.dan.fstyle.FFontRole;
 import com.dan.ordx.metadaten.Metadatenwerkstatt;
 import com.dan.ordx.quelle.ByteQuelle;
 import com.dan.ordstudio.ablage.Ablage;
@@ -18,6 +19,8 @@ import com.dan.ordstudio.daten.Metadatensatz;
 import com.dan.ordstudio.daten.XmlBaum;
 import com.dan.ordstudio.daten.XmpDokument;
 import com.dan.ordstudio.engine.Manifest;
+import com.dan.ordstudio.oberflaeche.Langfeld;
+import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Schlagwortfeld;
 import com.dan.ordstudio.suche.SucheModul;
 import com.dan.ordstudio.verbindung.ProfilAblage;
@@ -25,20 +28,27 @@ import com.dan.ordstudio.verbindung.Sitzung;
 import com.dan.ordstudio.verbindung.SpeicherTresor;
 import com.dan.ordstudio.verbindung.Verbindungen;
 import com.dan.steuerhaus.thema.Thema;
+import java.awt.Font;
+import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.Window;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import javax.imageio.ImageIO;
+import javax.swing.JFrame;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.text.JTextComponent;
@@ -100,6 +110,7 @@ public final class H3SmokeTest {
                 }
             });
             schritt("4 Hauptfenster", this::hauptfenster);
+            schritt("5 Schriftmaße (0.16.1, 0.17.0)", this::schrift);
             if (h != null) {
                 try {
                     edt(() -> {
@@ -119,6 +130,115 @@ public final class H3SmokeTest {
 
     private interface Schritt {
         void tun() throws Exception;
+    }
+
+    // ================================================================ 5 Schriftmaße
+
+    /** Gemessen wird wie gemalt: {@code Look.masse} gegen eine Zeichenfläche nach {@code Look.glatt}, bei 100 bis 200 %. */
+    private void schrift() throws Exception {
+        List<Font> f = List.of(Look.schrift(FFontRole.BODY).deriveFont(12.5f), Look.schrift(FFontRole.CAPTION).deriveFont(
+                11.5f), Look.mono(12f));
+        List<String> worte = List.of("Küste", "Westerheversand", "Leuchtturm", "Möwen über der Trave-Mündung",
+                "in der Datei: Sonnenuntergang", "ordstudio-2026-12-22.log");
+        List<String> anders = new ArrayList<>();
+        for (double s : new double[] {1, 1.25, 1.5, 1.75, 2}) {
+            BufferedImage b = new BufferedImage(40, 40, BufferedImage.TYPE_INT_RGB);
+            Graphics2D g = b.createGraphics();
+            g.scale(s, s);
+            Look.glatt(g);
+            for (Font x : f) {
+                for (String w : worte) {
+                    int gemalt = g.getFontMetrics(x).stringWidth(w);
+                    int gemessen = Look.masse(x, s, s).stringWidth(w);
+                    if (gemalt != gemessen) {
+                        anders.add(w + " " + s + ": " + gemessen + " statt " + gemalt);
+                    }
+                }
+            }
+            g.dispose();
+        }
+        p.pruefe("Look.masse misst wie gemalt (3 Schriften, 6 Texte, 5 Skalierungen)", anders.isEmpty(), anders.toString());
+
+        // ein Bild aus einer Prüfklasse malt mit 100 %, das Fenster darin hat mit der Skalierung des Bildschirms gemessen
+        List<String> lang = new ArrayList<>(worte);
+        lang.add("Umschalt+Klick wählt mehrere; mit Rechtsklick entfernen oder als Titelbild setzen");
+        List<String> wandert = new ArrayList<>();
+        for (Font x : f) {
+            for (String w : lang) {
+                int bei100 = Look.masse(x, 1, 1).stringWidth(w);
+                for (double s : new double[] {1.25, 1.5, 1.75, 2}) {
+                    int m = Look.masse(x, s, s).stringWidth(w);
+                    if (Math.abs(m - bei100) > 1) {
+                        wandert.add(w + " " + s + ": " + m + " statt " + bei100);
+                    }
+                }
+            }
+        }
+        p.pruefe("ein Text ist bei jeder Skalierung gleich breit (auf 1 Pixel)", wandert.isEmpty(), wandert.toString());
+
+        // im Fenster: jedes Plättchen hat Platz für sein ganzes Wort
+        Schlagwortfeld sf = edt(() -> {
+            Schlagwortfeld x = new Schlagwortfeld("Wort", ",");
+            x.setze(worte);
+            JFrame r = new JFrame();
+            r.add(x);
+            r.setSize(420, 160);
+            r.setVisible(true);
+            return x;
+        });
+        warte(() -> sf.isShowing() && !sf.plaettchen().isEmpty(), 5_000);
+        List<String> eng = edt(() -> {
+            List<String> l = new ArrayList<>();
+            Graphics2D g = (Graphics2D) sf.getGraphics();
+            Look.glatt(g);
+            for (int i = 0; i < worte.size(); i++) {
+                int platz = sf.plaettchen().get(i).width - 27;
+                if (g.getFontMetrics(sf.getFont()).stringWidth(worte.get(i)) > platz) {
+                    l.add(worte.get(i));
+                }
+            }
+            g.dispose();
+            SwingUtilities.getWindowAncestor(sf).dispose();
+            return l;
+        });
+        p.pruefe("Schlagworte: kein Wort wird gekürzt, solange die Zeile Platz hat", eng.isEmpty(), eng.toString());
+
+        // wer selbst malt, misst mit Look.masse; getFontMetrics bleibt nur, wo Swing malt
+        File quelle = new File("src/com/dan/ordstudio");
+        if (quelle.isDirectory()) {
+            Pattern alt = Pattern.compile("(?<![\\w.])getFontMetrics\\(");
+            List<String> stellen = new ArrayList<>();
+            try (Stream<Path> d = Files.walk(quelle.toPath())) {
+                for (Path x : d.filter(q -> q.toString().endsWith(".java")).toList()) {
+                    long n = Files.readAllLines(x).stream().filter(z -> alt.matcher(z).find()).count();
+                    if (n > 0) {
+                        stellen.add(x.getFileName() + " " + n);
+                    }
+                }
+            }
+            Collections.sort(stellen);
+            p.gleich("getFontMetrics(Font) nur noch in den beiden Textfeldern von Swing",
+                    "[Langfeld.java 1, Textflaeche.java 1]", stellen.toString());
+        }
+
+        // ein Zeichen, das der Schrift des Themas fehlt
+        Font eigen = f.get(0);
+        String zeichen = Stream.of("\uD83C\uDF0A", "\uD83D\uDE00", "\u2693", "\u265E", "\u4E2D").filter(z -> eigen
+                .canDisplayUpTo(z) >= 0 && !Look.fuerText(eigen, "Möwe " + z).equals(eigen)).findFirst().orElse(null);
+        if (zeichen == null) {
+            p.info("keine Ersatzschrift nötig oder da – Langfeld nicht geprüft");
+            return;
+        }
+        List<Font> g = edt(() -> {
+            Langfeld l = new Langfeld("", 3);
+            Font vorher = l.getFont();
+            l.setze("Möwe " + zeichen + "\nzweite Zeile");
+            Font mit = l.getFont();
+            l.setze("Möwe\nzweite Zeile");
+            return List.of(vorher, mit, l.getFont());
+        });
+        p.pruefe("Langfeld: Ersatzschrift nur, solange ein Zeichen fehlt (" + zeichen + ")", g.get(1).canDisplayUpTo("Möwe "
+                + zeichen) < 0 && !g.get(1).equals(g.get(0)) && g.get(2).equals(g.get(0)), g.get(1).getFamily());
     }
 
     private void schritt(String titel, Schritt s) {
@@ -786,7 +906,7 @@ public final class H3SmokeTest {
         oeffnen("B01");
         MetadatenAnsicht m = md();
         p.pruefe("Datenbank ohne KA_META: aus der Datei gelesen, nur zu lesen, mit dem Skript", !edt(m::bearbeitbar) && edt(
-                m::zustandstext).contains("stufe7c_aktualisieren.sql") && edt(m::angaben).get(Angabenfeld.ORT).equals(List.of(
+                m::zustandstext).contains("stufe8a_aktualisieren.sql") && edt(m::angaben).get(Angabenfeld.ORT).equals(List.of(
                         "Westerhever")), edt(m::zustandstext));
         fake.meta.stand = "7b";
     }

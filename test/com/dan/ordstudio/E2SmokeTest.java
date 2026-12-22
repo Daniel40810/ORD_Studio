@@ -158,7 +158,7 @@ public final class E2SmokeTest {
             bloecke &= (b.startsWith("DECLARE") || b.startsWith("BEGIN")) && b.endsWith("END;")
                     && t.sha256().matches("[0-9a-f]{64}") && t.titel().startsWith(t.nummer() + " ");
         }
-        p.gleich("Teile aus install/selbsttest.sql", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104]", nr.toString());
+        p.gleich("Teile aus install/selbsttest.sql", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106]", nr.toString());
         p.pruefe("je Teil ein Block DECLARE … END; mit Titel aus PROMPT und SHA-256", q.fehler() == null && bloecke,
                 q.fehler());
         p.pruefe("104: der Test ist der zweite Block (davor prüft SQL*Plus nur, ob ein Skript fehlt)", q.teil("104")
@@ -167,6 +167,8 @@ public final class E2SmokeTest {
         p.pruefe("103 und 104 schreiben und brauchen einen freien Leitstand, 102 nicht", q.teil("103").schreibend()
                 && q.teil("103").ohneLauf() && q.teil("104").schreibend() && q.teil("104").ohneLauf()
                 && !q.teil("102").schreibend(), null);
+        p.pruefe("105 und 106 schreiben und brauchen einen freien Leitstand", q.teil("105").schreibend()
+                && q.teil("105").ohneLauf() && q.teil("106").schreibend() && q.teil("106").ohneLauf(), null);
         p.pruefe("95, 97 und 99 schreiben kurz, 97 und 99 brauchen einen freien Leitstand", q.teil("95").schreibend()
                 && q.teil("99").schreibend() && q.teil("99").ohneLauf() && !q.teil("98").schreibend()
                 && q.teil("97").schreibend() && q.teil("97").ohneLauf() && !q.teil("95").ohneLauf()
@@ -597,7 +599,7 @@ public final class E2SmokeTest {
                 && !edt(() -> h.befehle().finde("ausfuehren").geht())
                 && !edt(() -> h.befehle().finde("pruefstand.selbsttest.starten").geht()), pr.leertext());
         p.pruefe("Selbsttest kennt die Quelle schon ohne Verbindung", edt(() -> pr.selbsttest().quelle() != null
-                && pr.selbsttest().teilzeilen().size() == 14 && pr.selbsttest().quelleText().contains("selbsttest.sql")),
+                && pr.selbsttest().teilzeilen().size() == 16 && pr.selbsttest().quelleText().contains("selbsttest.sql")),
                 edt(() -> pr.selbsttest().quelleText()));
 
         verbinden(v);
@@ -636,7 +638,7 @@ public final class E2SmokeTest {
         File ablageOrdner = new File(heim, "selbsttest");
         edt(() -> h.befehle().finde("pruefstand.selbsttest").ausfuehren());
         p.gleich("vorn: Selbsttest", PruefstandModul.SELBSTTEST, edt(pr::vorderer));
-        p.gleich("alle Teile gewählt", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104]", edt(() -> st.gewaehlteTeile().toString()));
+        p.gleich("alle Teile gewählt", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106]", edt(() -> st.gewaehlteTeile().toString()));
         antwort[0] = false;
         int f0 = fragen.get();
         boolean gestartet = edt(st::starten);
@@ -742,6 +744,10 @@ public final class E2SmokeTest {
         edt(() -> h.befehle().finde("pruefstand.matrix").ausfuehren());
         warte(() -> pr.matrix().gelesen(), 8000);
         int namen = fake.pruefstand.matrixNamen().size();
+        // der Reiter meldet sich beim Wählen zweimal; bis 0.16.1 las er zweimal, und die zweite Matrix hielt „Prüfen“ an
+        warte(() -> !h.sitzung().beschaeftigt(), 5000);
+        p.gleich("die Matrix wird genau einmal gelesen", 1L, fake.ausgefuehrt().stream().filter(x -> x.sql().equals(
+                Kompatibilitaet.NAMEN_SQL)).count());
         p.pruefe("Matrix gelesen: Auswahl „alle“ und 17 Quellen mit Summe, Zeilen je Methode", edt(() -> pr.matrix()
                 .quelle().werte().size() == 18 && pr.matrix().tafel().zeilen().size() == namen
                 && pr.matrix().teil95Text().startsWith("UMFANG wie in den Teilen 95 und 100: ")), edt(pr.matrix()::summeText));
@@ -765,6 +771,20 @@ public final class E2SmokeTest {
         }
         p.pruefe("Prüfen: alle Zeilen, ORDSYS läuft nie, ORDX ohne Defekt", km.geprueft() && ordsysWirft && ordxLaeuft
                 && fake.labor.bloecke - b0 == aufrufe, aufrufe + " Aufrufe, " + (fake.labor.bloecke - b0) + " Blöcke");
+        Kompatibilitaet andere = Kompatibilitaet.bauen(fake.pruefstand.matrixNamen(), new Methodenkatalog(Methodenkatalog
+                .bauen("ORDX", Ordxkatalog.ordx()), Methodenkatalog.bauen("ORDSYS", Ordxkatalog.ordsys())));
+        edt(() -> h.befehle().finde("pruefstand.matrix.pruefen").ausfuehren());
+        java.lang.reflect.Field mf = pr.matrix().getClass().getDeclaredField("matrix");
+        mf.setAccessible(true);
+        edt(() -> {
+            mf.set(pr.matrix(), andere);
+            return null;
+        });
+        warte(() -> !pr.matrix().laeuft(), 10000);
+        p.pruefe("wird die Matrix beim Prüfen ersetzt, endet der Lauf, statt still stehen zu bleiben", !edt(() -> pr
+                .matrix().laeuft()) && edt(() -> pr.matrix().kannPruefen()), edt(pr.matrix()::summeText));
+        edt(() -> h.befehle().finde("pruefstand.matrix.pruefen").ausfuehren());
+        warte(() -> !pr.matrix().laeuft() && pr.matrix().matrix().geprueft(), 30000);
         p.pruefe("Summe: „geprüft …: 21c … ORDX …“", edt(pr.matrix()::summeText).contains(" · geprüft ")
                 && edt(pr.matrix()::summeText).matches(".*: 21c \\d+ wirft.*"), edt(pr.matrix()::summeText));
         edt(() -> pr.matrix().waehle("ORDIMAGE", "SETPROPERTIES"));

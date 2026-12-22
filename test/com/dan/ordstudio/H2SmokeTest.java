@@ -922,7 +922,7 @@ public final class H2SmokeTest {
         edt(() -> h.modulOeffnen("suche"));
         ruhe();
         p.pruefe("Datenbank ohne KA_SUCHE: Hinweis mit Skript, das Feld ruht", edt(x::leertext).contains(
-                "stufe7c_aktualisieren.sql") && !edt(() -> x.feld().isEnabled()), edt(x::leertext));
+                "stufe8a_aktualisieren.sql") && !edt(() -> x.feld().isEnabled()), edt(x::leertext));
         fake.suche.stand = "7c";
     }
 

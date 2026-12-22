@@ -238,7 +238,7 @@ public class Navigator extends JPanel {
             int h = k != null && k.unterzeile() != null ? 38 : 28;
             int einzug = k != null && !k.istAlle() ? 20 : 0;
             int w = rollen.getViewport().getWidth() - einzug - 8;
-            FontMetrics fm = getFontMetrics(Look.schrift(FFontRole.BODY));
+            FontMetrics fm = Look.masse(this, Look.schrift(FFontRole.BODY));
             int noetig = 60 + (k == null ? 40 : fm.stringWidth(k.titel()));
             return new Dimension(Math.max(noetig, w), h);
         }

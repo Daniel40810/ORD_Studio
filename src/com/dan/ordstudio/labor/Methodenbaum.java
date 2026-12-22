@@ -301,7 +301,7 @@ public final class Methodenbaum extends JPanel {
             if (k == null) {
                 return new Dimension(40, 22);
             }
-            FontMetrics fm = getFontMetrics(k.blatt() ? Look.mono(12f) : Look.schrift(FFontRole.BODY).deriveFont(13f));
+            FontMetrics fm = Look.masse(this, k.blatt() ? Look.mono(12f) : Look.schrift(FFontRole.BODY).deriveFont(13f));
             return new Dimension(fm.stringWidth(k.text()) + 110, 22);
         }
 

@@ -119,7 +119,7 @@ public final class Wasserzeichenform extends JPanel {
         add(p, BorderLayout.WEST);
 
         Umbruchleiste l = new Umbruchleiste(12, 3, new Insets(3, 4, 4, 6));
-        FontMetrics fm = getFontMetrics(Look.mono(11.5f));
+        FontMetrics fm = Look.masse(this, Look.mono(11.5f));
         int breit = 0;
         for (Angabe a : ANGABEN) {
             breit = Math.max(breit, fm.stringWidth(a.name()));

@@ -83,7 +83,7 @@ final class Ladesimulation {
     interface Leben extends Predicate<String> {
     }
 
-    /** Die Schritte eines Mediums wie in KA_LADEN 7c: Vorschau und Merkmale bei Bildern, Text bei Dokumenten. */
+    /** Die Schritte eines Mediums wie in KA_LADEN 8a (ohne MODERN, das kommt am Ende des Laufs): Vorschau und Merkmale bei Bildern, Text bei Dokumenten. */
     static List<String> schritteVon(Kuestenarchiv.Eintrag e) {
         List<String> l = new ArrayList<>(List.of("KOPF", "LADEN", "PRUEFSUMME", "ANALYSE"));
         if (!"FEHLER".equals(e.status)) {
@@ -110,8 +110,8 @@ final class Ladesimulation {
     private long naechsteProtokollId;
     private Leben leben = s -> false;
 
-    /** Stand von KA_LADEN: {@code 7c} oder {@code 4b} (ohne {@code ka_laden.stand}). */
-    volatile String stand = "7c";
+    /** Stand von KA_LADEN: {@code 8a} oder {@code 4b} (ohne {@code ka_laden.stand}). */
+    volatile String stand = "8a";
     /** Wie lange ein Schritt dauert. */
     volatile int msJeSchritt = 4;
     /** Wie viele {@code laden}-Aufrufe begannen. */
@@ -385,6 +385,11 @@ final class Ladesimulation {
                 dubletten++;
             }
         }
+        // ab 8a: nach dem letzten Medium jedes überführen, auch die mit FEHLER; nicht nach einem Abbruch
+        for (int i = 0; i < medien.size() && abbruchText == null && stand.compareTo("8a") >= 0; i++) {
+            Kuestenarchiv.Eintrag e = eintrag(medien.get(i));
+            schreiben(lauf, e.kennung, e.id, "MODERN", "OK", null, "SHA-256 gleich; exif, xmp", 1);
+        }
         synchronized (this) {
             lauf.anzahl = anzahl;
             lauf.analysiert = analysiert;
@@ -530,6 +535,9 @@ final class Ladesimulation {
                 m = meldung;
             }
             schreiben(lauf, e.kennung, e.id, sch, st, code, m, (System.nanoTime() - s0) / 1_000_000L);
+        }
+        if (stand.compareTo("8a") >= 0) {
+            schreiben(lauf, e.kennung, e.id, "MODERN", "OK", null, "SHA-256 gleich; exif, xmp", 1);
         }
         synchronized (this) {
             lauf.anzahl = 1;

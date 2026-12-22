@@ -258,7 +258,7 @@ public final class KonsoleAnsicht extends Flaeche {
     }
 
     @Override
-    void faerben() {
+    protected void faerben() {
         editor.setBackgroundColor(Look.flaeche());
         editor.setPlainTextColor(Look.text());
         editor.setGutterBackground(FColors.blend(Look.flaeche(), Look.grund(), 0.5f));
@@ -361,7 +361,8 @@ public final class KonsoleAnsicht extends Flaeche {
         return Konsolsql.anweisungAn(s, t.getCaretPosition(), t.getSelectionStart(), t.getSelectionEnd());
     }
 
-    private void einfuegen(String sql) {
+    /** Hängt eine Anweisung an den Text an und setzt die Schreibmarke hinein; was dort steht, bleibt. */
+    public void einfuegen(String sql) {
         String s = editor.getText();
         String neu = s.isBlank() ? sql + "\n" : s.replaceAll("\\s+$", "") + "\n\n" + sql + "\n";
         editor.setText(neu);
@@ -564,7 +565,7 @@ public final class KonsoleAnsicht extends Flaeche {
     // ------------------------------------------------------------------ Tabelle
 
     private void spaltenBreiten() {
-        FontMetrics fm = tabelle.getFontMetrics(Look.schrift(FFontRole.BODY).deriveFont(12.5f));
+        FontMetrics fm = Look.masse(tabelle, Look.schrift(FFontRole.BODY).deriveFont(12.5f));
         for (int c = 0; c < modell.getColumnCount(); c++) {
             int w = fm.stringWidth(modell.getColumnName(c)) + 28;
             int n = Math.min(60, modell.zeilen.size());

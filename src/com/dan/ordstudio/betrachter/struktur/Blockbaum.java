@@ -200,8 +200,8 @@ public final class Blockbaum extends FTree {
         public Dimension getPreferredSize() {
             Font m = Look.mono(12f).deriveFont(Font.BOLD);
             Font k = Look.schrift(FFontRole.BODY).deriveFont(12f);
-            FontMetrics fm = getFontMetrics(m);
-            FontMetrics fk = getFontMetrics(k);
+            FontMetrics fm = Look.masse(this, m);
+            FontMetrics fk = Look.masse(this, k);
             int w = 34 + fm.stringWidth(kennung()) + 10 + fk.stringWidth(rest()) + 14 + fk.stringWidth(lage()) + 8;
             return new Dimension(w, 22);
         }

@@ -65,11 +65,10 @@ final class Markiertext {
     /** Das Ende der Zeile, die bei {@code a} beginnt: an einem Leerzeichen, notfalls mitten im Wort. */
     private static int passt(FontMetrics fm, String t, int a, int breite) {
         int gut = -1;
-        int w = 0;
         for (int i = a; i < t.length(); i++) {
             char c = t.charAt(i);
-            w += fm.charWidth(c);
-            if (w > breite && i > a) {
+            // das ganze Stück messen: einzelne Zeichen sind gerundet, die Fehler summieren sich
+            if (i > a && fm.stringWidth(t.substring(a, i + 1)) > breite) {
                 return gut > a ? gut : i;
             }
             if (c == ' ') {

@@ -20,6 +20,8 @@ public class Umbruchleiste extends JPanel {
     private static final long serialVersionUID = 1L;
     private final int luecke;
     private final int zeilenluecke;
+    /** So viele Zeilen nahm an, wer die Leiste zuletzt fragte, bevor sie ihre Breite hatte. */
+    private int angenommen = 1;
 
     public Umbruchleiste(int luecke, int zeilenluecke, Insets rand) {
         this.luecke = luecke;
@@ -30,7 +32,11 @@ public class Umbruchleiste extends JPanel {
         addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
-                if (getPreferredSize().height != getHeight()) {
+                // BorderLayout gibt ihr beim Auslegen gleich die richtige Höhe; zu klein ist dann nur, was darum liegt
+                int z = zeilen();
+                boolean anders = z != angenommen;
+                angenommen = z;
+                if (anders || getPreferredSize().height != getHeight()) {
                     SwingUtilities.invokeLater(() -> {
                         revalidate();
                         repaint();

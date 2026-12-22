@@ -47,7 +47,7 @@ final class Ordxkatalog {
         }
         java.util.Arrays.sort(f);
         java.util.Set<String> erlaubt = java.util.Set.of("ORDX_INFO", "ORDX_FEHLER", "ORDX_SOURCE", "ORDX_FORMAT",
-                "ORDX_IMAGE", "ORDX_SI", "ORDX_AUDIO", "ORDX_VIDEO", "ORDX_DOC");
+                "ORDX_IMAGE", "ORDX_SI", "ORDX_AUDIO", "ORDX_VIDEO", "ORDX_DOC", "ORDX_MODERN");
         for (File d : f) {
             String text;
             try {
@@ -134,6 +134,9 @@ final class Ordxkatalog {
         String u = t.toUpperCase(Locale.ROOT);
         if (u.equals("SYS.XMLTYPE") || u.equals("SYS.XMLSEQUENCETYPE")) {
             return new Object[] {u.endsWith("SEQUENCETYPE") ? "VARRAY" : "OPAQUE/XMLTYPE", "SYS", u.substring(4)};
+        }
+        if (u.equals("SYS.ODCIVARCHAR2LIST")) {
+            return new Object[] {"VARRAY", "SYS", u.substring(4)};
         }
         if (u.startsWith("ORDSYS.")) {
             return new Object[] {u.endsWith("SLIST") ? "VARRAY" : "OBJECT", "ORDSYS", u.substring(7)};

@@ -253,7 +253,7 @@ public class XmlBaumflaeche extends JPanel implements Durchsuchbar {
 
         @Override
         public Dimension getPreferredSize() {
-            FontMetrics fm = getFontMetrics(Look.mono(12f));
+            FontMetrics fm = Look.masse(this, Look.mono(12f));
             if (fehler != null) {
                 return new Dimension(12 + fm.stringWidth(fehler), 22);
             }

@@ -431,7 +431,7 @@ public final class Hexflaeche extends JComponent implements Scrollable {
 
     private void schriftSetzen() {
         schrift = Look.mono(13f);
-        FontMetrics fm = getFontMetrics(schrift);
+        FontMetrics fm = Look.masse(this, schrift);
         zb = Math.max(6, fm.charWidth('0'));
         zh = fm.getHeight() + 4;
         asc = fm.getAscent() + 2;

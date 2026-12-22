@@ -287,7 +287,7 @@ public class Textflaeche extends JTextArea implements Durchsuchbar {
         g.setColor(farbe);
         FontMetrics fm = getFontMetrics(getFont());
         java.awt.Font klein = Look.mono(9f);
-        FontMetrics km = getFontMetrics(klein);
+        FontMetrics km = Look.masse(this, klein);
         try {
             for (int i = Math.max(0, von - 1); i < bis; i++) {
                 char c = t.charAt(i);
@@ -341,7 +341,7 @@ public class Textflaeche extends JTextArea implements Durchsuchbar {
 
         @Override
         public Dimension getPreferredSize() {
-            FontMetrics fm = getFontMetrics(Look.mono(11.5f));
+            FontMetrics fm = Look.masse(this, Look.mono(11.5f));
             int stellen = Math.max(3, String.valueOf(Math.max(1, Textflaeche.this.getLineCount())).length());
             return new Dimension(fm.charWidth('0') * stellen + 18, Textflaeche.this.getPreferredSize().height);
         }
