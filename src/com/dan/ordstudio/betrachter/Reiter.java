@@ -9,6 +9,7 @@ import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.dokument.DokumentAnsicht;
 import com.dan.ordstudio.betrachter.dokument.Fundziel;
 import com.dan.ordstudio.betrachter.film.FilmAnsicht;
+import com.dan.ordstudio.betrachter.metadaten.MetadatenAnsicht;
 import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.ton.TonAnsicht;
 import com.dan.ordstudio.daten.Ableitung;
@@ -17,6 +18,7 @@ import com.dan.ordstudio.oberflaeche.Auswahlpille;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Schalterleiste;
 import com.dan.ordstudio.oberflaeche.Umbruchleiste;
+import com.dan.ordstudio.oberflaeche.Wahlknopf;
 import com.dan.ordstudio.werkstatt.Rechner;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
@@ -40,6 +42,8 @@ import javax.swing.SwingUtilities;
  *
  * <p>Seit F2 kann ein Reiter statt des Originals eine Ableitung zeigen. Hat das Medium Ableitungen, steht
  * im Kopf die Auswahl „Fassung“; eine andere Fassung öffnet ihren eigenen Reiter.</p>
+ *
+ * <p>Seit H3 gibt es eine dritte Sicht, „Metadaten“ (Strg+M); auch sie entsteht beim ersten Umschalten.</p>
  */
 public class Reiter extends JPanel {
 
@@ -47,6 +51,7 @@ public class Reiter extends JPanel {
     private static final String KARTE_LADEN = "laden";
     private static final String KARTE_ANSICHT = "ansicht";
     private static final String KARTE_STRUKTUR = "struktur";
+    private static final String KARTE_METADATEN = "metadaten";
 
     /** Wo das Laden steht. */
     public enum Zustand {
@@ -59,7 +64,9 @@ public class Reiter extends JPanel {
     private List<Ableitung> fassungen = List.of();
     private JComponent ansicht;
     private StrukturAnsicht struktur;
+    private MetadatenAnsicht metadaten;
     private boolean strukturVorn;
+    private boolean metadatenVorn;
     private volatile boolean strukturLaedt;
     private volatile Zustand zustand = Zustand.LAEDT;
     private String fortschritt = "";
@@ -68,9 +75,11 @@ public class Reiter extends JPanel {
     private final CardLayout karten = new CardLayout();
     private final JPanel mitte = new JPanel(karten);
     private final JPanel kopf = new Umbruchleiste(6, 2, new Insets(2, 6, 0, 6));
-    private final FButton ansichtKnopf = knopf("Ansicht", "Das Medium in seiner Art (Strg+I schaltet um)");
-    private final FButton strukturKnopf = knopf("Struktur", "Struktur-Inspektor: Blöcke, Hex und Befunde an ihrer "
+    private final Wahlknopf ansichtKnopf = new Wahlknopf("Ansicht", "Das Medium in seiner Art (Strg+I schaltet um)");
+    private final Wahlknopf strukturKnopf = new Wahlknopf("Struktur", "Struktur-Inspektor: Blöcke, Hex und Befunde an ihrer "
             + "Stelle (Strg+I)");
+    private final Wahlknopf metadatenKnopf = new Wahlknopf("Metadaten", "EXIF, IPTC und XMP; bei Bildern Titel, Beschreibung, "
+            + "Schlagworte, Ort, Urheber und Rechte bearbeiten (Strg+M)");
     private final Auswahlpille fassung = new Auswahlpille("Fassung");
     private final FButton speichernKnopf = knopf("Speichern …", "Diese Ableitung in eine Datei schreiben; die "
             + "Datenbank bleibt, wie sie ist");
@@ -79,10 +88,12 @@ public class Reiter extends JPanel {
     private final JLabel kopfText = new JLabel(" ");
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
     private Runnable beiStrukturWunsch = () -> { };
+    private Runnable beiMetadatenWunsch = () -> { };
     private Consumer<Ableitung> beiFassung = a -> { };
     private boolean still;
     /** Wohin das Dokument springen soll, wenn es geladen ist, oder {@code null}. */
     private Fundziel fund;
+    private final List<Runnable> nachLaden = new ArrayList<>();
 
     Reiter(Medium m, Ableitung a) {
         super(new BorderLayout());
@@ -97,6 +108,13 @@ public class Reiter extends JPanel {
         fassung.beobachten(this::fassungGewaehlt);
         speichernKnopf.setVisible(a != null);
         ansichtKnopf.addActionListener(e -> zeigeStruktur(false));
+        metadatenKnopf.addActionListener(e -> {
+            if (metadaten == null) {
+                beiMetadatenWunsch.run();
+            } else {
+                zeigeMetadaten(true);
+            }
+        });
         strukturKnopf.addActionListener(e -> {
             if (struktur == null) {
                 beiStrukturWunsch.run();
@@ -106,6 +124,7 @@ public class Reiter extends JPanel {
         });
         kopf.add(ansichtKnopf);
         kopf.add(strukturKnopf);
+        kopf.add(metadatenKnopf);
         kopf.add(fassung);
         kopf.add(speichernKnopf);
         aehnlichKnopf.setVisible(com.dan.ordstudio.aehnlich.AehnlichModul.hindernis(m) == null);
@@ -262,9 +281,14 @@ public class Reiter extends JPanel {
         if (struktur != null && struktur != ansicht) {
             mitte.remove(struktur);
         }
+        if (metadaten != null) {
+            mitte.remove(metadaten);
+        }
         ansicht = null;
         struktur = null;
+        metadaten = null;
         strukturVorn = false;
+        metadatenVorn = false;
         strukturLaedt = false;
         zustand = Zustand.LAEDT;
         ladetext = "Lese";
@@ -292,7 +316,71 @@ public class Reiter extends JPanel {
 
     /** Steht der Inspektor vorn? */
     public boolean strukturVorn() {
-        return strukturVorn && struktur != null;
+        return strukturVorn && !metadatenVorn() && struktur != null;
+    }
+
+    /** Die Metadaten, sobald sie einmal gewählt wurden, sonst {@code null}. */
+    public MetadatenAnsicht metadaten() {
+        return metadaten;
+    }
+
+    /** Stehen die Metadaten vorn? */
+    public boolean metadatenVorn() {
+        return metadatenVorn && metadaten != null;
+    }
+
+    /** Lassen sich Metadaten zeigen (geladen, mit Inhalt)? */
+    public boolean kannMetadaten() {
+        return zustand != Zustand.LAEDT && !strukturLaedt && ansicht != null && !(ansicht instanceof Hexansicht);
+    }
+
+    /** Steht im Formular der Metadaten etwas, das nicht gespeichert ist? */
+    public boolean ungespeichert() {
+        return metadaten != null && metadaten.geaendert();
+    }
+
+    /** Der Knopf „Metadaten“ im Kopf des Reiters. */
+    public FButton metadatenKnopf() {
+        return metadatenKnopf;
+    }
+
+    /** Wer die Metadaten lesen lässt, wenn sie zum ersten Mal gewählt werden. */
+    void beiMetadatenWunsch(Runnable r) {
+        beiMetadatenWunsch = r;
+    }
+
+    /** Hängt die Metadaten ein und zeigt sie; sie füllen sich, sobald gelesen ist. */
+    void setzeMetadaten(MetadatenAnsicht a) {
+        metadaten = a;
+        mitte.add(a, KARTE_METADATEN);
+        zeigeMetadaten(true);
+    }
+
+    /** Zeigt die Metadaten oder wieder das, was vorher vorn war. */
+    public void zeigeMetadaten(boolean ja) {
+        if (ja && metadaten == null) {
+            return;
+        }
+        if (ja && abspielbar() != null && abspielbar().spielt()) {
+            abspielbar().anhaltenVonAussen();
+        }
+        metadatenVorn = ja;
+        kartenZeigen();
+    }
+
+    private void kartenZeigen() {
+        if (zustand == Zustand.LAEDT || strukturLaedt) {
+            karten.show(mitte, KARTE_LADEN);
+        } else if (metadatenVorn()) {
+            karten.show(mitte, KARTE_METADATEN);
+        } else if (strukturVorn()) {
+            karten.show(mitte, ansicht == struktur ? KARTE_ANSICHT : KARTE_STRUKTUR);
+        } else {
+            karten.show(mitte, KARTE_ANSICHT);
+        }
+        knoepfe();
+        revalidate();
+        repaint();
     }
 
     /** Wird der Aufbau gerade gelesen? */
@@ -361,6 +449,15 @@ public class Reiter extends JPanel {
         fundZeigen();
     }
 
+    /** Tut etwas, sobald der Reiter geladen ist – sofort, wenn er es schon ist. */
+    void wennGeladen(Runnable r) {
+        if (zustand == Zustand.LAEDT) {
+            nachLaden.add(r);
+        } else {
+            r.run();
+        }
+    }
+
     private void fundZeigen() {
         if (fund == null || zustand == Zustand.LAEDT) {
             return;
@@ -392,6 +489,9 @@ public class Reiter extends JPanel {
         revalidate();
         repaint();
         fundZeigen();
+        List<Runnable> l = new ArrayList<>(nachLaden);
+        nachLaden.clear();
+        l.forEach(Runnable::run);
     }
 
     /** Der Aufbau wird gelesen: Ladeanzeige, bis {@link #setzeStruktur} kommt. */
@@ -434,22 +534,17 @@ public class Reiter extends JPanel {
             abspielbar().anhaltenVonAussen();
         }
         strukturVorn = ja;
-        if (zustand == Zustand.LAEDT) {
-            karten.show(mitte, KARTE_LADEN);
-        } else if (ja) {
-            karten.show(mitte, ansicht == struktur ? KARTE_ANSICHT : KARTE_STRUKTUR);
-        } else {
-            karten.show(mitte, KARTE_ANSICHT);
-        }
-        knoepfe();
-        revalidate();
-        repaint();
+        metadatenVorn = false;
+        kartenZeigen();
     }
 
     private void knoepfe() {
         boolean vorn = strukturVorn();
-        ansichtKnopf.setVariant(!vorn && hatAnsicht() ? FButtonVariant.PRIMARY : FButtonVariant.GHOST);
-        strukturKnopf.setVariant(vorn ? FButtonVariant.PRIMARY : FButtonVariant.GHOST);
+        ansichtKnopf.setzeAktiv(!vorn && !metadatenVorn() && hatAnsicht());
+        metadatenKnopf.setzeAktiv(metadatenVorn());
+        metadatenKnopf.setEnabled(kannMetadaten());
+        metadatenKnopf.repaint();
+        strukturKnopf.setzeAktiv(vorn);
         ansichtKnopf.setEnabled(hatAnsicht() && !strukturLaedt);
         strukturKnopf.setEnabled(zustand != Zustand.LAEDT && !strukturLaedt
                 && (struktur != null || ansicht != null && !(ansicht instanceof Hexansicht)));

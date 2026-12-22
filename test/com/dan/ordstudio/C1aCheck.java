@@ -11,11 +11,11 @@ import com.dan.ordstudio.betrachter.Reiter;
 import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.bild.Bilddaten;
-import com.dan.ordstudio.betrachter.bild.Bildmetadaten;
 import com.dan.ordstudio.betrachter.bild.Histogramm;
 import com.dan.ordstudio.betrachter.bild.Kanal;
 import com.dan.ordstudio.daten.Archivstand;
 import com.dan.ordstudio.daten.Art;
+import com.dan.ordstudio.daten.Dateimetadaten;
 import com.dan.ordstudio.daten.Inhalt;
 import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.daten.Objekte;
@@ -258,12 +258,9 @@ public final class C1aCheck {
                 ausnahmen.add(m.kennung() + " weder Bild noch Hex");
             }
             if (d != null) {
-                Bildmetadaten md = Bildmetadaten.lesen(d);
+                Dateimetadaten md = Dateimetadaten.lesen(d, m.name());
                 Ergebnis eng = Engine.analysieren(d, m.name(), false);
-                boolean ex = Boolean.TRUE.equals(eng.wert("exif"));
-                boolean xm = Boolean.TRUE.equals(eng.wert("xmp"));
-                boolean gp = Boolean.TRUE.equals(eng.wert("gps"));
-                if (ex == md.hatExif() && xm == md.hatXmp() && gp == md.hatGps()) {
+                if (Metapruefung.merkerGleich(eng, md)) {
                     merkerGleich++;
                 } else {
                     merkerAbweichend.add(m.kennung());

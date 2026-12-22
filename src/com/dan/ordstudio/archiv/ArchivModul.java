@@ -821,7 +821,7 @@ public final class ArchivModul implements Modul {
 
     /** Die Befehle des Kontextmenüs, in Reihenfolge; {@code null} ist ein Trenner. */
     static final List<String> KONTEXT = java.util.Arrays.asList("archiv.betrachter", "archiv.struktur",
-            "archiv.labor", "archiv.werkstatt", "archiv.aehnlich", "archiv.karte", null,
+            "archiv.metadaten", "archiv.labor", "archiv.werkstatt", "archiv.aehnlich", "archiv.karte", null,
             "archiv.kopieren.kennung", "archiv.kopieren.sha", "archiv.kopieren.datei", null, "archiv.original",
             "archiv.speichern", "archiv.pruefsumme", null, "archiv.neuladen", "archiv.exportieren", "archiv.entfernen");
 

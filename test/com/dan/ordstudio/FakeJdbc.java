@@ -116,6 +116,8 @@ final class FakeJdbc {
     final Raumsimulation raum;
     /** Volltext und KA_SUCHE (Stufe H2). */
     final Suchsimulation suche;
+    /** KA_METADATEN und KA_META (Stufe H3). */
+    final Metasimulation meta;
     private final Map<Long, Integer> langsam = new java.util.concurrent.ConcurrentHashMap<>();
     /** Verzögerung je Medium im Vergleichslauf des Labors (ms; zum Anhalten im SmokeTest). */
     volatile int langsamLabor;
@@ -133,6 +135,7 @@ final class FakeJdbc {
         pruefstand = new Pruefstandsimulation(archiv);
         werkstatt = new Werkstattsimulation(archiv);
         aehnlich = new Aehnlichsimulation(archiv);
+        meta = new Metasimulation(archiv, werkstatt);
         raum = new Raumsimulation(archiv);
         suche = new Suchsimulation(archiv);
         archiv(null);
@@ -267,6 +270,7 @@ final class FakeJdbc {
         aehnlich.anmelden(this);
         raum.anmelden(this);
         suche.anmelden(this);
+        meta.anmelden(this);
         // E2: der Prüfstand (zuletzt: die Selbsttest-Blöcke enthalten Texte vieler anderer Antworten)
         if (pruefstand != null) {
             pruefstand.anmelden(this);
@@ -519,6 +523,8 @@ final class FakeJdbc {
                     return null;
                 case "createBlob":
                     return schreibBlob();
+                case "createClob":
+                    return schreibClob();
                 case "close":
                     v.zu = true;
                     return null;
@@ -546,6 +552,36 @@ final class FakeJdbc {
                 throw new SQLException("Geschlossene Verbindung", "08003", 17008);
             }
         }
+    }
+
+    /** Ein leerer CLOB, der {@code setString} versteht (H3: das XMP als Bindewert). */
+    private static java.sql.Clob schreibClob() {
+        return clob("");
+    }
+
+    /**
+     * Ein CLOB in einer Zeile, wie ihn der Treiber von Oracle liefert: {@code getObject} gibt das Objekt, sein
+     * {@code toString} nur den Namen der Klasse. {@code null} bleibt {@code null}.
+     */
+    static java.sql.Clob clob(String inhalt) {
+        if (inhalt == null) {
+            return null;
+        }
+        StringBuilder t = new StringBuilder(inhalt);
+        return (java.sql.Clob) Proxy.newProxyInstance(FakeJdbc.class.getClassLoader(), new Class<?>[] {java.sql.Clob.class}, (p,
+                m, a) -> switch (m.getName()) {
+                    case "setString" -> {
+                        t.replace((int) ((Long) a[0] - 1), t.length(), (String) a[1]);
+                        yield ((String) a[1]).length();
+                    }
+                    case "length" -> (long) t.length();
+                    case "getSubString" -> t.substring((int) ((Long) a[0] - 1), Math.min(t.length(), (int) ((Long) a[0] - 1)
+                            + (Integer) a[1]));
+                    case "toString" -> "oracle.sql.CLOB@" + Integer.toHexString(System.identityHashCode(p));
+                    case "hashCode" -> System.identityHashCode(p);
+                    case "equals" -> p == a[0];
+                    default -> null;
+                });
     }
 
     private final class AnweisungsHandler implements InvocationHandler {
@@ -819,7 +855,7 @@ final class FakeJdbc {
                 case "getString": {
                     Object o = zeilen.get(pos[0])[(Integer) a[0] - 1];
                     warNull[0] = o == null;
-                    return o == null ? null : o.toString();
+                    return o == null ? null : o instanceof java.sql.Clob c ? c.getSubString(1, (int) c.length()) : o.toString();
                 }
                 case "getLong":
                 case "getInt": {

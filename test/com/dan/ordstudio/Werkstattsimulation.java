@@ -50,6 +50,48 @@ final class Werkstattsimulation {
         String hinweise;
         String logging;
         long ms = 12;
+        /** Art METADATEN: aus welcher Fassung des XMP. */
+        Long fassung;
+    }
+
+    /** Die Fassung des XMP, die heute gilt (H3), oder {@code null}. */
+    private java.util.function.Function<Long, Long> fassungen = m -> null;
+
+    void fassungen(java.util.function.Function<Long, Long> f) {
+        fassungen = f;
+    }
+
+    /** Wie {@code ka_ableiten.metadaten}: das Original mit diesem XMP, je Medium eine Zeile. */
+    synchronized long metadaten(Kuestenarchiv.Eintrag m, String xmp, long fassung, String name) throws SQLException {
+        fuellen();
+        Werkstueck w = com.dan.ordx.metadaten.Metadatenwerkstatt.xmpSchreiben(new ByteQuelle(m.inhalt), m.datei.substring(m.datei
+                .lastIndexOf('/') + 1), xmp, "UTF-8");
+        if (w.daten == null) {
+            Befund f = w.ergebnis.ersterFehler();
+            throw fehler(20708, "ORDX: " + f.code() + ": " + f.text());
+        }
+        Zeile z = zeilen.values().stream().filter(x -> x.medium == m.id && "METADATEN".equals(x.art)).findFirst().orElse(null);
+        if (z == null) {
+            z = new Zeile();
+            z.id = folge++;
+            z.medium = m.id;
+            z.art = "METADATEN";
+            z.herkunft = "EIGEN";
+            zeilen.put(z.id, z);
+        }
+        z.bezeichnung = name == null ? "Bearbeitetes XMP" : name;
+        z.fassung = fassung;
+        z.elternSha = m.sha;
+        setzen(z, w.daten);
+        return z.id;
+    }
+
+    synchronized void ohneMetadaten(long medium) {
+        zeilen.values().removeIf(z -> z.medium == medium && "METADATEN".equals(z.art));
+    }
+
+    synchronized boolean istAktuell(Zeile z) {
+        return aktuell(z);
     }
 
     private final Kuestenarchiv k;
@@ -312,7 +354,8 @@ final class Werkstattsimulation {
         String soll = el == null ? k.nachId.get(z.medium).sha : el.sha;
         boolean wz = z.wzSha == null || z.wzMedium != null && k.nachId.get(z.wzMedium) != null
                 && z.wzSha.equals(k.nachId.get(z.wzMedium).sha);
-        return z.sha != null && Objects.equals(z.elternSha, soll) && wz && (el == null || aktuell(el));
+        boolean xmp = z.fassung == null || z.fassung.equals(fassungen.apply(z.medium));
+        return z.sha != null && Objects.equals(z.elternSha, soll) && xmp && wz && (el == null || aktuell(el));
     }
 
     synchronized List<Zeile> veraltet() {
@@ -445,7 +488,7 @@ final class Werkstattsimulation {
             }
             Kuestenarchiv.Eintrag w = x.wzMedium == null ? null : k.nachId.get(x.wzMedium);
             String weg = x.wzText != null ? "Wasserzeichen \"" + x.wzText + "\"" : x.wzSha != null ? "Wasserzeichen "
-                    + (w == null ? "(Bild geloescht)" : w.kennung) : "STANDBILD".equals(x.art) ? "Bild 1 des Films"
+                    + (w == null ? "(Bild geloescht)" : w.kennung) : "STANDBILD".equals(x.art) ? "Bild 1 des Films" : x.fassung != null ? "XMP-Fassung " + x.fassung
                     : x.befehl;
             l.add(new Object[] {z(ebene), z(medium), k.nachId.get(medium).kennung, z(x.id), x.eltern == null ? null
                 : z(x.eltern), x.art, x.bezeichnung, x.herkunft, x.rezept, weg, x.befehl, x.wzText,

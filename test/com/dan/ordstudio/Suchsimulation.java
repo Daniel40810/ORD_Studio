@@ -83,7 +83,7 @@ final class Suchsimulation {
                 ? e.schlagworte : "Küste, " + e.kennung + ", Probe") + " | beschreibung: " + (e.beschreibung != null
                         ? e.beschreibung : "Beschreibung " + e.kennung) + (e.nr % 5 == 0 ? "" : " | ort: Ort " + e.ort
                                 + " | gemeinde: Gemeinde " + e.ort + " | region: " + (e.ort <= 6 ? "Nordsee" : "Ostsee"))
-                + " | datei: " + e.datei + " | title: " + e.titel() + " | creator: Küstenarchiv ORD_DEMO";
+                + " | datei: " + e.datei + " | title: " + (e.xmpTitel != null ? e.xmpTitel : e.titel()) + " | creator: Küstenarchiv ORD_DEMO";
     }
 
     void anmelden(FakeJdbc f) {

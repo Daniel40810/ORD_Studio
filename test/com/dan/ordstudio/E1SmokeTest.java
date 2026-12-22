@@ -521,14 +521,14 @@ public final class E1SmokeTest {
         edt(() -> h.befehle().finde("modul.archiv").ausfuehren());
         warte(() -> ar.stand() != null, 5000);
         edt(() -> ar.waehlen("B01"));
-        p.pruefe("Kontextmenü des Archivs: „Im Labor öffnen“ nach dem Struktur-Inspektor", edt(() -> {
+        p.pruefe("Kontextmenü des Archivs: „Im Labor öffnen“ nach Struktur-Inspektor und Metadaten", edt(() -> {
             List<String> l = new ArrayList<>();
             for (Component c : ar.kontextmenue().getComponents()) {
                 if (c instanceof javax.swing.JMenuItem i) {
                     l.add(i.getText());
                 }
             }
-            return l.indexOf("Im Labor öffnen") == 2;
+            return l.indexOf("Im Labor öffnen") == 3;
         }), null);
         int rb0 = rollbacks();
         int c0 = commits();

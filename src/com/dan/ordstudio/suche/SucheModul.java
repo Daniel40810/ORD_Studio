@@ -145,6 +145,7 @@ public final class SucheModul implements Modul {
     private boolean fundLiest;
     private Consumer<Medium> beiTreffer = m -> { };
     private BiConsumer<Medium, Fundziel> beiOeffnen = (m, z) -> { };
+    private Metadatenziel beiMetadaten = (m, f, w) -> { };
     private Runnable beiKarte = () -> { };
     private Runnable beiErgebnis = () -> { };
     private com.dan.steuerhaus.Befehle befehle;
@@ -337,6 +338,24 @@ public final class SucheModul implements Modul {
     /** Öffnet ein Medium im Betrachter; mit Fundstelle, wenn es ein Dokument mit Treffer im Text ist. */
     public void beiOeffnen(BiConsumer<Medium, Fundziel> c) {
         beiOeffnen = c;
+    }
+
+    /** Öffnet die Metadaten eines Mediums (H3) an den Feldern, in denen die Fundworte stehen. */
+    public interface Metadatenziel {
+        void oeffnen(Medium m, List<String> felder, List<String> worte);
+    }
+
+    public void beiMetadaten(Metadatenziel z) {
+        beiMetadaten = z;
+    }
+
+    /** Die Metadaten eines Mediums haben sich geändert: seine Fundstellen gelten nicht mehr. */
+    public void angabenGeaendert(long mediumId) {
+        for (Suchtreffer t : treffer) {
+            if (t.medium().id() == mediumId) {
+                fundVorrat.remove(t.medium().kennung());
+            }
+        }
     }
 
     /** Der Knopf „Auf der Karte“. */
@@ -963,7 +982,7 @@ public final class SucheModul implements Modul {
         }
     }
 
-    /** @param nr Fundstelle im Text (ab 0); -1: nur öffnen */
+    /** @param nr Fundstelle im Text (ab 0); -1: nur öffnen; ab -2 abwärts: eine Angabe */
     private void oeffnen(Suchtreffer t, int nr) {
         if (t == null) {
             return;
@@ -988,7 +1007,22 @@ public final class SucheModul implements Modul {
         }
     }
 
+    /** Felder aus dem Katalog des Archivs, nicht aus der Datei: Sie stehen im Detailblatt. */
+    private static final Set<String> KATALOG = Set.of("kennung", "titel", "schlagworte", "beschreibung", "ort", "gemeinde",
+            "region", "datei", "aufgenommen");
+
     private void oeffnen(Suchtreffer t, Volltext.Fund f, int nr) {
+        if (nr <= -2 && -2 - nr < f.angaben().size()) {
+            Volltext.Angabe a = f.angaben().get(-2 - nr);
+            List<String> felder = a.felder().stream().filter(x -> !KATALOG.contains(x)).toList();
+            if (!felder.isEmpty()) {
+                beiMetadaten.oeffnen(t.medium(), felder, a.wert().worte());
+                melden.accept(t.medium().kennung() + ": gefunden in " + felder.stream().map(x -> com.dan.ordstudio.daten
+                        .Angabenfeld.zu(x) == null ? x : com.dan.ordstudio.daten.Angabenfeld.zu(x).text()).distinct().collect(
+                                Collectors.joining(", ")));
+                return;
+            }
+        }
         Fundziel z = nr < 0 || f.text().leer() ? null : new Fundziel(f.text(), nr);
         beiOeffnen.accept(t.medium(), z);
         if (z != null) {

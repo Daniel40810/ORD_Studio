@@ -8,7 +8,6 @@ import com.dan.ordstudio.archiv.Anzeige;
 import com.dan.ordstudio.archiv.Inhaltsdatei;
 import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.bild.Bildleser;
-import com.dan.ordstudio.betrachter.bild.Bildmetadaten;
 import com.dan.ordstudio.betrachter.bild.Histogramm;
 import com.dan.ordstudio.betrachter.dokument.DokumentAnsicht;
 import com.dan.ordstudio.betrachter.dokument.Dokumentdaten;
@@ -18,6 +17,8 @@ import com.dan.ordstudio.betrachter.dokument.Verweisquelle;
 import com.dan.ordstudio.betrachter.film.FilmAnsicht;
 import com.dan.ordstudio.betrachter.film.Filmdaten;
 import com.dan.ordstudio.betrachter.film.Filmleser;
+import com.dan.ordstudio.betrachter.metadaten.MetadatenAnsicht;
+import com.dan.ordstudio.betrachter.metadaten.Metadatensteuerung;
 import com.dan.ordstudio.betrachter.struktur.Struktur;
 import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.ton.Sollwert;
@@ -31,6 +32,7 @@ import com.dan.ordstudio.daten.Ableitungen;
 import com.dan.ordstudio.daten.Archiv;
 import com.dan.ordstudio.daten.Archivstand;
 import com.dan.ordstudio.daten.Art;
+import com.dan.ordstudio.daten.Dateimetadaten;
 import com.dan.ordstudio.daten.Detailsatz;
 import com.dan.ordstudio.daten.Inhalt;
 import com.dan.ordstudio.daten.Medium;
@@ -80,6 +82,9 @@ import javax.swing.SwingUtilities;
  * <p>Seit F2 öffnet er auch Ableitungen (Entscheidung F-11 A): jede in ihrem eigenen Reiter, als Bild mit
  * allem, was ein Bild hier kann, dazu ihr Rechenweg und „Speichern …“. Ändert sich eine in der Werkstatt,
  * liest ihr Reiter neu; wird sie entfernt, schließt er.</p>
+ *
+ * <p>Seit H3 hat jeder Reiter die Sicht „Metadaten“ (Strg+M). Ein Reiter mit nicht gespeicherten Angaben schließt erst nach
+ * einer Rückfrage.</p>
  */
 public final class BetrachterModul implements Modul {
 
@@ -115,6 +120,9 @@ public final class BetrachterModul implements Modul {
     private Predicate<String> rueckfrage = t -> true;
     private Consumer<Medium> aehnliche = m -> { };
     private volatile Kartengrund kartengrund;
+    private final Metadatensteuerung metadaten;
+    /** Beim Trennen und Beenden ist schon gefragt. */
+    private boolean ohneRueckfrage;
 
     /**
      * @param archiv liefert das Archiv der Sitzung oder {@code null}
@@ -124,6 +132,9 @@ public final class BetrachterModul implements Modul {
         this.archivQuelle = archiv;
         this.melden = melden;
         this.beiVorn = beiVorn;
+        metadaten = new Metadatensteuerung(() -> this.archiv, rechner, melden);
+        metadaten.rueckfrage(t -> rueckfrage.test(t));
+        metadaten.oeffner(this::ableitungOeffnen);
         leiste.setCloseable(true);
         leiste.setScrollableTabs(true);
         leiste.addChangeListener(e -> {
@@ -237,12 +248,17 @@ public final class BetrachterModul implements Modul {
             }
         }
         if (offen.size() >= REITER) {
-            Reiter alt = offen.get(0);
+            Reiter alt = offen.stream().filter(x -> !x.ungespeichert()).findFirst().orElse(null);
+            if (alt == null) {
+                melden.accept("Alle " + REITER + " Reiter haben nicht gespeicherte Metadaten – erst speichern oder zurücknehmen");
+                return;
+            }
             schliessen(alt);
             melden.accept(alt.bezeichnung() + " geschlossen (höchstens " + REITER + " Reiter)");
         }
         Reiter r = new Reiter(m, f);
         r.beiStrukturWunsch(() -> strukturLaden(r, true));
+        r.beiMetadatenWunsch(() -> metadatenLaden(r));
         r.beiFassung(a -> oeffnen(r.medium(), a));
         r.beiSpeichern(() -> speichernFragen(r.medium(), r.ableitung()));
         r.beiAehnlichen(() -> aehnliche.accept(r.medium()));
@@ -342,7 +358,7 @@ public final class BetrachterModul implements Modul {
                         fehler = true;
                         ui = unlesbar(m, d, e.meldungen());
                     } else {
-                        Bildmetadaten md = Bildmetadaten.lesen(d);
+                        Dateimetadaten md = Dateimetadaten.lesen(d, m.name());
                         Histogramm h = Histogramm.von(e.daten().erstes().pixel());
                         long ms = (System.nanoTime() - t0) / 1_000_000;
                         Protokoll.info(was + " im Betrachter: " + e.daten().dekoder() + ", "
@@ -695,6 +711,114 @@ public final class BetrachterModul implements Modul {
         };
     }
 
+    // ------------------------------------------------------------------ Metadaten (H3)
+
+    /** Rückfrage, Ladelauf und wer nach einer Änderung neu lesen muss. */
+    public Metadatensteuerung metadaten() {
+        return metadaten;
+    }
+
+    private void metadatenLaden(Reiter r) {
+        if (!r.kannMetadaten()) {
+            return;
+        }
+        MetadatenAnsicht a = metadaten.ansicht(r.anzeige());
+        r.setzeMetadaten(a);
+        metadatenLesen(r, a);
+    }
+
+    private void metadatenLesen(Reiter r, MetadatenAnsicht a) {
+        Archiv ar = archiv;
+        Medium m = r.anzeige();
+        Ableitung f = r.ableitung();
+        java.util.concurrent.Callable<byte[]> inhalt = () -> {
+            Inhalt i = ar == null ? null : inhalt(ar, r, m, f);
+            return i == null ? null : i.daten();
+        };
+        if (f == null) {
+            metadaten.lesen(a, inhalt);
+        } else {
+            metadaten.ausDatei(a, inhalt, null, "Nur zum Lesen: So steht es in dieser Ableitung – bearbeitet wird beim Original");
+        }
+    }
+
+    /** Liest die Metadaten offener Reiter neu, wenn dort nichts Ungespeichertes steht ({@code null}: alle Medien). */
+    public void metadatenNeuLesen(Long mediumId) {
+        for (Reiter r : new ArrayList<>(offen)) {
+            if ((mediumId == null || mediumId == r.medium().id()) && r.ableitung() == null && r.metadaten() != null && !r
+                    .ungespeichert() && !r.metadaten().laeuft()) {
+                metadatenLesen(r, r.metadaten());
+            }
+        }
+    }
+
+    /** Strg+M: im vorderen Reiter die Metadaten zeigen oder zurück zur vorigen Sicht. */
+    public void metadatenUmschalten() {
+        Reiter r = vorn();
+        if (r == null) {
+            return;
+        }
+        if (r.metadaten() == null) {
+            metadatenLaden(r);
+        } else {
+            r.zeigeMetadaten(!r.metadatenVorn());
+        }
+    }
+
+    /**
+     * Öffnet ein Medium gleich mit seinen Metadaten (Archiv) und hebt darin die Fundworte einer Suche hervor.
+     *
+     * @param felder in welchen Feldern sie stehen, wie {@code ka_volltext.angaben} sie nennt; leer: keine
+     */
+    public void oeffnenMetadaten(Medium m, List<String> felder, List<String> worte) {
+        oeffnen(m);
+        for (Reiter r : offen) {
+            if (m != null && r.zeigt(m, null)) {
+                r.wennGeladen(() -> {
+                    if (r.metadaten() == null) {
+                        metadatenLaden(r);
+                    } else {
+                        r.zeigeMetadaten(true);
+                    }
+                    if (r.metadaten() != null) {
+                        r.metadaten().hebeHervor(felder, worte);
+                    }
+                });
+                return;
+            }
+        }
+    }
+
+    /** Kann der vordere Reiter seine Metadaten zeigen? */
+    public boolean kannMetadaten() {
+        Reiter r = vorn();
+        return r != null && r.kannMetadaten();
+    }
+
+    /** Die Metadaten, wenn sie im vorderen Reiter vorn stehen, sonst {@code null}. */
+    public MetadatenAnsicht metadatenVorn() {
+        Reiter r = vorn();
+        return r != null && r.metadatenVorn() ? r.metadaten() : null;
+    }
+
+    /** Die Kennungen aller Reiter mit nicht gespeicherten Metadaten. */
+    public List<String> ungespeichert() {
+        return offen.stream().filter(Reiter::ungespeichert).map(r -> r.medium().kennung()).toList();
+    }
+
+    private void ableitungOeffnen(Medium m, long id) {
+        Archiv a = archiv;
+        if (a == null) {
+            return;
+        }
+        a.sitzung().auftrag("Ableitung " + id + " von " + m.kennung(), q -> Ableitungen.baum(q, m), l -> l.stream().filter(x -> x
+                .id() != null && x.id() == id).findFirst().ifPresentOrElse(x -> {
+                    oeffnen(m, x);
+                    fassungenSetzen(m.id(), l);
+                }, () -> melden.accept("Diese Ableitung gibt es nicht mehr")), x -> Protokoll.fehler("Ableitungen von " + m
+                        .kennung() + " nicht gelesen", x));
+    }
+
     // ------------------------------------------------------------------ Struktur (C3)
 
     /**
@@ -842,9 +966,20 @@ public final class BetrachterModul implements Modul {
     }
 
     public void schliessenAlle() {
-        while (!offen.isEmpty()) {
-            schliessen(offen.get(offen.size() - 1));
+        ohneRueckfrage = true;
+        try {
+            while (!offen.isEmpty()) {
+                schliessen(offen.get(offen.size() - 1));
+            }
+        } finally {
+            ohneRueckfrage = false;
         }
+    }
+
+    /** Darf der Reiter zu? Fragt, wenn Angaben im Formular nicht gespeichert sind. */
+    private boolean darfZu(Reiter r) {
+        return ohneRueckfrage || !r.ungespeichert() || rueckfrage.test("Die Metadaten von " + r.medium().kennung()
+                + " sind geändert, aber nicht gespeichert.\n\nReiter trotzdem schließen? Die Änderungen gehen verloren.");
     }
 
     private void entfernt(Reiter r) {
@@ -864,11 +999,17 @@ public final class BetrachterModul implements Modul {
         for (Reiter r : new ArrayList<>(offen)) {
             Medium neu = s.medium(r.medium().kennung());
             if (neu == null) {
-                schliessen(r);
+                ohneRueckfrage = true;
+                try {
+                    schliessen(r);
+                } finally {
+                    ohneRueckfrage = false;
+                }
             } else {
                 r.setzeMedium(neu);
             }
         }
+        metadatenNeuLesen(null);
         ableitungenNeuLesen(null);
     }
 
@@ -917,7 +1058,7 @@ public final class BetrachterModul implements Modul {
     /** Was im vorderen Reiter spielen kann (Ton oder Film) oder {@code null} – nicht, wenn der Inspektor vorn steht. */
     public Abspielbar abspielbarVorn() {
         Reiter r = vorn();
-        return r == null || r.strukturVorn() ? null : r.abspielbar();
+        return r == null || r.strukturVorn() || r.metadatenVorn() ? null : r.abspielbar();
     }
 
     /**
@@ -925,7 +1066,7 @@ public final class BetrachterModul implements Modul {
      * Reiter, sonst {@code null}.
      */
     public Zoombar zoomVorn() {
-        if (strukturVorn() != null) {
+        if (strukturVorn() != null || metadatenVorn() != null) {
             return null;
         }
         BildAnsicht b = bildVorn();
@@ -962,6 +1103,9 @@ public final class BetrachterModul implements Modul {
         @Override
         public void removeTabAt(int index) {
             java.awt.Component c = index >= 0 && index < getTabCount() ? getComponentAt(index) : null;
+            if (c instanceof Reiter r && !darfZu(r)) {
+                return;
+            }
             super.removeTabAt(index);
             if (c instanceof Reiter r) {
                 entfernt(r);

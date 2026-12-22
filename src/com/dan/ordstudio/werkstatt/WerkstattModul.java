@@ -638,6 +638,17 @@ public final class WerkstattModul implements Modul {
         }
     }
 
+    /** Jemand anders hat Ableitungen dieses Mediums geändert (die Metadaten, H3). */
+    public void ableitungenNeuLesen(long mediumId) {
+        if (medium != null && medium.id() == mediumId) {
+            if (ansicht.isShowing()) {
+                neuLesen();
+            } else {
+                auffrischen = true;
+            }
+        }
+    }
+
     /** Die Wahl im Archiv: gleich folgen, wenn die Werkstatt zu sehen ist, sonst beim nächsten Zeigen. */
     public void archivGewaehlt(Medium m) {
         if (m == null || medium != null && medium.equals(m)) {

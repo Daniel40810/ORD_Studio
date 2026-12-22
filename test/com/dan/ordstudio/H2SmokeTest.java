@@ -649,11 +649,20 @@ public final class H2SmokeTest {
         suche("Kutter");
         edt(() -> x.waehlen(x.treffer().stream().filter(t -> t.medium().kennung().equals("B05")).findFirst().orElseThrow()));
         ruhe();
-        edt(x::fundstelleOeffnen);
+        Medium b05 = edt(() -> ar.stand().medium("B05"));
+        edt(() -> x.oeffnen(b05));
         warte(() -> b.vorn() != null && b.vorn().medium().kennung().equals("B05"), 8_000);
         p.pruefe("Treffer in den Angaben: das Bild geht auf, die Statuszeile nennt die Felder", "B05".equals(edt(() -> b.vorn()
                 .medium().kennung())) && edt(() -> h.statuszeile().meldung()).equals("B05: gefunden in titel, beschreibung"), edt(
                         () -> h.statuszeile().meldung()));
+        // seit H3 führt eine Fundstelle in den Angaben zum Feld in den Metadaten
+        edt(() -> h.modulOeffnen("suche"));
+        ruhe();
+        edt(x::fundstelleOeffnen);
+        warte(() -> b.metadatenVorn() != null && b.metadatenVorn().datei() != null, 8_000);
+        p.pruefe("eine Fundstelle in den Angaben öffnet die Metadaten", edt(() -> b.metadatenVorn().medium().kennung()).equals(
+                "B05") && edt(() -> h.statuszeile().meldung()).equals("B05: gefunden in Titel"), edt(() -> h.statuszeile()
+                        .meldung()));
     }
 
     private boolean vorn(String modul) throws Exception {
@@ -863,6 +872,29 @@ public final class H2SmokeTest {
 
     private void fenster() throws Exception {
         edt(() -> h.frame().setSize(1536, 816));
+        // D01 ist noch nicht offen: ein Doppelklick auf die letzte Fundstelle lädt es und steht gleich dort
+        edt(b::schliessenAlle);
+        suche("Kutter");
+        edt(() -> x.waehlen(x.treffer().stream().filter(t -> t.medium().kennung().equals("D01")).findFirst().orElseThrow()));
+        ruhe();
+        int letzte = edt(() -> {
+            int l = -1;
+            for (int i = 0; i < x.fundliste().eintraege().size(); i++) {
+                l = x.fundliste().eintraege().get(i).von() >= 0 && x.fundliste().eintraege().get(i).text() != null ? i : l;
+            }
+            return l;
+        });
+        edt(() -> {
+            x.fundliste().waehlen(letzte);
+            x.fundstelleOeffnen();
+        });
+        warte(() -> b.dokumentVorn() != null && b.dokumentVorn().fundstelle() >= 0, 8_000);
+        ruhig();
+        int stelle = edt(() -> x.fundliste().eintraege().get(letzte).von());
+        p.pruefe("1536 × 816: D01 frisch an der letzten Fundstelle geöffnet – sie ist zu sehen", stelle > 0 && edt(() -> b
+                .dokumentVorn().fundstelle()) == stelle && edt(() -> Sprungpruefung.sichtbar(b.dokumentVorn())), edt(() -> b
+                        .dokumentVorn().trefferText()));
+        edt(() -> h.modulOeffnen("suche"));
         suche("Leuchtturm Westerhever");
         warte(() -> x.liste().bilderDa() > 2, 5_000);
         ruhe();

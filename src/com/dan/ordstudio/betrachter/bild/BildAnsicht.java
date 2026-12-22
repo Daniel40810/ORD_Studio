@@ -7,6 +7,7 @@ import com.dan.fsplitpane.FSplitPane;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import com.dan.ordstudio.archiv.Anzeige;
+import com.dan.ordstudio.daten.Dateimetadaten;
 import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.oberflaeche.Abschnitt;
 import com.dan.ordstudio.oberflaeche.Breitenhoehe;
@@ -48,7 +49,7 @@ import javax.swing.KeyStroke;
 
 /**
  * Ein Bild im Betrachter (Stufe C1a): Bildfläche mit Zoom, rechts Bild, Histogramm,
- * Proben, EXIF, GPS und XMP, unten der Pixelwert unter der Maus.
+ * Proben, EXIF, IPTC, GPS und XMP – seit H3 von der Engine gelesen –, unten der Pixelwert unter der Maus.
  */
 public class BildAnsicht extends JPanel {
 
@@ -58,7 +59,7 @@ public class BildAnsicht extends JPanel {
 
     private final Medium medium;
     private final Bilddaten daten;
-    private final Bildmetadaten meta;
+    private final Dateimetadaten meta;
     private final Map<Integer, Histogramm> histogramme = new HashMap<>();
     private final Bildflaeche flaeche = new Bildflaeche();
     private final Schalterleiste kanaele = new Schalterleiste(true);
@@ -74,6 +75,7 @@ public class BildAnsicht extends JPanel {
     private final Feldliste kennzahlen = new Feldliste();
     private final Feldliste probenFelder = new Feldliste();
     private final Feldliste exifFelder = new Feldliste();
+    private final Feldliste iptcFelder = new Feldliste();
     private final Feldliste gpsFelder = new Feldliste();
     private final XmlAnsicht xmp = new XmlAnsicht();
     private final Pixelleiste leiste = new Pixelleiste();
@@ -81,6 +83,7 @@ public class BildAnsicht extends JPanel {
     private final Abschnitt aAbleitung;
     private final Abschnitt aProben;
     private final Abschnitt aExif;
+    private final Abschnitt aIptc;
     private final Abschnitt aGps;
     private final Abschnitt aXmp;
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
@@ -93,7 +96,7 @@ public class BildAnsicht extends JPanel {
     private Kanal kanal = Kanal.RGB;
     private Pixelwert unterMaus;
 
-    public BildAnsicht(Medium medium, Bilddaten daten, Bildmetadaten meta, Histogramm erstes) {
+    public BildAnsicht(Medium medium, Bilddaten daten, Dateimetadaten meta, Histogramm erstes) {
         super(new BorderLayout());
         this.medium = medium;
         this.daten = daten;
@@ -145,9 +148,11 @@ public class BildAnsicht extends JPanel {
         aProben = new Abschnitt("Proben", probenFelder);
         stapel.add(aProben);
         aExif = new Abschnitt("EXIF", exifFelder);
+        aIptc = new Abschnitt("IPTC", iptcFelder);
         aGps = new Abschnitt("GPS", gpsFelder);
         aXmp = new Abschnitt("XMP", xmp);
         stapel.add(aExif);
+        stapel.add(aIptc);
         stapel.add(aGps);
         stapel.add(aXmp);
         FScrollPane rechts = new FScrollPane(stapel);
@@ -346,7 +351,7 @@ public class BildAnsicht extends JPanel {
 
     private void metadatenFuellen() {
         List<Feldliste.Feld> ex = new ArrayList<>();
-        for (Bildmetadaten.Feld f : meta.exif()) {
+        for (Dateimetadaten.Feld f : meta.exif()) {
             ex.add(Feldliste.Feld.text(f.gruppe() + " · " + f.name(), f.wert()));
         }
         if (ex.isEmpty()) {
@@ -357,9 +362,13 @@ public class BildAnsicht extends JPanel {
         }
         exifFelder.setzeNamenBreite(170);
         exifFelder.setzen(ex);
-        aExif.setzeVermerk(meta.hatExif() ? meta.exif().size() + " Felder" : "");
+        aExif.setzeVermerk(meta.exif().isEmpty() ? "" : meta.exif().size() + " Felder");
+        iptcFelder.setzeNamenBreite(170);
+        iptcFelder.setzen(meta.iptc().stream().map(f -> Feldliste.Feld.text(f.name(), f.wert())).toList());
+        aIptc.setzeVermerk(meta.iptc().size() + " Felder");
+        aIptc.setVisible(!meta.iptc().isEmpty());
         List<Feldliste.Feld> g = new ArrayList<>();
-        Bildmetadaten.Gps gps = meta.gps();
+        Dateimetadaten.Gps gps = meta.gps();
         if (gps == null) {
             g.add(new Feldliste.Feld("", "keine Position", null, Look.leise(), null, false));
             aGps.setzeVermerk("");
@@ -371,7 +380,7 @@ public class BildAnsicht extends JPanel {
                 g.add(Feldliste.Feld.mono("Höhe", String.format(Locale.GERMANY, "%.1f m", gps.hoehe())));
             }
             g.add(Feldliste.Feld.text("Quelle", gps.quelle()));
-            Bildmetadaten.Gps x = meta.xmpGps();
+            Dateimetadaten.Gps x = meta.xmpGps();
             if (x != null && x != gps) {
                 boolean gleich = Math.abs(x.breite() - gps.breite()) < 1e-5 && Math.abs(x.laenge() - gps.laenge()) < 1e-5;
                 g.add(gleich ? Feldliste.Feld.text("XMP", "gleiche Position")
@@ -385,7 +394,7 @@ public class BildAnsicht extends JPanel {
         xmp.setzen(q);
         aXmp.setzeVermerk(meta.xmpBaum() == null ? meta.hatXmp() ? "nicht lesbar" : ""
                 : meta.xmpBaum().anzahl() + " Elemente");
-        aExif.setzeOffen(meta.hatExif());
+        aExif.setzeOffen(!meta.exif().isEmpty());
         aXmp.setzeOffen(false);
     }
 
@@ -449,7 +458,7 @@ public class BildAnsicht extends JPanel {
         return daten;
     }
 
-    public Bildmetadaten metadaten() {
+    public Dateimetadaten metadaten() {
         return meta;
     }
 

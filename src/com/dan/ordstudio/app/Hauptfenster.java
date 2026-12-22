@@ -233,6 +233,10 @@ public final class Hauptfenster {
             modulOeffnen(betrachterModul.kennung());
             betrachterModul.oeffnenAn(m, z);
         });
+        sucheModul.beiMetadaten((m, felder, worte) -> {
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnenMetadaten(m, felder, worte);
+        });
         sucheModul.beiKarte(this::trefferAufKarte);
         sucheModul.beiErgebnis(() -> {
             if (karteModul.auswahl() == KarteModul.Auswahl.SUCHE) {
@@ -247,6 +251,15 @@ public final class Hauptfenster {
         werkstattModul.beiAenderung(id -> {
             archivModul.detailblatt().ableitungenNeuLesen(id);
             betrachterModul.ableitungenNeuLesen(id);
+            betrachterModul.metadatenNeuLesen(id);
+        });
+        // Metadaten (H3): eine Fassung oder eine Kopie der Datei mehr oder weniger
+        betrachterModul.metadaten().besetzt(() -> ladenModul.laeuft() || ladenModul.fuegtHinzu());
+        betrachterModul.metadaten().beiAenderung(id -> {
+            archivModul.detailblatt().ableitungenNeuLesen(id);
+            betrachterModul.ableitungenNeuLesen(id);
+            werkstattModul.ableitungenNeuLesen(id);
+            sucheModul.angabenGeaendert(id);
         });
         Map<String, Modul> uebrige = new LinkedHashMap<>();
         for (Modulkatalog.Eintrag e : Modulkatalog.ALLE) {
@@ -438,6 +451,11 @@ public final class Hauptfenster {
             betrachterModul.oeffnenStruktur(ar.gewaehlt());
         }, () -> ar.hatWahl() && ar.gewaehlt().hatInhalt())
                 .hilfe("Blöcke, Hex und Befunde an ihrer Stelle (Stufe C3); im Betrachter Strg+I");
+        neu("archiv.metadaten", "Archiv", "Metadaten bearbeiten", null, () -> {
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnenMetadaten(ar.gewaehlt(), List.of(), List.of());
+        }, () -> ar.hatWahl() && ar.gewaehlt().hatInhalt())
+                .hilfe("Titel, Beschreibung, Schlagworte, Ort, Urheber und Rechte (Stufe H3); im Betrachter Strg+M");
         neu("archiv.labor", "Archiv", "Im Labor öffnen", null, () -> {
             com.dan.ordstudio.daten.Medium m = ar.gewaehlt();
             modulOeffnen(laborModul.kennung());
@@ -857,6 +875,21 @@ public final class Hauptfenster {
         neu("betrachter.struktur", "Betrachter", "Struktur-Inspektor", "ctrl I", b::strukturUmschalten,
                 () -> vorn.getAsBoolean() && b.kannStruktur()).schalter(() -> strukturVorn() != null)
                 .hilfe("Im vorderen Reiter zwischen Ansicht und Struktur-Inspektor wechseln (Stufe C3)");
+        neu("betrachter.metadaten", "Betrachter", "Metadaten", "ctrl M", b::metadatenUmschalten,
+                () -> vorn.getAsBoolean() && b.kannMetadaten()).schalter(() -> metadatenVorn() != null)
+                .hilfe("Im vorderen Reiter EXIF, IPTC und XMP zeigen; bei Bildern lassen sich Titel, Beschreibung, "
+                        + "Schlagworte, Ort, Urheber und Rechte bearbeiten (Stufe H3)");
+        neu("metadaten.speichern", "Betrachter/Metadaten", "Als Fassung speichern", "ctrl S", () -> metadatenVorn().speichern(),
+                () -> metadatenVorn() != null && metadatenVorn().speichernKnopf().isEnabled())
+                .hilfe("Das bearbeitete XMP neben dem Original ablegen (ka_meta.xmp_setzen)");
+        neu("metadaten.zurueck", "Betrachter/Metadaten", "Änderungen zurücknehmen", null, () -> metadatenVorn()
+                .zuruecknehmen(), () -> metadatenVorn() != null && metadatenVorn().zuruecknehmenKnopf().isEnabled());
+        neu("metadaten.datei", "Betrachter/Metadaten", "In die Datei schreiben", null, () -> metadatenVorn().inDateiKnopf()
+                .doClick(), () -> metadatenVorn() != null && metadatenVorn().inDateiKnopf().isEnabled())
+                .hilfe("Die Fassung in eine Kopie der Datei schreiben, als Ableitung (ka_meta.in_datei)");
+        neu("metadaten.verwerfen", "Betrachter/Metadaten", "Fassung verwerfen …", null, () -> metadatenVorn()
+                .verwerfenKnopf().doClick(), () -> metadatenVorn() != null && metadatenVorn().verwerfenKnopf().isEnabled())
+                .hilfe("Fassung und Kopie der Datei löschen; danach gilt wieder das XMP der Datei");
         neu("betrachter.gehezu", "Betrachter", "Gehe zu …", "ctrl G", () -> strukturVorn().gehezuFragen(),
                 () -> strukturVorn() != null).hilfe("Im Struktur-Inspektor: Versatz (dezimal, 0x…, +n/−n) oder "
                 + "Kennung eines Blocks");
@@ -885,7 +918,13 @@ public final class Hauptfenster {
 
     /** Das Dokument im vorderen Reiter, wenn der Betrachter vorn ist, sonst {@code null}. */
     private com.dan.ordstudio.betrachter.dokument.DokumentAnsicht dokumentVorn() {
-        return betrachterVorn() && betrachterModul.strukturVorn() == null ? betrachterModul.dokumentVorn() : null;
+        return betrachterVorn() && betrachterModul.strukturVorn() == null && betrachterModul.metadatenVorn() == null
+                ? betrachterModul.dokumentVorn() : null;
+    }
+
+    /** Die Metadaten im vorderen Reiter, wenn sie vorn stehen, sonst {@code null}. */
+    private com.dan.ordstudio.betrachter.metadaten.MetadatenAnsicht metadatenVorn() {
+        return betrachterVorn() ? betrachterModul.metadatenVorn() : null;
     }
 
     /** Das Detailblatt folgt dem vorderen Reiter des Betrachters. */
@@ -1165,7 +1204,7 @@ public final class Hauptfenster {
         if (sitzung == null) {
             return;
         }
-        if (!laufBeenden("trennen")) {
+        if (!metadatenVerlassen("trennen") || !laufBeenden("trennen")) {
             return;
         }
         status.setzeMeldung("Trenne " + sitzung.beschreibung() + " …");
@@ -1184,9 +1223,16 @@ public final class Hauptfenster {
                 + " bleibt; ein Lauf heißt dann ABGEBROCHEN.");
     }
 
+    /** Vor Trennen oder Beenden: Stehen in Formularen Metadaten, die nicht gespeichert sind? {@code false} = bleiben. */
+    private boolean metadatenVerlassen(String was) {
+        List<String> l = betrachterModul.ungespeichert();
+        return l.isEmpty() || rueckfrage.test("Nicht gespeicherte Metadaten: " + String.join(", ", l) + ".\n\nTrotzdem " + was
+                + "? Die Änderungen gehen verloren.");
+    }
+
     /** Fenster schließen und Datei → Beenden: fragt bei einem Lauf nach, bricht ihn sauber ab, beendet. */
     public void fensterSchliessen() {
-        if (!laufBeenden("beenden")) {
+        if (!metadatenVerlassen("beenden") || !laufBeenden("beenden")) {
             return;
         }
         ladenModul.beenden(() -> {

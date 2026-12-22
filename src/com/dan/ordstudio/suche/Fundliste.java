@@ -176,8 +176,10 @@ public final class Fundliste extends JComponent implements Scrollable {
         }
         if (!f.angaben().isEmpty()) {
             l.add(new Eintrag("In den Angaben · " + f.angaben().size(), 0, 0, null));
+            int nr = -2;
             for (Volltext.Angabe a : f.angaben()) {
-                l.add(new Eintrag(String.join(" · ", a.felder()), -1, -1, a.wert().einzeilig()));
+                l.add(new Eintrag(String.join(" · ", a.felder()), nr, nr, a.wert().einzeilig()));
+                nr--;
             }
         }
         leer = l.isEmpty() ? "Oracle Text nennt hier keine Fundstelle" : "";
@@ -209,7 +211,7 @@ public final class Fundliste extends JComponent implements Scrollable {
         repaint();
     }
 
-    /** Die gewählte Fundstelle im Text (ab 0), sonst -1. */
+    /** Die gewählte Fundstelle im Text (ab 0), eine Angabe als -2, -3 … in ihrer Folge; -1: nichts gewählt. */
     public int gewaehlteStelle() {
         return gewaehlt < 0 ? -1 : eintraege.get(gewaehlt).von();
     }

@@ -42,7 +42,7 @@ Die Dekoder sind dieselben wie bei der Vorschau: zuerst ImageIO (JPEG, PNG, GIF,
 | Datei | Inhalt |
 |---|---|
 | `src/com/dan/ordstudio/betrachter/` | `BetrachterModul` (Reiter, Rechenfaden, Grenze, Trennen), `Reiter` (Laden, Zustand, Ansicht), `Hexansicht`, `Platzhalter` |
-| `src/com/dan/ordstudio/betrachter/bild/` | `BildAnsicht`, `Bildflaeche`, `Histogrammflaeche`, `Bildleser`, `Bilddaten`, `Einzelbild`, `Pixelwert`, `Histogramm`, `Kanal`, `Bildmetadaten` |
+| `src/com/dan/ordstudio/betrachter/bild/` | `BildAnsicht`, `Bildflaeche`, `Histogrammflaeche`, `Bildleser`, `Bilddaten`, `Einzelbild`, `Pixelwert`, `Histogramm`, `Kanal`, `Bildmetadaten` (seit H3 durch die Engine ersetzt) |
 | `src/com/dan/ordstudio/oberflaeche/` | neu `Umbruchleiste`; aus `archiv` hierher: `Abschnitt`, `Feldliste`, `XmlAnsicht`, `Schalterleiste`, `Suchfeld`, `Stapel`, `Breitenhoehe` |
 | `archiv/` | `ArchivModul.setzeBetrachten`; Enter in `Galerie` und `Liste` öffnet; Importe der verschobenen Klassen in `Navigator`, `Detailkopf`, `Detailblatt`, `Filterleiste` |
 | `app/Hauptfenster.java` | Betrachter statt Platzhalter, „Im Betrachter öffnen“ aktiv, Menü „Betrachter“ mit fünf Befehlen, Detailblatt folgt dem Reiter |

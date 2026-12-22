@@ -1,0 +1,120 @@
+ORD_Studio · H3 SmokeTest – Metadaten
+Lauf 22.12.2026 15:33:40 · Java 21.0.8 · ORD_Studio 0.16.0 (H3)
+  info    ORD_Studio 0.16.0 · H3 (Metadaten seit 0.16.0)
+
+== 1 XMP ändern und mit der Engine schreiben
+  ok      jedes Bild des Manifests: XMP geändert, mit der Engine geschrieben, wieder gelesen – genau die Angaben – 80 Bilder, 54 geschrieben []
+  ok      im Formular geöffnet ist kein Bild schon geändert – 80 Bilder, 4 mit doppelten Schlagworten []
+  info    nicht geschrieben, weil Format oder Datei es nicht hergeben: [B07 ORDX-0805, B13 ORDX-0805, B14 ORDX-0805, B20 ORDX-0805, B21 ORDX-0805, B28 ORDX-0805, B29 ORDX-0805, B35 ORDX-0805, B36 ORDX-0805, B42 ORDX-0805, F01 ORDX-0101, F02 ORDX-0909, F05 ORDX-0909, F06 ORDX-0102, F11 ORDX-0909, F12 ORDX-0805, P08 ORDX-0805, P09 ORDX-0805, P10 ORDX-0805, P14 ORDX-0805, P15 ORDX-0805, P16 ORDX-0805, P17 ORDX-0805, P18 ORDX-0805, P19 ORDX-0805, P20 ORDX-0805]
+
+== 2 Sonderformen
+  ok      ohne XMP: alles leer
+  ok      ohne XMP: das erste entsteht mit den richtigen Behältern – <xmpMetadata xmlns="http://xmlns.oracle.com/ord/meta/xmp">
+<rdf:RDF xmlns="" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" rdf:about="">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Neu</rdf:li></rdf:Alt></dc:title>
+   <photoshop:City>Büsum</photoshop:City>
+   <dc:creator><rdf:Seq><rdf:li>Müller, Anna</rdf:li><rdf:li>Jens Hansen</rdf:li></rdf:Seq></dc:creator>
+  </rdf:Description>
+</rdf:RDF>
+</xmpMetadata>
+
+  ok      das Ausgangsdokument bleibt, wie es ist – {TITEL=[], BESCHREIBUNG=[], SCHLAGWORTE=[], ORT=[], REGION=[], LAND=[], URHEBER=[], RECHTE=[]}
+  ok      alles wieder geleert: keine leeren Elemente – []
+  ok      Kurzform als Attribut und fremde Präfixe werden gelesen – {TITEL=[], BESCHREIBUNG=[], SCHLAGWORTE=[Eins, Zwei], ORT=[Husum], REGION=[], LAND=[], URHEBER=[], RECHTE=[]}
+  ok      geändert: Element statt Attribut mit demselben Präfix, der Einzug der Liste bleibt, das Übrige auch – <xmpMetadata xmlns="http://xmlns.oracle.com/ord/meta/xmp"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:ps="http://ns.adobe.com/photoshop/1.0/" ps:Credit="bleibt" rdf:about="">
+   <ps:City>Tönning</ps:City>
+   <ps:Country>Deutschland</ps:Country>
+  </rdf:Description><rdf:Description xmlns:d="http://purl.org/dc/elements/1.1/" rdf:about=""><d:subject><rdf:Bag>
+   <rdf:li>Eins</rdf:li>
+   <rdf:li>Drei</rdf:li>
+   <rdf:li>Zwei</rdf:li>
+  </rdf:Bag></d:subject></rdf:Description></rdf:RDF></xmpMetadata>
+
+  ok      und liest sich genauso wieder – [Tönning]
+  ok      mehrere Sprachen: die Vorgabe gilt, die anderen werden genannt – [de-DE, en-US]
+  ok      geändert: dieselbe Sprache geht mit, Englisch bleibt – <xmpMetadata xmlns="http://xmlns.oracle.com/ord/meta/xmp"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/" rdf:about=""><dc:title><rdf:Alt><rdf:li xml:lang="x-default">Alter Hafen</rdf:li><rdf:li xml:lang="de-DE">Alter Hafen</rdf:li><rdf:li xml:lang="en-US">Harbour</rdf:li></rdf:Alt></dc:title></rdf:Description></rdf:RDF></xmpMetadata>
+
+  ok      verbotene Zeichen fallen weg, Zeilen und seltene Zeichen bleiben – [abc
+d 𝄞 ]]>]
+  ok      EXIF statt XMP: abgelehnt mit Grund – kein xmpMetadata mit rdf:RDF, sondern {http://xmlns.oracle.com/ord/meta/exif}exifMetadata
+
+== 3 Datenschicht gegen die Metasimulation
+  ok      B01 gelesen: Dokumente, Arten, noch keine Fassung – EXIF, XMP
+  ok      gespeichert: Fassung 1 – 1
+  ok      danach gilt die Fassung, das XMP der Datei bleibt – ORD_DEMO, 2026-12-22T15:05
+  ok      noch einmal vom alten Stand aus: überholt, nichts gespeichert – B01: inzwischen gilt eine andere Fassung – neu lesen und noch einmal bearbeiten
+  ok      in die Datei geschrieben: Ableitung mit dieser Fassung – Bearbeitetes XMP
+  ok      nach Fassung 2 trägt die Datei noch die erste
+  ok      verworfen: wieder das XMP der Datei, die Kopie ist weg, die Zählung bleibt
+  ok      in die Datei ohne Fassung: die Meldung ohne Nummer und Aufrufkette – KA_META: B01 hat keine bearbeitete Fassung des XMP (ka_meta.xmp_setzen)
+  ok      ungültiges XMP lehnt die Datenbank ab – KA_META: das XMP ist nicht gueltig nach Oracles Schema xmp (genau ein rdf:RDF in xmpMetadata)
+  ok      A01: comments statt der Bilddokumente
+  ok      B02 ohne Zeile in KA_METADATEN
+  ok      warum nicht: Ton – Nur zum Lesen: XMP schreibt ORDX nur in Bilder
+  ok      warum nicht: BMP – Nur zum Lesen: BMPF kann kein XMP tragen – nur JPEG, TIFF, PNG und GIF
+  ok      B01 geht – null
+  ok      gespeichert wird in einem Block mit Bindewerten
+
+== 4 Hauptfenster
+  ok      Befehle da, Tasten ohne Fehler – []
+  ok      Strg+M bei B01: das Formular mit den Angaben der Datei – {TITEL=[Leuchtturm Westerheversand im Morgenlicht], BESCHREIBUNG=[Leuchttürme, Leuchtturm Westerheversand (Nordsee), Morgen. Synthetisch erzeugt für das Küstenarchiv.], SCHLAGWORTE=[Leuchttürme, Westerhever, Nordsee, Morgen], ORT=[Westerhever], REGION=[Schleswig-Holstein], LAND=[Deutschland], URHEBER=[Küstenarchiv ORD_DEMO], RECHTE=[frei, synthetisch erzeugt]}
+  ok      noch nichts zu speichern, nichts zu verwerfen – XMP der Datei
+  ok      daneben das XML: XMP, EXIF und das Bild – [XMP, EXIF, Bild]
+  ok      EXIF sagt dasselbe – auch ohne Umlaute – [EXIF · ImageDescription=Leuchtturm Westerheversand im Morgenlicht, EXIF · Artist=Kuestenarchiv ORD_DEMO, EXIF · Copyright=frei - synthetisch erzeugt]
+  info    Bild: docs/pruefung/h3_formular.png
+  ok      Schlagworte: das Komma legt ab, was noch dahinter steht, auch – [Leuchttürme, Westerhever, Nordsee, Morgen, Blaue Stunde, Watt]
+  ok      das XML geht beim Tippen mit und zeigt, was neu ist – [Westerheversand, blaue Stunde, Blaue Stunde, Watt]
+  ok      Zustand, Knöpfe und der Wert der Datei unter dem Feld – XMP der Datei · 2 Angaben geändert, nicht gespeichert · in der Datei: Leuchtturm Westerheversand im Morgenlicht
+  ok      EXIF behält den alten Titel, das Studio sagt es – 4
+  info    Bild: docs/pruefung/h3_geaendert.png
+  ok      Zurücknehmen: alles wie gelesen, nichts geschrieben – XMP der Datei
+  ok      Rücktaste holt das letzte Schlagwort zurück ins Feld – [Leuchttürme, Westerhever, Nordsee, Abend]
+  ok      Strg+S speichert; solange ruhen Formular und Knöpfe – Speichere die Fassung …
+  ok      Fassung 1 steht in der Datenbank – genau das, was rechts stand
+  ok      danach: Fassung gilt, nichts mehr zu speichern – 22.12.2026 15:05 von ORD_DEMO
+  ok      Region geleert: im XMP kein leeres Element, unter dem Feld der alte Wert – in der Datei: Schleswig-Holstein
+  ok      Aufnahmezeit und Position im XMP sind geblieben
+  info    Bild: docs/pruefung/h3_fassung.png
+  ok      scheitert das Speichern, bleibt das Formular und der Grund steht da – KA_META: das XMP ist nicht gueltig
+  ok      in die Datei geschrieben, der Knopf ruht, „Fassung“ nennt die Ableitung – Fassung 1, in die Datei geschrieben
+  ok      die Kopie trägt das neue XMP, EXIF wie im Original – Leuchtturm Westerheversand im Morgenlicht
+  ok      die Auswahl „Fassung“ im Kopf des Reiters kennt sie
+  ok      „öffnen“ zeigt die Kopie; ihre Metadaten kommen aus der Datei und sind nur zu lesen – Nur zum Lesen: So steht es in dieser Ableitung – bearbeitet wird beim Original
+  ok      zurück bei B01: die Metadaten stehen noch vorn
+  ok      mit Änderungen: erst speichern, dann schreiben
+  ok      Fassung 2: die Kopie trägt noch die erste
+  ok      verwerfen fragt und nennt die Kopie; „nein“ lässt alles – [Fassung 2 von B01 verwerfen?
+
+Danach gilt wieder das XMP der Datei. Auch die Kopie „Bearbeitetes XMP“ wird gelöscht.]
+  ok      verworfen: wieder das XMP der Datei – 2 Fassungen, die letzte verworfen
+  ok      die Kopie ist auch aus der Auswahl „Fassung“ verschwunden
+  ok      ein anderer hat dazwischen gespeichert: nichts überschrieben, die Eingabe bleibt – B01: inzwischen gilt eine andere Fassung – neu lesen und noch einmal bearbeiten
+  ok      F5 liest auch die Metadaten neu – Fassung 3
+  ok      aus der Suche geöffnet: das Bild steht vorn, nicht die Metadaten
+  ok      eine Fundstelle in den Angaben öffnet die Metadaten am Feld – Eintrag 1
+  info    Bild: docs/pruefung/h3_fund.png
+  ok      beim Tippen verschwindet die Hervorhebung
+  ok      Reiter mit Eingaben schließen: fragt, „nein“ lässt ihn offen – [Die Metadaten von B03 sind geändert, aber nicht gespeichert.
+
+Reiter trotzdem schließen? Die Änderungen gehen verloren.]
+  ok      Trennen fragt auch und bleibt verbunden – [Die Metadaten von B03 sind geändert, aber nicht gespeichert.
+
+Reiter trotzdem schließen? Die Änderungen gehen verloren., Nicht gespeicherte Metadaten: B03.
+
+Trotzdem trennen? Die Änderungen gehen verloren.]
+  ok      „ja“ schließt den Reiter
+  ok      höchstens 16 Reiter: der mit Eingaben bleibt, ohne Rückfrage – [B02, B05, B06, B07, B08, B09, B10, B11, B12, B13, B14, B15, B16, B17, B18, B19]
+  ok      A01: die Felder der Datei, kein Formular, keine Knöpfe – Nur zum Lesen: XMP schreibt ORDX nur in Bilder
+  ok      Strg+M noch einmal: zurück zum Ton, Leertaste und Zoom gelten wieder
+  ok      B09 ohne Zeile in KA_METADATEN: aus der Datei gelesen und zu bearbeiten – XMP der Datei
+  ok      und zu speichern – Fassung 1
+  ok      Befunde der Engine und veraltete Metadaten stehen da, ohne XMP beginnt das Formular leer – Die Datei hat kein XMP – mit der ersten Fassung bekommt sie eines
+  ok      und das XML entsteht beim Tippen – [Das erste XMP]
+  info    Bild: docs/pruefung/h3_1536.png
+  ok      1536 × 816: Formular und XML nebeneinander, alle Knöpfe zu sehen – 314 / 292
+  info    Bild: docs/pruefung/h3_labor.png
+  ok      Datenbank ohne KA_META: aus der Datei gelesen, nur zu lesen, mit dem Skript – Nur zum Lesen: Bearbeiten geht mit ORD_DEMO ab 7b – in ORD_DEMO als SYS: @install/stufe7c_aktualisieren.sql, dann als ORD_DEMO @install/metadaten.sql und @install/volltext.sql
+  ok      keine Ausnahme auf dem EDT
+
+73 bestanden, 0 fehlgeschlagen, 8 Hinweise · 33542 ms

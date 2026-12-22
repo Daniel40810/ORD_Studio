@@ -1,11 +1,11 @@
 ORD_Studio · C1a Check – Betrachter gegen PDBORCL
-Lauf 20.12.2026 20:26:39 · Java 21.0.8 · ORD_Studio 0.4.0 (C1a)
+Lauf 22.12.2026 15:59:51 · Java 21.0.8 · ORD_Studio 0.16.0 (H3)
   info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c1acheck-6254781778743077308
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c1acheck-14354897841456380027
 
 == 1 Jedes Bild im Betrachter, gegen Katalog und Engine
   ok      Bilder im Archiv – 51
-  info    51 Bilder geöffnet in 8925 ms
+  info    51 Bilder geöffnet in 9516 ms
   ok      jedes Bild geöffnet, ohne Ausnahme – []
   info    Zustände {FEHLER=5, FERTIG=46}, Dekoder {ImageIO=38, ORDX=8}
   ok      Hex-Ansicht genau für die fünf unlesbaren Fehlerfälle – [F01, F05, F06, F11, F12]
@@ -25,15 +25,15 @@ Lauf 20.12.2026 20:26:39 · Java 21.0.8 · ORD_Studio 0.4.0 (C1a)
   ok      B08: 12 Einzelbilder, Palette – 12 · 1440 ms
   ok      B07: PGM über die Pixel-Senke der Engine – ORDX (Pixel-Senke der Engine)
   ok      F02: abgeschnittenes JPEG gezeigt, mit Warnung – ImageIO: Truncated File - Missing EOI marker
-  ok      F05: Hex-Ansicht mit Befund und PNG-Signatur – FEHLER
-  ok      A01: Karte „ab Stufe C2“
+  ok      F05: Struktur-Inspektor mit Befund und PNG-Signatur (seit C3) – FEHLER
+  ok      A01: Tonansicht (seit C2a)
   ok      Strg+W schließt den vorderen Reiter – 5
 
 == 3 Nichts verändert
-  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-20 16:31:52, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-22 07:45:07, 2 Läufe, 568 Protokollzeilen, 92 KA_ROH
   ok      keine offene Transaktion in der Studio-Sitzung
 
 == 4 Trennen
   ok      Sitzung zu, alle Reiter geschlossen, „Nicht verbunden“ – 0 Reiter
 
-22 bestanden, 0 fehlgeschlagen, 5 Hinweise · 19631 ms
+22 bestanden, 0 fehlgeschlagen, 5 Hinweise · 24770 ms

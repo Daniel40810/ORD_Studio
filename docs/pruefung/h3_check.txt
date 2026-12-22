@@ -1,0 +1,74 @@
+ORD_Studio · H3 Check – Metadaten gegen PDBORCL
+Lauf 22.12.2026 15:56:46 · Java 21.0.8 · ORD_Studio 0.16.0 (H3)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Stand
+  ok      KA_META 7b vorhanden (sonst in ORD_DEMO als SYS: @install/stufe7c_aktualisieren.sql, dann als ORD_DEMO @install/metadaten.sql und @install/volltext.sql) – 7b
+  ok      ORDX in der Datenbank wie im Studio – 0.7.1
+  ok      jedes Medium mit Inhalt hat aktuelle Metadaten (sonst als ORD_DEMO @install/metadaten.sql) – []
+  info    eigene Fassungen im Archiv: keine – sie bleiben unberührt
+  info    vorher: 92 Medien, 92 Zeilen Metadaten, 0 mit Fassung, gezählt 0, 13 Texte, 92 im Index der Angaben, 2 Läufe, 71 Ableitungen, zuletzt 2026-12-22 07:45:07
+
+== 2 KA_METADATEN gegen die Engine im Studio
+  ok      EXIF, IPTC, XMP und Position: die Datenbank sagt dasselbe wie die Datei – 50 Bilder, 31 mit XMP []
+  ok      das geänderte XMP jedes Bilds ist nach Oracles Schema gültig – []
+  info    Blöcke: {EXIF=3, EXIF, XMP=23, XMP=8, keine=16} · je Medium 5 ms
+  ok      Ton, Film und Dokument: comments statt der Bilddokumente – []
+
+== 3 Vier Kopien anlegen
+  ok      Hinzufügen gestartet
+  ok      vier Kopien im Archiv – 4 Medien hinzugefügt {jpg=M1435, png=M1436, tif=M1437, gif=M1438}
+
+== 4 Bearbeiten, speichern, in die Datei schreiben
+  ok      M1435 (jpg): zu bearbeiten, das Formular zeigt das XMP der Datei – XMP der Datei
+  ok      M1435: Eingabe steht im Formular – {TITEL=[Titel Pruefwort20261222155646jpg <M1435>], BESCHREIBUNG=[Zeile eins mit Ümläuten und ß
+Zeile zwei: 5 < 7 & "Möwe" 🌊], SCHLAGWORTE=[H3Check, Küste, Größe 7], ORT=[Tönning], REGION=[Schleswig-Holstein], LAND=[Deutschland], URHEBER=[Müller, Anna, Jens Hansen], RECHTE=[© 2026 H3 Check]}
+  ok      M1435: Fassung 1 gespeichert, genau die Eingabe, das XMP der Datei bleibt – Fassung 1
+  ok      M1435: die Volltextsuche findet das neue Wort sofort – [M1435 ANGABEN]
+  ok      im Fenster gesucht: die Fundstelle „title“ öffnet die Metadaten am Titel – Eintrag 1
+  info    Bild: docs/pruefung/h3_check_fund.png
+  info    Bild: docs/pruefung/h3_check_fassung.png
+  ok      M1435: in die Datei geschrieben – neues XMP, EXIF wie im Original, dieselben Pixel – Fassung 1, in die Datei geschrieben, 69086 Byte
+  ok      M1435: Fassung 2 – erst veraltet, dann in derselben Ableitung – Fassung 2, in die Datei geschrieben
+  ok      M1435: verworfen nach Rückfrage – XMP der Datei, keine Kopie mehr – XMP der Datei
+  info    M1435 (jpg): 5245 ms
+  ok      M1436 (png): zu bearbeiten, das Formular zeigt das XMP der Datei – XMP der Datei
+  ok      M1436: Eingabe steht im Formular – {TITEL=[Titel Pruefwort20261222155646png <M1436>], BESCHREIBUNG=[Zeile eins mit Ümläuten und ß
+Zeile zwei: 5 < 7 & "Möwe" 🌊], SCHLAGWORTE=[H3Check, Küste, Größe 7], ORT=[Tönning], REGION=[Schleswig-Holstein], LAND=[Deutschland], URHEBER=[Müller, Anna, Jens Hansen], RECHTE=[© 2026 H3 Check]}
+  ok      M1436: Fassung 1 gespeichert, genau die Eingabe, das XMP der Datei bleibt – Fassung 1
+  ok      M1436: die Volltextsuche findet das neue Wort sofort – [M1436 ANGABEN]
+  ok      M1436: in die Datei geschrieben – neues XMP, EXIF wie im Original, dieselben Pixel – Fassung 1, in die Datei geschrieben, 180545 Byte
+  ok      M1436: Fassung 2 – erst veraltet, dann in derselben Ableitung – Fassung 2, in die Datei geschrieben
+  ok      M1436: verworfen nach Rückfrage – XMP der Datei, keine Kopie mehr – XMP der Datei
+  info    M1436 (png): 2847 ms
+  ok      M1437 (tif): zu bearbeiten, das Formular zeigt das XMP der Datei – Die Datei hat kein XMP – mit der ersten Fassung bekommt sie eines
+  ok      M1437: Eingabe steht im Formular – {TITEL=[Titel Pruefwort20261222155646tif <M1437>], BESCHREIBUNG=[Zeile eins mit Ümläuten und ß
+Zeile zwei: 5 < 7 & "Möwe" 🌊], SCHLAGWORTE=[H3Check, Küste, Größe 7], ORT=[Tönning], REGION=[Schleswig-Holstein], LAND=[Deutschland], URHEBER=[Müller, Anna, Jens Hansen], RECHTE=[© 2026 H3 Check]}
+  ok      M1437: Fassung 1 gespeichert, genau die Eingabe, das XMP der Datei bleibt – Fassung 1
+  ok      M1437: die Volltextsuche findet das neue Wort sofort – [M1437 ANGABEN]
+  ok      M1437: in die Datei geschrieben – neues XMP, EXIF wie im Original, dieselben Pixel – Fassung 1, in die Datei geschrieben, 174744 Byte
+  ok      M1437: Fassung 2 – erst veraltet, dann in derselben Ableitung – Fassung 2, in die Datei geschrieben
+  ok      M1437: verworfen nach Rückfrage – XMP der Datei, keine Kopie mehr – Die Datei hat kein XMP – mit der ersten Fassung bekommt sie eines
+  info    M1437 (tif): 2872 ms
+  ok      M1438 (gif): zu bearbeiten, das Formular zeigt das XMP der Datei – Die Datei hat kein XMP – mit der ersten Fassung bekommt sie eines
+  ok      M1438: Eingabe steht im Formular – {TITEL=[Titel Pruefwort20261222155646gif <M1438>], BESCHREIBUNG=[Zeile eins mit Ümläuten und ß
+Zeile zwei: 5 < 7 & "Möwe" 🌊], SCHLAGWORTE=[H3Check, Küste, Größe 7], ORT=[Tönning], REGION=[Schleswig-Holstein], LAND=[Deutschland], URHEBER=[Müller, Anna, Jens Hansen], RECHTE=[© 2026 H3 Check]}
+  ok      M1438: Fassung 1 gespeichert, genau die Eingabe, das XMP der Datei bleibt – Fassung 1
+  ok      M1438: die Volltextsuche findet das neue Wort sofort – [M1438 ANGABEN]
+  ok      M1438: in die Datei geschrieben – neues XMP, EXIF wie im Original, dieselben Pixel – Fassung 1, in die Datei geschrieben, 20567 Byte
+  ok      M1438: Fassung 2 – erst veraltet, dann in derselben Ableitung – Fassung 2, in die Datei geschrieben
+  ok      M1438: verworfen nach Rückfrage – XMP der Datei, keine Kopie mehr – Die Datei hat kein XMP – mit der ersten Fassung bekommt sie eines
+  info    M1438 (gif): 2844 ms
+  ok      überholt: eine andere Sitzung hat gespeichert – das Studio überschreibt nichts – M1435: inzwischen gilt eine andere Fassung – neu lesen und noch einmal bearbeiten
+  ok      71 KB XMP: als Fassung ja, in ein JPEG nicht – die Meldung sagt warum – ORDX-0803: XMP-Paket zu gross fuer JFIF: 73196 Byte (hoechstens 65501)
+
+== 5 Metadaten jedes Mediums im Betrachter
+  ok      jedes Medium: gelesen, das XML lesbar, bearbeitbar genau dann, wenn KA_META es zulässt – 91 Medien {Bild, nur lesen=15, Dokument, nur lesen=13, Film, nur lesen=8, Ton, nur lesen=20, kein Inhalt=1, zu bearbeiten=35} []
+  info    je Medium 250 ms mit Öffnen und Schließen
+
+== 6 Aufräumen – am Ende nichts verändert
+  info    entfernt: [M1435, M1436, M1437, M1438], dazu 4 Läufe
+  ok      Medien, Metadaten, Fassungen, Texte, Läufe, Ableitungen wie vorher – 92 Medien, 92 Zeilen Metadaten, 0 mit Fassung, gezählt 0, 13 Texte, 92 im Index der Angaben, 2 Läufe, 71 Ableitungen, zuletzt 2026-12-22 07:45:07
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+42 bestanden, 0 fehlgeschlagen, 12 Hinweise · 121825 ms

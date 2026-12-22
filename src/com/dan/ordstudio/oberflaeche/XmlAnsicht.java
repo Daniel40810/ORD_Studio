@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -35,7 +37,8 @@ import javax.swing.tree.TreeCellRenderer;
 /**
  * Das XML eines Mediums (Entscheidung B-7 A): für {@code comments} und
  * {@code KA_ROH.EIGENSCHAFTEN} je ein Baum aus Elementen, Attributen und Text – Befunde
- * farbig nach Stufe – und der Klartext, eingerückt, ohne Hervorhebung, kopierbar.
+ * farbig nach Stufe – und der Klartext, eingerückt, ohne Hervorhebung, kopierbar. Seit H3 lässt sich eine Quelle mit einer
+ * früheren Fassung vergleichen: Was dort nicht stand, ist hinterlegt.
  */
 public class XmlAnsicht extends JPanel implements Breitenhoehe {
 
@@ -53,8 +56,11 @@ public class XmlAnsicht extends JPanel implements Breitenhoehe {
     private final FTree baum = new FTree(modell);
     private final JTextArea text = new JTextArea();
     private final Map<String, String> roh = new LinkedHashMap<>();
+    private List<Schalterleiste.Schalter> gezeigt = List.of();
     private final Map<String, XmlBaum> gelesen = new LinkedHashMap<>();
     private final Map<String, String> fehler = new LinkedHashMap<>();
+    /** Je Quelle, was in der früheren Fassung stand (Zeilen des Klartexts ohne Einzug). */
+    private final Map<String, Set<String>> frueher = new LinkedHashMap<>();
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
 
     public XmlAnsicht() {
@@ -128,6 +134,20 @@ public class XmlAnsicht extends JPanel implements Breitenhoehe {
      * {@code null}-Werte fallen weg.
      */
     public void setzen(Map<String, String> neu) {
+        setzen(neu, Map.of());
+    }
+
+    /** @param alt zu einer Quelle die frühere Fassung; was darin fehlt, wird hinterlegt */
+    public void setzen(Map<String, String> neu, Map<String, String> alt) {
+        frueher.clear();
+        alt.forEach((k, v) -> {
+            try {
+                frueher.put(k, v == null ? Set.of() : XmlBaum.lesen(v).klartext().lines().map(String::strip).collect(
+                        Collectors.toSet()));
+            } catch (IllegalArgumentException x) {
+                // die frühere Fassung ist nicht lesbar: dann kein Vergleich
+            }
+        });
         String vorher = quellen.gewaehlt();
         roh.clear();
         gelesen.clear();
@@ -145,11 +165,22 @@ public class XmlAnsicht extends JPanel implements Breitenhoehe {
             }
             l.add(new Schalterleiste.Schalter(e.getKey(), e.getKey()));
         }
-        quellen.setzen(l);
+        if (!l.equals(gezeigt)) {
+            gezeigt = l;
+            quellen.setzen(l);
+        }
         if (vorher != null && roh.containsKey(vorher)) {
-            quellen.setzeAn(java.util.Set.of(vorher));
+            quellen.setzeAn(Set.of(vorher));
         }
         zeigen();
+    }
+
+    /** Zeigt eine Quelle. */
+    public void waehle(String quelle) {
+        if (roh.containsKey(quelle)) {
+            quellen.setzeAn(Set.of(quelle));
+            zeigen();
+        }
     }
 
     /** Die gelesenen Bäume je Quelle (Prüfklassen). */
@@ -204,6 +235,7 @@ public class XmlAnsicht extends JPanel implements Breitenhoehe {
         }
         text.setText(klartext() == null ? "" : klartext());
         text.setCaretPosition(0);
+        neuHinterlegen(q);
         baum.setVisible(q != null && !klar && b != null);
         text.setVisible(q != null && (klar || b == null));
         quellen.setVisible(q != null);
@@ -211,6 +243,50 @@ public class XmlAnsicht extends JPanel implements Breitenhoehe {
         kopieren.setVisible(q != null);
         revalidate();
         repaint();
+    }
+
+    private void neuHinterlegen(String q) {
+        text.getHighlighter().removeAllHighlights();
+        Set<String> alt = q == null ? null : frueher.get(q);
+        if (alt == null) {
+            return;
+        }
+        javax.swing.text.DefaultHighlighter.DefaultHighlightPainter p = new javax.swing.text.DefaultHighlighter
+                .DefaultHighlightPainter(Look.alpha(Look.primaer(), 70));
+        int a = 0;
+        for (String z : text.getText().split("\n", -1)) {
+            if (!z.isBlank() && !alt.contains(z.strip())) {
+                try {
+                    text.getHighlighter().addHighlight(a, a + z.length(), p);
+                } catch (javax.swing.text.BadLocationException x) {
+                    // kann nicht sein
+                }
+            }
+            a += z.length() + 1;
+        }
+    }
+
+    /** Steht dieses Element (ohne seine Kinder) so nicht in der früheren Fassung der gezeigten Quelle? */
+    private boolean istNeu(XmlBaum b) {
+        Set<String> alt = quellen.gewaehlt() == null ? null : frueher.get(quellen.gewaehlt());
+        return alt != null && b.kinder().isEmpty() && !alt.contains(b.klartext().strip());
+    }
+
+    /** Die Texte der Elemente, die gegenüber der früheren Fassung neu sind (Prüfklassen). */
+    public List<String> neue() {
+        List<String> l = new ArrayList<>();
+        XmlBaum b = quellen.gewaehlt() == null ? null : gelesen.get(quellen.gewaehlt());
+        if (b != null) {
+            sammeln(b, l);
+        }
+        return l;
+    }
+
+    private void sammeln(XmlBaum b, List<String> l) {
+        if (istNeu(b)) {
+            l.add(b.text() == null ? b.lokal() : b.text());
+        }
+        b.kinder().forEach(k -> sammeln(k, l));
     }
 
     private static DefaultMutableTreeNode knoten(XmlBaum b) {
@@ -292,7 +368,7 @@ public class XmlAnsicht extends JPanel implements Breitenhoehe {
     }
 
     /** Eine Zeile im Baum: {@code <name a="b">Text}; Befunde in der Farbe ihrer Stufe. */
-    private static final class Zeile extends JComponent implements TreeCellRenderer {
+    private final class Zeile extends JComponent implements TreeCellRenderer {
         private static final long serialVersionUID = 1L;
         private XmlBaum b;
 
@@ -306,7 +382,8 @@ public class XmlAnsicht extends JPanel implements Breitenhoehe {
         private String attribute() {
             StringBuilder sb = new StringBuilder();
             for (Map.Entry<String, String> a : b.attribute().entrySet()) {
-                if (a.getKey().startsWith("xmlns")) {
+                // die Vorgabesprache im XMP nähme dem Text den Platz; im Klartext steht sie
+                if (a.getKey().startsWith("xmlns") || "xml:lang".equals(a.getKey()) && "x-default".equals(a.getValue())) {
                     continue;
                 }
                 sb.append(' ').append(a.getKey()).append("=\"").append(a.getValue()).append('"');
@@ -343,6 +420,10 @@ public class XmlAnsicht extends JPanel implements Breitenhoehe {
                 FontMetrics fm = g2.getFontMetrics();
                 int y = (getHeight() + fm.getAscent() - fm.getDescent()) / 2;
                 int x = 4;
+                if (istNeu(b)) {
+                    g2.setColor(Look.alpha(Look.primaer(), 70));
+                    g2.fillRoundRect(0, 1, getWidth(), getHeight() - 2, 8, 8);
+                }
                 Color stufe = null;
                 if ("befund".equals(b.lokal())) {
                     String s = b.attribut("stufe");

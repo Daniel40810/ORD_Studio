@@ -52,6 +52,10 @@ final class Kuestenarchiv {
         volatile String schlagworte;
         volatile LocalDateTime aufgenommen;
         volatile String beschreibung;
+        /** Der Titel aus dem bearbeiteten XMP (H3) oder {@code null}. */
+        volatile String xmpTitel;
+        /** Ein anderes Format als das übliche der Art (H3) oder {@code null}. */
+        volatile String format;
 
         String titel() {
             return titel == null ? "Titel " + kennung : titel;
@@ -201,6 +205,9 @@ final class Kuestenarchiv {
     }
 
     String format(Eintrag e) {
+        if (e.format != null) {
+            return e.format;
+        }
         switch (e.art) {
             case "BILD":
                 return "JFIF";

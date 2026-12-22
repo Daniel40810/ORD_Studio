@@ -12,11 +12,11 @@ import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.bild.Bilddaten;
 import com.dan.ordstudio.betrachter.bild.Bildflaeche;
 import com.dan.ordstudio.betrachter.bild.Bildleser;
-import com.dan.ordstudio.betrachter.bild.Bildmetadaten;
 import com.dan.ordstudio.betrachter.bild.Einzelbild;
 import com.dan.ordstudio.betrachter.bild.Histogramm;
 import com.dan.ordstudio.betrachter.bild.Kanal;
 import com.dan.ordstudio.betrachter.bild.Pixelwert;
+import com.dan.ordstudio.daten.Dateimetadaten;
 import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.daten.Objekte;
 import com.dan.ordstudio.dock.Zone;
@@ -344,6 +344,11 @@ public final class C1aSmokeTest {
 
     // ================================================================ 3 Metadaten
 
+    private Dateimetadaten metadaten(String kennung) throws Exception {
+        Manifest.Eintrag e = manifest.eintrag(kennung);
+        return Dateimetadaten.lesen(Files.readAllBytes(manifest.datei(e).toPath()), e.dateiname());
+    }
+
     @SuppressWarnings("unchecked")
     private void metadaten() throws Exception {
         Map<String, Object> wurzel = (Map<String, Object>) JsonLeser.lesen(new String(Files.readAllBytes(
@@ -375,13 +380,13 @@ public final class C1aSmokeTest {
                 continue;
             }
             byte[] d = Files.readAllBytes(manifest.datei(e).toPath());
-            Bildmetadaten md = Bildmetadaten.lesen(d);
+            Dateimetadaten md = Dateimetadaten.lesen(d, e.dateiname());
             Ergebnis eng = Engine.analysieren(d, e.dateiname(), false);
             n++;
             boolean ex = Boolean.TRUE.equals(eng.wert("exif"));
             boolean xm = Boolean.TRUE.equals(eng.wert("xmp"));
             boolean gp = Boolean.TRUE.equals(eng.wert("gps"));
-            if (ex == md.hatExif() && xm == md.hatXmp() && gp == md.hatGps()) {
+            if (Metapruefung.merkerGleich(eng, md)) {
                 merkerGleich++;
             } else {
                 abweichend.add(e.id + " Engine " + ex + "/" + xm + "/" + gp + ", Studio " + md.hatExif() + "/"
@@ -423,21 +428,21 @@ public final class C1aSmokeTest {
         p.pruefe("EXIF- und XMP-Position stimmen überein, wo beide da sind", beide > 0 && beideGleich == beide,
                 beideGleich + " von " + beide);
 
-        Bildmetadaten b01 = Bildmetadaten.lesen(Files.readAllBytes(manifest.datei(manifest.eintrag("B01")).toPath()));
+        Dateimetadaten b01 = metadaten("B01");
         p.pruefe("B01: Kamera und EXIF-Version", "Kuestenarchiv".equals(b01.wert("Make"))
                 && "ORD_DEMO MedienGenerator".equals(b01.wert("Model")) && "0232".equals(b01.wert("ExifVersion")),
                 b01.wert("Make") + " · " + b01.wert("Model") + " · " + b01.wert("ExifVersion"));
         p.pruefe("B01: GPS aus dem GPS-IFD, Grad und dezimal", b01.gps() != null && "EXIF".equals(b01.gps().quelle())
                 && "54.37300, 8.64100".equals(b01.gps().dezimal()) && b01.gps().breiteText().startsWith("54° 22′"),
                 b01.gps() == null ? null : b01.gps().breiteText() + " · " + b01.gps().dezimal());
-        Bildmetadaten b04 = Bildmetadaten.lesen(Files.readAllBytes(manifest.datei(manifest.eintrag("B04")).toPath()));
+        Dateimetadaten b04 = metadaten("B04");
         p.pruefe("B04: PNG ohne EXIF, Position aus XMP", !b04.hatExif() && b04.hatXmp() && b04.gps() != null
                 && "XMP".equals(b04.gps().quelle()) && "53.96200, 10.87100".equals(b04.gps().dezimal()),
                 b04.gps() == null ? null : b04.gps().dezimal());
-        Bildmetadaten p12 = Bildmetadaten.lesen(Files.readAllBytes(manifest.datei(manifest.eintrag("P12")).toPath()));
+        Dateimetadaten p12 = metadaten("P12");
         p.pruefe("P12: TIFF Big-Endian mit EXIF, GPS und XMP", p12.hatExif() && p12.hatGps() && p12.hatXmp()
                 && p12.gps() != null, p12.gps() == null ? null : p12.gps().dezimal());
-        Bildmetadaten nichts = Bildmetadaten.lesen(new byte[] {1, 2, 3});
+        Dateimetadaten nichts = Dateimetadaten.lesen(new byte[] {1, 2, 3}, "nichts");
         p.pruefe("drei Bytes: nichts gefunden, keine Ausnahme", !nichts.hatExif() && !nichts.hatXmp()
                 && nichts.gps() == null, null);
     }

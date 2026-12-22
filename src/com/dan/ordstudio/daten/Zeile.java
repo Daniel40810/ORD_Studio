@@ -1,5 +1,6 @@
 package com.dan.ordstudio.daten;
 
+import java.sql.Clob;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -42,8 +43,17 @@ public final class Zeile {
         return o instanceof Number ? Double.valueOf(((Number) o).doubleValue()) : Double.valueOf(o.toString().trim());
     }
 
+    /** Text oder {@code null}; bei einem CLOB sein Inhalt. */
     public String text(int i) throws SQLException {
         Object o = rs.getObject(i);
+        if (o instanceof Clob c) {
+            // toString() ergäbe nur „oracle.sql.CLOB@…“
+            try {
+                return c.length() == 0 ? "" : c.getSubString(1, (int) Math.min(Integer.MAX_VALUE, c.length()));
+            } finally {
+                c.free();
+            }
+        }
         return o == null ? null : o.toString();
     }
 
