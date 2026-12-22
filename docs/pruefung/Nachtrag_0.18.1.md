@@ -1,6 +1,6 @@
 # Nachtrag 0.18.1 – ORD_DEMO 1.0.0
 
-Stand: 22.12.2026, gebaut. Alle 22 SmokeTests ohne Fehler; die Checks gegen PDBORCL laufen nach der Abnahme von ORD_DEMO 9b.
+Stand: 22.12.2026, abgeschlossen. Alle 22 SmokeTests ohne Fehler, fünf Checks gegen PDBORCL mit ORD_DEMO 1.0.0 ohne Fehler.
 
 ORD_DEMO Stufe 9 bringt den Selbsttest und die Matrix ins Schema (9a) und die Version 1.0.0 (9b): ORDX 1.0.0, das Paket `KA_INFO`, keine Nachträge der Stufen mehr. Der Nachtrag hält das Studio dazu passend und erledigt, was aus I2 offen war. Das Dashboard ist Stufe J.
 
@@ -41,4 +41,14 @@ Gegen eine Datenbank mit ORDX 0.7.2 meldet der Umgebungscheck „erwartet 1.0.0�
 
 Gelaufen unter Linux mit OpenJDK 21 gegen ORD_DEMO im Stand 9b (Engine 1.0.0, 143 Medien).
 
-**Gegen PDBORCL nach der Abnahme von 9b**, am besten in dieser Folge: `A1Check` (Umgebungscheck ohne Warnung zu ORDX), `E2Check` (Selbsttest mit 18 Teilen, Teil 91 mit 25 Tests; Matrix), `E1Check` (Labor), `I2Check` (Modern, `ORDX_MODERN.version` 1.0.0), `DCheck`. Erwartet ist, dass sie ohne Änderung durchlaufen: Sie lesen Versionen und Zahlen aus der Datenbank und vergleichen nicht mit festen Werten.
+## Gegen PDBORCL mit ORD_DEMO 1.0.0 (22.12.2026)
+
+Nach der neuen Installation, im ersten Lauf und ohne Änderung an den Prüfklassen:
+
+| Klasse | Ergebnis |
+|---|---|
+| `A1Check` | 49 bestanden, 0 fehlgeschlagen; ORDX 1.0.0 in Datenbank und JAR, „Stufe 9 (9b)“, Umgebungscheck ohne Warnung zu ORDX |
+| `E2Check` | 36 bestanden, 0 fehlgeschlagen; Selbsttest aus dem Studio mit 18 Teilen, 1314 Tests, 0 FEHLER; Matrix |
+| `E1Check` | 42 bestanden, 0 fehlgeschlagen |
+| `I2Check` | 39 bestanden, 0 fehlgeschlagen |
+| `DCheck` | 34 bestanden, 0 fehlgeschlagen |

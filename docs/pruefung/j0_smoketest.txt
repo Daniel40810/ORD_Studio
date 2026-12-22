@@ -1,0 +1,50 @@
+ORD_Studio · J0 SmokeTest (Bausteine für das Dashboard)
+Lauf 22.12.2026 23:35:22 · Java 21.0.8 · ORD_Studio 0.18.1 (I2)
+
+== 1 Balken (FBarChart)
+  ok      Farben lassen sich setzen: Grund, Gitter, Beschriftung – java.awt.Color[r=11,g=22,b=34]
+  ok      Achse ganzzahlig und über dem größten Wert (41) – 50.0
+  ok      Ruhe nach finishAnimation: kein Neuzeichnen in 600 ms – 0 Anforderungen
+  ok      ein Klick in jede Rubrik meldet sie (für „Archiv mit diesem Filter“) – [0, 1, 2, 3]
+  ok      ein Klick auf einen Balken meldet dazu die Reihe (hier die erste, „analysiert“) – [0, 0, 0, 0]
+  info    neben den Balken meldet der Baustein die Rubrik mit Reihe -1 · gewählt bleibt 3
+  ok      20 Rubriken bei 360 Pixeln: ohne Ausnahme, jede hat einen Platz – java.awt.Rectangle[x=52,y=20,width=14,height=200] … java.awt.Rectangle[x=333,y=20,width=15,height=200]
+  info    20 Rubriken bei 360 Pixeln: alle sichtbar, je 14 Pixel breit
+  ok      leeres Modell, eine Rubrik, lauter Nullen: gemalt ohne Ausnahme
+
+== 2 Ring (FPieChart)
+  ok      Ruhe nach finishAnimation: kein Neuzeichnen in 600 ms – 0 Anforderungen
+  ok      ein Klick in jedes Segment meldet es – [0, 1, 2, 3, 4, 5, 6]
+  ok      die Kennfarben der Sammlungen bleiben, wie gesetzt
+  ok      kein Segment, ein einziges, eines mit Wert 0: gemalt ohne Ausnahme
+
+== 3 Linie (FLineChart)
+  ok      ohne Animation: kein Neuzeichnen in 600 ms – 0 Anforderungen
+  ok      kein, ein, zwei und acht Punkte: gemalt ohne Ausnahme (heute gibt es einen Ladelauf)
+  ok      runde Achse über ein eigenes Modell: 64,4 → 80, 3,1 → 4, 100 → 100, 1314 → 1600, 0 → 4 – 80.0 4.0 100.0 1600.0 4.0
+  ok      das Modell mit runder Achse wird genommen
+  info    Klick auf einen Punkt: FLineChart meldet keinen – ein Sprung zum Lauf braucht eine eigene Fläche oder die Liste daneben
+
+== 4 Fortschrittsring (FProgressRing)
+  ok      fester Wert ohne Animation: 87 von 100 gezeigt – 0.87
+  ok      Ruhe: kein Neuzeichnen in 600 ms – 0 Anforderungen
+  ok      Beschriftung „n von m“ (fraction) – 87 / 100
+  ok      nach Fortschritt gefärbt: 12 % rot, 100 % grün – 12 %: 273 rote, 0 grüne Bildpunkte · 100 %: 0 rote, 2585 grüne
+  info    eigene Farben (liquidColorTop/Bottom): behalten, gemalt nein – der Ring kennt nur den F-Verlauf (Türkis nach Weinrot) oder die Farbe nach Fortschritt; die Zustandsfarben des Studios trägt er nicht
+
+== 5 Thema
+  ok      nach dem Wechsel färbt das Studio neu: Grund wie das Thema Labor – java.awt.Color[r=18,g=20,b=30]
+  info    von selbst folgt der Baustein dem Thema nicht (Vorgabe in beiden Themen #0E101C) – das Dashboard färbt in faerben() wie alle Ansichten
+
+== 6 Legenden, Malzeit, Skalierung
+  ok      Legende der Balken (drei Reihen) passt in eine Kachel von 360 Pixeln – 253 Pixel
+  info    Legende des Rings mit sieben Sammlungen: eine Zeile von 795 Pixeln, Wunschgröße 0 × 36 – breiter als eine Kachel und ohne Umbruch: das Dashboard malt diese Legende selbst
+  ok      Malzeit je Baustein bei 720 × 360 unter 100 ms – Balken 3,1 ms  Ring 5,5 ms  Linie 2,5 ms  Fortschritt 0,7 ms
+  ok      125 % und 150 %: gemalt ohne Ausnahme
+
+== 7 Bilder
+  ok      Blatt j0_bausteine_nautik.png (360 × 220 je Probe) – 1128 × 476, 2036 Farben
+  ok      Blatt j0_bausteine_labor.png (360 × 220 je Probe) – 1128 × 476, 1998 Farben
+  ok      Blatt j0_bausteine_klein.png (240 × 150 je Probe) – 768 × 336, 1238 Farben
+
+26 bestanden, 0 fehlgeschlagen, 6 Hinweise · 11669 ms

@@ -496,6 +496,48 @@ Festlegungen beim Bau von I2:
 - **JSON im Labor:** Hinein geht es mit `JSON_OBJECT_T.parse`, heraus über `to_clob` ohne Längengrenze. Damit niemand Merkmale abtippt, steht `merkmale` für die des Mediums und eine Kennung für die eines anderen, `archiv` für das XML des Mediums.
 - **Neu gerechnet, gleicher Inhalt:** Eine Ableitung mit neuem Zeitpunkt und gleicher Prüfsumme gilt als aktuell, wie in `KA_MODERNSTAND`. Der Zeitpunkt weicht dann ab; die Sicht zeigt es und sagt, warum.
 
+### Entscheidungen zu J (22.12.2026)
+
+Zum Plan J vierzehn Entscheidungen, alle wie empfohlen („Alle A“). ORDX und ORD_DEMO bleiben 1.0.0:
+
+| # | Thema | Entscheidung |
+|---|---|---|
+| 1 | Zuschnitt | **J0** Bausteinprüfung, **J1** Übersicht, Bestand, Speicher, Läufe (0.19.0), **J2** Zustand, Prüfung, Bericht (1.0.0) |
+| 2 | Datenbank | ORD_DEMO bleibt, wie es ist: Das Dashboard liest nur, was da ist, und verdichtet im Studio |
+| 3 | Diagramme | J0 probt die Diagramme aus FStyle im Thema Nautik; was trägt, wird genommen, der Rest gemalt |
+| 4 | Startseite | bleibt; ihre Kennzahlen springen ins Dashboard |
+| 5 | Aufbau | eine Übersicht aus Kacheln, ein Klick öffnet die Ansicht |
+| 6 | Bestand | ein Klick auf einen Balken oder ein Segment öffnet das Archiv mit diesem Filter |
+| 7 | Verlauf | nur aus der Datenbank; ist er kurz, sagt die Ansicht es |
+| 8 | Zustand | nur Anzeige; zum Nachholen springt das Dashboard ins zuständige Modul |
+| 9 | Selbsttest | Stand, Verlauf und Wechsel zeigen; gestartet wird weiter im Prüfstand |
+| 10 | Matrix | das Dashboard zeigt die Zahlen aus der Datenbank; der Prüfstand bleibt, wie er ist |
+| 11 | Lesen | beim Öffnen und mit F5; Platz und Trockenlauf einmal je Verbindung (wie in I1) |
+| 12 | Bericht | „Stand des Archivs“ als Markdown |
+| 13 | Abschluss | mit J2 wird das Studio 1.0.0: `KA_INFO` im Umgebungscheck, kein „geplant“ mehr in der Modulleiste, README |
+| 14 | Prüfen | je Teilstufe ein SmokeTest und ein Check; der Check vergleicht jede Zahl mit einer eigenen Abfrage und ändert nichts |
+
+Ansichten und ihre Quellen:
+
+| Ansicht | Teilstufe | liest |
+|---|---|---|
+| Bestand | J1 | `KA_MEDIUM`, `KA_SAMMLUNG`, `KA_MEDIUM_UEBERSICHT`, `KA_DUBLETTEN` |
+| Speicher | J1 | `ka_vergleich.platz` (wie `KA_PLATZVERGLEICH`, in Byte) |
+| Läufe | J1 | `KA_LADELAUF`, `KA_LADEPROTOKOLL` |
+| Zustand | J2 | `KA_ABLEITUNGSBAUM`, `KA_BILDMERKMALE`, `KA_METADATENSTAND`, `KA_TEXTSTAND`, `KA_MODERNSTAND` |
+| Prüfung | J2 | `KA_PRUEFSTAND`, `KA_PRUEFLAUF`, `KA_MATRIXSTAND`, `KA_ORDX_ABDECKUNG`, `KA_TROCKENLAUF`, `KA_INFO` |
+
+Nicht in J: Zahlen über mehrere Datenbanken, Alarme, alles, was schreibt.
+
+Festlegungen nach J0 ([pruefung/J0.md](pruefung/J0.md)) – welcher Baustein wofür:
+
+- **Balken (`FBarChart`):** genommen für Arten und Formate. Farben und ganzzahlige Achse lassen sich setzen, nach `finishAnimation` ruht er, und ein Klick meldet Rubrik und Reihe – das trägt Entscheidung 6. Er gruppiert und stapelt nicht, und er steht nur senkrecht: Listen mit langen Namen (Tabellen im Platzvergleich) bleiben beim gemalten Balken aus I1. Unter etwa 300 Pixeln Breite kürzt er die Namen; in den Kacheln der Übersicht stehen deshalb Zahlen und keine Diagramme.
+- **Ring (`FPieChart` mit Innenradius):** genommen für die Sammlungen, mit ihren Kennfarben; ein Klick meldet das Segment. Die Beschriftung am Segment nur ab etwa 300 Pixeln. Die Legende malt das Dashboard selbst: `FPieChartLegend` setzt sieben Sammlungen in eine Zeile von 831 Pixeln und bricht nicht um.
+- **Linie (`FLineChart`):** genommen für die Verläufe, mit geraden Strecken (die Kurve schwingt zwischen den Punkten unter die Werte) und runder Achse über ein eigenes Modell (sonst endet die Achse am größten Wert: 12.9, 25.8, …). Sie meldet keinen Klick; zum Lauf führt die Liste daneben. Bei einem einzigen Lauf steht ein Punkt – dann sagt die Ansicht, dass es noch keinen Verlauf gibt (Entscheidung 7).
+- **Fortschrittsring (`FProgressRing`):** genommen für „Anteil aktuell“ im Zustand, gefärbt nach Fortschritt (wenig rot, alles grün). Eigene Farben behält er, malt sie aber nicht; für anderes als einen Anteil taugt er deshalb nicht.
+- **Thema:** Keiner der Bausteine folgt `Thema` von selbst. Das Dashboard färbt sie in `faerben()` wie jede Ansicht.
+- **Ruhe:** Die Diagramme laufen ohne Animation oder werden nach dem Füllen angehalten; in 600 ms bittet keiner um Neuzeichnen.
+
 ## Stufenplan
 
 ### Teil I – was heute in der Datenbank steht
@@ -521,7 +563,7 @@ Festlegungen beim Bau von I2:
 | 6 Still Image | **G** Ähnlichkeit | **G1** Merkmale sichtbar, „Ähnliche suchen“ mit vier Reglern, Abgleich mit `KA_AEHNLICH`. **G2** eigene Datei oder Farbe, COLOR_ADMIN-Paletten, Fast-Dubletten und Karte, `SI_StillImage` im Labor |
 | 7 Metadaten | **H** Karte und Metadaten | **H1** Medien und GPX-Spur auf der Karte (OpenStreetMap), Umkreissuche. **H2** Volltextsuche mit Ausschnitt und Sprung zur Fundstelle. **H3** Metadaten lesen, bearbeiten und in die Datei schreiben |
 | 8 Migration | **I** Migration | **I1** klassisch und modern nebeneinander: zehn Fragen, Platz, Trockenlauf. **I2** das JSON-Dokument im Betrachter, Medien überführen, `JSON` im Labor |
-| 9 Version 1.0 | **J** Dashboard 1.0 | Übersicht über Arten, Status, Sammlungen, Speicher, Läufe; Kompatibilitätsmatrix aus dem Selbsttest-Paket |
+| 9 Version 1.0 | **J** Dashboard 1.0 | **J0** Bausteinprüfung: Diagramme aus FStyle, Laufzeiten der Abfragen. **J1** Übersicht aus Kacheln, Bestand (Arten, Status, Sammlungen, Formate), Speicher, Läufe. **J2** Zustand der abgeleiteten Daten, Prüfung (Selbsttest, Matrix, Trockenlauf), Bericht „Stand des Archivs“; Studio 1.0.0 |
 
 Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 
@@ -626,9 +668,11 @@ Wie bei Oracle_Developer: Jede Prüfklasse läuft in NetBeans mit Rechtsklick �
 | `I1Check` | gegen PDBORCL: Stand gegen eigene Abfragen, jedes der zwanzig SQL direkt ausgeführt gegen die Antwort im Studio, der Vergleich im Fenster, Platz gegen `KA_PLATZVERGLEICH`, jeder Schritt jedes Wegs gegen `USER_DEPENDENCIES`, alle zwanzig SQL in der Konsole | PDBORCL mit ORD_DEMO 8b, Benutzer ORD_DEMO; Bildschirm; ändert nichts |
 | `I2SmokeTest` | JSON flach, geordnet und eingerückt, wann zwei Werte gleich sind; gegen den Stellvertreter mit `Modernsimulation` (Dokumente aus der Engine): jedes Medium und jede Ableitung verglichen, ein geändertes, ohne Oracle Multimedia, ohne KA_MODERN; alle zwölf Methoden von `ORDX_MODERN` im Labor; im Hauptfenster die Sicht, überführen aus Betrachter und Stand, nachholen mit Fehler, abbrechen, trennen, 1536 × 816 | Bildschirm, ORD_DEMO ab 8b daneben |
 | `I2Check` | gegen PDBORCL: jedes Dokument und jede Ableitung gegen eigenes SQL und das klassische Archiv, `ORDX_MODERN` im Labor an je einem Bild, Ton, Film und Dokument, die Sicht im Fenster; verändert zwei Zeilen in `KA_MODERN` und holt sie nach | PDBORCL mit ORD_DEMO 8b, Benutzer ORD_DEMO; Bildschirm; verändert etwas und am Ende nichts |
+| `J0SmokeTest` | die Diagramme aus FStyle für das Dashboard: Balken, Ring, Linie und Fortschrittsring im Thema Nautik und Labor – Farben, Achse, Ruhe nach der Animation, Klick auf Rubrik und Segment, leere und einzelne Werte, Legenden, Malzeit, 125 % und 150 %; drei Blätter mit allen Proben | Bildschirm |
+| `J0Check` | gegen PDBORCL: jede der 23 Abfragen des Dashboards dreimal, Zeilen und Zeit; Summen gegen den Bestand; alle Abfragen „bei jedem Öffnen“ zusammen unter 2 s | PDBORCL mit ORD_DEMO 1.0.0, Benutzer ORD_DEMO; liest nur |
 | `SymbolExport` | schreibt `packaging/ORD_Studio.ico` aus dem gemalten Symbol | – |
 
-Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md), [pruefung/C2a.md](pruefung/C2a.md), [pruefung/C2b.md](pruefung/C2b.md), [pruefung/C3.md](pruefung/C3.md), [pruefung/D1.md](pruefung/D1.md), [pruefung/D2.md](pruefung/D2.md), [pruefung/E1.md](pruefung/E1.md), [pruefung/E2.md](pruefung/E2.md), [pruefung/F1.md](pruefung/F1.md), [pruefung/F2.md](pruefung/F2.md), [pruefung/G1.md](pruefung/G1.md), [pruefung/G2.md](pruefung/G2.md), [pruefung/H1.md](pruefung/H1.md), [pruefung/H2.md](pruefung/H2.md), [pruefung/H3.md](pruefung/H3.md), [pruefung/I1.md](pruefung/I1.md), [pruefung/I2.md](pruefung/I2.md). Nachträge: [pruefung/Nachtrag_0.11.1.md](pruefung/Nachtrag_0.11.1.md), [pruefung/Nachtrag_0.13.1.md](pruefung/Nachtrag_0.13.1.md), [pruefung/Nachtrag_0.16.1.md](pruefung/Nachtrag_0.16.1.md).
+Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md), [pruefung/C2a.md](pruefung/C2a.md), [pruefung/C2b.md](pruefung/C2b.md), [pruefung/C3.md](pruefung/C3.md), [pruefung/D1.md](pruefung/D1.md), [pruefung/D2.md](pruefung/D2.md), [pruefung/E1.md](pruefung/E1.md), [pruefung/E2.md](pruefung/E2.md), [pruefung/F1.md](pruefung/F1.md), [pruefung/F2.md](pruefung/F2.md), [pruefung/G1.md](pruefung/G1.md), [pruefung/G2.md](pruefung/G2.md), [pruefung/H1.md](pruefung/H1.md), [pruefung/H2.md](pruefung/H2.md), [pruefung/H3.md](pruefung/H3.md), [pruefung/I1.md](pruefung/I1.md), [pruefung/I2.md](pruefung/I2.md). Nachträge: [pruefung/Nachtrag_0.11.1.md](pruefung/Nachtrag_0.11.1.md), [pruefung/Nachtrag_0.13.1.md](pruefung/Nachtrag_0.13.1.md), [pruefung/Nachtrag_0.16.1.md](pruefung/Nachtrag_0.16.1.md), [pruefung/Nachtrag_0.18.1.md](pruefung/Nachtrag_0.18.1.md), [pruefung/J0.md](pruefung/J0.md).
 
 ## Ablage
 
@@ -681,5 +725,6 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 - I1 abgeschlossen (0.17.0 · I1): `I1SmokeTest` 67/0, `I1Check` 27/0 gegen PDBORCL im ersten Lauf ([pruefung/I1.md](pruefung/I1.md)): zehn von zehn Fragen gleich, 92 von 92 Medien aktuell, 38 von 78 Objekten fallen ohne Oracle Multimedia, 2 ohne Ersatz. Dazu berichtigt: der Stillstand der Matrix (`E2Check` wieder 36/0), Textbreiten unabhängig von der Skalierung (`H3Check` 42/0), Kopfzeilen, die beim ersten Zeigen umbrechen.
 - I2 abgeschlossen (0.18.0 · I2): `I2SmokeTest` 73/0, alle 22 SmokeTests ohne Fehler; gegen PDBORCL `I2Check` 39/0 im zweiten Lauf und `E1Check` 42/0 ([pruefung/I2.md](pruefung/I2.md)). Der erste Lauf fand: Nach einem abgebrochenen Ladelauf hat eine Ableitung in `KA_MODERN_BILD` noch den alten Zeitpunkt, obwohl ihr Inhalt derselbe ist; der Check lässt das jetzt zu. Offen aus dem Bild des Checks (1536 × 816 mit Protokoll): Im Labor bleibt vom JSON-Baum nur eine Zeile. Für den Plan zu ORD_DEMO Stufe 9 vorgemerkt: soll `KA_MODERNQUELLE` auch `GERECHNET_AM` zählen, oder ein abgebrochener Lauf seine fertigen Medien noch überführen? Damit ist I (Migration) fertig; als Nächstes ORD_DEMO Stufe 9, dann J (Dashboard).
 - ORD_DEMO Stufe 9a (Selbsttest im Schema): Die Skripte 91–108 rufen nur noch `KA_SELBSTTEST`. Der Prüfstand liest und startet sie ohne Änderung am Programm; angepasst sind `Pruefstandsimulation`, `E2SmokeTest` und `E2Check` (18 Teile). Gegen PDBORCL mit 9a: `E2Check` 36/0, `DCheck` 34/0, `I2Check` 39/0.
-- Nachtrag 0.18.1 zu ORD_DEMO 1.0.0 (9b), gebaut ([pruefung/Nachtrag_0.18.1.md](pruefung/Nachtrag_0.18.1.md)): ORDX 1.0.0 erwartet, JAR 1.0.0 in `lib/`; `Einspielen` kennt nur noch die neue Installation und `ordx_aktualisieren.sql`, weil ORD_DEMO die Nachträge der Stufen gelöscht hat; Beschreibung und SHA-256 je Teil des Selbsttests aus `install/40_selbsttest`; im Labor ist „Klartext“ ein Reiter neben „Ergebnis“, die Zeile der JSON-Ansicht entfällt dort (Baum bei 1536 × 816: 83 statt gut 30 Pixel, drei Zeilen statt einer). Alle 22 SmokeTests ohne Fehler (2125 Prüfungen). Die Checks gegen PDBORCL laufen nach der Abnahme von 9b. Danach J (Dashboard), mit eigenem Plan vorab; dafür vorgemerkt: `KA_INFO` (Version von ORD_DEMO, Stand je Paket) und `KA_PRUEFSTAND`.
+- Nachtrag 0.18.1 zu ORD_DEMO 1.0.0 (9b), gebaut ([pruefung/Nachtrag_0.18.1.md](pruefung/Nachtrag_0.18.1.md)): ORDX 1.0.0 erwartet, JAR 1.0.0 in `lib/`; `Einspielen` kennt nur noch die neue Installation und `ordx_aktualisieren.sql`, weil ORD_DEMO die Nachträge der Stufen gelöscht hat; Beschreibung und SHA-256 je Teil des Selbsttests aus `install/40_selbsttest`; im Labor ist „Klartext“ ein Reiter neben „Ergebnis“, die Zeile der JSON-Ansicht entfällt dort (Baum bei 1536 × 816: 83 statt gut 30 Pixel, drei Zeilen statt einer). Alle 22 SmokeTests ohne Fehler (2125 Prüfungen). Gegen PDBORCL mit ORD_DEMO 1.0.0 (neu installiert und geladen) im ersten Lauf: `A1Check` 49/0, `E2Check` 36/0 (Selbsttest 1314 Tests, 0 FEHLER), `E1Check` 42/0, `I2Check` 39/0, `DCheck` 34/0. Damit ist der Nachtrag abgeschlossen. Danach J (Dashboard), mit eigenem Plan vorab; dafür vorgemerkt: `KA_INFO` (Version von ORD_DEMO, Stand je Paket) und `KA_PRUEFSTAND`.
+- J0 (Bausteinprüfung zum Dashboard), gebaut ([pruefung/J0.md](pruefung/J0.md)): vierzehn Entscheidungen zu J, alle wie empfohlen. `J0SmokeTest` 26/0: Balken, Ring, Linie und Fortschrittsring aus FStyle tragen, jeder mit einer Einschränkung (siehe „Festlegungen nach J0“); die Legende des Rings und Balken mit langen Namen malt das Dashboard selbst. Kein Programmcode, die Fassung bleibt 0.18.1. Offen: `J0Check` gegen PDBORCL – die Laufzeiten der 23 Abfragen entscheiden, was das Dashboard bei jedem Öffnen liest und was einmal je Verbindung. Danach J1.
 - Der Abbruch eines Laufs geht über den Abbruchwunsch, den `KA_LADEN` (4d) vor jedem Medium prüft; den Abbruch der Anweisung (ORA-01013) braucht das Studio nur noch als letzten Ausweg beim Beenden.

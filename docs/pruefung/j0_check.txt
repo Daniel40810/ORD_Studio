@@ -1,0 +1,56 @@
+ORD_Studio · J0 Check (Laufzeiten der Dashboard-Abfragen)
+Lauf 22.12.2026 23:34:11 · Java 21.0.8 · ORD_Studio 0.18.1 (I2)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0
+  info    vorher: Medien 92, Ladeläufe 1, Protokoll 868, Prüfläufe 37, Prüfzeilen 2653
+
+== 1 Bei jedem Öffnen und F5
+  ok      Bestand · Art und Status – 8 Zeilen · erster Lauf 5 ms, schnellster 0 ms
+  ok      Sammlungen mit Kennfarbe – 6 Zeilen · erster Lauf 6 ms, schnellster 0 ms
+  ok      Formate und Größe – 27 Zeilen · erster Lauf 16 ms, schnellster 2 ms
+  ok      Orte – 8 Zeilen · erster Lauf 7 ms, schnellster 1 ms
+  ok      Aufnahmejahre – 1 Zeile · erster Lauf 1 ms, schnellster 0 ms
+  ok      Herkunft – 1 Zeile · erster Lauf 1 ms, schnellster 0 ms
+  ok      Dubletten – 1 Zeile · erster Lauf 2 ms, schnellster 0 ms
+  ok      Läufe · Ladeläufe – 1 Zeile · erster Lauf 4 ms, schnellster 0 ms
+  ok      Schritte je Lauf – 18 Zeilen · erster Lauf 3 ms, schnellster 0 ms
+  ok      die zehn langsamsten Medien des letzten Laufs – 10 Zeilen · erster Lauf 3 ms, schnellster 0 ms
+  ok      Zustand · Ableitungen (KA_ABLEITUNGSBAUM) – 5 Zeilen · erster Lauf 28 ms, schnellster 1 ms
+  ok      Merkmale (KA_BILDMERKMALE) – 1 Zeile · erster Lauf 36 ms, schnellster 36 ms
+  ok      Metadaten (KA_METADATENSTAND) – 1 Zeile · erster Lauf 13 ms, schnellster 1 ms
+  ok      Text (KA_TEXTSTAND) – 1 Zeile · erster Lauf 8 ms, schnellster 0 ms
+  ok      Überführung (KA_MODERNSTAND) – 1 Zeile · erster Lauf 72 ms, schnellster 2 ms
+  ok      Prüfung · Stand der Teile (KA_PRUEFSTAND) – 18 Zeilen · erster Lauf 31 ms, schnellster 10 ms
+  ok      Verlauf der Prüfläufe (KA_PRUEFLAUF) – 37 Zeilen · erster Lauf 2 ms, schnellster 0 ms
+  ok      Matrix (KA_MATRIXSTAND) – 17 Zeilen · erster Lauf 5 ms, schnellster 0 ms
+  ok      Abdeckung von ORDX (KA_ORDX_ABDECKUNG) – 10 Zeilen · erster Lauf 100 ms, schnellster 78 ms
+  ok      Fassung (KA_INFO, ORDX_INFO) – 1 Zeile · erster Lauf 27 ms, schnellster 1 ms
+  ok      Stand der Pakete (KA_INFO.PAKETE) – 11 Zeilen · erster Lauf 130 ms, schnellster 13 ms
+
+== 2 Einmal je Verbindung
+  ok      Speicher · Platzvergleich (KA_PLATZVERGLEICH) – 23 Zeilen · erster Lauf 268 ms, schnellster 268 ms
+  ok      Prüfung · Trockenlauf (KA_TROCKENLAUF) – 108 Zeilen · erster Lauf 681 ms, schnellster 224 ms
+
+== 3 Die Abfragen zählen richtig
+  ok      Art und Status: die Summe ist die Zahl der Medien – 92
+  ok      Sammlungen: die Summe ist die Zahl der Medien – 92
+  ok      Formate: die Summe ist die Zahl der Medien – 92
+  ok      Orte: die Summe ist die Zahl der Medien (ohne Ort zählt mit) – 92
+  ok      Dubletten wie im Bestand (dublette_von gesetzt) – 4
+  ok      Ladeläufe: so viele Zeilen wie KA_LADELAUF – 1
+  ok      Prüfstand: so viele Teile, wie der Selbsttest nennt – 18
+  ok      Verlauf: so viele Zeilen wie KA_PRUEFLAUF – 37
+  ok      Matrix: die Summe der Methoden ist die Zahl in KA_KOMPATIBILITAET – 315
+  info    Matrix: 315 Methoden, 412 Fassungen, 315 ersetzt
+  info    Fassung: ORD_DEMO 1.0.0 (Stufe 9, 9b), ORDX 1.0.0, Java 1.0.0
+  info    Verlauf heute: 1 Ladeläufe, 37 Prüfläufe – für „Verlauf nur aus der Datenbank“ (J-7)
+
+== 4 Budget
+  ok      bei jedem Öffnen: alle Abfragen zusammen unter 2000 ms (schnellster Lauf) – 145 ms · beim ersten Mal 500 ms
+  info    keine einzelne Abfrage über 500 ms
+  info    einmal je Verbindung (erster Lauf): Platzvergleich (KA_PLATZVERGLEICH) 0,3 s · Trockenlauf (KA_TROCKENLAUF) 0,7 s
+
+== 5 Nichts verändert
+  ok      Zählung vorher = nachher (Medien, Ladeläufe, Protokoll, Prüfläufe, Prüfzeilen) – Medien 92, Ladeläufe 1, Protokoll 868, Prüfläufe 37, Prüfzeilen 2653
+  info    ROLLBACK ausgeführt
+
+34 bestanden, 0 fehlgeschlagen, 8 Hinweise · 10627 ms
