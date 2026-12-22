@@ -36,6 +36,8 @@ final class Pruefer {
     private volatile boolean zuEnde;
 
     Pruefer(String titel) {
+        // Prüfklassen laden keine Kacheln vom Kartenserver (Entscheidung zu H-3); wer eine Karte braucht, malt sie
+        System.setProperty(com.dan.ordstudio.karte.Kartengrund.PROP_NETZ, "nein");
         zeile(titel);
         zeile("Lauf " + new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.GERMANY).format(new Date())
                 + " · Java " + System.getProperty("java.version")

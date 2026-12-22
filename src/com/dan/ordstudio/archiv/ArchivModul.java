@@ -124,6 +124,7 @@ public final class ArchivModul implements Modul {
     private BiConsumer<Medium, Ableitung> ableitungOeffnen = (m, a) -> { };
     private Consumer<Medium> werkstatt = m -> { };
     private Consumer<Medium> aehnliche = m -> { };
+    private Consumer<Medium> karte = m -> { };
     private final List<Consumer<Medium>> wahlBeobachter = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     /**
@@ -153,6 +154,11 @@ public final class ArchivModul implements Modul {
             @Override
             public void zuOrt(long id) {
                 zuKnoten(Gruppierung.ORT, "ort:" + id);
+            }
+
+            @Override
+            public void zuKarte(Medium m) {
+                karte.accept(m);
             }
 
             @Override
@@ -583,6 +589,11 @@ public final class ArchivModul implements Modul {
         werkstatt = inWerkstatt;
     }
 
+    /** Klick auf die Lage im Detailblatt (H1). */
+    public void setzeKarte(Consumer<Medium> c) {
+        karte = c;
+    }
+
     /** „Ähnliche suchen“ im Detailblatt (G1). */
     public void setzeAehnliche(Consumer<Medium> c) {
         aehnliche = c;
@@ -810,7 +821,7 @@ public final class ArchivModul implements Modul {
 
     /** Die Befehle des Kontextmenüs, in Reihenfolge; {@code null} ist ein Trenner. */
     static final List<String> KONTEXT = java.util.Arrays.asList("archiv.betrachter", "archiv.struktur",
-            "archiv.labor", "archiv.werkstatt", "archiv.aehnlich", null,
+            "archiv.labor", "archiv.werkstatt", "archiv.aehnlich", "archiv.karte", null,
             "archiv.kopieren.kennung", "archiv.kopieren.sha", "archiv.kopieren.datei", null, "archiv.original",
             "archiv.speichern", "archiv.pruefsumme", null, "archiv.neuladen", "archiv.exportieren", "archiv.entfernen");
 

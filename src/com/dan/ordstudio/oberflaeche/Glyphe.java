@@ -17,7 +17,7 @@ import java.awt.geom.RoundRectangle2D;
  */
 public enum Glyphe implements FIcon {
     START, ARCHIV, BETRACHTER, TON, FILM, LADEN, LABOR, PRUEFSTAND,
-    WERKSTATT, AEHNLICH, KARTE, MIGRATION, DASHBOARD,
+    WERKSTATT, AEHNLICH, KARTE, SUCHE, MIGRATION, DASHBOARD,
     PROTOKOLL, VERBINDEN, TRENNEN, PROFILE, THEMA, EXPORT, UEBER, ABBRECHEN, AKTUALISIEREN, BAUM, DETAIL;
 
     @Override
@@ -169,6 +169,16 @@ public enum Glyphe implements FIcon {
                 g.draw(nadel);
                 g.setColor(gold);
                 g.fill(new Ellipse2D.Float(s * 0.41f, s * 0.29f, s * 0.18f, s * 0.18f));
+                break;
+            }
+            case SUCHE: {
+                // Lupe über Zeilen
+                g.draw(new Line2D.Float(s * 0.12f, s * 0.20f, s * 0.44f, s * 0.20f));
+                g.draw(new Line2D.Float(s * 0.12f, s * 0.42f, s * 0.28f, s * 0.42f));
+                g.draw(new Line2D.Float(s * 0.12f, s * 0.64f, s * 0.30f, s * 0.64f));
+                g.setColor(gold);
+                g.draw(new Ellipse2D.Float(s * 0.38f, s * 0.30f, s * 0.36f, s * 0.36f));
+                g.draw(new Line2D.Float(s * 0.69f, s * 0.61f, s * 0.90f, s * 0.86f));
                 break;
             }
             case MIGRATION: {

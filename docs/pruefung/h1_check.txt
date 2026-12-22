@@ -1,0 +1,46 @@
+ORD_Studio · H1 Check – Karte gegen PDBORCL
+Lauf 22.12.2026 08:51:00 · Java 21.0.8 · ORD_Studio 0.14.0 (H1)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Stand
+  ok      KA_RAUM vorhanden (sonst in ORD_DEMO als SYS: @install/stufe7c_aktualisieren.sql, dann als ORD_DEMO @install/metadaten.sql und @install/volltext.sql) – 7b
+  ok      ORDX in der Datenbank wie im Studio – 0.7.1
+  ok      Positionen und Spuren da (sonst als ORD_DEMO @install/metadaten.sql) – 37 Positionen, 1 Spuren
+  ok      vier Spatial-Indizes gültig – KA_ORT_SX VALID, KA_POSITION_SX VALID, KA_SPURPUNKT_SX VALID, KA_SPUR_SX VALID
+  info    vorher: 92 Medien, zuletzt 2026-12-22 07:45:07, 37 Positionen (Summe 2360,125, zuletzt 07:45:07), 81 Spurpunkte, 2 Läufe, 71 Ableitungen
+
+== 2 Positionen und Spuren
+  ok      jede Position gleich dem Punkt in KA_POSITION – 37 Positionen {AU=4, EXIF=23, QUICKTIME=2, XMP=8}
+  ok      Spurpunkte und Wegpunkte vollzählig – 79 Spurpunkte, 2 Wegpunkte in 1 Spuren
+  ok      D08: Punkte in der Folge der Linie in KA_SPUR – 79 Ecken
+  ok      D08: Länge gleich der Summe im Studio (Vincenty) – KA_SPUR 3261,9 m, Studio 3261,9 m, letzter Punkt bei 3261,9 m
+  ok      D08: Punkte, Höhen und Zeiten wie in der GPX-Datei – 79 Punkte, Beginn 2026-06-25T05:28:00Z
+
+== 3 Entfernungen gegen SDO_DISTANCE
+  ok      Abstand jeder Stelle zu jedem Ort: Studio = SDO_DISTANCE (unter 0,5 m) – 64 Paare, größte Abweichung 0,0000 m
+  ok      der gezeichnete Kreis liegt auf dem Radius (36 Punkte, unter 0,5 m) – größte Abweichung 0,0002 m
+
+== 4 Umkreis gegen eine Suche ohne Index
+  ok      jede Suche: dieselben Medien in derselben Folge, dieselben Orte – 40 Suchen, 451 Treffer []
+  info    je Suche mit Fundorten 10 ms
+
+== 5 Medien am Weg
+  ok      D08: Medien, Abstand, Strecke und Folge wie die eigene Rechnung – 8 bis 100 m, 8 bis 500 m, 8 bis 2 km, 8 bis 10 km []
+
+== 6 Fenster
+  ok      alle Medien auf der Karte: gezählt wie in der Datenbank – 92 Medien auf der Karte: 37 mit Position in der Datei, 55 am Fundort
+  ok      jedes steckt in einem Stapel – 92 Medien in 4 Stapeln, Stufe 7
+  info    Bild: docs/pruefung/h1_check_karte.png
+  ok      Kreis mit der Maus um Büsum: Treffer wie in der Datenbank – 6 mit Position (KA_RAUM, 38 ms) und 16 am Fundort im Umkreis von 30,5 km um 54,12620° N  8,85900° O
+  info    Bild: docs/pruefung/h1_check_umkreis.png
+  ok      Spur von D08: Höhenprofil und Medien am Weg – Deichwanderung (Wanderung) · 3,3 km · 79 Punkte · 8 Medien bis 500 m neben dem Weg (KA_RAUM, 250 ms)
+  ok      das Detailblatt folgt der Karte – A04
+  info    Bild: docs/pruefung/h1_check_spur.png
+  ok      Spuransicht im Betrachter auf derselben Karte
+  info    Bild: docs/pruefung/h1_check_betrachter.png
+
+== 7 Nichts verändert
+  ok      Medien, Positionen, Spuren, Läufe, Ableitungen wie vorher – 92 Medien, zuletzt 2026-12-22 07:45:07, 37 Positionen (Summe 2360,125, zuletzt 07:45:07), 81 Spurpunkte, 2 Läufe, 71 Ableitungen
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+21 bestanden, 0 fehlgeschlagen, 7 Hinweise · 18242 ms

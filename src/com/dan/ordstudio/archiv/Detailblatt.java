@@ -22,6 +22,7 @@ import com.dan.ordstudio.daten.Status;
 import com.dan.ordstudio.daten.Teil;
 import com.dan.ordstudio.db.ordsys.OrdImage;
 import com.dan.ordstudio.db.ordsys.OrdMedium;
+import com.dan.ordstudio.karte.Kartenflaeche;
 import com.dan.ordstudio.oberflaeche.Abschnitt;
 import com.dan.ordstudio.oberflaeche.Breitenhoehe;
 import com.dan.ordstudio.oberflaeche.Feldliste;
@@ -69,6 +70,10 @@ public class Detailblatt extends JPanel {
         void zuSammlung(long id);
 
         void zuOrt(long id);
+
+        /** Das Medium auf der Karte zeigen (H1). */
+        default void zuKarte(Medium m) {
+        }
 
         /** Eine Ableitung im Betrachter öffnen (F2). */
         default void zuAbleitung(Medium m, Ableitung a) {
@@ -311,8 +316,9 @@ public class Detailblatt extends JPanel {
             l.add(new Feldliste.Feld("Ort", o.name() + (o.region() == null ? "" : ", " + o.region()), null, null,
                     () -> spruenge.zuOrt(o.id()), false));
             if (o.hatPosition()) {
-                l.add(Feldliste.Feld.mono("Position", String.format(Locale.ROOT, "%.5f° N, %.5f° O", o.breite(),
-                        o.laenge())));
+                // die Lage des Orts; die Position aus der Datei zeigt die Karte
+                l.add(new Feldliste.Feld("Lage", Kartenflaeche.koordinaten(o.breite(), o.laenge()), null, null,
+                        () -> spruenge.zuKarte(m), true));
             }
         } else {
             l.add(new Feldliste.Feld("Ort", "–", null, Look.leise(), null, false));

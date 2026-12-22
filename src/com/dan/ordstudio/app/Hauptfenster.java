@@ -19,6 +19,9 @@ import com.dan.ordstudio.dock.Ansicht;
 import com.dan.ordstudio.dock.Dock;
 import com.dan.ordstudio.dock.DockBeobachter;
 import com.dan.ordstudio.dock.Zone;
+import com.dan.ordstudio.karte.Grunddialog;
+import com.dan.ordstudio.karte.KarteModul;
+import com.dan.ordstudio.karte.Kartengrund;
 import com.dan.ordstudio.laden.LadenModul;
 import com.dan.ordstudio.labor.LaborModul;
 import com.dan.ordstudio.pruefstand.PruefstandModul;
@@ -117,6 +120,8 @@ public final class Hauptfenster {
     private final PruefstandModul pruefstandModul;
     private final WerkstattModul werkstattModul;
     private final AehnlichModul aehnlichModul;
+    private final KarteModul karteModul;
+    private final Kartengrund kartengrund;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
     private final Inhaltsspeicher speicher = new Inhaltsspeicher();
@@ -211,6 +216,17 @@ public final class Hauptfenster {
         archivModul.beiWahl(aehnlichModul::archivGewaehlt);
         archivModul.setzeAehnliche(this::aehnlicheSuchen);
         betrachterModul.setzeAehnliche(this::aehnlicheSuchen);
+        // Karte (H1): Medien, Umkreis und Spuren; den Kartengrund teilt sie mit der Spuransicht des Betrachters
+        kartengrund = new Kartengrund(einstellungen);
+        betrachterModul.kartengrund(kartengrund);
+        karteModul = new KarteModul(() -> archiv, archivModul::gewaehlt, vorschau, einstellungen, kartengrund,
+                status::setzeMeldung);
+        karteModul.beiTreffer(this::betrachterVorn);
+        archivModul.setzeKarte(this::aufKarteZeigen);
+        karteModul.beiBetrachten(m -> {
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnen(m);
+        });
         ladenModul.beiZustand(() -> {
             werkstattModul.aktualisieren();
             aehnlichModul.aktualisieren();
@@ -235,6 +251,8 @@ public final class Hauptfenster {
                 uebrige.put(e.kennung(), werkstattModul);
             } else if (e.kennung().equals(aehnlichModul.kennung())) {
                 uebrige.put(e.kennung(), aehnlichModul);
+            } else if (e.kennung().equals(karteModul.kennung())) {
+                uebrige.put(e.kennung(), karteModul);
             } else if (!e.kennung().equals("start")) {
                 uebrige.put(e.kennung(), new GeplantesModul(e));
             }
@@ -252,6 +270,8 @@ public final class Hauptfenster {
                 "werkstatt.speichern", "werkstatt.erneuern", "werkstatt.entfernen"));
         aehnlichModul.befehleSetzen(befehle, List.of("aehnlich.suchbild", "aehnlich.betrachter", "aehnlich.archiv",
                 "archiv.werkstatt"));
+        karteModul.befehleSetzen(befehle, List.of("karte.umkreis.medium", "karte.betrachter", "karte.archiv",
+                "archiv.aehnlich"));
         bauen();
         verdrahten();
     }
@@ -327,6 +347,7 @@ public final class Hauptfenster {
         pruefstandBefehle();
         werkstattBefehle();
         aehnlichBefehle();
+        karteBefehle();
         neu("hilfe.ueber", "Hilfe", "Über ORD_Studio", null, () -> new UeberDialog(frame).zeigen());
     }
 
@@ -404,6 +425,11 @@ public final class Hauptfenster {
                 () -> kannSuchen(suchwunsch()))
                 .hilfe("Bilder und Filme mit ähnlicher Farbe, ähnlichem Aufbau und ähnlicher Struktur (Stufe G1); "
                         + "die Taste nimmt im Betrachter den vorderen Reiter, in der Ähnlichkeit den gewählten Treffer");
+        neu("archiv.karte", "Archiv", "Auf der Karte zeigen", "ctrl shift K", () -> {
+            aufKarteZeigen(suchwunsch());
+        }, () -> sitzung != null && suchwunsch() != null)
+                .hilfe("An der Position aus der Datei, sonst am Fundort (Stufe H1); die Taste nimmt im Betrachter den "
+                        + "vorderen Reiter");
         neu("archiv.kopieren.kennung", "Archiv/Kopieren", "Kennung kopieren", null, () -> ar.kopieren("kennung"),
                 ar::hatWahl);
         neu("archiv.kopieren.sha", "Archiv/Kopieren", "SHA-256 kopieren", null, () -> ar.kopieren("sha"),
@@ -571,19 +597,73 @@ public final class Hauptfenster {
         }
     }
 
+    /** Die Befehle der Karte (Stufe H1). */
+    private void karteBefehle() {
+        KarteModul k = karteModul;
+        BooleanSupplier vorn = this::karteVorn;
+        BooleanSupplier wahl = () -> karteVorn() && k.gewaehltesMedium() != null;
+        neu("karte.umkreis", "Karte", "Umkreis aufziehen", null, () -> {
+            modulOeffnen(k.kennung());
+            k.aufziehen(!k.aufziehen());
+        }, k::kannUmkreis).schalter(k::aufziehen)
+                .hilfe("An der Mitte drücken und bis zum Rand ziehen; auf der Karte geht das auch jederzeit mit "
+                        + "gedrückter Umschalttaste. Gesucht wird mit KA_RAUM in der Datenbank");
+        neu("karte.umkreis.medium", "Karte", "Umkreis um dieses Medium", null, () -> {
+            com.dan.ordstudio.daten.Medium m = suchwunsch();
+            modulOeffnen(k.kennung());
+            k.umkreisUmMedium(m);
+        }, () -> k.kannUmkreis() && k.hatStelle(suchwunsch())).hilfe("Mit dem Radius aus der Kopfzeile der Karte");
+        neu("karte.aufheben", "Karte", "Auswahl aufheben", null, k::aufheben,
+                () -> karteVorn() && (k.aufziehen() || k.auswahl() != KarteModul.Auswahl.KEINE)).hilfe("auch mit Esc");
+        neu("karte.alles", "Karte", "Alle Medien zeigen", null, k::allesZeigen, vorn).hilfe("auch mit Strg+0");
+        neu("karte.betrachter", "Karte", "Im Betrachter öffnen", null, () -> {
+            com.dan.ordstudio.daten.Medium m = k.gewaehltesMedium();
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnen(m);
+        }, wahl);
+        neu("karte.archiv", "Karte", "Im Archiv zeigen", null, () -> {
+            com.dan.ordstudio.daten.Medium m = k.gewaehltesMedium();
+            modulOeffnen(archivModul.kennung());
+            archivModul.springen(m);
+        }, wahl);
+        neu("karte.fundorte", "Karte", "Fundorte zeigen", null, () -> k.fundorteZeigen(!k.fundorte()), vorn)
+                .schalter(k::fundorte).hilfe("Auch Medien ohne Position in der Datei, hohl am Fundort aus dem Archiv");
+        neu("karte.grund", "Karte", "Kartengrund zeigen", null, () -> kartengrund.setzeAn(!kartengrund.an()))
+                .schalter(kartengrund::an).hilfe("Kacheln vom Kartenserver; ohne sie bleiben Gitter, Medien und Spuren");
+        neu("karte.einstellen", "Karte", "Kartengrund einstellen …", null, () -> Grunddialog.zeigen(frame, kartengrund))
+                .hilfe("Kachelserver, Quellenangabe und die Ablage auf der Platte");
+    }
+
+    private void aufKarteZeigen(com.dan.ordstudio.daten.Medium m) {
+        modulOeffnen(karteModul.kennung());
+        karteModul.zeigen(m);
+    }
+
+    /** Ist die Karte vorn in der Mitte? */
+    private boolean karteVorn() {
+        Ansicht a = dock.vorne(Zone.MITTE);
+        return a != null && a.kennung().equals(karteModul.kennung());
+    }
+
     /** Ist die Ähnlichkeit vorn in der Mitte? */
     private boolean aehnlichVorn() {
         Ansicht a = dock.vorne(Zone.MITTE);
         return a != null && a.kennung().equals(aehnlichModul.kennung());
     }
 
-    /** Wonach „Ähnliche suchen“ sucht: im Betrachter der vordere Reiter, in der Ähnlichkeit der Treffer. */
+    /**
+     * Welches Medium „Ähnliche suchen“ und „Auf der Karte zeigen“ meinen: im Betrachter der vordere Reiter, in
+     * Ähnlichkeit und Karte das dort gewählte, sonst das im Archiv gewählte.
+     */
     private com.dan.ordstudio.daten.Medium suchwunsch() {
         if (betrachterVorn() && betrachterModul.vorn() != null) {
             return betrachterModul.vorn().medium();
         }
         if (aehnlichVorn() && aehnlichModul.gewaehltesMedium() != null) {
             return aehnlichModul.gewaehltesMedium();
+        }
+        if (karteVorn() && karteModul.gewaehltesMedium() != null) {
+            return karteModul.gewaehltesMedium();
         }
         return archivModul.gewaehlt();
     }
@@ -615,9 +695,10 @@ public final class Hauptfenster {
         return a != null && a.kennung().equals(werkstattModul.kennung());
     }
 
-    /** Worauf die Zoom-Befehle wirken: der vordere Reiter des Betrachters oder das Bild der Werkstatt. */
+    /** Worauf die Zoom-Befehle wirken: der vordere Reiter des Betrachters, das Bild der Werkstatt oder die Karte. */
     private com.dan.ordstudio.betrachter.Zoombar zoomVorn() {
-        return werkstattVorn() ? werkstattModul.zoom() : betrachterVorn() ? betrachterModul.zoomVorn() : null;
+        return werkstattVorn() ? werkstattModul.zoom() : karteVorn() ? karteModul.zoom() : betrachterVorn()
+                ? betrachterModul.zoomVorn() : null;
     }
 
     /** Die Befehle des Lade-Leitstands (Stufe D1). */
@@ -665,7 +746,7 @@ public final class Hauptfenster {
                 .hilfe("Den Inhalt des vorderen Reiters – Medium oder Ableitung – in eine lokale Datei schreiben");
         neu("betrachter.einpassen", "Betrachter", "Einpassen", "ctrl 0", () -> zoomVorn().einpassen(), zoom);
         neu("betrachter.hundert", "Betrachter", "Originalgröße (100 %)", "ctrl 1", () -> zoomVorn().setzeZoom(1),
-                zoom);
+                () -> zoomVorn() != null && !karteVorn());
         neu("betrachter.groesser", "Betrachter", "Vergrößern", "ctrl PLUS", () -> zoomVorn().groesser(), zoom);
         neu("betrachter.kleiner", "Betrachter", "Verkleinern", "ctrl MINUS", () -> zoomVorn().kleiner(), zoom);
         neu("betrachter.weiter", "Betrachter", "Nächster Treffer", "F3", () -> {
@@ -1193,6 +1274,7 @@ public final class Hauptfenster {
         pruefstandModul.beenden();
         werkstattModul.beenden();
         aehnlichModul.beenden();
+        kartengrund.beenden();
         verbindungen.beenden();
         vorschau.beenden();
         betrachterModul.beenden();
@@ -1265,6 +1347,14 @@ public final class Hauptfenster {
 
     public AehnlichModul aehnlichModul() {
         return aehnlichModul;
+    }
+
+    public KarteModul karteModul() {
+        return karteModul;
+    }
+
+    public Kartengrund kartengrund() {
+        return kartengrund;
     }
 
     public ProtokollAnsicht protokollAnsicht() {

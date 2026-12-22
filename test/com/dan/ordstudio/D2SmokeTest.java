@@ -508,9 +508,17 @@ public final class D2SmokeTest {
                 && "Anhalten".equals(edt(() -> l.abbrechenKnopf().getText())) && edt(() -> l.abbrechenKnopf()
                 .isVisible()) && !edt(() -> l.hinzuKnopf().isEnabled()) && !edt(() -> h.befehle().finde("laden.neu")
                 .geht()) && edt(() -> h.befehle().finde("laden.abbrechen").geht()), l.grund());
-        warte(() -> l.standText().startsWith("Hinzufügen: 1 von 3"), 5000);
-        p.pruefe("Stand zählt mit: „Hinzufügen: 1 von 3 · zuletzt M1000“", l.standText().startsWith(
-                "Hinzufügen: 1 von 3 · zuletzt M1000"), l.standText());
+        // gemerkt, sobald er dasteht: unter Last ist beim nächsten Blick schon die zweite Datei fertig
+        String[] erster = {null};
+        warte(() -> {
+            String t = l.standText();
+            if (erster[0] == null && t.startsWith("Hinzufügen: 1 von 3")) {
+                erster[0] = t;
+            }
+            return erster[0] != null;
+        }, 5000);
+        p.pruefe("Stand zählt mit: „Hinzufügen: 1 von 3 · zuletzt M1000“", erster[0] != null && erster[0].startsWith(
+                "Hinzufügen: 1 von 3 · zuletzt M1000"), erster[0]);
         warte(() -> l.letztesHinzufuegen() != null, 10000);
         Lader.Ende ende = l.letztesHinzufuegen();
         p.pruefe("fertig: „3 Medien hinzugefügt“", ende != null && ende.ok() && "3 Medien hinzugefügt".equals(

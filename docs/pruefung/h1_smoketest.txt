@@ -1,0 +1,129 @@
+ORD_Studio · H1 SmokeTest – Karte
+Lauf 22.12.2026 08:49:39 · Java 21.0.8 · ORD_Studio 0.14.0 (H1)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-h1-18298744679104669602
+
+== 1 Bausteine
+  info    ORD_Studio 0.14.0 · H1 (Karte seit 0.14.0)
+  ok      ein Grad am Äquator 111 319,491 m, ein Grad Breite 110 574,389 m – 111319.4907932264 · 110574.38855796008
+  ok      Büsum – Westerheversand 30,85 km (wie KA_RAUM in stufe7b.md) – 30849.596414478623 m
+  ok      Zielpunkt und Abstand passen zusammen (unter 1 mm) – 3.5122502595186234E-6 m
+  ok      Entfernungen als Text – 850 m · 1,2 km · 34 km · 120 km
+  ok      Radius lesen: 500 m, 5 km, 2,5km, 7
+  ok      80 Kachelnummern wie in FStyle (fmaptiles) – 0
+  ok      Kanten der Kachel schließen den Punkt ein – 12/2148/1312
+  ok      Kacheln liegen unter den Medien: gemalter Punkt = berechnete Lage (unter 1,5 Bildpunkte), auch am Rand – größte Abweichung 0,73 Bildpunkte, Stufe 14 bei 51.0/13.5
+  ok      125 % Anzeigeskalierung: keine Fugen, der Punkt liegt richtig – 0 dunkle Bildpunkte
+  ok      Zoom mit dem Rad: die Stelle unter der Maus bleibt – 54.4891941630491/10.2866455078125 → 54.4891941630491/10.2866455078125
+  ok      Stufen begrenzt: 19 und was FGeoChart noch zeigt – 19 · 5
+  ok      Einpassen: alle Punkte im Rand, auf der größten Stufe – Stufe 6
+  ok      Maßstab: 256 Bildpunkte sind eine Kachel – 22.40560143293164 m je Bildpunkt
+  ok      ohne Position und Fundort kein Platz auf der Karte
+  ok      nah: zwei Stapel, gleiche Stelle zusammen, das Bild mit Position zuoberst – 3 und 1
+  ok      weit: Niendorf und Timmendorf wachsen zusammen, der größere bleibt der Anker – 1 Stapel
+
+== 2 Kacheln
+  ok      Voreinstellung: der Server von OpenStreetMap – https://tile.openstreetmap.org/12/2148/1300.png
+  ok      Prüfklassen laden nichts aus dem Netz
+  ok      Adressen geprüft – In der Adresse fehlt {y}
+  ok      Frist: max-age vor Expires, sonst sieben Tage; no-cache fragt immer nach – PT24H · PT3H · PT168H
+  ok      Ablage: Bild, ETag und Ablauf kommen zurück
+  ok      no-store: nicht abgelegt
+  ok      Aufräumen: unter die Grenze – 12 gelöscht, 9000 Byte bleiben
+  ok      weitergeschoben: was nicht mehr zu sehen ist, fällt aus der Reihe – 4 von 12 der alten Kacheln geladen
+  ok      höchstens zwei Anfragen zugleich – 2
+  ok      noch einmal dieselben: keine Anfrage – 16
+  ok      jede neue Kachel meldet sich auf dem EDT – 14 Meldungen
+  ok      nächster Programmstart: alle zwölf aus der Ablage, keine Anfrage – Statistik[geladen=0, nichtGeaendert=0, ausAblage=12, fehler=0]
+  ok      abgelaufen: Nachfrage mit ETag, „nicht geändert“, die Frist beginnt neu – Statistik[geladen=0, nichtGeaendert=12, ausAblage=12, fehler=0]
+  ok      ohne Netz: nach dem ersten Fehler Ruhe statt zwölf Versuchen – 2 Versuche, kein Netz (Prüfung)
+  ok      wieder Netz: es geht weiter
+  ok      abgewiesen (429): Pause, höchstens zwei Anfragen – Antwort 429
+  ok      Abruf über HTTP: Bild, ETag, Cache-Control; danach 304 – /12/2148/1300.png
+  ok      die Anfrage nennt das Studio und seine Seite, keinen Referer, kein no-cache – ORD_Studio/0.14.0 (+https://github.com/Daniel40810/ord_studio)
+
+== 3 Datenschicht gegen die Raumsimulation
+  ok      Positionen und Spuren gelesen – 25 Positionen, 1 Spur
+  ok      Spur von D08: 79 Punkte, zwei Wegpunkte, Höhen, Zeiten, 3,2 km – Deichwanderung · 3251.3 m
+  ok      Umkreis 5 km um Westerheversand: gleich der Rechnung des Studios, das nächste zuerst – 4 Medien: [A04, B05, B13, B21]
+  ok      Fundorte im Kreis mit Abstand – {2=0.0}
+  ok      am Weg von D08 bis 500 m: erst B21, dann die am Leuchtturm – [B21 bei 1317, A04 bei 3251, B05 bei 3251, B13 bei 3251]
+  ok      Bindewerte lesbar – 54.373 · 10000 · 8.6412346
+  ok      Datenbank ohne KA_RAUM: leer, keine Ausnahme
+  ok      alle Medien im Katalog
+
+== 4 Hauptfenster
+  ok      Modul Karte gebaut, Befehle da, Tasten ohne Fehler – []
+  ok      nicht verbunden: sagt es, keine Kachel gefragt – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      alle Medien mit Position oder Fundort stehen auf der Karte, der Rest ist genannt – 74 Medien auf der Karte: 25 mit Position in der Datei, 49 am Fundort · 18 ohne Ort
+  ok      eine Abfrage für die Positionen – 1
+  ok      beim ersten Mal ist alles zu sehen – 7 Stapel auf Stufe 9
+  ok      Kacheln unter der Karte, nur sichtbare gefragt – 12 gefragt, 12 sichtbar
+  ok      Quellenangabe mit beiden Verweisen von OpenStreetMap – [https://www.openstreetmap.org/copyright, https://www.openstreetmap.org/fixthemap]
+  ok      Klick auf „Kartenfehler melden“ öffnet die Seite dazu – https://www.openstreetmap.org/fixthemap
+  ok      Nadeln mit Vorschaubild – 7 Bilder
+  info    Bild: docs/pruefung/h1_karte.png
+  ok      Klick auf einen Stapel: seine Medien stehen rechts – 4 Medien
+  ok      Klick auf eine Kachel: gewählt, das Detailblatt folgt – B13
+  ok      Kontextmenü: Umkreis, Betrachter, Archiv, Ähnliche
+  info    Bild: docs/pruefung/h1_stapel.png
+  ok      Doppelklick auf einen Stapel aus mehreren Stellen: näher heran, bis sie einzeln stehen – Stufe 9 → 12
+  ok      aufgehoben: die Kacheln sind weg
+  ok      Strg+0 zeigt wieder alles, Strg+1 ruht auf der Karte
+  ok      Strg+Plus und Mausrad: eine Stufe hin, eine zurück – 9
+  ok      Ziehen verschiebt die Karte nach Westen heraus
+  ok      noch keine Suche in der Datenbank – 0
+  ok      „Umkreis aufziehen“: die Fußzeile sagt, wie – Umkreis: an der Mitte drücken und bis zum Rand ziehen (Esc bricht ab)
+  ok      Kreis mit der Maus: Mitte und Radius stimmen, eine Suche – 13,4 km, Rand bei 13443 m
+  ok      Treffer als Kacheln: mit Position aus KA_RAUM, dazu die am Fundort, nach Abstand – 8 mit Position, 11 am Fundort
+  ok      Fußzeile nennt Zahl, Radius, Mitte und Zeit – 8 mit Position (KA_RAUM, 49 ms) und 11 am Fundort im Umkreis von 13,4 km um 54,20023° N  9,00069° O
+  info    Bild: docs/pruefung/h1_umkreis.png
+  ok      am Rand gezogen: kleiner, neu gesucht – 8 km
+  ok      Radius ins Feld geschrieben: derselbe Mittelpunkt, neu gesucht – 12 km
+  ok      Unsinn im Feld: rot, keine Suche
+  ok      Umschalt+Ziehen: ein neuer Kreis ohne Knopf – 9,7 km
+  ok      Fehler der Datenbank steht in der Fußzeile, keine alten Treffer – Umkreis nicht gesucht: ORA-20844: KA_RAUM: Abstand ungültig
+  ok      zwei Suchen schnell hintereinander: nur die letzte zählt – 8 Treffer
+  ok      der Kreis um ein Medium ist ganz zu sehen, auch neben den Kacheln – Stufe 11
+  ok      „Umkreis um dieses Medium“ nimmt die Wahl aus dem Archiv und den Radius aus dem Feld – Umkreis[breite=54.45, laenge=9.5, meter=8000.0]
+  ok      Filter „Bild“ wirkt auf Nadeln und Treffer ohne neue Suche – 74 → 42
+  ok      ohne Fundorte: nur noch Positionen aus der Datei – 23 Treffer
+  ok      Filter aus: wie vorher – 74
+  ok      F5: neu gelesen, Sicht und Umkreis bleiben
+  ok      Pille „Spur“ kennt D08 – D08 · Deichwanderung
+  ok      Spur gewählt: eingepasst, Höhenprofil, Medien am Weg in der Folge der Spur – Deichwanderung (Wanderung) · 3,3 km · 79 Punkte · 4 Medien bis 500 m neben dem Weg (KA_RAUM, 23 ms)
+  ok      Fahnen am Profil: B21 und die drei am Leuchtturm zusammen – [B21, A04 +2]
+  ok      Maus auf der Spur: dieselbe Stelle im Profil – Punkt 41
+  ok      Klick auf eine Fahne wählt das Medium, das Detailblatt folgt
+  info    Bild: docs/pruefung/h1_spur.png
+  ok      „am Weg bis 100 m“: neu gesucht – 4 Medien
+  ok      Spur „keine“: Profil und Kacheln weg
+  ok      Klick auf die schmale Linie wählt die Spur wieder
+  ok      Kontextmenü des Archivs nennt „Auf der Karte zeigen“
+  ok      aus dem Archiv: Karte vorn, B21 in der Mitte und gewählt – java.awt.Point[x=298,y=252]
+  ok      ohne Position und ohne Koordinaten am Fundort: sagt es – B12 hat keine Position in der Datei und keinen Fundort mit Koordinaten
+  ok      Dokument am Fundort: hohl, gewählt
+  ok      Klick auf die Lage im Detailblatt: B13 auf der Karte, an der Position aus der Datei
+  ok      Doppelklick auf die Kachel öffnet den Betrachter
+  ok      Kartengrund aus: keine Kachel gemalt oder gefragt, Gitter, keine Quellenangabe
+  info    Bild: docs/pruefung/h1_gitter.png
+  ok      ohne Netz: Hinweis auf der Karte, Medien und Gitter bleiben – Kachelserver nicht erreichbar
+  info    Bild: docs/pruefung/h1_ohne_netz.png
+  ok      und was in der Ablage liegt, ist zu sehen – 12 Kacheln
+  ok      Dialog: eine Adresse ohne {y} geht nicht – In der Adresse fehlt {y}
+  ok      anderer Server: seine Angabe, kein Verweis auf OpenStreetMap, eigene Ablage – karten.example-8153bea0
+  ok      zurück zu OpenStreetMap: mit der vorgeschriebenen Angabe – © OpenStreetMap-Mitwirkende
+  info    Bild: docs/pruefung/h1_betrachter.png
+  ok      Spuransicht im Betrachter: dieselbe Karte darunter, die Spur eingepasst – 4 Kacheln, Stufe 12
+  ok      Maus auf der Spur: Punkttabelle und Profil folgen – Punkt 31
+  ok      Strg+Umschalt+K im Betrachter: D08 auf der Karte
+  info    Bild: docs/pruefung/h1_1536.png
+  ok      1536 × 816: die Karte bleibt die größte Fläche, daneben eine Spalte Kacheln – java.awt.Dimension[width=508,height=367]
+  info    Bild: docs/pruefung/h1_1536_spur.png
+  ok      mit Höhenprofil bleibt die Karte mindestens doppelt so hoch wie das Profil – 224 · 111
+  info    Bild: docs/pruefung/h1_labor.png
+  ok      die Sicht steht in den Einstellungen (beim Beenden gespeichert)
+  ok      getrennt: keine Karte mehr – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      Datenbank ohne KA_RAUM: die Fundorte stehen da, der Umkreis ruht, die Fußzeile nennt das Skript – Positionen, Spuren und Umkreis brauchen KA_RAUM – in ORD_DEMO als SYS: @install/stufe7c_aktualisieren.sql, dann als ORD_DEMO @install/metadaten.sql und @install/volltext.sql
+  ok      keine Ausnahme auf dem EDT
+
+105 bestanden, 0 fehlgeschlagen, 12 Hinweise · 26396 ms

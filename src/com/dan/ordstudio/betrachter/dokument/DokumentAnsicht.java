@@ -13,6 +13,7 @@ import com.dan.ordstudio.betrachter.dokument.pdf.PdfDokument;
 import com.dan.ordstudio.betrachter.dokument.pdf.PdfObjektbaum;
 import com.dan.ordstudio.betrachter.dokument.pdf.PdfSeite;
 import com.dan.ordstudio.daten.Medium;
+import com.dan.ordstudio.karte.Kartengrund;
 import com.dan.ordstudio.oberflaeche.Abschnitt;
 import com.dan.ordstudio.oberflaeche.Feldliste;
 import com.dan.ordstudio.oberflaeche.Look;
@@ -102,6 +103,7 @@ public class DokumentAnsicht extends JPanel {
     private HtmlAnsicht html;
     private XmlBaumflaeche baum;
     private GpxAnsicht spur;
+    private final Kartengrund grund;
     private PdfAnsicht pdf;
     private PdfObjektbaum objekte;
     private Feldliste seiteFelder;
@@ -111,7 +113,14 @@ public class DokumentAnsicht extends JPanel {
      * @param melden  Text für die Statuszeile ({@code null} leert)
      */
     public DokumentAnsicht(Medium medium, Dokumentdaten daten, Consumer<Medium> oeffnen, Consumer<String> melden) {
+        this(medium, daten, oeffnen, melden, null);
+    }
+
+    /** @param grund der Kartengrund für GPX-Spuren (H1) oder {@code null} */
+    public DokumentAnsicht(Medium medium, Dokumentdaten daten, Consumer<Medium> oeffnen, Consumer<String> melden,
+            Kartengrund grund) {
         super(new BorderLayout());
+        this.grund = grund;
         this.medium = medium;
         this.daten = daten;
         this.oeffnen = oeffnen;
@@ -303,7 +312,7 @@ public class DokumentAnsicht extends JPanel {
                     t.zeigeZeile(x.zeile(), x.spalte());
                 });
                 if (daten.art() == Dokumentart.GPX) {
-                    spur = new GpxAnsicht(daten.gpx());
+                    spur = new GpxAnsicht(daten.gpx(), grund);
                     GpxAnsicht g = spur;
                     modi.put("spur", new Modus("spur", "Spur", () -> g, g));
                 }

@@ -68,11 +68,17 @@ public final class Modulkatalog {
                             "„Ähnliche suchen“ mit vier Reglern, die sofort wirken",
                             "Eigene Bilddatei oder Farbe suchen, Farbnamen und Paletten",
                             "Fast-Dubletten und Karte des Archivs, Abgleich mit KA_AEHNLICH")),
-            new Eintrag("karte", "Karte", Glyphe.KARTE, "H", "7", "Metadaten, GPS, Volltext",
-                    "Mit ORD_DEMO Stufe 7: Metadaten, Orte und Volltext.", List.of(
-                            "Medien und GPX-Spur auf der Karte, Umkreissuche",
-                            "Volltextsuche mit Ausschnitt und Sprung zur Fundstelle",
-                            "Metadaten bearbeiten und in die Datei schreiben")),
+            new Eintrag("karte", "Karte", Glyphe.KARTE, "H1", "7", "Medien, Umkreis und Spuren",
+                    "Mit ORD_DEMO Stufe 7: das Küstenarchiv auf der Karte.", List.of(
+                            "Medien an der Position aus der Datei oder am Fundort, gleiche Stellen als Stapel",
+                            "Umkreis mit der Maus ziehen, die Datenbank sucht (KA_RAUM)",
+                            "GPX-Spur mit Höhenprofil und den Medien am Weg",
+                            "Kartengrund von OpenStreetMap")),
+            new Eintrag("suche", "Suche", Glyphe.SUCHE, "H2", "7", "Volltext in Dokumenten und Metadaten",
+                    "Mit ORD_DEMO Stufe 7: Volltextsuche im ganzen Archiv.", List.of(
+                            "Treffer mit Ausschnitt und markierten Fundworten",
+                            "Filter nach Art und Umkreis, Treffer auch auf der Karte",
+                            "Sprung zur Fundstelle im Betrachter")),
             new Eintrag("migration", "Migration", Glyphe.MIGRATION, "I", "8", "klassisch und modern",
                     "Mit ORD_DEMO Stufe 8: SecureFiles und JSON neben ORDSYS.", List.of(
                             "klassisch und modern nebeneinander",

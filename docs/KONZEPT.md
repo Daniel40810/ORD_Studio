@@ -1,6 +1,6 @@
 # ORD_Studio – Konzept
 
-Stand: 22.12.2026 (0.13.1: Nachtrag zu ORD_DEMO Stufe 7, alle SmokeTests und elf Checks gegen PDBORCL ohne Fehler; als Nächstes H1 Karte)
+Stand: 22.12.2026 (0.14.0: H1 Karte gebaut, alle SmokeTests ohne Fehler; `H1Check` gegen PDBORCL steht aus)
 
 ## Ziel
 
@@ -411,6 +411,19 @@ Zu 3 B gelten die Regeln der OpenStreetMap Foundation für `tile.openstreetmap.o
 - ohne Netz zeigt die Karte, was in der Ablage liegt, sonst Gitter und Medien; Umkreis und Spur gehen auch dann
 - die Prüfklassen laden nichts von dort, sie bekommen eine eigene Kachelquelle
 
+Festlegungen beim Bau von H1:
+
+- **Kartenfläche** (`Kartenflaeche`): `FGeoChart` rechnet zwischen Grad und Bildpunkten und malt Spuren und Gitter; Maus und Rad übernimmt das Studio. Gezeigt wird immer auf einer ganzen Stufe der Kacheln, sonst wäre ihre Schrift unscharf. Benutzt wird die Abbildung EQUIRECTANGULAR: Sie staucht die Länge mit dem Kosinus der Breite und stimmt in der Mitte mit den Kacheln überein. MERCATOR staucht in `FGeoChart` zusätzlich und passt nicht dazu. Bei weiter Sicht (bis Stufe 8) liegt jede Kachel in vier Streifen.
+- **Ebenen** (`Ebene`): von unten Spuren, Umkreis, Nadeln. Die oberste bekommt die Maus zuerst; will sie keine, verschiebt das Ziehen die Karte.
+- **Stapel:** Gleiche Stellen bilden immer einen Stapel. Kommen sich zwei Stellen auf der Karte näher als 54 Bildpunkte, wachsen sie zusammen, sonst läge ein Bild auf dem anderen. Anker ist die Stelle mit den meisten Medien; ein Doppelklick geht näher heran, bis die Stellen einzeln stehen. Bei gemischten Stapeln stehen zwei Zahlen: gefüllt mit Position in der Datei, hohl nur mit Fundort.
+- **Umkreis:** aufziehen mit dem Knopf oder jederzeit mit gedrückter Umschalttaste; am Rand anfassen ändert den Radius, an der Mitte verschiebt den Kreis; der Radius lässt sich auch eintippen. Gesucht wird erst beim Loslassen. `ka_raum.umkreis` kennt nur Medien mit Position. Die Medien am Fundort kommen dazu, wenn ihr Ort im Kreis liegt – auch das misst die Datenbank (`SDO_DISTANCE` zu `KA_ORT`).
+- **Entfernungen im Studio** (`Geodaesie`, Vincenty auf WGS 84) dienen nur zum Zeichnen des Kreises und für den Maßstab; alle Abstände an Treffern kommen aus der Datenbank.
+- **Spur:** ein Blau, das weder Straßen noch Meer der Karte haben, mit hellem Saum; dieselbe Farbe im Höhenprofil. Medien am Weg stehen als Fahnen am Profil, solche an derselben Stelle zusammen („B01 +6“).
+- **Spuransicht im Betrachter:** benutzt dieselbe Kartenfläche, dieselbe Spurebene und dasselbe Profil. Sie rechnet weiter aus der Datei, die Datenbank ist nicht beteiligt.
+- **Auf der Karte zeigen** (Strg+Umschalt+K): das Medium, das vorn ist, wie bei „Ähnliche suchen“. Im Detailblatt führt die Zeile „Lage“ (bisher „Position“) auf die Karte; sie nennt die Koordinaten des Fundorts.
+- **Ohne KA_RAUM** zeigt die Karte nur die Fundorte; Umkreis und Spur ruhen, die Fußzeile nennt das Skript.
+- **Module:** Die Karte ist Alt+9. Die Suche (H2) steht als geplantes Modul in der Leiste, ohne Alt-Taste.
+
 ## Stufenplan
 
 ### Teil I – was heute in der Datenbank steht
@@ -483,6 +496,7 @@ Die Feinpläne für F–J entstehen jeweils mit dem Plan der DB-Stufe.
 | `com.dan.ordstudio.pruefstand` | `PruefstandModul` (vier Reiter, Ausführen, Beenden), `Formatkatalog` mit `Sqlmmtabelle`, `Selbsttestquelle`, `Selbsttestlauf` (zweite Verbindung, implizite Ergebnisse, DBMS_OUTPUT), `Selbsttestablage`, `Kompatibilitaet` und `Matrixlauf`, `Konsole`, `Konsolsql`, `Konsolwert`; Oberfläche `FormateAnsicht`, `SelbsttestAnsicht`, `MatrixAnsicht`, `KonsoleAnsicht` | E2 |
 | `com.dan.ordstudio.werkstatt` | `WerkstattModul` (Quelle, Vorschrift, Ableiten, Baum pflegen), `Ableitungsbaum` (links), `Vergleichsflaeche`, `Baukasten` mit `Angabenzeile`, `Wasserzeichenform` mit `Positionsfeld`, `Bildwahl`; `Operatoren` und `Angabe` (was die Engine kennt), `Vorschrift` (Befehl, Text oder Bild), `Rechner` (Vorschau), `Gleichheit` (Abgleich), `Rezept`, `Rezeptablage` | F1 |
 | `com.dan.ordstudio.aehnlich` | `AehnlichModul` (Suchbild, Treffer, Filter, Verlauf, Nachrechnen, Abgleich), `Suche` (vergleichen, ordnen), `Gewichte` mit den Vorgaben, `Merkmalsbild` (Bild mit Farbfeld, Histogramm, 3 × 3 Feldern, Texturrose), `Gewichtsfeld` (Regler); dazu in `daten` `Aehnlichkeiten` und `Merkmalsatz`; seit G2 `Anfrage` (Medium, Datei oder Farbe), `Farbwahl` mit `Farbtafel`, `Farben` und `Farbenansicht`, `Abstaende`, `Kartenlage`, `Uebersicht` mit `Paarliste` und `Aehnlichkeitskarte`, in `daten` `Farbverzeichnis` (COLOR_ADMIN) | G1 |
+| `com.dan.ordstudio.karte` | `KarteModul` (Stapel, Umkreis, Spur, Filter, Treffer), `Kartenflaeche` (auf `FGeoChart`), `Ebene` mit `Medienebene`, `Umkreisebene` und `Spurebene`, `Hoehenprofil`, `Stapel`, `Fundstelle`, `Umkreis`, `Geodaesie`; Kacheln: `Kartengrund` (Server, Angabe, an und aus), `Kachellader`, `Kachelablage`, `Kachelserver`, `Kachelquelle`, `Kachelnr`, `Grunddialog`; dazu in `daten` `Raum` (`KA_RAUM`), `Position`, `Spur`, `Spurpunkt` | H1 |
 | `com.dan.ordstudio.vorschau` | `VorschauDienst` (Rechenfaden, Vorrang; seit F2 zuerst die Vorschau der Datenbank), `Dekoder` (ImageIO und ORDX), `Filmbild`, `Karte`, `Vorschauablage`, `Vorschau` | A2 |
 | `com.dan.ordstudio.oberflaeche` | `Look` (Farben und Schriften des Themas), `Glyphe` (gemalte Symbole), `Befehlsleiste`, `Statuszeile`, `Kennzahl`, `Ampelliste`, `Ampel`, `Kachel`; seit C1a aus `archiv` `Abschnitt`, `Feldliste`, `XmlAnsicht`, `Schalterleiste`, `Suchfeld`, `Stapel`, `Breitenhoehe`, neu `Umbruchleiste`; seit F1 `Kurzfeld`, `Kippschalter` | A1 |
 
@@ -526,9 +540,11 @@ Wie bei Oracle_Developer: Jede Prüfklasse läuft in NetBeans mit Rechtsklick �
 | `G1Check` | gegen PDBORCL: alle Merkmale nachgerechnet, jedes Bild und jeder Film als Suchbild mit drei Gewichtungen, Fenster mit Abgleich, eine verkleinerte Kopie von B01 hinzugefügt, gefunden, nachgerechnet; entfernt Kopie und Lauf | PDBORCL mit ORD_DEMO 6b, Benutzer ORD_DEMO; Bildschirm; verändert etwas und am Ende nichts |
 | `G2SmokeTest` | gegen den Stellvertreter mit `Farbarchiv` (COLOR_ADMIN) und `Stillbildsimulation` (`ORDX_SI`): Fast-Dubletten an 32 echten Fassungen, Karte (gleich, treu, ohne Überdeckung), Farben und Paletten aller 52 Medien, Datei wählen und hineinziehen, Farbe mit Anteil, Verlauf, Abgleich je Art, Übersicht, alle 93 Fassungen von `ORDX_SI` als Block, SI-Eingaben, ohne COLOR_ADMIN, 1536 × 816 | Bildschirm, ORD_DEMO daneben |
 | `G2Check` | gegen PDBORCL: Farben und Paletten aller Medien gegen `ka_aehnlich.farben` und `paletten`, 24 eigene Dateien gegen `zu_bild`, 36 Farbsuchen gegen `zu_farbe`, Fast-Dubletten, Fenster mit Abgleich, jede Fassung von `ORDX_SI` einmal, Scores gegen die Engine im Studio, jedes SQL/MM-Original einmal | PDBORCL mit ORD_DEMO 6b, Benutzer ORD_DEMO; Bildschirm; ändert nichts |
+| `H1SmokeTest` | Entfernungen auf WGS 84, Kachelnummern gegen FStyle, Lage der Kacheln unter den Medien (gemessen, auch bei 125 %), Stapel; Kachellader gegen eine gemalte Karte (Ablage, Fristen, ETag, ohne Netz, abgewiesen) und der echte Abruf gegen einen Server auf diesem Rechner; im Hauptfenster gegen den Stellvertreter mit `Raumsimulation`: Stapel, Umkreis mit der Maus, Filter, Fundorte, Spur mit Profil, Spuransicht, Kartengrund, ohne KA_RAUM, 1536 × 816 | Bildschirm, ORD_DEMO daneben; kein Internet |
+| `H1Check` | gegen PDBORCL: Positionen und Spuren gegen eigene Abfragen und die GPX-Datei, Entfernungen gegen `SDO_DISTANCE`, 40 Umkreise gegen eine Suche ohne Index, Medien am Weg, Karte im Fenster mit gemaltem Grund | PDBORCL mit ORD_DEMO ab 7b, Benutzer ORD_DEMO; Bildschirm; ändert nichts |
 | `SymbolExport` | schreibt `packaging/ORD_Studio.ico` aus dem gemalten Symbol | – |
 
-Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md), [pruefung/C2a.md](pruefung/C2a.md), [pruefung/C2b.md](pruefung/C2b.md), [pruefung/C3.md](pruefung/C3.md), [pruefung/D1.md](pruefung/D1.md), [pruefung/D2.md](pruefung/D2.md), [pruefung/E1.md](pruefung/E1.md), [pruefung/E2.md](pruefung/E2.md), [pruefung/F1.md](pruefung/F1.md), [pruefung/F2.md](pruefung/F2.md), [pruefung/G1.md](pruefung/G1.md), [pruefung/G2.md](pruefung/G2.md). Nachträge: [pruefung/Nachtrag_0.11.1.md](pruefung/Nachtrag_0.11.1.md), [pruefung/Nachtrag_0.13.1.md](pruefung/Nachtrag_0.13.1.md).
+Bericht je Stufe: [pruefung/A0.md](pruefung/A0.md), [pruefung/A1.md](pruefung/A1.md), [pruefung/A2.md](pruefung/A2.md), [pruefung/B.md](pruefung/B.md), [pruefung/C1a.md](pruefung/C1a.md), [pruefung/C1b.md](pruefung/C1b.md), [pruefung/C2a.md](pruefung/C2a.md), [pruefung/C2b.md](pruefung/C2b.md), [pruefung/C3.md](pruefung/C3.md), [pruefung/D1.md](pruefung/D1.md), [pruefung/D2.md](pruefung/D2.md), [pruefung/E1.md](pruefung/E1.md), [pruefung/E2.md](pruefung/E2.md), [pruefung/F1.md](pruefung/F1.md), [pruefung/F2.md](pruefung/F2.md), [pruefung/G1.md](pruefung/G1.md), [pruefung/G2.md](pruefung/G2.md), [pruefung/H1.md](pruefung/H1.md). Nachträge: [pruefung/Nachtrag_0.11.1.md](pruefung/Nachtrag_0.11.1.md), [pruefung/Nachtrag_0.13.1.md](pruefung/Nachtrag_0.13.1.md).
 
 ## Ablage
 
@@ -543,6 +559,7 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 | `protokoll/ordstudio-JJJJ-MM-TT.log` | Tagesprotokoll aller Meldungen und Anweisungen | A1 |
 | `vorschau/xx/<sha256>-256-v1.png` | Vorschaubilder, Schlüssel SHA-256 des Inhalts; beim Start auf 200 MB aufgeräumt | A2 |
 | `selbsttest/selbsttest-JJJJMMTT-HHMMSS-mmm.tsv` | gemerkte Selbsttest-Läufe (Teile und Tests), die neuesten 50 | E2 |
+| `kacheln/<Server>/z/x/y.png` | Kacheln der Karte, daneben `y.txt` mit ETag und Ablauf; je Server ein Ordner, beim Start auf 200 MB aufgeräumt; Server, Angabe, Radius und letzte Sicht stehen in `einstellungen.properties` (`karte.…`) | H1 |
 | `rezepte/<name>.properties` | eigene Rezepte der Werkstatt (Befehl oder Wasserzeichen), UTF-8 | F1 |
 
 ## Offene Punkte
@@ -573,4 +590,5 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 - G1 abgeschlossen (0.12.0 · G1): `G1SmokeTest` 68/0, `G1Check` 22/0 gegen PDBORCL im ersten Lauf ([pruefung/G1.md](pruefung/G1.md)): alle 52 Merkmalsätze Zeichen für Zeichen gleich, 156 Suchen mit 7956 Treffern gleich (Studio 3,7 ms, Datenbank 54 ms je Suche), die verkleinerte Kopie von B01 gefunden (Score 0,2367), Datenbank danach wie vorher. Wie viele Module noch geplant sind, zählt jetzt nur noch `A1SmokeTest` (drei).
 - G2 gebaut (0.13.0 · G2): `G2SmokeTest` 72/0, alle übrigen SmokeTests ohne Fehler; gegen PDBORCL `G2Check` 26/0 und `E1Check` 38/0 ([pruefung/G2.md](pruefung/G2.md)). `E2Check` blieb zuerst bei „Matrix prüfen“ stehen, seit die Matrix auch die SQL/MM-Methoden ruft; er läuft inzwischen durch: 36/0. Damit ist G abgeschlossen.
 - Nachtrag 0.13.1 zu ORD_DEMO Stufe 7 (7a–7c: Metadaten, Positionen, Volltext), gebaut ([pruefung/Nachtrag_0.13.1.md](pruefung/Nachtrag_0.13.1.md)): ORDX 0.7.1 erwartet, `Einspielen` nennt die fehlenden Skripte; Schritte METADATEN und TEXT; Selbsttest 102 bis 104; Labor mit `XMLType` und `XMLSequenceType`; Medienzahlen aus dem Manifest. Alle 17 SmokeTests ohne Fehler, elf Checks gegen PDBORCL ohne Fehler. Für ORD_DEMO vorgemerkt: `stufe6_aktualisieren.sql`, `stufe6b_aktualisieren.sql` und `stufe7a_aktualisieren.sql` brechen mit den heutigen Dateien an ihrer eigenen Versionsprüfung ab – als abgelöst kennzeichnen.
+- H1 gebaut (0.14.0 · H1): `H1SmokeTest` 105/0, alle übrigen SmokeTests ohne Fehler ([pruefung/H1.md](pruefung/H1.md)). Offen: `H1Check` gegen PDBORCL und der Blick auf die echten Kacheln. Danach H2 (Suche).
 - Der Abbruch eines Laufs geht über den Abbruchwunsch, den `KA_LADEN` (4d) vor jedem Medium prüft; den Abbruch der Anweisung (ORA-01013) braucht das Studio nur noch als letzten Ausweg beim Beenden.

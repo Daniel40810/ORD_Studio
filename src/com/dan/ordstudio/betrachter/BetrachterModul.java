@@ -37,6 +37,7 @@ import com.dan.ordstudio.daten.Objekte;
 import com.dan.ordstudio.daten.Ort;
 import com.dan.ordstudio.daten.Teil;
 import com.dan.ordstudio.dock.ReiterUI;
+import com.dan.ordstudio.karte.Kartengrund;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
 import com.dan.ordstudio.oberflaeche.Feldliste;
@@ -112,6 +113,7 @@ public final class BetrachterModul implements Modul {
     private volatile String rechenfaden;
     private Predicate<String> rueckfrage = t -> true;
     private Consumer<Medium> aehnliche = m -> { };
+    private volatile Kartengrund kartengrund;
 
     /**
      * @param archiv liefert das Archiv der Sitzung oder {@code null}
@@ -194,6 +196,11 @@ public final class BetrachterModul implements Modul {
         if (r != null) {
             beiVorn.accept(r.medium());
         }
+    }
+
+    /** Der Kartengrund unter GPX-Spuren (H1). */
+    public void kartengrund(Kartengrund g) {
+        kartengrund = g;
     }
 
     /** Hält Rechenfaden und Wiedergabe an (beim Beenden). */
@@ -518,7 +525,7 @@ public final class BetrachterModul implements Modul {
                     Protokoll.info(m.kennung() + " im Betrachter: " + dd.art().text()
                             + (dd.gewaehlt() == null ? "" : ", " + dd.gewaehlt())
                             + (dd.pdf() == null ? "" : ", " + dd.pdf().seitenzahl() + " Seiten") + ", " + ms + " ms");
-                    ui = () -> new DokumentAnsicht(m, dd, this::oeffnen, melden);
+                    ui = () -> new DokumentAnsicht(m, dd, this::oeffnen, melden, kartengrund);
                 }
             } catch (CancellationException x) {
                 fehler = true;
