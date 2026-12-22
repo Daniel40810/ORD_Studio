@@ -496,7 +496,7 @@ public final class A1SmokeTest {
         p.gleich("je Art", "{BILD=51, AUDIO=20, VIDEO=8, DOKUMENT=13}", u.jeArt.toString());
         p.gleich("Fehler je Art", "{BILD=6, AUDIO=2, VIDEO=1, DOKUMENT=1}", u.fehlerJeArt.toString());
         p.pruefe("Sammlungen und Orte", u.sammlungen == 7 && u.orte == 12, u.sammlungen + " / " + u.orte);
-        p.pruefe("ORDX 0.7.2, Stufe 8 (8b), ORDSYS aus", "0.7.2".equals(u.ordxVersion) && "8 (8b)".equals(u.ordxStufe)
+        p.pruefe("ORDX 1.0.0, Stufe 9 (9b), ORDSYS aus", "1.0.0".equals(u.ordxVersion) && "9 (9b)".equals(u.ordxStufe)
                 && "NEIN".equals(u.ordsysAktiv), u.ordxVersion + " · " + u.ordxStufe + " · " + u.ordsysAktiv);
         p.pruefe("letzter Ladelauf", u.lauf != null && u.lauf.id() == 1 && "FERTIG".equals(u.lauf.status())
                 && u.lauf.vollstaendig() && u.lauf.dauerMs() == 2166, String.valueOf(u.lauf));

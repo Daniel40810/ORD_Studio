@@ -706,7 +706,7 @@ public final class C3SmokeTest {
     private void version() throws Exception {
         p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (C3 kam mit 0.6.0)");
         p.gleich("ORDX erwartet = Engine im JAR", Version.ORDX_ERWARTET, Engine.version());
-        p.gleich("Teilstufe der Engine", "8a", Engine.teilstufe());
+        p.gleich("Teilstufe der Engine", "9b", Engine.teilstufe());
         p.pruefe("PDF-Leser aus der Engine (zusammengeführt): keine Kopie im Studio",
                 klasse("com.dan.ordx.dokument.PdfDatei") && klasse("com.dan.ordx.dokument.PdfParser")
                 && !klasse("com.dan.ordstudio.betrachter.dokument.pdf.PdfDatei")
@@ -731,12 +731,18 @@ public final class C3SmokeTest {
         u.engineDb = "0.7.0";
         db = Umgebungscheck.pruefen(gut, u).stream().filter(q -> q.name().equals("ORDX (Datenbank)")).findFirst()
                 .orElse(null);
-        p.pruefe("ORDX 0.7.0: Warnung mit stufe8a_aktualisieren.sql, ohne neue Installation", db != null
-                && db.ampel() == Ampel.WARNUNG && db.hinweis().contains("@install/stufe8a_aktualisieren.sql")
-                && !db.hinweis().contains("install.sql,"), db == null ? null : db.hinweis());
+        p.pruefe("ORDX 0.7.0: seit 1.0.0 führt auch von dort nur die neue Installation weiter, kein Nachtrag",
+                db != null && db.ampel() == Ampel.WARNUNG && db.hinweis().contains("@install/install.sql,")
+                && db.hinweis().contains("@install/laden.sql") && !db.hinweis().contains("aktualisieren"),
+                db == null ? null : db.hinweis());
+        p.pruefe("nur die dritte Stelle anders: die Engine erneuern, sonst neu installieren",
+                Einspielen.gleicheStellen("1.0.0", "1.0.1") && !Einspielen.gleicheStellen("0.7.2", "1.0.0")
+                && !Einspielen.gleicheStellen(null, "1.0.0") && !Einspielen.gleicheStellen("1.0", "1.0.0")
+                && Einspielen.ordx(Version.ORDX_ERWARTET).endsWith(Einspielen.ORDX)
+                && Einspielen.ordx("0.7.2").contains(Einspielen.NEU), Einspielen.ordx(Version.ORDX_ERWARTET));
         u.ordxVersion = Version.ORDX_ERWARTET;
         u.engineDb = Version.ORDX_ERWARTET;
-        u.ordxStufe = "8 (8b)";
+        u.ordxStufe = "9 (9b)";
         u.lauf = new Uebersicht.Ladelauf(1, "FERTIG", "20.12.2026 16:31", 2166, "STRUKTUR", null, "0.5.0", "3c",
                 92, 82, 8, 10, 4);
         u.anzahl = 92;
@@ -747,7 +753,7 @@ public final class C3SmokeTest {
                 .orElse(null);
         p.pruefe("ORDX wie erwartet in der Datenbank: OK", db2 != null && db2.ampel() == Ampel.OK, db2 == null ? null
                 : db2.hinweis());
-        p.pruefe("Ladelauf mit 0.5.0, Datenbank 0.7.2: OK (gleiche Ergebnisse)", lauf != null
+        p.pruefe("Ladelauf mit 0.5.0, Datenbank " + Version.ORDX_ERWARTET + ": OK (gleiche Ergebnisse)", lauf != null
                 && lauf.ampel() == Ampel.OK && lauf.hinweis().contains("gleiche Ergebnisse"), lauf == null ? null
                         : lauf.hinweis());
         u.lauf = new Uebersicht.Ladelauf(1, "FERTIG", "20.12.2026 16:31", 2166, "STRUKTUR", null, "0.3.0", "3c",

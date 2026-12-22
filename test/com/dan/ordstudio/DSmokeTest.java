@@ -219,14 +219,14 @@ public final class DSmokeTest {
                 "Stand 4d") && neu4d.hinweis().contains("ab 7c"), neu4d.hinweis());
         u.ladenStand = "6b";
         Ampelliste.Punkt neu6b = punkt(Umgebungscheck.pruefen(gut, u), "Lader (KA_LADEN)");
-        p.pruefe("Lader 6b: Info mit stufe8a_aktualisieren.sql, danach Metadaten, Text und Migration", neu6b.ampel()
-                == Ampel.INFO && neu6b.hinweis().contains("@install/stufe8a_aktualisieren.sql") && neu6b.hinweis()
-                .contains("@install/volltext.sql") && neu6b.hinweis().contains("@install/migration.sql"), neu6b.hinweis());
+        p.pruefe("Lader 6b: Info, weiter nur mit neuer Installation und Laden", neu6b.ampel()
+                == Ampel.INFO && neu6b.hinweis().contains(Einspielen.NEU) && neu6b.hinweis()
+                .contains("@install/laden.sql") && !neu6b.hinweis().contains("aktualisieren"), neu6b.hinweis());
         u.ladenStand = "7c";
         Ampelliste.Punkt neu7c = punkt(Umgebungscheck.pruefen(gut, u), "Lader (KA_LADEN)");
-        p.pruefe("Lader 7c: Läufe gehen (Info), KA_MODERN fehlt, nur noch migration.sql", neu7c.ampel() == Ampel.INFO
-                && neu7c.hinweis().contains("ab 8a") && neu7c.hinweis().contains("@install/migration.sql")
-                && !neu7c.hinweis().contains("volltext"), neu7c.hinweis());
+        p.pruefe("Lader 7c: Läufe gehen (Info), KA_MODERN fehlt, neu installieren", neu7c.ampel() == Ampel.INFO
+                && neu7c.hinweis().contains("ab 8a") && neu7c.hinweis().contains(Einspielen.NEU)
+                && !neu7c.hinweis().contains("aktualisieren"), neu7c.hinweis());
         u.ladenStand = "8a";
         Ampelliste.Punkt neu8a = punkt(Umgebungscheck.pruefen(gut, u), "Lader (KA_LADEN)");
         p.pruefe("Lader 8a: OK, Stand genannt", neu8a.ampel() == Ampel.OK && neu8a.hinweis().contains("Stand 8a"),

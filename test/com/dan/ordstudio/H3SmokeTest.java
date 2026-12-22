@@ -906,7 +906,7 @@ public final class H3SmokeTest {
         oeffnen("B01");
         MetadatenAnsicht m = md();
         p.pruefe("Datenbank ohne KA_META: aus der Datei gelesen, nur zu lesen, mit dem Skript", !edt(m::bearbeitbar) && edt(
-                m::zustandstext).contains("stufe8a_aktualisieren.sql") && edt(m::angaben).get(Angabenfeld.ORT).equals(List.of(
+                m::zustandstext).contains(Einspielen.NEU) && edt(m::angaben).get(Angabenfeld.ORT).equals(List.of(
                         "Westerhever")), edt(m::zustandstext));
         fake.meta.stand = "7b";
     }

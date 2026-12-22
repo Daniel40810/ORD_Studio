@@ -52,7 +52,7 @@ import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 
 /**
- * Prüflauf für Stufe E1 (ORDX-Labor) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab ORDX 0.7.2).
+ * Prüflauf für Stufe E1 (ORDX-Labor) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab ORDX 0.7.2, heute 1.0.0).
  * Er ändert nichts: jeder Block arbeitet auf einer Kopie und rollt zurück.
  *
  * <ol>

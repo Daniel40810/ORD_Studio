@@ -161,6 +161,45 @@ public final class E2SmokeTest {
         p.gleich("Teile aus install/selbsttest.sql", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108]", nr.toString());
         p.pruefe("je Teil ein Block DECLARE … END; mit Titel aus PROMPT und SHA-256", q.fehler() == null && bloecke,
                 q.fehler());
+        // seit 0.18.1: Beschreibung und SHA-256 kommen von der Quelle der Testprozedur, nicht vom Skript
+        boolean quellen = q.fehler() == null;
+        StringBuilder woNicht = new StringBuilder();
+        for (Selbsttestquelle.Teil t : q.teile()) {
+            File soll = new File(new File(new File(q.ordDemo(), "install"), Selbsttestquelle.TESTORDNER), "ka_test_"
+                    + t.nummer() + ".sql");
+            boolean ok = t.imSchema() && soll.isFile() && t.quelle().getCanonicalFile().equals(soll.getCanonicalFile())
+                    && t.sha256().equals(sha256(Files.readAllBytes(soll.toPath())))
+                    && !t.sha256().equals(sha256(Files.readAllBytes(t.datei().toPath())))
+                    && t.beschreibung().contains("KA_TEST_" + t.nummer() + ":") && t.beschreibung().length() > 200
+                    && !t.beschreibung().contains("Ruft den Teil");
+            if (!ok) {
+                quellen = false;
+                woNicht.append(t.nummer()).append(' ');
+            }
+        }
+        p.pruefe("je Teil Beschreibung und SHA-256 aus install/40_selbsttest (die Testprozedur, nicht das Skript)",
+                quellen, quellen ? q.teil("91").quelle().getName() + " · " + q.teil("91").sha256().substring(0, 16) + "…"
+                        : woNicht.toString());
+        File tmp = Files.createTempDirectory("ordstudio-e2-quelle").toFile();
+        File alt = new File(new File(tmp, "90_pruefung"), "91_selbsttest_stufe1.sql");
+        alt.getParentFile().mkdirs();
+        Files.writeString(alt.toPath(), "-- Kopf des Skripts\nPROMPT === 91 Probe ===\nBEGIN\n  NULL;\nEND;\n/\n");
+        Selbsttestquelle.Teil ohne = Selbsttestquelle.teil(alt);
+        File neu = new File(new File(tmp, Selbsttestquelle.TESTORDNER), "ka_test_91.sql");
+        neu.getParentFile().mkdirs();
+        Files.writeString(neu.toPath(), "-- =====\n-- Kopf der Prozedur\n-- =====\n\nCREATE OR REPLACE PROCEDURE ka_test_91 AS\n"
+                + "BEGIN\n  NULL;\nEND;\n/\n");
+        Selbsttestquelle.Teil mit = Selbsttestquelle.teil(alt);
+        p.pruefe("ohne 40_selbsttest (ORD_DEMO vor 9a) bleibt es das Skript, mit der Datei ist sie die Quelle",
+                !ohne.imSchema() && ohne.quelle().equals(alt) && "Kopf des Skripts".equals(ohne.beschreibung())
+                && mit.imSchema() && mit.quelle().getName().equals("ka_test_91.sql") && "Kopf der Prozedur".equals(
+                        mit.beschreibung()) && !mit.sha256().equals(ohne.sha256()) && mit.block().equals(ohne.block())
+                && "91 Probe".equals(mit.titel()), ohne.beschreibung() + " | " + mit.beschreibung());
+        neu.delete();
+        neu.getParentFile().delete();
+        alt.delete();
+        alt.getParentFile().delete();
+        tmp.delete();
         p.pruefe("104: das Skript ruft nur KA_SELBSTTEST, der Test steht im Schema", q.teil("104").block().replaceAll(
                 "\\s+", " ").trim().equals("BEGIN ka_selbsttest.teil(104); END;") && q.teil("104").titel().startsWith(
                         "104 Selbsttest Stufe 7c"), q.teil("104").titel());
@@ -1011,5 +1050,13 @@ public final class E2SmokeTest {
             return false;
         }
         return w[0];
+    }
+
+    private static String sha256(byte[] d) throws java.security.NoSuchAlgorithmException {
+        StringBuilder s = new StringBuilder();
+        for (byte b : java.security.MessageDigest.getInstance("SHA-256").digest(d)) {
+            s.append(String.format("%02x", b));
+        }
+        return s.toString();
     }
 }

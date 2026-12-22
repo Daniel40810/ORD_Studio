@@ -1,8 +1,8 @@
 ORD_Studio · E2 Check – Prüfstand gegen PDBORCL
-Lauf 22.12.2026 21:40:31 · Java 21.0.8 · ORD_Studio 0.18.0 (I2)
+Lauf 22.12.2026 22:53:03 · Java 21.0.8 · ORD_Studio 0.18.1 (I2)
   info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-e2check-13201267431278357716
-  info    vorher: 92 Medien, zuletzt 2026-12-22 21:37:24, 2 Läufe, 568 Protokollzeilen, 92 KA_ROH, 6 Sammlungen, 71 (Summe 154650310806) Ableitungen · Prüfwerte Bild 85844493788, Ton 35886609664, Film 20744678638, Dokument 27372558597
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-e2check-10088327452427063618
+  info    vorher: 92 Medien, zuletzt 2026-12-22 22:48:32, 1 Läufe, 868 Protokollzeilen, 92 KA_ROH, 6 Sammlungen, 71 (Summe 154650310806) Ableitungen · Prüfwerte Bild 85844493788, Ton 54788973120, Film 15388012652, Dokument 34800675207
 
 == 1 Formate
   ok      Formatkatalog gelesen – 27 Formate in ORDX · 17 Bildformate bei Oracle (SQL/MM) · 12 in beiden, 15 nur ORDX, 5 nur Oracle · Engine im Studio = Datenbank
@@ -27,31 +27,31 @@ Lauf 22.12.2026 21:40:31 · Java 21.0.8 · ORD_Studio 0.18.0 (I2)
   ok      Quelle: alle Teile aus ORD_DEMO, mindestens 91 bis 108 – Quelle: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\install\selbsttest.sql · 18 Teile
   info    Quelle: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\install\selbsttest.sql · 18 Teile
   ok      gestartet, nach einer Rückfrage (95, 97, 99, 103 bis 106) – Selbsttest läuft: 18 Teile …
-  info    Selbsttest: 18 Teile · 1313 Tests · 1303 OK · 0 FEHLER · 10 INFO · 71,7 s · gemerkt · 71866 ms
-  info    Teil 91: OK · Tests: 24   OK: 24   FEHLER: 0 · 99 ms
-  info    Teil 92: OK · Tests: 162   OK: 161   FEHLER: 0   INFO: 1 · 1042 ms
-  info    Teil 93: OK · Tests: 176   OK: 176   FEHLER: 0 · 1776 ms
-  info    Teil 94: OK · Tests: 159   OK: 155   FEHLER: 0   INFO: 4 · 6528 ms
-  info    Teil 95: OK · Tests: 76   OK: 75   FEHLER: 0   INFO: 1 · 3737 ms
-  info    Teil 96: OK · Tests: 29   OK: 29   FEHLER: 0 · 416 ms
-  info    Teil 97: OK · Tests: 23   OK: 23   FEHLER: 0 · 474 ms
-  info    Teil 98: OK · Tests: 156   OK: 155   FEHLER: 0   INFO: 1 · 12766 ms
-  info    Teil 99: OK · Tests: 45   OK: 45   FEHLER: 0 · 1339 ms
-  info    Teil 100: OK · Tests: 131   OK: 131   FEHLER: 0 · 10659 ms
-  info    Teil 101: OK · Tests: 34   OK: 34   FEHLER: 0 · 1086 ms
-  info    Teil 102: OK · Tests: 44   OK: 44   FEHLER: 0 · 3190 ms
-  info    Teil 103: OK · Tests: 54   OK: 53   FEHLER: 0   INFO: 1 · 6163 ms
-  info    Teil 104: OK · Tests: 60   OK: 60   FEHLER: 0 · 7485 ms
-  info    Teil 105: OK · Tests: 34   OK: 33   FEHLER: 0   INFO: 1 · 2554 ms
-  info    Teil 106: OK · Tests: 32   OK: 31   FEHLER: 0   INFO: 1 · 7792 ms
-  info    Teil 107: OK · Tests: 56   OK: 56   FEHLER: 0 · 908 ms
-  info    Teil 108: OK · Tests: 18   OK: 18   FEHLER: 0 · 3659 ms
+  info    Selbsttest: 18 Teile · 1314 Tests · 1304 OK · 0 FEHLER · 10 INFO · 81,8 s · gemerkt · 82017 ms
+  info    Teil 91: OK · Tests: 25   OK: 25   FEHLER: 0 · 1059 ms
+  info    Teil 92: OK · Tests: 162   OK: 161   FEHLER: 0   INFO: 1 · 694 ms
+  info    Teil 93: OK · Tests: 176   OK: 176   FEHLER: 0 · 1693 ms
+  info    Teil 94: OK · Tests: 159   OK: 155   FEHLER: 0   INFO: 4 · 8024 ms
+  info    Teil 95: OK · Tests: 76   OK: 75   FEHLER: 0   INFO: 1 · 5221 ms
+  info    Teil 96: OK · Tests: 29   OK: 29   FEHLER: 0 · 734 ms
+  info    Teil 97: OK · Tests: 23   OK: 23   FEHLER: 0 · 1242 ms
+  info    Teil 98: OK · Tests: 156   OK: 155   FEHLER: 0   INFO: 1 · 13208 ms
+  info    Teil 99: OK · Tests: 45   OK: 45   FEHLER: 0 · 1966 ms
+  info    Teil 100: OK · Tests: 131   OK: 131   FEHLER: 0 · 10642 ms
+  info    Teil 101: OK · Tests: 34   OK: 34   FEHLER: 0 · 1125 ms
+  info    Teil 102: OK · Tests: 44   OK: 44   FEHLER: 0 · 2805 ms
+  info    Teil 103: OK · Tests: 54   OK: 53   FEHLER: 0   INFO: 1 · 7669 ms
+  info    Teil 104: OK · Tests: 60   OK: 60   FEHLER: 0 · 9030 ms
+  info    Teil 105: OK · Tests: 34   OK: 33   FEHLER: 0   INFO: 1 · 3455 ms
+  info    Teil 106: OK · Tests: 32   OK: 31   FEHLER: 0   INFO: 1 · 8950 ms
+  info    Teil 107: OK · Tests: 56   OK: 56   FEHLER: 0 · 912 ms
+  info    Teil 108: OK · Tests: 18   OK: 18   FEHLER: 0 · 3387 ms
   ok      alle Teile gelaufen – [91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108]
   ok      0 FEHLER in allen Teilen – []
   ok      je Teil: Zeilen = Summenzeile in DBMS_OUTPUT (wie in SQL*Plus) – []
   ok      Protokoll gespeichert (docs/pruefung/e2_check_selbsttest.txt)
   info    Bild: docs/pruefung/e2_check_selbsttest.png
-  ok      zweiter Lauf von 91: wie beim ersten – wie am 2026-12-22 21:40
+  ok      zweiter Lauf von 91: wie beim ersten – wie am 2026-12-22 22:53
 
 == 3 Matrix
   ok      Matrix gelesen – 315 ORDSYS-Methoden · 315 mit ORDX-Ersatz · 0 später oder fehlend
@@ -76,9 +76,10 @@ Lauf 22.12.2026 21:40:31 · Java 21.0.8 · ORD_Studio 0.18.0 (I2)
   ok      SQL/MM Still Image: alle Methoden der Typen und alle Funktionen in ORDX_SI – 66 Zeilen, Lücken []
   ok      Summen je Quelle = UMFANG-Zeilen von Teil 95 (Test und Meldung) – [ORDSOURCE: 25 von 25 in ORDX_SOURCE | alle vorhanden, ORDIMAGE: 40 von 40 in ORDX_IMAGE | alle vorhanden, ORDAUDIO: 61 von 61 in ORDX_AUDIO | alle vorhanden, ORDVIDEO: 66 von 66 in ORDX_VIDEO | alle vorhanden, ORDDOC: 31 von 31 in ORDX_DOC | alle vorhanden, ORD_IMAGE: 17 von 17 in ORDX_IMAGE | alle vorhanden, ORD_AUDIO: 3 von 3 in ORDX_AUDIO | alle vorhanden, ORD_VIDEO: 3 von 3 in ORDX_VIDEO | alle vorhanden, ORD_DOC: 3 von 3 in ORDX_DOC | alle vorhanden]
   info    315 ORDSYS-Methoden, 412 Fassungen im Katalog des Labors
-  info    Matrix nach 15 s: 251 von 315, gerade SI_StillImage.SI_Content seit 0 s
+  info    Matrix nach 15 s: 153 von 315, gerade ORDVideo.getProperties seit 0 s
+  info    Matrix nach 30 s: 265 von 315, gerade SI_Texture.SI_Score seit 0 s
   ok      Matrix läuft durch – 315 von 315 Zeilen
-  info    315 ORDSYS-Methoden · 315 mit ORDX-Ersatz · 0 später oder fehlend · geprüft 22.12.2026 21:41: 21c 389 wirft, 23 nicht aufgerufen · ORDX 338 läuft, 110 ORDX-Meldung, 38 nicht aufgerufen · 27753 ms
+  info    315 ORDSYS-Methoden · 315 mit ORDX-Ersatz · 0 später oder fehlend · geprüft 22.12.2026 22:54: 21c 389 wirft, 23 nicht aufgerufen · ORDX 338 läuft, 110 ORDX-Meldung, 38 nicht aufgerufen · 43706 ms
   ok      alle Zeilen geprüft
   ok      keine ORDSYS-Methode außerhalb von SQL/MM läuft auf 21c – []
   info    SQL/MM-Originale: 0 Fassungen laufen ohne Wirkung (NULL), mit Ergebnis []
@@ -88,16 +89,16 @@ Lauf 22.12.2026 21:40:31 · Java 21.0.8 · ORD_Studio 0.18.0 (I2)
   info    Bild: docs/pruefung/e2_check_matrix.png
 
 == 4 Konsole
-  info    Medien – Übersicht: 92 Zeilen, 12 Spalten, 105 ms
-  info    Bilder – ORDImage und SI_StillImage: 51 Zeilen, 4 Spalten, 959 ms
-  info    Ton – ORDAudio: 20 Zeilen, 3 Spalten, 70 ms
-  info    Filme – ORDVideo mit Standbild: 8 Zeilen, 4 Spalten, 66 ms
+  info    Medien – Übersicht: 92 Zeilen, 12 Spalten, 76 ms
+  info    Bilder – ORDImage und SI_StillImage: 51 Zeilen, 4 Spalten, 868 ms
+  info    Ton – ORDAudio: 20 Zeilen, 3 Spalten, 54 ms
+  info    Filme – ORDVideo mit Standbild: 8 Zeilen, 4 Spalten, 73 ms
   info    Dokumente – ORDDoc: 13 Zeilen, 3 Spalten, 24 ms
-  info    Rohdaten – BLOB und XMLType: 92 Zeilen, 5 Spalten, 586 ms
-  info    ORDX analysiert B01: 1 Zeilen, 3 Spalten, 40 ms
-  info    ORDX-Formate: 27 Zeilen, 7 Spalten, 3 ms
+  info    Rohdaten – BLOB und XMLType: 92 Zeilen, 5 Spalten, 515 ms
+  info    ORDX analysiert B01: 1 Zeilen, 3 Spalten, 46 ms
+  info    ORDX-Formate: 27 Zeilen, 7 Spalten, 10 ms
   info    SQL/MM – Bildformate (Oracle): 17 Zeilen, 1 Spalten, 2 ms
-  info    Ladeläufe: 2 Zeilen, 11 Spalten, 7 ms
+  info    Ladeläufe: 1 Zeilen, 11 Spalten, 8 ms
   ok      alle 10 Vorlagen ohne Fehler – []
   ok      Bilder: ORDImage als Zelle mit Daumennagel (46 von 51) – ORDImage JFIF 1280×720 · 67,3 KB
   info    SI_StillImage von B01: SI_STILLIMAGE · 14 Attribute
@@ -105,16 +106,16 @@ Lauf 22.12.2026 21:40:31 · Java 21.0.8 · ORD_Studio 0.18.0 (I2)
   info    Bild: docs/pruefung/e2_check_konsole.png
   ok      Ton: ORDAudio mit comments als XML – 18 von 20
   ok      Rohdaten: BLOB und XMLType als Zellen (XMLType über XMLSERIALIZE) – 92 BLOB, 83 XML, 0 Fehler
-  ok      ORDX analysiert B01 in der Abfrage: JSON – {"status":"OK","art":"BILD","format":"JFIF","mime":"image/jpeg","bytes":68876,"endung":"jpg","breite":1280,"hoehe":720,"inhaltsformat":"24BITRGB","kompression":"JPEG","einzelbilder":1,"exif":true,"xmp":true,"gps":true,"befunde":[],"ordx":"0.7.2"}
-  ok      1234 Zeilen: 500, weitere, weitere – 1234 Zeilen · 5 ms · READ ONLY
+  ok      ORDX analysiert B01 in der Abfrage: JSON – {"status":"OK","art":"BILD","format":"JFIF","mime":"image/jpeg","bytes":68876,"endung":"jpg","breite":1280,"hoehe":720,"inhaltsformat":"24BITRGB","kompression":"JPEG","einzelbilder":1,"exif":true,"xmp":true,"gps":true,"befunde":[],"ordx":"1.0.0"}
+  ok      1234 Zeilen: 500, weitere, weitere – 1234 Zeilen · 6 ms · READ ONLY
   ok      Schreibversuch abgewiesen, ohne Anweisung an die Datenbank – Die Konsole führt nur Abfragen aus (SELECT, WITH) – „DELETE“ nicht. Schreiben gehört ins Labor (mit ROLLBACK) oder in den Lade-Leitstand
   ok      jede Ausführung in SET TRANSACTION READ ONLY (Protokoll)
 
 == 5 Nichts verändert
-  info    nachher: 92 Medien, zuletzt 2026-12-22 21:41:08, 2 Läufe, 568 Protokollzeilen, 92 KA_ROH, 6 Sammlungen, 71 (Summe 154650310806) Ableitungen · Prüfwerte Bild 85844493788, Ton 35886609664, Film 20744678638, Dokument 27372558597
-  ok      Medien, Objekte (Prüfwert je Tabelle), Läufe, Protokoll, KA_ROH, Ableitungen wie vorher – 92 Medien, 2 Läufe, 568 Protokollzeilen, 92 KA_ROH, 6 Sammlungen, 71 (Summe 154650310806) Ableitungen
-Prüfwerte Bild 85844493788, Ton 35886609664, Film 20744678638, Dokument 27372558597
+  info    nachher: 92 Medien, zuletzt 2026-12-22 22:53:44, 1 Läufe, 868 Protokollzeilen, 92 KA_ROH, 6 Sammlungen, 71 (Summe 154650310806) Ableitungen · Prüfwerte Bild 85844493788, Ton 54788973120, Film 15388012652, Dokument 34800675207
+  ok      Medien, Objekte (Prüfwert je Tabelle), Läufe, Protokoll, KA_ROH, Ableitungen wie vorher – 92 Medien, 1 Läufe, 868 Protokollzeilen, 92 KA_ROH, 6 Sammlungen, 71 (Summe 154650310806) Ableitungen
+Prüfwerte Bild 85844493788, Ton 54788973120, Film 15388012652, Dokument 34800675207
   ok      keine offene Transaktion in der Studio-Sitzung
   ok      nach dem Trennen: Konsole zu, kein Selbsttest
 
-36 bestanden, 0 fehlgeschlagen, 69 Hinweise · 113766 ms
+36 bestanden, 0 fehlgeschlagen, 70 Hinweise · 139002 ms

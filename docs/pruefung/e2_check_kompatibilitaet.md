@@ -1,6 +1,6 @@
 ## Methoden, live geprüft
 
-Stand: 22.12.2026 21:41. Erzeugt vom Prüfstand des ORD_Studio: je Methode der ORDSYS-Typen und der Pakete `ORD_*`, ab ORDX 0.6.0 auch von SQL/MM Still Image (ohne Konstruktoren), die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.
+Stand: 22.12.2026 22:54. Erzeugt vom Prüfstand des ORD_Studio: je Methode der ORDSYS-Typen und der Pakete `ORD_*`, ab ORDX 0.6.0 auch von SQL/MM Still Image (ohne Konstruktoren), die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.
 
 Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fehler der Eingabe (Vorgaben NULL) · – nicht aufgerufen
 

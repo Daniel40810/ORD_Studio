@@ -45,7 +45,7 @@ import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 
 /**
- * Prüflauf für Stufe E2 (Prüfstand) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab Stufe 8b, ORDX 0.7.2).
+ * Prüflauf für Stufe E2 (Prüfstand) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab Stufe 9a, heute 1.0.0).
  *
  * <ol>
  *   <li>Formate: der Katalog gegen eigene Abfragen (ORDX_FORMATE, SI_IMAGE_FORMATS, das Archiv je Format),

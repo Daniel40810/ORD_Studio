@@ -413,7 +413,7 @@ final class Laborsimulation {
         String name = wert(rein, "p_name");
         long t0 = System.nanoTime();
         switch (n) {
-            case "VERSION" -> aus.put(r, "0.7.2");
+            case "VERSION" -> aus.put(r, com.dan.ordx.Version.ENGINE);
             case "PRUEFSUMME" -> aus.put(r, e == null ? null : e.sha);
             case "METADATEN" -> aus.put(r, modern.metadatenJson(e));
             case "MERKMALE" -> aus.put(r, com.dan.ordx.merkmal.Merkmalsrechner.ergebnis(q, name).alsJson());

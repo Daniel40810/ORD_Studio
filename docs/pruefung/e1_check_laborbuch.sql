@@ -1,7 +1,7 @@
--- ORD_Studio · Laborbuch · 22.12.2026 20:46 · 19 Aufrufe
+-- ORD_Studio · Laborbuch · 22.12.2026 22:56 · 19 Aufrufe
 -- Jeder Block arbeitet auf einer Kopie des Objekts und endet mit ROLLBACK.
 
--- 20:45:59 · B01 · analysieren(p_quelle IN ORDSource, p_optionen IN VARCHAR2) → VARCHAR2
+-- 22:56:17 · B01 · analysieren(p_quelle IN ORDSource, p_optionen IN VARCHAR2) → VARCHAR2
 -- ORD_Studio · ORDX-Labor · ORDX ordx.ordx_format.analysieren · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -124,7 +124,7 @@ END;
 /
 ROLLBACK;
 
--- 20:45:59 · B01 · set_properties(p_bild IN OUT ORDImage)
+-- 22:56:17 · B01 · set_properties(p_bild IN OUT ORDImage)
 -- ORD_Studio · ORDX-Labor · ORDSYS ORDSYS.ORDImage.setProperties · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -361,7 +361,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:00 · B01 · set_properties(p_bild IN OUT ORDImage, p_ergebnis OUT VARCHAR2)
+-- 22:56:17 · B01 · set_properties(p_bild IN OUT ORDImage, p_ergebnis OUT VARCHAR2)
 -- ORD_Studio · ORDX-Labor · ORDSYS ORDSYS.ORDImage.setProperties · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -600,7 +600,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:00 · B01 · get_height(p_bild IN ORDImage) → NUMBER
+-- 22:56:18 · B01 · get_height(p_bild IN ORDImage) → NUMBER
 -- ORD_Studio · ORDX-Labor · ORDSYS ORDSYS.ORDImage.getHeight · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -841,7 +841,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:00 · B01 · get_content(p_bild IN ORDImage) → BLOB
+-- 22:56:18 · B01 · get_content(p_bild IN ORDImage) → BLOB
 -- ORD_Studio · ORDX-Labor · ORDSYS ORDSYS.ORDImage.getContent · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -1094,7 +1094,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:00 · B01 · pruefen(p_bild IN ORDImage) → VARCHAR2
+-- 22:56:18 · B01 · pruefen(p_bild IN ORDImage) → VARCHAR2
 -- ORD_Studio · ORDX-Labor · ORDX ordx.ordx_image.pruefen · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -1215,7 +1215,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:00 · B01 · analysieren(p_quelle IN ORDSource, p_optionen IN VARCHAR2) → VARCHAR2
+-- 22:56:18 · B01 · analysieren(p_quelle IN ORDSource, p_optionen IN VARCHAR2) → VARCHAR2
 -- ORD_Studio · ORDX-Labor · ORDX ordx.ordx_format.analysieren · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -1338,7 +1338,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:00 · B01 · aufruf(p_text IN VARCHAR2)
+-- 22:56:18 · B01 · aufruf(p_text IN VARCHAR2)
 -- ORD_Studio · ORDX-Labor · ORDX ordx.ordx_fehler.aufruf · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -1455,7 +1455,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:00 · B01 · get_metadata(p_bild IN ORDImage, p_metadata_type IN VARCHAR2 := …) → XMLSequenceType
+-- 22:56:18 · B01 · get_metadata(p_bild IN ORDImage, p_metadata_type IN VARCHAR2 := …) → XMLSequenceType
 -- ORD_Studio · ORDX-Labor · ORDSYS ORDSYS.ORDImage.getMetadata · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -1738,7 +1738,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:01 · B01 · put_metadata(p_image_blob IN BLOB, p_dest IN OUT BLOB, p_xml_data IN XMLType, p_metadata_type IN VARCHAR2 := …, p_encoding IN VARCHAR2 := …)
+-- 22:56:19 · B01 · put_metadata(p_image_blob IN BLOB, p_dest IN OUT BLOB, p_xml_data IN XMLType, p_metadata_type IN VARCHAR2 := …, p_encoding IN VARCHAR2 := …)
 -- ORD_Studio · ORDX-Labor · ORDSYS ORDSYS.ORDImage.putMetadata · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -1999,7 +1999,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:01 · B01 · si_get_thmbnl(p_image IN BLOB) → BLOB
+-- 22:56:19 · B01 · si_get_thmbnl(p_image IN BLOB) → BLOB
 -- ORD_Studio · ORDX-Labor · ORDX ordx.ordx_si.si_get_thmbnl · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -2124,7 +2124,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:01 · B01 · si_get_sized_thmbnl(p_image IN BLOB, p_height IN NUMBER, p_width IN NUMBER) → BLOB
+-- 22:56:19 · B01 · si_get_sized_thmbnl(p_image IN BLOB, p_height IN NUMBER, p_width IN NUMBER) → BLOB
 -- ORD_Studio · ORDX-Labor · ORDX ordx.ordx_si.si_get_sized_thmbnl · B01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -2253,7 +2253,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:01 · A01 · analysieren(p_quelle IN ORDSource, p_optionen IN VARCHAR2) → VARCHAR2
+-- 22:56:19 · A01 · analysieren(p_quelle IN ORDSource, p_optionen IN VARCHAR2) → VARCHAR2
 -- ORD_Studio · ORDX-Labor · ORDX ordx.ordx_format.analysieren · A01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -2383,7 +2383,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:01 · A01 · get_sampling_rate(p_audio IN ORDAudio) → NUMBER
+-- 22:56:19 · A01 · get_sampling_rate(p_audio IN ORDAudio) → NUMBER
 -- ORD_Studio · ORDX-Labor · ORDSYS ORDSYS.ORDAudio.getSamplingRate · A01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -2638,7 +2638,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:02 · V01 · analysieren(p_quelle IN ORDSource, p_optionen IN VARCHAR2) → VARCHAR2
+-- 22:56:20 · V01 · analysieren(p_quelle IN ORDSource, p_optionen IN VARCHAR2) → VARCHAR2
 -- ORD_Studio · ORDX-Labor · ORDX ordx.ordx_format.analysieren · V01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -2768,7 +2768,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:02 · V01 · get_frame_rate(p_video IN ORDVideo) → NUMBER
+-- 22:56:20 · V01 · get_frame_rate(p_video IN ORDVideo) → NUMBER
 -- ORD_Studio · ORDX-Labor · ORDSYS ORDSYS.ORDVideo.getFrameRate · V01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -3023,7 +3023,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:02 · D01 · analysieren(p_quelle IN ORDSource, p_optionen IN VARCHAR2) → VARCHAR2
+-- 22:56:20 · D01 · analysieren(p_quelle IN ORDSource, p_optionen IN VARCHAR2) → VARCHAR2
 -- ORD_Studio · ORDX-Labor · ORDX ordx.ordx_format.analysieren · D01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -3153,7 +3153,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:02 · D01 · get_mime_type(p_doc IN ORDDoc) → VARCHAR2
+-- 22:56:20 · D01 · get_mime_type(p_doc IN ORDDoc) → VARCHAR2
 -- ORD_Studio · ORDX-Labor · ORDSYS ORDSYS.ORDDoc.getMimeType · D01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
@@ -3408,7 +3408,7 @@ END;
 /
 ROLLBACK;
 
--- 20:46:02 · D01 · textauszug(p_quelle IN ORDSource, p_text IN OUT CLOB) → VARCHAR2
+-- 22:56:20 · D01 · textauszug(p_quelle IN ORDSource, p_text IN OUT CLOB) → VARCHAR2
 -- ORD_Studio · ORDX-Labor · ORDX ordx.ordx_format.textauszug · D01
 -- läuft auf einer Kopie des Objekts; danach ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED

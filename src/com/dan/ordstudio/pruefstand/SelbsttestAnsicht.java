@@ -294,7 +294,7 @@ public final class SelbsttestAnsicht extends Flaeche {
     private static String tooltip(Selbsttestquelle q) {
         StringBuilder s = new StringBuilder("<html>").append(q.ordDemo()).append("<br>");
         for (Selbsttestquelle.Teil t : q.teile()) {
-            s.append("<br><b>").append(t.nummer()).append("</b> ").append(t.datei().getName()).append(" · SHA-256 ")
+            s.append("<br><b>").append(t.nummer()).append("</b> ").append(t.quelle().getName()).append(" · SHA-256 ")
                     .append(t.sha256().substring(0, 16)).append('…');
         }
         return s.append("</html>").toString();
@@ -588,12 +588,12 @@ public final class SelbsttestAnsicht extends Flaeche {
         Teilzeile z = teile.get(nr);
         testsFiltern();
         if (z == null || z.ergebnis() == null) {
-            ausgabeKopf.setText("Teil " + nr + " · " + (z == null ? "" : z.teil().datei().getName() + " · SHA-256 "
+            ausgabeKopf.setText("Teil " + nr + " · " + (z == null ? "" : z.teil().quelle().getName() + " · SHA-256 "
                     + z.teil().sha256().substring(0, 16) + "…"));
             ausgabe.setText(z == null ? "" : z.teil().beschreibung());
         } else {
             Selbsttestlauf.Teilergebnis e = z.ergebnis();
-            ausgabeKopf.setText("Teil " + nr + " · " + e.teil().datei().getName() + " · SHA-256 "
+            ausgabeKopf.setText("Teil " + nr + " · " + e.teil().quelle().getName() + " · SHA-256 "
                     + e.teil().sha256().substring(0, 16) + "… · " + (e.summe() == null ? e.zahlen() : e.summe()));
             StringBuilder s = new StringBuilder();
             if (e.ausgabe() != null) {

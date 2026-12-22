@@ -145,7 +145,7 @@ public final class I2SmokeTest {
     // ================================================================ 1 Bausteine
 
     private void bausteine() throws Exception {
-        p.gleich("Version", "0.18.0 I2", Version.STUDIO + " " + Version.STUFE);
+        p.gleich("Version", "0.18.1 I2", Version.STUDIO + " " + Version.STUFE);
         String j = "{\"b\":{\"y\":2.50,\"x\":1},\"a\":[\"eins\",{\"k\":null}],\"leer\":{},\"t\":\"Zeile 1\\nZeile 2\\t\\u0001\\\"\"}";
         p.gleich("flach: Pfad und Wert", "[b.y=2.5, b.x=1, a[0]=eins, a[1].k=null, leer={}]", JsonText.flach(j).entrySet()
                 .stream().filter(e -> !e.getKey().equals("t")).map(Object::toString).toList().toString());
@@ -257,7 +257,7 @@ public final class I2SmokeTest {
 
         Medium b1 = st.medium("B01");
         Lesung l = s.jetzt("dokument", a -> Moderndokument.lesen(a, b1, null));
-        p.pruefe("B01: aktuell, mit Zeit und Version", l.stand().aktuell() && l.stand().grund() == null && "0.7.2".equals(l
+        p.pruefe("B01: aktuell, mit Zeit und Version", l.stand().aktuell() && l.stand().grund() == null && "1.0.0".equals(l
                 .stand().ordx()) && l.stand().am() != null, l.stand().toString());
         List<String> oben = new ArrayList<>(((Map<?, ?>) JsonLeser.lesen(l.json())).keySet().stream().map(Object::toString)
                 .toList());
@@ -482,7 +482,7 @@ public final class I2SmokeTest {
         ModernAnsicht m = r.modern();
         p.pruefe("Strg+J: „Modern“ vorn, Zoom und Abspielen gelten nicht mehr", edt(() -> r.modernVorn() && be.modernVorn() == m
                 && be.zoomVorn() == null && !r.metadatenVorn() && !r.strukturVorn()), null);
-        p.gleich("Kopf: warum es nicht passt", "Veraltet: Kopfsatz · überführt am 22.12.2026 17:42 mit ORDX 0.7.2 in 32 ms", edt(
+        p.gleich("Kopf: warum es nicht passt", "Veraltet: Kopfsatz · überführt am 22.12.2026 17:42 mit ORDX 1.0.0 in 32 ms", edt(
                 m::standText));
         p.pruefe("darunter, wie viel abweicht", edt(m::zeileText).contains("2 weichen ab"), edt(m::zeileText));
         p.pruefe("im Baum steht der klassische Wert daneben", "klassisch: Leuchtturm im Nebel".equals(edt(() -> m.dokument().marke(

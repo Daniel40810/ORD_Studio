@@ -118,7 +118,7 @@ final class Modernsimulation {
             return FakeJdbc.zeilen(new Object[] {"NEIN", g, null, null, null, null, null});
         }
         return FakeJdbc.zeilen(new Object[] {g == null ? "JA" : "NEIN", g, new BigDecimal(e.inhalt.length), e.meldung == null
-                ? null : "nicht analysiert: " + e.meldung, "0.7.2", new BigDecimal(16 * (1 + e.nr % 5)), Timestamp.valueOf(am
+                ? null : "nicht analysiert: " + e.meldung, "1.0.0", new BigDecimal(16 * (1 + e.nr % 5)), Timestamp.valueOf(am
                         .getOrDefault(id, LocalDateTime.of(2026, 12, 22, 17, 42)))});
     }
 

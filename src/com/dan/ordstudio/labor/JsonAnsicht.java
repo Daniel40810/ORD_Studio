@@ -45,6 +45,7 @@ public final class JsonAnsicht extends JPanel {
 
     private final Schalterleiste darstellung = new Schalterleiste(true);
     private final JLabel hinweis = new JLabel(" ");
+    private final JPanel kopf = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
     private final DefaultMutableTreeNode wurzel = new DefaultMutableTreeNode("Ergebnis");
     private final DefaultTreeModel modell = new DefaultTreeModel(wurzel);
     private final FTree baum = new FTree(modell);
@@ -83,7 +84,6 @@ public final class JsonAnsicht extends JPanel {
         text.setEditable(false);
         text.setLineWrap(true);
         text.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
-        JPanel kopf = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         kopf.setOpaque(false);
         kopf.add(darstellung);
         kopf.add(hinweis);
@@ -117,6 +117,26 @@ public final class JsonAnsicht extends JPanel {
         text.setBackground(Look.flaeche());
         hinweis.setFont(Look.schrift(FFontRole.CAPTION).deriveFont(12f));
         hinweis.setForeground(Look.leise());
+    }
+
+    /**
+     * Die Zeile mit den Schaltern „Baum“ und „Klartext“ und der Zahl der Werte. Wer sie ausblendet, schaltet selbst
+     * mit {@link #zeige(String)} um und gewinnt ihre Höhe für den Baum (Labor, seit 0.18.1).
+     */
+    public void kopfZeigen(boolean ja) {
+        kopf.setVisible(ja);
+        ((BorderLayout) getLayout()).setVgap(ja ? 4 : 0);
+        revalidate();
+    }
+
+    /** Der Hinweis neben den Schaltern: „51 Werte“, „kein JSON“ oder warum es nicht lesbar ist. */
+    public String hinweisText() {
+        return hinweis.getText();
+    }
+
+    /** Die Fläche unter dem Kopf: Baum, Klartext oder eine eigene Karte (für Prüfklassen). */
+    public JComponent flaeche() {
+        return flaeche;
     }
 
     /** Eine weitere Karte neben Baum und Klartext, mit eigenem Schalter in derselben Zeile. */

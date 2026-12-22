@@ -170,17 +170,17 @@ public final class I1SmokeTest {
         p.gleich("was ORDX_DOC mitzieht", List.of(suche, texte, trigger, anDoppelt), t.haengtDaran(doc));
         p.gleich("acht von neun Objekten fallen", 8L, t.fallen());
 
-        p.pruefe("auf 8a: erst als SYS, dann der Vergleich", Einspielen.vergleich("8a").equals("in ORD_DEMO als SYS: "
-                + "@install/stufe8b_aktualisieren.sql, dann als ORD_DEMO @install/vergleich.sql"), Einspielen.vergleich(
-                        "8a"));
-        p.pruefe("auf 7c: vorher 8a mit der Migration", Einspielen.vergleich("7c").startsWith("erst in ORD_DEMO als SYS: "
-                + "@install/stufe8a_aktualisieren.sql") && Einspielen.vergleich("7c").contains("migration.sql; danach")
-                && Einspielen.vergleich("7c").endsWith("@install/vergleich.sql"), Einspielen.vergleich("7c"));
+        p.pruefe("ohne KA_VERGLEICH auf 8a: neu installieren und laden, kein Nachtrag mehr", Einspielen.vergleich("8a")
+                .contains(Einspielen.NEU) && Einspielen.vergleich("8a").endsWith("@install/laden.sql")
+                && !Einspielen.vergleich("8a").contains("stufe"), Einspielen.vergleich("8a"));
+        p.pruefe("auf 7c: derselbe Weg", Einspielen.vergleich("7c").equals(Einspielen.vergleich("8a")),
+                Einspielen.vergleich("7c"));
         p.pruefe("davor nur neu", Einspielen.vergleich("5c").contains(Einspielen.NEU) && Einspielen.vergleich(null)
                 .contains(Einspielen.NEU), null);
         File demo = Ordxkatalog.ordDemo();
-        p.pruefe("die genannten Skripte gibt es in ORD_DEMO", new File(demo, "install/stufe8b_aktualisieren.sql").isFile()
-                && new File(demo, "install/vergleich.sql").isFile(), demo.getPath());
+        p.pruefe("die genannten Skripte gibt es in ORD_DEMO", new File(demo, "install/install.sql").isFile()
+                && new File(demo, "install/laden.sql").isFile() && new File(demo, "install/ordx_aktualisieren.sql")
+                .isFile(), demo.getPath());
     }
 
     private static String namen(List<Trockenlauf.Schritt> l) {
@@ -332,7 +332,7 @@ public final class I1SmokeTest {
                 .kennung())), null);
         edt(() -> st.tafel().klicke(u -> u.kennung().equals("B02")));
         p.gleich("und steht darunter in einem Satz", "B02 · veraltet: Kopfsatz, Ableitungen · überführt in 48 ms mit ORDX "
-                + "0.7.2 · 3 Bilder, 27,4 KB", edt(st::auswahlText).split(" · nicht analysiert")[0]);
+                + "1.0.0 · 3 Bilder, 27,4 KB", edt(st::auswahlText).split(" · nicht analysiert")[0]);
         bild("i1_stand.png");
 
         // Fragen
@@ -519,7 +519,7 @@ public final class I1SmokeTest {
         verbinden(v);
         warte(() -> x.leertext() != null && x.leertext().contains("KA_VERGLEICH"), 8000);
         p.pruefe("ohne KA_VERGLEICH: sagt, was einzuspielen ist", edt(x::leertext).contains(
-                "@install/stufe8b_aktualisieren.sql") && !edt(x::kannLesen), edt(x::leertext));
+                Einspielen.NEU) && !edt(x::kannLesen), edt(x::leertext));
         bild("i1_ohne.png");
         fake.migration.da = true;
         fake.migration.ohneIndizes = true;

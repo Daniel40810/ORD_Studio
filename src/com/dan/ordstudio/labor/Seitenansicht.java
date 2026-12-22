@@ -46,6 +46,8 @@ public final class Seitenansicht extends JPanel {
     private static final String XML = "xml";
     private static final String BILD = "bild";
     private static final String NICHTS = "nichts";
+    /** Der Reiter neben „Ergebnis“, solange ein JSON da ist: dasselbe als eingerückter Text. */
+    public static final String KLARTEXT = "Klartext";
 
     private final boolean ordx;
     private final JLabel titel = new JLabel(" ");
@@ -63,6 +65,8 @@ public final class Seitenansicht extends JPanel {
     private final CardLayout karten = new CardLayout();
     private final JPanel detail = new JPanel(karten);
     private final JsonAnsicht json = new JsonAnsicht();
+    /** Steht „Klartext“ gerade in der Reiterzeile? */
+    private boolean mitKlartext;
     private final JTextArea text = new JTextArea();
     private final XmlAnsicht xml = new XmlAnsicht();
     private final JLabel bild = new JLabel();
@@ -81,7 +85,8 @@ public final class Seitenansicht extends JPanel {
         super(new BorderLayout(0, 4));
         this.ordx = ordx;
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(6, 8, 4, 8));
+        // knappe Ränder (seit 0.18.1): in der niedrigen Mitte zählt jedes Pixel für das Ergebnis
+        setBorder(BorderFactory.createEmptyBorder(4, 8, 2, 8));
         // Titel und Status in einer Zeile (Höhe gehört dem Ergebnis); beide ganz im Tooltip
         JPanel kopf = new JPanel(new BorderLayout(10, 0));
         kopf.setOpaque(false);
@@ -101,7 +106,7 @@ public final class Seitenansicht extends JPanel {
         detail.add(new FScrollPane(bild), BILD);
         JPanel erg = new JPanel(new BorderLayout(0, 6));
         erg.setOpaque(false);
-        erg.setBorder(BorderFactory.createEmptyBorder(6, 2, 2, 2));
+        erg.setBorder(BorderFactory.createEmptyBorder(0, 2, 0, 2));
         ueberDetail.setOpaque(false);
         ueberDetail.add(ausgaben, BorderLayout.CENTER);
         wahlzeile.setOpaque(false);
@@ -165,15 +170,13 @@ public final class Seitenansicht extends JPanel {
         } else {
             vergleich = null;
         }
-        List<Schalterleiste.Schalter> r = new ArrayList<>();
-        for (String t : ordx ? List.of("Ergebnis", "Objekt", "Aufruf", "Vergleich") : List.of("Ergebnis", "Objekt",
-                "Aufruf")) {
-            r.add(new Schalterleiste.Schalter(t, t));
-        }
-        reiter.setzen(r);
+        // Baum und Klartext schaltet die Reiterzeile: Die eigene Zeile der JSON-Ansicht kostete in der niedrigen
+        // Mitte (1536×816 mit Protokoll) so viel Höhe, dass vom Baum eine Zeile blieb (I2Check)
+        json.kopfZeigen(false);
+        reiter.setzen(reiterliste(false));
         reiter.setzeAn(Set.of("Ergebnis"));
-        reiter.beobachten(() -> reiterKarten.show(reiterFlaeche, reiter.gewaehlt()));
-        JPanel mitte = new JPanel(new BorderLayout(0, 4));
+        reiter.beobachten(this::reiterZeigen);
+        JPanel mitte = new JPanel(new BorderLayout(0, 2));
         mitte.setOpaque(false);
         JPanel rz = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         rz.setOpaque(false);
@@ -216,9 +219,51 @@ public final class Seitenansicht extends JPanel {
         vergleichKopf.setForeground(Look.text());
     }
 
+    private List<Schalterleiste.Schalter> reiterliste(boolean klartext) {
+        List<Schalterleiste.Schalter> r = new ArrayList<>();
+        r.add(new Schalterleiste.Schalter("Ergebnis", "Ergebnis"));
+        if (klartext) {
+            r.add(new Schalterleiste.Schalter(KLARTEXT, KLARTEXT));
+        }
+        for (String t : ordx ? List.of("Objekt", "Aufruf", "Vergleich") : List.of("Objekt", "Aufruf")) {
+            r.add(new Schalterleiste.Schalter(t, t));
+        }
+        return r;
+    }
+
+    /** „Klartext“ kommt mit einem JSON und geht mit ihm; der vordere Reiter bleibt, solange es ihn gibt. */
+    private void klartextReiter(boolean ja) {
+        if (ja != mitKlartext) {
+            mitKlartext = ja;
+            reiter.setzen(reiterliste(ja));
+            reiterZeigen();
+        }
+    }
+
+    /** Bringt nach vorn, was die Reiterzeile sagt; „Ergebnis“ und „Klartext“ sind dieselbe Karte. */
+    private void reiterZeigen() {
+        String g = reiter.gewaehlt();
+        if (KLARTEXT.equals(g)) {
+            json.zeige(JsonAnsicht.KLARTEXT);
+            if (!JSON.equals(zeigt)) {
+                // neben dem JSON steht ein Inhalt vorn (Bild, XML, Text): der Klartext gehört zur Analyse
+                detailWahl.setzeAn(Set.of(JSON));
+                zeigen(JSON);
+            }
+            reiterKarten.show(reiterFlaeche, "Ergebnis");
+            return;
+        }
+        if ("Ergebnis".equals(g) && json.json() != null && JsonAnsicht.KLARTEXT.equals(json.gezeigt())
+                && !json.hinweisText().startsWith("nicht lesbar")) {
+            json.zeige(JsonAnsicht.BAUM);
+        }
+        reiterKarten.show(reiterFlaeche, g);
+    }
+
     /** Leer: was hier stünde, und warum nichts. */
     public void leeren(String t, String grund) {
         ergebnis = null;
+        klartextReiter(false);
         titel.setText(t);
         titel.setToolTipText(t);
         status.setText(grund == null ? " " : grund);
@@ -289,6 +334,9 @@ public final class Seitenansicht extends JPanel {
             String inhalt = inhaltSetzen(e);
             if (js != null) {
                 json.setzen(js);
+                if (!KLARTEXT.equals(reiter.gewaehlt()) && !json.hinweisText().startsWith("nicht lesbar")) {
+                    json.zeige(JsonAnsicht.BAUM);
+                }
             }
             // beides da: bei Metadaten und Text zählt der Inhalt, sonst die Analyse
             boolean beides = js != null && !NICHTS.equals(inhalt);
@@ -318,6 +366,11 @@ public final class Seitenansicht extends JPanel {
             o.add(Feldliste.Feld.text("Objekt", "die Methode nimmt kein Objekt"));
         }
         objekt.setzen(o);
+        klartextReiter(js != null);
+        if (js != null && !e.wirft()) {
+            // die Zahl der Werte stand in der Zeile der JSON-Ansicht
+            status.setToolTipText(status.getText() + " · JSON mit " + json.hinweisText());
+        }
         aufruf.setText(e.block().skript());
         aufruf.setCaretPosition(0);
         aufrufHinweis.setText(e.block().rein().size() + " Bindewerte · " + e.gesamtMs() + " ms");
@@ -453,7 +506,7 @@ public final class Seitenansicht extends JPanel {
         return nurAnders;
     }
 
-    /** Der vordere Reiter („Ergebnis“, „Objekt“, „Aufruf“, „Vergleich“). */
+    /** Der vordere Reiter („Ergebnis“, „Klartext“, „Objekt“, „Aufruf“, „Vergleich“). */
     public String vordererReiter() {
         return reiter.gewaehlt();
     }
@@ -465,7 +518,12 @@ public final class Seitenansicht extends JPanel {
     /** Den Reiter mit diesem Titel nach vorn. */
     public void reiterWaehlen(String t) {
         reiter.setzeAn(Set.of(t));
-        reiterKarten.show(reiterFlaeche, t);
+        reiterZeigen();
+    }
+
+    /** Die Reiter dieser Seite in ihrer Reihenfolge (Prüfklassen). */
+    public List<String> reiterTitel() {
+        return reiter.schalter().stream().map(Schalterleiste.Schalter::kennung).toList();
     }
 
     /** Schaltet „nur Unterschiede“ (Prüfklassen). */

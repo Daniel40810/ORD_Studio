@@ -138,7 +138,7 @@ final class Metasimulation {
         return FakeJdbc.zeilen(x == null ? new Object[] {z(id), e.kennung, null, null, null, null, null, null, null, null, null,
             null, null, null, null, null, null, null, null, null} : new Object[] {z(id), e.kennung, z(id), x.arten, x.befunde,
                 z(x.fassung), x.am == null ? null : "ORD_DEMO", x.am == null ? null : Timestamp.valueOf(x.am), x.veraltet
-                        ? "NEIN" : "JA", "0.7.1", t, FakeJdbc.clob("BILD".equals(e.art) ? "<ordImageAttributes xmlns=\""
+                        ? "NEIN" : "JA", "1.0.0", t, FakeJdbc.clob("BILD".equals(e.art) ? "<ordImageAttributes xmlns=\""
                                 + "http://xmlns.oracle.com/ord/meta/ordimage\"><height>480</height><width>640</width>"
                                 + "</ordImageAttributes>" : null), FakeJdbc.clob(wieXmlDb(x.exif)), FakeJdbc.clob(x.iptc), FakeJdbc
                                         .clob(x.xmp), FakeJdbc.clob(x.bearbeitet), FakeJdbc.clob(x.medium), a == null ? null : z(a.id), a == null ? null : a.bezeichnung,

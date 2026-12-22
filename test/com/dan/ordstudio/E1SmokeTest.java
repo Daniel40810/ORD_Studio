@@ -78,7 +78,7 @@ import javax.swing.SwingUtilities;
 public final class E1SmokeTest {
 
     /**
-     * Alle Fassungen in den Paketköpfen von ORDX 0.7.2 (install/20_ordx): 466 aus 0.6.0, 15 für Metadaten und Text,
+     * Alle Fassungen in den Paketköpfen von ORDX 1.0.0 (install/20_ordx): 466 aus 0.6.0, 15 für Metadaten und Text,
      * 12 von ORDX_MODERN und zwei neue in ORDX_INFO (8b).
      */
     private static final int FASSUNGEN = 495;
@@ -573,6 +573,21 @@ public final class E1SmokeTest {
                 e == null ? null : e.ordx().text());
         p.pruefe("ORDSYS-Seite: kein Gegenstück", e != null && e.ordsys() == null && edt(() -> lab.ordsysSeite()
                 .statusText()).startsWith("neu in ORDX"), edt(() -> lab.ordsysSeite().statusText()));
+        // seit 0.18.1: Baum und Klartext schaltet die Reiterzeile, die JSON-Ansicht hat keine eigene Zeile mehr
+        p.gleich("mit JSON: „Klartext“ steht neben „Ergebnis“", "[Ergebnis, Klartext, Objekt, Aufruf, Vergleich]",
+                edt(() -> lab.ordxSeite().reiterTitel().toString()));
+        p.gleich("ohne JSON auf der Seite ORDSYS: kein „Klartext“", "[Ergebnis, Objekt, Aufruf]",
+                edt(() -> lab.ordsysSeite().reiterTitel().toString()));
+        edt(() -> lab.ordxSeite().reiterWaehlen(com.dan.ordstudio.labor.Seitenansicht.KLARTEXT));
+        p.pruefe("„Klartext“: dasselbe JSON eingerückt, an derselben Stelle", edt(() -> lab.ordxSeite().json().isShowing()
+                && com.dan.ordstudio.labor.JsonAnsicht.KLARTEXT.equals(lab.ordxSeite().json().gezeigt())
+                && lab.ordxSeite().json().klartext().startsWith("{") && lab.ordxSeite().json().klartext().contains(
+                        "\n")), edt(() -> lab.ordxSeite().vordererReiter()));
+        edt(() -> lab.ordxSeite().reiterWaehlen("Ergebnis"));
+        p.pruefe("zurück auf „Ergebnis“: der Baum, die Fläche gehört ihm ganz", edt(() -> com.dan.ordstudio.labor
+                .JsonAnsicht.BAUM.equals(lab.ordxSeite().json().gezeigt()) && lab.ordxSeite().json().flaeche()
+                .getHeight() == lab.ordxSeite().json().getHeight() && lab.ordxSeite().json().hinweisText().endsWith(
+                        " Werte")), edt(() -> lab.ordxSeite().json().hinweisText()));
         p.pruefe("Vergleich: Datenbank = lokal", e != null && e.vergleich() != null && e.vergleich().gleich()
                 && edt(() -> lab.ordxSeite().vergleichText()).startsWith("Datenbank = lokal"),
                 edt(() -> lab.ordxSeite().vergleichText()));
@@ -910,11 +925,12 @@ public final class E1SmokeTest {
             h.modulOeffnen("labor");
         });
         Thread.sleep(200);
-        p.pruefe("1536×816 mit Archiv, Detailblatt und Protokoll: Formular, beide Seiten, JSON-Baum mit Zeilen",
+        p.pruefe("1536×816 mit Archiv, Detailblatt und Protokoll: Formular, beide Seiten, JSON-Baum mit drei Zeilen",
                 edt(() -> lab.formular().isShowing() && lab.ordxSeite().getHeight() >= 130
                 && lab.ordsysSeite().getWidth() > 200 && lab.ordxSeite().getWidth() > 300
-                && lab.ordxSeite().json().isShowing() && lab.ordxSeite().json().getHeight() >= 60), edt(() -> lab.ordsysSeite().getWidth() + " | "
-                        + lab.ordxSeite().getWidth() + " × " + lab.ordxSeite().getHeight()));
+                && lab.ordxSeite().json().isShowing() && lab.ordxSeite().json().flaeche().getHeight() >= 75), edt(() -> lab.ordsysSeite().getWidth() + " | "
+                        + lab.ordxSeite().getWidth() + " × " + lab.ordxSeite().getHeight() + ", JSON-Baum "
+                        + lab.ordxSeite().json().flaeche().getHeight() + " hoch"));
         p.info("1536×816: Seiten " + edt(() -> lab.ordsysSeite().getWidth() + " | " + lab.ordxSeite().getWidth()
                 + " × " + lab.ordxSeite().getHeight() + ", Laborbuch " + lab.buch().getHeight()));
         p.pruefe("1536×816: Laborbuch zeigt mindestens eine Zeile", edt(() -> lab.buch().tafel().getHeight()) >= 60,

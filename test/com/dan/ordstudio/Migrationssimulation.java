@@ -189,7 +189,7 @@ final class Migrationssimulation {
             BigDecimal bilder = new BigDecimal(fehlt || "DOKUMENT".equals(e.art) || "AUDIO".equals(e.art) ? 0 : 1 + e.nr % 3);
             l.add(new Object[] {e.kennung, e.art, e.titel(), g == null ? "JA" : "NEIN", g, fehlt ? null : new BigDecimal(
                     e.inhalt.length), bilder, bilder.signum() == 0 ? null : bilder.multiply(new BigDecimal(9_340)),
-                e.meldung == null ? null : "nicht analysiert: " + e.meldung, fehlt ? null : "0.7.2", fehlt ? null
+                e.meldung == null ? null : "nicht analysiert: " + e.meldung, fehlt ? null : "1.0.0", fehlt ? null
                     : new BigDecimal(16 * (1 + e.nr % 5)), fehlt ? null : Timestamp.valueOf("2026-12-22 17:42:00")});
         }
         return l;

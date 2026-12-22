@@ -19,6 +19,11 @@ import java.util.regex.Pattern;
  * Titel ({@code PROMPT === … ===}), Kopfkommentar, SHA-256 der Datei und der PL/SQL-Block von
  * {@code DECLARE}/{@code BEGIN} bis zur Zeile {@code /}. Hat ein Teil mehrere Blöcke, ist der letzte der Test;
  * davor steht nur, was SQL*Plus vorab prüft (104: fehlt ein Skript? – das sagt hier der Umgebungscheck).
+ *
+ * <p>Seit ORD_DEMO 9a ruft das Skript eines Teils nur noch {@code ka_selbsttest.teil(nn)}; der Test selbst steht
+ * als Prozedur im Schema, ihre Quelle in {@code install/40_selbsttest/ka_test_nn.sql}. Gibt es diese Datei,
+ * kommen Beschreibung und SHA-256 von dort (seit 0.18.1) – sonst sagte die Beschreibung nur, wo der Test steht,
+ * und die Prüfsumme änderte sich nie, auch wenn der Test ein anderer geworden ist.</p>
  */
 public final class Selbsttestquelle {
 
@@ -31,8 +36,23 @@ public final class Selbsttestquelle {
     private static final Pattern TITEL = Pattern.compile("^PROMPT\\s+===\\s*(.+?)\\s*===\\s*$");
     private static final Pattern NUMMER = Pattern.compile("(?:^|[/\\\\])(\\d{2,3})_[^/\\\\]*\\.sql$");
 
-    /** Ein Teil des Selbsttests. */
-    public record Teil(String nummer, File datei, String titel, String beschreibung, String block, String sha256) {
+    /** Der Ordner mit den Quellen der Testprozeduren neben {@code 90_pruefung} (ORD_DEMO ab 9a). */
+    public static final String TESTORDNER = "40_selbsttest";
+
+    /**
+     * Ein Teil des Selbsttests.
+     *
+     * @param datei  das Skript, das den Teil ausführt ({@code 90_pruefung/nn_….sql})
+     * @param quelle die Datei, aus der Beschreibung und SHA-256 stammen: die Quelle der Testprozedur, ohne sie
+     *               das Skript selbst
+     */
+    public record Teil(String nummer, File datei, String titel, String beschreibung, String block, String sha256,
+            File quelle) {
+
+        /** Steht der Test als Prozedur im Schema (und nicht im Skript)? */
+        public boolean imSchema() {
+            return !quelle.equals(datei);
+        }
 
         public boolean schreibend() {
             return SCHREIBEND.contains(nummer);
@@ -144,7 +164,40 @@ public final class Selbsttestquelle {
         if (letzter.isEmpty()) {
             throw new IOException(datei.getName() + ": kein PL/SQL-Block (DECLARE/BEGIN … /)");
         }
-        return new Teil(nummer, datei, titel, kopf.toString().trim(), letzter, sha256(roh));
+        File test = testquelle(datei, nummer);
+        if (test != null) {
+            byte[] t = Files.readAllBytes(test.toPath());
+            return new Teil(nummer, datei, titel, kopfkommentar(new String(t, StandardCharsets.UTF_8)), letzter,
+                    sha256(t), test);
+        }
+        return new Teil(nummer, datei, titel, kopf.toString().trim(), letzter, sha256(roh), datei);
+    }
+
+    /** {@code install/40_selbsttest/ka_test_nn.sql} zu einem Skript in {@code install/90_pruefung}, oder {@code null}. */
+    static File testquelle(File skript, String nummer) {
+        File ordner = skript.getAbsoluteFile().getParentFile();
+        File install = ordner == null ? null : ordner.getParentFile();
+        if (install == null || !nummer.matches("\\d{2,3}")) {
+            return null;
+        }
+        File t = new File(new File(install, TESTORDNER), "ka_test_" + nummer + ".sql");
+        return t.isFile() ? t : null;
+    }
+
+    /** Die Kommentarzeilen am Anfang eines Skripts ohne die Linien aus {@code =}. */
+    static String kopfkommentar(String text) {
+        StringBuilder kopf = new StringBuilder();
+        for (String z : text.split("\r?\n", -1)) {
+            if (z.startsWith("--")) {
+                String k = z.replaceFirst("^--\\s?", "");
+                if (!k.matches("=+\\s*")) {
+                    kopf.append(k).append('\n');
+                }
+            } else if (!z.isBlank()) {
+                break;
+            }
+        }
+        return kopf.toString().trim();
     }
 
     static String sha256(byte[] d) {
