@@ -66,7 +66,7 @@ import javax.swing.SwingUtilities;
  *       keine Pakete doppelt.</li>
  *   <li>Steuerhaus-Hülle: FFrame mit Befehlen, Menüleiste, Befehlspalette, Tasten
  *       und Thema – nur mit FStyle.jar und Steuerhaus.jar.</li>
- *   <li>ORDX-Engine im Studio: Version, alle 134 Medien des Manifests voll
+ *   <li>ORDX-Engine im Studio: Version, alle Medien des Manifests voll
  *       analysiert und gegen die Sollwerte abgeglichen, Einzelbilder der Filme.</li>
  *   <li>SQLData-Klassen: Attribute in Typ-Reihenfolge, Lesen = Schreiben.</li>
  * </ol>
@@ -362,7 +362,7 @@ public final class A0SmokeTest {
             p.info(ohneStatus + " Dublette(n) ohne Statusvergleich – erkennt erst das Laden in der Datenbank");
         }
         if (!spaeter.isEmpty()) {
-            p.info("erst in einer späteren ORD_DEMO-Stufe verglichen: " + spaeter);
+            p.info("nicht von der Engine, deshalb hier nicht verglichen: " + spaeter);
         }
 
         // Einzelbilder: Grundlage für Bildleiste und Abspieler (C2)

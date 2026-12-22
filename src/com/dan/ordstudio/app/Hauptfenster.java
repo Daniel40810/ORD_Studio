@@ -477,7 +477,7 @@ public final class Hauptfenster {
             p.reiterWaehlen(PruefstandModul.SELBSTTEST);
             p.selbsttest().starten();
         }, () -> p.selbsttest().kannStarten())
-                .hilfe("Die gewählten Teile 91–97 aus ORD_DEMO nacheinander auf einer zweiten Verbindung");
+                .hilfe("Die gewählten Teile des Selbsttests aus ORD_DEMO nacheinander auf einer zweiten Verbindung");
         neu("pruefstand.selbsttest.abbrechen", "Prüfstand", "Selbsttest abbrechen", null,
                 () -> p.selbsttest().abbrechen(), () -> p.selbsttest().laeuft());
         neu("pruefstand.matrix.pruefen", "Prüfstand", "Matrix prüfen", null, () -> {

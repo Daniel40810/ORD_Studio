@@ -72,6 +72,13 @@ public final class Aufrufbauer {
     public static final String LEER = "leer";
     public static final String DATEI = "datei";
 
+    /** Ein XMP, das nach Oracles Schema {@code xmp} gilt: Vorlage für putMetadata und {@code xmp_schreiben}. */
+    public static final String XMP_VORLAGE = "<xmpMetadata xmlns=\"http://xmlns.oracle.com/ord/meta/xmp\">"
+            + "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\""
+            + " xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><rdf:Description rdf:about=\"\"><dc:title><rdf:Alt>"
+            + "<rdf:li xml:lang=\"x-default\">Probe aus dem Labor</rdf:li></rdf:Alt></dc:title></rdf:Description>"
+            + "</rdf:RDF></xmpMetadata>";
+
     private static final Set<String> ORDSYS_TYPEN = Set.of("ORDIMAGE", "ORDAUDIO", "ORDVIDEO", "ORDDOC", "ORDSOURCE");
 
     private final boolean skript;
@@ -138,7 +145,10 @@ public final class Aufrufbauer {
                     w = "IN".equals(p.modus()) ? INHALT : LEER;
                     break;
                 case CLOB:
-                    w = "";
+                    w = "P_XMP".equals(n) ? XMP_VORLAGE : "";
+                    break;
+                case XML:
+                    w = XMP_VORLAGE;    // nur putMetadata nimmt XML herein
                     break;
                 case BFILE:
                     w = dateiQuelle ? DATEI : NULL;
@@ -148,6 +158,8 @@ public final class Aufrufbauer {
                         w = dateiname == null ? "" : dateiname.replaceAll(".*[/\\\\]", "");
                     } else if ("P_OPTIONEN".equals(n)) {
                         w = "tiefe=struktur";
+                    } else if ("P_TYP".equals(n) && "METADATEN".equals(m.name())) {
+                        w = "ALL";
                     } else if (SiWerte.kommtVor(m) && n.replace("_", "").contains("TARGETFORMAT")) {
                         w = "PNGF";
                     } else {
@@ -279,6 +291,9 @@ public final class Aufrufbauer {
             d.append("  ").append(pad("v_r")).append(' ').append(m.rueckgabe().deklaration()).append(";\n");
         }
         hilfen(d);
+        if (mitXml(m)) {
+            xmlHilfen(d);
+        }
 
         b.append("BEGIN\n");
         if (mitMedium) {
@@ -465,6 +480,44 @@ public final class Aufrufbauer {
         }
     }
 
+    /** Gibt die Methode ein {@code XMLType} oder eine {@code XMLSequenceType} zurück? */
+    private static boolean mitXml(Methode m) {
+        if (m.rueckgabe() != null && (m.rueckgabe().xml() || m.rueckgabe().xmlFolge())) {
+            return true;
+        }
+        return m.parameter().stream().anyMatch(p -> p.raus() && (p.xml() || p.xmlFolge()));
+    }
+
+    /** Dokumente sammeln: getrennt mit {@link #ZEILE} in einem CLOB, im Skript als Ausgabe. */
+    private void xmlHilfen(StringBuilder d) {
+        d.append("  PROCEDURE xml_aus(x SYS.XMLType) IS\n");
+        d.append("    l_c CLOB;\n");
+        d.append("  BEGIN\n");
+        d.append("    IF x IS NULL THEN RETURN; END IF;\n");
+        d.append("    l_c := x.getClobVal();\n");
+        if (skript) {
+            d.append("    DBMS_OUTPUT.PUT_LINE(DBMS_LOB.SUBSTR(l_c, 8000, 1));\n");
+        } else {
+            d.append("    IF l_clob IS NULL THEN\n");
+            d.append("      DBMS_LOB.CREATETEMPORARY(l_clob, TRUE);\n");
+            d.append("    ELSE\n");
+            d.append("      DBMS_LOB.WRITEAPPEND(l_clob, 1, CHR(30));\n");
+            d.append("    END IF;\n");
+            d.append("    DBMS_LOB.APPEND(l_clob, l_c);\n");
+        }
+        d.append("    IF DBMS_LOB.ISTEMPORARY(l_c) = 1 THEN DBMS_LOB.FREETEMPORARY(l_c); END IF;\n");
+        d.append("  END;\n");
+        d.append("  FUNCTION a_folge(f SYS.XMLSequenceType) RETURN VARCHAR2 IS\n");
+        d.append("    l_n VARCHAR2(4000);\n");
+        d.append("  BEGIN\n");
+        d.append("    IF f IS NULL THEN RETURN NULL; END IF;\n");
+        d.append("    FOR i IN 1 .. f.COUNT LOOP\n");
+        d.append("      l_n := l_n || CASE WHEN i = 1 THEN ': ' ELSE ', ' END || f(i).getRootElement();\n");
+        d.append("    END LOOP;\n");
+        d.append("    RETURN f.COUNT || CASE WHEN f.COUNT = 1 THEN ' Dokument' ELSE ' Dokumente' END || l_n;\n");
+        d.append("  END;\n");
+    }
+
     /** Ein IN-Platz: {@code ?} (und die Bindung) oder der Wert als Literal. */
     private String platz(String name, Object wert, int typ) {
         if (skript) {
@@ -554,6 +607,15 @@ public final class Aufrufbauer {
                     b.append("  ").append(v).append(" := ").append(platz(n, e, Types.VARCHAR)).append(";\n");
                 }
                 return;
+            case XML:
+                if (!text.isEmpty()) {
+                    // '' || macht aus dem Platzhalter sicher einen VARCHAR2: XMLTYPE ist mehrfach überladen (PLS-00307)
+                    b.append("  ").append(v).append(" := XMLTYPE(").append(skript ? "" : "'' || ").append(platz(n,
+                            wert(p, text), Types.VARCHAR)).append(");\n");
+                }
+                return;
+            case XMLFOLGE:
+                return;    // kommt nur heraus
             default:
                 if (text.isEmpty()) {
                     return;  // NULL oder Vorgabe (dann fehlt der Parameter im Aufruf)
@@ -612,6 +674,13 @@ public final class Aufrufbauer {
                 String nicht = SiWerte.kennt(p) ? SiWerte.fehler(p.ordsysTyp(), text) : null;
                 if (nicht != null) {
                     throw new IllegalArgumentException(n + ": " + nicht);
+                }
+                return text;
+            case XML:
+                try {
+                    com.dan.ordstudio.daten.XmlBaum.lesen(text);
+                } catch (IllegalArgumentException x) {
+                    throw new IllegalArgumentException(n + ": kein lesbares XML – " + x.getMessage());
                 }
                 return text;
             case ZAHL:
@@ -778,6 +847,18 @@ public final class Aufrufbauer {
                 break;
             case BFILE:
                 b.append("  aus(").append(n).append(", ").append(t).append(", a_bfile(").append(v).append("));\n");
+                break;
+            case XML:
+                b.append("  xml_aus(").append(v).append(");\n");
+                b.append("  aus(").append(n).append(", ").append(t).append(", CASE WHEN ").append(v)
+                        .append(" IS NOT NULL THEN ").append(v).append(".getRootElement() END);\n");
+                break;
+            case XMLFOLGE:
+                b.append("  IF ").append(v).append(" IS NOT NULL THEN\n");
+                b.append("    FOR i IN 1 .. ").append(v).append(".COUNT LOOP xml_aus(").append(v)
+                        .append("(i)); END LOOP;\n");
+                b.append("  END IF;\n");
+                b.append("  aus(").append(n).append(", ").append(t).append(", a_folge(").append(v).append("));\n");
                 break;
             case OBJEKT:
                 if (SiWerte.BILD.equals(p.ordsysTyp())) {

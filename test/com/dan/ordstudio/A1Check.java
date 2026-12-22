@@ -189,7 +189,9 @@ public final class A1Check {
 
         long letzter = zahl("SELECT NVL(MAX(lauf_id), 0) FROM ka_ladelauf");
         p.pruefe("letzter Ladelauf", u.lauf != null && u.lauf.id() == letzter, String.valueOf(u.lauf));
-        if (u.lauf != null) {
+        if (u.lauf != null && !u.lauf.vollstaendig()) {
+            p.info("letzter Lauf mit Filter " + u.lauf.filter() + " – kein Vergleich der Zahlen");
+        } else if (u.lauf != null) {
             p.pruefe("Ladelauf passt zum Bestand", u.lauf.anzahl() == u.anzahl && u.lauf.analysiert() == u.analysiert
                     && u.lauf.mitWarnung() == u.mitWarnung && u.lauf.fehler() == u.fehler
                     && u.lauf.dubletten() == u.dubletten,

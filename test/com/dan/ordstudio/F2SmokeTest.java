@@ -206,7 +206,7 @@ public final class F2SmokeTest {
         byte[] b01 = Files.readAllBytes(java.util.Objects.requireNonNull(new File(medienOrdner, "bilder").listFiles(
                 (x, n) -> n.startsWith("b01_")))[0].toPath());
         byte[] kl = Rechner.rechnen(0, new Rechner.Quelle(b01, "b01.jpg"), Vorschrift.befehl(
-                "maxScale=160 160 fileFormat=JFIF"), null).daten();
+                "maxScale=160 160 fileFormat=JFIF nometadata"), null).daten();
         List<Medium> l = new ArrayList<>();
         for (long i = 1; i <= 60; i++) {
             byte[] x = java.util.Arrays.copyOf(b01, b01.length + (int) i);   // gleiche Pixel, andere Prüfsumme

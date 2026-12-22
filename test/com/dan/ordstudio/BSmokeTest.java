@@ -619,7 +619,8 @@ public final class BSmokeTest {
                 d.pruefung(b01.id()));
 
         Medium langsam = stand.medium(Kuestenarchiv.LANGSAM);
-        fake.langsam(langsam.id(), 60);
+        // B07 hat mit den Medien aus ORD_DEMO nur 300 KB (5 Stücke): langsam genug, dass der Abbruch noch ankommt
+        fake.langsam(langsam.id(), 250);
         edt(() -> ar.waehlen(Kuestenarchiv.LANGSAM));
         edt(d::pruefsummePruefen);
         warte(() -> String.valueOf(ok(() -> d.wert("inhalt", "Prüfung"))).contains(" von "), 3000);

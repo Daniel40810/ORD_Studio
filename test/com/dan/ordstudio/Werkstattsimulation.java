@@ -57,7 +57,7 @@ final class Werkstattsimulation {
     private long folge = 1;
     private boolean gefuellt;
     /** {@code null}: die Datenbank hat noch kein KA_ABLEITEN. */
-    volatile String stand = "5c";
+    volatile String stand = "7b";
     /** Lässt die „Datenbank“ anders rechnen als die Vorschau (für den Abgleich). */
     volatile boolean anders;
     /** Wie viele Ableitungen gerechnet wurden. */
@@ -151,7 +151,7 @@ final class Werkstattsimulation {
                     zeilen.put(s.id, s);
                     eltern = s.id;
                 }
-                Zeile v = zeile(e, eltern, "Vorschau", "LADER", null, "maxScale=160 160 fileFormat=JFIF", null, null,
+                Zeile v = zeile(e, eltern, "Vorschau", "LADER", null, "maxScale=160 160 fileFormat=JFIF nometadata", null, null,
                         null);
                 v.art = "VORSCHAU";
             }
@@ -431,7 +431,7 @@ final class Werkstattsimulation {
             return;
         }
         try {
-            zeile(m, null, "Vorschau", "LADER", null, "maxScale=160 160 fileFormat=JFIF", null, null, null).art
+            zeile(m, null, "Vorschau", "LADER", null, "maxScale=160 160 fileFormat=JFIF nometadata", null, null, null).art
                     = "VORSCHAU";
         } catch (SQLException x) {
             throw new IllegalStateException(x);

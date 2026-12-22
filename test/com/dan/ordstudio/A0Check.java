@@ -404,7 +404,8 @@ public final class A0Check {
                     commentsGut + "/" + comments);
         }
         if ("VORSCHAU".equals(s.spalte())) {
-            p.gleich(s.name() + ": noch leer (kommt mit ORD_DEMO Stufe 5)", 0, objekte);
+            p.pruefe(s.name() + ": Vorschaubilder dekodiert, Größe wie die Attribute (ab ORD_DEMO 5c)", bilderGut
+                    == objekte && objekte > 0, bilderGut + "/" + objekte);
         }
         if ("STANDBILD".equals(s.spalte())) {
             p.pruefe(s.name() + ": Standbilder dekodiert, Größe wie die Attribute", bilderGut == objekte

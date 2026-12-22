@@ -44,6 +44,10 @@ public final class Methodenkatalog {
             + " 'SI_FEATURELIST') OR a.package_name IS NULL AND (a.object_name LIKE 'SI\\_%' ESCAPE '\\'"
             + " OR a.object_name LIKE 'ORA\\_SI\\_%' ESCAPE '\\')) AND a.data_level = 0 ORDER BY a.package_name, a.object_name, a.subprogram_id, a.overload, a.sequence";
 
+    /** getMetadata, putMetadata und was ORDX_FORMAT dafür kann (ab ORDX 0.7), dazu der Textauszug (ab 0.7.1). */
+    static final java.util.Set<String> METADATEN = java.util.Set.of("GET_METADATA", "PUT_METADATA", "METADATEN",
+            "XMP_SCHREIBEN", "TEXTAUSZUG");
+
     /** Gruppen im Methodenbaum. */
     public enum Gruppe {
         ERKENNEN("Erkennen und Prüfen"),
@@ -52,6 +56,7 @@ public final class Methodenkatalog {
         SETZEN("Setzen"),
         BEARBEITEN("Bearbeiten"),
         MERKMALE("SQL/MM: Bild, Merkmale, Score"),
+        METADATEN("Metadaten und Text"),
         INHALT("Inhalt"),
         QUELLE("Quelle"),
         KOMMENTAR("comments"),
@@ -202,6 +207,9 @@ public final class Methodenkatalog {
         String n = m.name();
         if ("ORDX_INFO".equals(p) || "ORDX_FEHLER".equals(p)) {
             return Gruppe.INFO;
+        }
+        if (METADATEN.contains(n)) {
+            return Gruppe.METADATEN;    // alle Fassungen beisammen, auch die für BLOB und BFILE
         }
         if ("ORDX_FORMAT".equals(p)) {
             return Gruppe.ERKENNEN;

@@ -17,10 +17,10 @@ import java.util.Set;
  * <ul>
  *   <li>Verglichen wird jeder Soll-Schlüssel, den die Engine liefert; Zahlen mit
  *       relativer Toleranz 1e-9.</li>
- *   <li>Was erst eine spätere ORD_DEMO-Stufe liefert ({@code sprache} ohne Angabe im
- *       Dokument: Stufe 7), zählt nicht als Abweichung.</li>
+ *   <li>Was erst die Datenbank liefert ({@code sprache} ohne Angabe im Dokument: am Text
+ *       erkannt, {@code KA_TEXT} ab 7c), zählt nicht als Abweichung.</li>
  *   <li>Der Status wird bei Fehlerfällen mit {@code erwartung} verglichen, sonst mit
- *       {@code erwartung_voll} oder OK. Eine Dublette (F14) erkennt nur das Laden in
+ *       {@code erwartung_voll}, {@code erwartung} (P49, kaputtes EXIF) oder OK. Eine Dublette (F14) erkennt nur das Laden in
  *       der Datenbank; ihr Status bleibt hier ungeprüft.</li>
  * </ul>
  */
@@ -30,11 +30,11 @@ public final class Abgleich {
     private static final Set<String> NICHT_VERGLEICHEN = new HashSet<>(Arrays.asList(
             "fehlerart", "erwartung", "erwartung_voll", "quelle", "hinweis", "suchbegriffe"));
 
-    /** Schlüssel, die die Engine erst in einer späteren Stufe ganz liefert. */
+    /** Schlüssel, die nicht die Engine liefert, mit dem Ort, wo sie herkommen. */
     private static final Map<String, String> SCHLUESSEL_SPAETER = new HashMap<>();
 
     static {
-        SCHLUESSEL_SPAETER.put("sprache", "7");
+        SCHLUESSEL_SPAETER.put("sprache", "KA_TEXT, ORD_DEMO 7c");
     }
 
     /** Ergebnis eines Abgleichs. */
@@ -85,7 +85,7 @@ public final class Abgleich {
             if (ist.containsKey(k)) {
                 vergleiche(abw, n, k, s.getValue(), ist.get(k));
             } else if (SCHLUESSEL_SPAETER.containsKey(k)) {
-                spaeter.add(k + " (Stufe " + SCHLUESSEL_SPAETER.get(k) + ")");
+                spaeter.add(k + " (" + SCHLUESSEL_SPAETER.get(k) + ")");
             } else {
                 offen.add(k);
             }
@@ -95,7 +95,8 @@ public final class Abgleich {
         boolean statusGeprueft = !dublette;
         if (statusGeprueft) {
             Object erwartung = e.fehlerfall ? e.soll.get("erwartung")
-                    : e.soll.get("erwartung_voll") != null ? e.soll.get("erwartung_voll") : "OK";
+                    : e.soll.get("erwartung_voll") != null ? e.soll.get("erwartung_voll")
+                    : e.soll.get("erwartung") != null ? e.soll.get("erwartung") : "OK";
             vergleiche(abw, n, "status", erwartung, ist.get("status"));
         }
         return new Befund(abw, spaeter, offen, n[0], statusGeprueft);

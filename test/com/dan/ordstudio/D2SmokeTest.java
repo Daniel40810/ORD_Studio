@@ -301,8 +301,8 @@ public final class D2SmokeTest {
                 && Long.valueOf(1).equals(z.geplant()) && z.fertig() && z.analysiert() == 1, String.valueOf(z));
         p.gleich("Laufliste: „hinzugefügt: …“", "hinzugefügt: leuchtturm_westerhever.png · struktur", Laufliste.was(z));
         List<Ladeschritt> sch = s.jetzt("schritte", a -> Laeufe.schritte(a, z.id()));
-        p.pruefe("Schritte KOPF … SPEICHERN für M1000", sch.size() == 6 && sch.stream().allMatch(x -> "M1000".equals(
-                x.kennung())) && "KOPF".equals(sch.get(0).schritt()) && "SPEICHERN".equals(sch.get(5).schritt()),
+        p.pruefe("Schritte KOPF … SPEICHERN für M1000 (ein Bild: mit VORSCHAU, MERKMALE, METADATEN)", sch.size() == 9 && sch.stream().allMatch(x -> "M1000".equals(
+                x.kennung())) && "KOPF".equals(sch.get(0).schritt()) && "SPEICHERN".equals(sch.get(8).schritt()),
                 String.valueOf(sch.size()));
         Kuestenarchiv.Eintrag e = fake.archiv.nachId.get(1000L);
         p.pruefe("im Archiv: BILD, ANALYSIERT, Titel und Schlagworte aus dem Aufruf", e != null && "BILD".equals(e.art)
@@ -453,7 +453,7 @@ public final class D2SmokeTest {
                 kopfHoehe + " hoch, Karten in " + breite + " px");
         p.pruefe("Knopfleiste in einer Zeile mit dem Stand", edt(() -> l.neuKnopf().getY() == l.hinzuKnopf().getY()
                 && l.hinzuKnopf().getParent() == l.neuKnopf().getParent() && l.hinzuKnopf().isEnabled()), null);
-        p.pruefe("Stand ohne Titelzeile: „1 Lauf · KA_LADEN Stand 4d“", "1 Lauf · KA_LADEN Stand 4d".equals(
+        p.pruefe("Stand ohne Titelzeile: „1 Lauf · KA_LADEN Stand 7c“", "1 Lauf · KA_LADEN Stand 7c".equals(
                 l.standText()), l.standText());
         p.pruefe("Kopfzeile ohne Meldung: Meldungszeile ausgeblendet", edt(() -> l.kopf().meldungstext().isBlank()),
                 l.kopf().meldungstext());

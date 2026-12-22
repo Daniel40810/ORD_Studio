@@ -49,7 +49,7 @@ import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 
 /**
- * Prüflauf für Stufe G1 (Ähnlichkeit) gegen die echte Datenbank (PDBORCL, ORD_DEMO 6b). Bis Schritt 4 liest er
+ * Prüflauf für Stufe G1 (Ähnlichkeit) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab 6b). Bis Schritt 4 liest er
  * nur, danach arbeitet er auf einer Kopie und nimmt sie am Ende wieder heraus:
  *
  * <ol>
@@ -217,7 +217,7 @@ public final class G1Check {
 
     private void stand() throws Exception {
         String st = offen.sitzung().jetzt("Stand", Aehnlichkeiten::stand);
-        p.gleich("KA_AEHNLICH vorhanden (sonst als SYS @install/stufe6b_aktualisieren.sql)", "6b", st);
+        p.gleich("KA_AEHNLICH vorhanden (sonst " + Einspielen.neu() + ")", "6b", st);
         p.gleich("ORDX in der Datenbank wie im Studio", Version.ORDX_ERWARTET, text(
                 "SELECT ordx.ordx_info.version FROM dual"));
         p.pruefe("kein Lauf unterwegs", zahl("SELECT COUNT(*) FROM ka_ladelauf WHERE status = 'LAEUFT'") == 0
@@ -404,9 +404,12 @@ public final class G1Check {
         edt(() -> h.befehle().finde("ansicht.aktualisieren").ausfuehren());
         warte(() -> x.bereit() && x.offene().size() == 1, 20000);
         ruhe(kennung);
+        // bei schmalem Kopf (1536 × 816, seit G2) heißt der Knopf kurz „1 nachrechnen“
+        String knopf = edt(() -> x.rechnenKnopf().getText());
         p.pruefe("nach F5: als veraltet gekennzeichnet, der Knopf bietet genau dieses Medium an", x.offene().size() == 1
-                && x.offene().get(0).id() == id && !x.links().satz().aktuell() && "1 Medium nachrechnen".equals(edt(() -> x
-                        .rechnenKnopf().getText())), edt(() -> x.rechnenKnopf().getText()));
+                && x.offene().get(0).id() == id && !x.links().satz().aktuell() && knopf.matches(
+                        "1( Medium)? nachrechnen"), knopf + " · offen " + x.offene().size() + " · Merkmale "
+                                + (x.links().satz().aktuell() ? "aktuell" : "veraltet"));
         edt(() -> x.rechnenKnopf().doClick());
         warte(() -> x.bereit() && x.offene().isEmpty(), 30000);
         ruhe(kennung);

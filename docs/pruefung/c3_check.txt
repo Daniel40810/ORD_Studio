@@ -1,16 +1,16 @@
 ORD_Studio · C3 Check – Struktur-Inspektor gegen PDBORCL
-Lauf 21.12.2026 15:52:43 · Java 21.0.8 · ORD_Studio 0.10.0 (F1)
+Lauf 22.12.2026 07:49:41 · Java 21.0.8 · ORD_Studio 0.13.1 (G2)
   info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c3check-1349586622640087215
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c3check-9094365319606941912
 
 == 1 ORDX in der Datenbank
-  ok      ORDX 0.5.2 in der Datenbank, PL/SQL = Java – PL/SQL 0.5.2, Teilstufe 5c, Java 0.5.2
-  ok      Engine im JAR des Studios – 0.5.2
-  ok      Statuszeile: ORDX der Datenbank und des JAR – ORDX 0.5.2 · JAR 0.5.2
+  ok      ORDX 0.7.1 in der Datenbank, PL/SQL = Java – PL/SQL 0.7.1, Teilstufe 7c, Java 0.7.1
+  ok      Engine im JAR des Studios – 0.7.1
+  ok      Statuszeile: ORDX der Datenbank und des JAR – ORDX 0.7.1 · JAR 0.7.1
 
 == 2 Jedes Medium: lokale Analyse gegen die Engine der Datenbank, comments und Meldung
   ok      Medien im Archiv – 92
-  info    92 Medien mit Inhalt, lokal 1313 ms (VOLL für den Inspektor und STRUKTUR), Datenbank 394 ms; Status lokal {FEHLER=10, OK=75, WARNUNG=7}
+  info    92 Medien mit Inhalt, lokal 1280 ms (VOLL für den Inspektor und STRUKTUR), Datenbank 398 ms; Status lokal {FEHLER=10, OK=75, WARNUNG=7}
   info    ohne Inhalt in der Datenbank (beim Laden abgewiesen): []
   ok      lokal (STRUKTUR) dasselbe JSON wie ordx_format.analysieren in der Datenbank – 92 von 92
   ok      Befund-Codes (Warnung, Fehler) in comments = lokale Analyse – 37 Medien mit comments
@@ -19,7 +19,7 @@ Lauf 21.12.2026 15:52:43 · Java 21.0.8 · ORD_Studio 0.10.0 (F1)
   info    2875 Blöcke, 10 Befunde mit Stelle
 
 == 3 Jedes Medium im Struktur-Inspektor des Hauptfensters
-  info    91 Medien im Inspektor in 16486 ms: {Ansicht + Struktur=84, nur Struktur=7}
+  info    91 Medien im Inspektor in 17580 ms: {Ansicht + Struktur=84, nur Struktur=7}
   ok      jedes Medium mit Inhalt öffnet im Inspektor
   ok      dieselben Blöcke und Befunde (mit Stelle) wie die lokale Rechnung, jeder Befund an einem Block
   ok      Abgleich mit dem Ladelauf wie oben
@@ -28,10 +28,10 @@ Lauf 21.12.2026 15:52:43 · Java 21.0.8 · ORD_Studio 0.10.0 (F1)
   info    Bild: docs/pruefung/c3_check_struktur.png (V03 im Struktur-Inspektor, Atom stco)
 
 == 4 Nichts verändert
-  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-21 14:56:09, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-22 07:45:07, 2 Läufe, 568 Protokollzeilen, 92 KA_ROH
   ok      keine offene Transaktion in der Studio-Sitzung
 
 == 5 Trennen
   ok      Sitzung zu, alle Reiter geschlossen – 0 Reiter
 
-15 bestanden, 0 fehlgeschlagen, 8 Hinweise · 26748 ms
+15 bestanden, 0 fehlgeschlagen, 8 Hinweise · 30544 ms

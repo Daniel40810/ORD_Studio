@@ -136,6 +136,12 @@ final class Laborsimulation {
                     blob = d;
                 }
                 t = d.length + " Byte";
+            } else if (w instanceof Folge f) {
+                clob = String.join(String.valueOf(Aufrufbauer.ZEILE), f.dokumente());
+                t = f.dokumente().size() + (f.dokumente().size() == 1 ? " Dokument" : " Dokumente");
+                for (int i = 0; i < f.dokumente().size(); i++) {
+                    t += (i == 0 ? ": " : ", ") + f.dokumente().get(i).trim().replaceFirst("(?s)^<([\\w:]+).*", "$1");
+                }
             } else if (w instanceof StringBuilder c) {
                 if (clob == null) {
                     clob = c.toString();
@@ -315,9 +321,9 @@ final class Laborsimulation {
             return 0.1;
         }
         if ("ORDX_SI".equals(p)) {
-            // wie das Paket: maxScale=80 80 bzw. fixedScale=breite hoehe, gerechnet mit der lokalen Engine
-            String befehl = "SI_GET_THMBNL".equals(n) ? "maxScale=80 80"
-                    : "fixedScale=" + rein.get("p_width") + " " + rein.get("p_height");
+            // wie das Paket: maxScale=80 80 bzw. fixedScale=breite hoehe, ab 0.7 mit nometadata, gerechnet mit der lokalen Engine
+            String befehl = "SI_GET_THMBNL".equals(n) ? "maxScale=80 80 nometadata"
+                    : "fixedScale=" + rein.get("p_width") + " " + rein.get("p_height") + " nometadata";
             com.dan.ordx.bearbeitung.Werkstueck w = com.dan.ordx.bearbeitung.Werkstatt.bearbeiten(new com.dan.ordx.quelle.ByteQuelle(e.inhalt),
                     null, befehl);
             if (w.daten == null) {
@@ -331,6 +337,9 @@ final class Laborsimulation {
                         + w.ergebnis.wert("format") + "\nsource.local=1");
             }
             return 6;
+        }
+        if (METADATEN.contains(n)) {
+            return metadaten(m, rein, e, nach, aus);
         }
         switch (n) {
             case "IS_LOCAL":
@@ -383,6 +392,80 @@ final class Laborsimulation {
                 }
         }
         return 1.5;
+    }
+
+    /** Eine XMLSequenceType: die Dokumente einzeln, wie der Block sie im CLOB trennt. */
+    private record Folge(List<String> dokumente) {
+    }
+
+    private static final Set<String> METADATEN = Set.of("GET_METADATA", "PUT_METADATA", "METADATEN", "XMP_SCHREIBEN",
+            "TEXTAUSZUG");
+
+    private static String wert(Map<String, Object> rein, String n) {
+        return rein.get(n) == null ? null : rein.get(n).toString();
+    }
+
+    /** Metadaten und Text (ORDX 0.7) mit der lokalen Engine, Meldungen wie {@code ordx_fehler.pruefen}. */
+    private double metadaten(Methode m, Map<String, Object> rein, Kuestenarchiv.Eintrag e,
+            Map<String, String> nach, Map<String, Object> aus) {
+        String name = m.parameter("P_NAME") == null ? e.datei : wert(rein, "p_name");
+        ByteQuelle q = new ByteQuelle(e.inhalt);
+        boolean paket = "ORDX_FORMAT".equals(m.paket());    // wirft nicht, sondern liefert den Befund
+        long t0 = System.nanoTime();
+        com.dan.ordx.Ergebnis erg;
+        switch (m.name()) {
+            case "TEXTAUSZUG": {
+                com.dan.ordx.text.Textauszug.Lesung l = com.dan.ordx.text.Textauszug.lesen(q, name);
+                erg = l.ergebnis;
+                aus.put("p_text", l.text == null ? null : new StringBuilder(l.text));
+                break;
+            }
+            case "GET_METADATA":
+            case "METADATEN": {
+                String typ = wert(rein, paket ? "p_typ" : "p_metadata_type");
+                com.dan.ordx.metadaten.Metadatenwerkstatt.Lesung l = com.dan.ordx.metadaten.Metadatenwerkstatt.lesen(q,
+                        name, typ);
+                erg = l.ergebnis;
+                if (paket) {
+                    aus.put("p_xml", new StringBuilder(l.xml()));
+                } else {
+                    List<String> dok = new ArrayList<>();
+                    if (List.of("ALL", "ORDIMAGE").contains(String.valueOf(erg.wert("metadatentyp")))) {
+                        dok.add("<ordImageAttributes xmlns=\"http://xmlns.oracle.com/ord/meta/ordimage\">\n  <mimeType>"
+                                + k.mime(e) + "</mimeType>\n</ordImageAttributes>");
+                    }
+                    for (String d : new String[] {l.xmp, l.exif, l.iptc}) {
+                        if (d != null) {
+                            dok.add(d);
+                        }
+                    }
+                    aus.put(Aufrufbauer.RUECKGABE, new Folge(dok));
+                }
+                break;
+            }
+            default: {
+                String xmp = wert(rein, paket ? "p_xmp" : "p_xml_data");
+                String kod = wert(rein, paket ? "p_kodierung" : "p_encoding");
+                if (!paket && xmp == null) {
+                    throw new Wurf(-20707, "ORDX: put_metadata: xmlData ist NULL");
+                }
+                com.dan.ordx.bearbeitung.Werkstueck w = com.dan.ordx.metadaten.Metadatenwerkstatt.xmpSchreiben(q, name,
+                        xmp, kod);
+                erg = w.ergebnis;
+                if (w.daten != null && nach != null && !paket) {
+                    nach.put("contentLength", Integer.toString(w.daten.length));
+                    nach.put("source.localData", w.daten.length + " Byte");
+                } else {
+                    aus.put(paket ? "p_ziel" : "p_dest", w.daten);
+                }
+            }
+        }
+        if (paket) {
+            aus.put(Aufrufbauer.RUECKGABE, erg.alsJson());
+        } else if (erg.ersterFehler() != null) {
+            throw new Wurf(-20706, "ORDX: " + erg.ersterFehler().text());
+        }
+        return 5 + (System.nanoTime() - t0) / 1_000_000.0 * 3;
     }
 
     private static byte[] png() {

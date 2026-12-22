@@ -1,17 +1,17 @@
 ## Methoden, live geprüft
 
-Stand: 21.12.2026 21:28. Erzeugt vom Prüfstand des ORD_Studio: je Methode der ORDSYS-Typen und der Pakete `ORD_*`, ab ORDX 0.6.0 auch von SQL/MM Still Image (ohne Konstruktoren), die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.
+Stand: 22.12.2026 07:43. Erzeugt vom Prüfstand des ORD_Studio: je Methode der ORDSYS-Typen und der Pakete `ORD_*`, ab ORDX 0.6.0 auch von SQL/MM Still Image (ohne Konstruktoren), die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.
 
 Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fehler der Eingabe (Vorgaben NULL) · – nicht aufgerufen
 
 | ORDSYS | ORDX | Umfang | später |
 |---|---|---|---|
 | `ORDSource` | `ORDX_SOURCE` | 25 von 25 | – |
-| `ORDImage` | `ORDX_IMAGE` | 38 von 40 | Stufe 7: `getMetadata`, `putMetadata` |
+| `ORDImage` | `ORDX_IMAGE` | 40 von 40 | – |
 | `ORDAudio` | `ORDX_AUDIO` | 61 von 61 | – |
 | `ORDVideo` | `ORDX_VIDEO` | 66 von 66 | – |
 | `ORDDoc` | `ORDX_DOC` | 31 von 31 | – |
-| `ORD_IMAGE` | `ORDX_IMAGE` | 15 von 17 | Stufe 7: `getMetadata`, `putMetadata` |
+| `ORD_IMAGE` | `ORDX_IMAGE` | 17 von 17 | – |
 | `ORD_AUDIO` | `ORDX_AUDIO` | 3 von 3 | – |
 | `ORD_VIDEO` | `ORDX_VIDEO` | 3 von 3 | – |
 | `ORD_DOC` | `ORDX_DOC` | 3 von 3 | – |
@@ -72,7 +72,7 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 | `getContentLength` | 1 | ❌ | ✅ | `ordx.ordx_image.get_content_length` |
 | `getFileFormat` | 1 | ❌ | ✅ | `ordx.ordx_image.get_file_format` |
 | `getHeight` | 1 | ❌ | ✅ | `ordx.ordx_image.get_height` |
-| `getMetadata` | 3 | – | – | später: Stufe 7 |
+| `getMetadata` | 3 | ❌ | ✅ | `ordx.ordx_image.get_metadata (3)` |
 | `getMimeType` | 1 | ❌ | ✅ | `ordx.ordx_image.get_mime_type` |
 | `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_image.get_properties (6)` |
 | `getSource` | 1 | ❌ | ✅ | `ordx.ordx_image.get_source` |
@@ -89,7 +89,7 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 | `process` | 3 | ❌ | ✅ | `ordx.ordx_image.process (3)` |
 | `processCopy` | 5 | ❌ | ✅ | `ordx.ordx_image.process_copy (5)` |
 | `processSourceCommand` | 1 | ❌ | ⚠ | `ordx.ordx_image.process_source_command` |
-| `putMetadata` | 3 | – | – | später: Stufe 7 |
+| `putMetadata` | 3 | ❌ | ✅ | `ordx.ordx_image.put_metadata (3)` |
 | `readFromSource` | 1 | ❌ | ⚠ | `ordx.ordx_image.read_from_source` |
 | `setLocal` | 1 | ❌ | ✅ | `ordx.ordx_image.set_local` |
 | `setMimeType` | 1 | ❌ | ✅ | `ordx.ordx_image.set_mime_type` |
@@ -281,7 +281,7 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 | `crop` | 3 | ❌ | ⚠ | `ordx.ordx_image.crop (3)` |
 | `export` | 1 | – | – | `ordx.ordx_image.export (3)` |
 | `flip` | 3 | ❌ | ✅ | `ordx.ordx_image.flip (3)` |
-| `getMetadata` | 2 | – | – | später: Stufe 7 |
+| `getMetadata` | 2 | ❌ | ✅ | `ordx.ordx_image.get_metadata (3)` |
 | `getProperties` | 4 | ❌ | ✅ | `ordx.ordx_image.get_properties (6)` |
 | `grayscale` | 3 | ❌ | ✅ | `ordx.ordx_image.grayscale (3)` |
 | `importFrom` | 2 | ❌ | ⚠ | `ordx.ordx_image.import_from (3)` |
@@ -289,7 +289,7 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 | `page` | 3 | ❌ | ⚠ | `ordx.ordx_image.page (3)` |
 | `process` | 1 | ❌ | ✅ | `ordx.ordx_image.process (3)` |
 | `processCopy` | 2 | ❌ | ✅ | `ordx.ordx_image.process_copy (5)` |
-| `putMetadata` | 2 | – | – | später: Stufe 7 |
+| `putMetadata` | 2 | ❌ | ✅ | `ordx.ordx_image.put_metadata (3)` |
 | `rotate` | 3 | ❌ | ⚠ | `ordx.ordx_image.rotate (3)` |
 | `scale` | 6 | ❌ | ⚠ | `ordx.ordx_image.scale (6)` |
 | `thumbnail` | 3 | ❌ | ✅ | `ordx.ordx_image.thumbnail (3)` |

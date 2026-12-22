@@ -53,7 +53,7 @@ import javax.swing.SwingUtilities;
  * ORD_DEMO, gegen die Engine in der Datenbank, {@code comments} und {@code KA_MEDIUM.MELDUNG}.
  *
  * <ol>
- *   <li>ORDX in der Datenbank ist die erwartete (nach {@code @install/stufe6_aktualisieren.sql} in ORD_DEMO),
+ *   <li>ORDX in der Datenbank ist die erwartete (sonst sagt {@link Einspielen}, welches Skript fehlt),
  *       PL/SQL und Java gleich; die Statuszeile des Studios sagt dasselbe.</li>
  *   <li>Jedes Medium: die lokale Analyse (STRUKTUR) liefert dasselbe JSON wie
  *       {@code ordx.ordx_format.analysieren(…, 'tiefe=struktur')} in der Datenbank; ihre Befund-Codes
@@ -213,7 +213,7 @@ public final class C3Check {
         p.pruefe("ORDX " + Version.ORDX_ERWARTET + " in der Datenbank, PL/SQL = Java",
                 Version.ORDX_ERWARTET.equals(dbVersion) && dbVersion.equals(engine), "PL/SQL " + dbVersion + ", Teilstufe " + teil
                 + ", Java " + engine + (Version.ORDX_ERWARTET.equals(dbVersion) ? ""
-                        : " – erst in ORD_DEMO als SYS: @install/stufe6_aktualisieren.sql"));
+                        : " – erst " + Einspielen.ordx(dbVersion)));
         p.gleich("Engine im JAR des Studios", Version.ORDX_ERWARTET, Engine.version());
         String zeile = edt(() -> h.statuszeile().ordx());
         p.pruefe("Statuszeile: ORDX der Datenbank und des JAR", zeile != null && zeile.contains("ORDX " + dbVersion)

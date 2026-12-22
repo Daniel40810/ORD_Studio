@@ -1,57 +1,57 @@
 ORD_Studio · D1 Check – Lade-Leitstand gegen PDBORCL
-Lauf 21.12.2026 18:54:01 · Java 21.0.8 · ORD_Studio 0.11.1 (F2)
+Lauf 22.12.2026 07:44:54 · Java 21.0.8 · ORD_Studio 0.13.1 (G2)
   info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-dcheck-791209834081797881
-  info    vorher: 92 Medien, zuletzt 2026-12-21 18:44:10, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH, höchste Laufnummer 1
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-dcheck-13645837294335295861
+  info    vorher: 92 Medien, zuletzt 2026-12-22 07:42:54, 2 Läufe, 568 Protokollzeilen, 92 KA_ROH, höchste Laufnummer 180
 
 == 1 Stand 4d, kein Lauf unterwegs, Auswahl
-  ok      KA_LADEN ab Stand 4d (sonst erst @install/stufe6_aktualisieren.sql als SYS) – Stand 6b
+  ok      KA_LADEN ab Stand 4d (sonst erst als SYS @install/stufe7c_aktualisieren.sql) – Stand 7c
   ok      kein Lauf unterwegs – 0 auf LAEUFT
   ok      Leitstand: Läufe gelesen, Start frei
-  ok      Startübersicht: Lader OK – Stand 6b – Läufe aus dem Studio (Laden, Strg+L)
+  ok      Startübersicht: Lader OK – Stand 7c – Läufe aus dem Studio (Laden, Strg+L)
   ok      Auswahl F1% aus der Datenbank = Manifest – [F10, F11, F12, F13, F14, F15, F16, F17, F18, F19]
   ok      Auswahl ohne Filter: 92 – 92
 
 == 2 Lauf F1% aus dem Leitstand
   ok      Lauf F1% startet – null
-  ok      Lauf im Leitstand gefunden (über die Sitzung der zweiten Verbindung) – 86
-  ok      Lauf 86 beendet
-  ok      FERTIG, 10 geplant, 10 Medien, Filter F1%, Tiefe STRUKTUR, Quelle MANIFEST – Ladelauf[id=86, gestartetAm=2026-12-21T18:54:09.338, beendetAm=2026-12-21T18:54:10.078, dauerMs=745, benutzer=ORD_DEMO, filter=F1%, tiefe=STRUKTUR, manifestVersion=3c, ordxVersion=0.6.0, status=FERTIG, anzahl=10, analysiert=5, mitWarnung=5, fehler=5, dubletten=2, meldung=null, quelle=MANIFEST, geplant=10, abbruchAm=null]
-  ok      Sitzung vermerkt (die zweite Verbindung) – 02DF6C1C0001
-  ok      Leitstand: alle Schritte des Laufs – 68
+  ok      Lauf im Leitstand gefunden (über die Sitzung der zweiten Verbindung) – 250
+  ok      Lauf 250 beendet
+  ok      FERTIG, 10 geplant, 10 Medien, Filter F1%, Tiefe STRUKTUR, Quelle MANIFEST – Ladelauf[id=250, gestartetAm=2026-12-22T07:45:04.019, beendetAm=2026-12-22T07:45:05.485, dauerMs=1467, benutzer=ORD_DEMO, filter=F1%, tiefe=STRUKTUR, manifestVersion=7c, ordxVersion=0.7.1, status=FERTIG, anzahl=10, analysiert=5, mitWarnung=5, fehler=5, dubletten=2, meldung=null, quelle=MANIFEST, geplant=10, abbruchAm=null]
+  ok      Sitzung vermerkt (die zweite Verbindung) – 035C86590001
+  ok      Leitstand: alle Schritte des Laufs – 80
   ok      Zeitleiste: Stammdaten + 10 – 11
-  ok      Kopf = KA_LADELAUF – Lauf 86 · FERTIG · 21.12.2026 18:54:09 · Filter F1% · Tiefe struktur · Manifest 3c · ORDX 0.6.0 · ORD_DEMO
-  info    Lauf 86: 10 Medien, 5 analysiert (5 mit Warnung), 5 Fehler, 2 Dubletten in 745 ms
+  ok      Kopf = KA_LADELAUF – Lauf 250 · FERTIG · 22.12.2026 07:45:04 · Filter F1% · Tiefe struktur · Manifest 7c · ORDX 0.7.1 · ORD_DEMO
+  info    Lauf 250: 10 Medien, 5 analysiert (5 mit Warnung), 5 Fehler, 2 Dubletten in 1467 ms
   ok      die zehn Medien wie vorher (ID, Status, Meldung, SHA-256, Dublette) – 10 gleich
   ok      Nachlesen leise (keine Nachlese-Abfrage im Protokoll) – 0
   ok      Aufruf im Protokoll (zweite Verbindung)
-  ok      Startübersicht danach: Lauf 86 – Lauf 86 · 21.12.2026 18:54 · FERTIG · STRUKTUR · 0,7 s · Filter F1% | 10 Medien: 5 analysiert (5 mit Warnung), 5 Fehler, 2 Dubletten · ORDX 0.6.0 · Manifest 3c
-  ok      Umgebungscheck: Teil-Lauf ist OK (Filter F1%) – Lauf 86 vom 21.12.2026 18:54: FERTIG, Filter F1%
+  ok      Startübersicht danach: Lauf 250 – Lauf 250 · 22.12.2026 07:45 · FERTIG · STRUKTUR · 1,5 s · Filter F1% | 10 Medien: 5 analysiert (5 mit Warnung), 5 Fehler, 2 Dubletten · ORDX 0.7.1 · Manifest 7c
+  ok      Umgebungscheck: Teil-Lauf ist OK (Filter F1%) – Lauf 250 vom 22.12.2026 07:45: FERTIG, Filter F1%
   info    Bild: docs/pruefung/d1_check_leitstand.png
 
 == 3 Lauf über alle Medien mit Abbruchwunsch
   ok      Lauf (alle) startet – null
-  ok      Lauf im Leitstand gefunden (über die Sitzung der zweiten Verbindung) – 87
-  ok      Lauf 87 beendet
-  ok      Rückfrage vor dem Abbruch – Lauf 87 abbrechen?
+  ok      Lauf im Leitstand gefunden (über die Sitzung der zweiten Verbindung) – 251
+  ok      Lauf 251 beendet
+  ok      Rückfrage vor dem Abbruch – Lauf 251 abbrechen?
 
 Er endet vor dem nächsten Medium; die 1 von 92 schon geladenen Medien bleiben, der Lauf heißt dann ABGEBROCHEN.
-  ok      ABGEBROCHEN „nach n von 92“, Abbruchwunsch vermerkt – Ladelauf[id=87, gestartetAm=2026-12-21T18:54:11.357, beendetAm=2026-12-21T18:54:11.982, dauerMs=624, benutzer=ORD_DEMO, filter=null, tiefe=STRUKTUR, manifestVersion=3c, ordxVersion=0.6.0, status=ABGEBROCHEN, anzahl=2, analysiert=2, mitWarnung=0, fehler=0, dubletten=0, meldung=vom Benutzer abgebrochen nach 2 von 92 Medien, quelle=MANIFEST, geplant=92, abbruchAm=2026-12-21T18:54:11.913]
+  ok      ABGEBROCHEN „nach n von 92“, Abbruchwunsch vermerkt – Ladelauf[id=251, gestartetAm=2026-12-22T07:45:06.642, beendetAm=2026-12-22T07:45:07.536, dauerMs=895, benutzer=ORD_DEMO, filter=null, tiefe=STRUKTUR, manifestVersion=7c, ordxVersion=0.7.1, status=ABGEBROCHEN, anzahl=2, analysiert=2, mitWarnung=0, fehler=0, dubletten=0, meldung=vom Benutzer abgebrochen nach 2 von 92 Medien, quelle=MANIFEST, geplant=92, abbruchAm=2026-12-22T07:45:07.180]
   ok      Kopf zeigt die Meldung – vom Benutzer abgebrochen nach 2 von 92 Medien
   ok      alle 92 Medien wie vorher – 92 gleich
 
 == 4 Ein Lauf zur Zeit (ORA-20805)
-  info    Lauf 88 auf LAEUFT mit der Sitzung der Vergleichsverbindung (02E1AC8A0001)
-  ok      der fremde Lauf wird mitgelesen, Start gesperrt – Es läuft schon ein Lauf (88)
+  info    Lauf 252 auf LAEUFT mit der Sitzung der Vergleichsverbindung (0177C2DF0001)
+  ok      der fremde Lauf wird mitgelesen, Start gesperrt – Es läuft schon ein Lauf (252)
   ok      seine Sitzung lebt (DBMS_SESSION.IS_SESSION_ALIVE) – true
-  ok      ein Aufruf daneben: ORA-20805 – ORA-20805: KA_LADEN: Lauf 88 laeuft noch in einer anderen Sitzung - abwarten oder ka_laden.abbrechen(88)
+  ok      ein Aufruf daneben: ORA-20805 – ORA-20805: KA_LADEN: Lauf 252 laeuft noch in einer anderen Sitzung - abwarten oder ka_laden.abbrechen(252)
   ok      kein weiterer Lauf entstanden – 0
-  ok      Abbruchwunsch aus dem Leitstand vermerkt – 18:54:12
+  ok      Abbruchwunsch aus dem Leitstand vermerkt – 07:45:08
   ok      der Lauf endet: der Leitstand merkt es, Start wieder frei
 
 == 5 Aufräumen – am Ende nichts verändert
   info    3 Läufe dieses Checks gelöscht (ihr Protokoll mit ON DELETE CASCADE)
-  ok      Medien, Läufe, Protokoll, KA_ROH wie vorher – 92 Medien, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      Medien, Läufe, Protokoll, KA_ROH wie vorher – 92 Medien, 2 Läufe, 568 Protokollzeilen, 92 KA_ROH
   ok      keine offene Transaktion in der Studio-Sitzung
 
-34 bestanden, 0 fehlgeschlagen, 7 Hinweise · 11315 ms
+34 bestanden, 0 fehlgeschlagen, 7 Hinweise · 14518 ms

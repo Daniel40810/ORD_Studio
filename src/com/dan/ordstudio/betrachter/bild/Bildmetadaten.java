@@ -202,7 +202,7 @@ public final class Bildmetadaten {
                 tiff(d, start + 6, ende - start - 6, false);
             } else if (mk == 0xE1 && beginnt(d, start, "http://ns.adobe.com/xap/1.0/\0") && xmp == null) {
                 int s = start + 29;
-                xmp = new String(d, s, Math.max(0, ende - s), StandardCharsets.UTF_8);
+                xmp = paket(d, s, Math.max(0, ende - s));
             }
             i += 2 + len;
         }
@@ -264,6 +264,20 @@ public final class Bildmetadaten {
         } finally {
             inf.end();
         }
+    }
+
+    /** Ein XMP-Paket als Text: UTF-8, oder UTF-16 und UTF-32 an Marke oder Nullbytes erkannt (XMP Teil 1, 7.1). */
+    private static String paket(byte[] d, int s, int len) {
+        int a = len > 0 ? d[s] & 0xFF : 0;
+        int b = len > 1 ? d[s + 1] & 0xFF : 0;
+        int c = len > 2 ? d[s + 2] & 0xFF : 0;
+        String cs = len < 4 ? "UTF-8"
+                : a == 0 && b == 0 ? "UTF-32BE"
+                : a == 0xFE && b == 0xFF || a == 0 ? "UTF-16BE"
+                : a == 0xFF && b == 0xFE || b == 0 ? c == 0 && d[s + 3] == 0 ? "UTF-32LE" : "UTF-16LE"
+                : "UTF-8";
+        String t = new String(d, s, len, java.nio.charset.Charset.forName(cs));
+        return t.startsWith("\uFEFF") ? t.substring(1) : t;
     }
 
     private void xmpSuchen(byte[] d) {
@@ -333,7 +347,7 @@ public final class Bildmetadaten {
                 continue;
             }
             if (tag == 0x02BC && datei && xmp == null) {
-                xmp = new String(d, wo, (int) bytes, StandardCharsets.UTF_8);
+                xmp = paket(d, wo, (int) bytes);
                 continue;
             }
             if (datei && (tag == 0x0111 || tag == 0x0117 || tag == 0x0140)) {

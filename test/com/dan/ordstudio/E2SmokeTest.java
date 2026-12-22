@@ -158,9 +158,15 @@ public final class E2SmokeTest {
             bloecke &= (b.startsWith("DECLARE") || b.startsWith("BEGIN")) && b.endsWith("END;")
                     && t.sha256().matches("[0-9a-f]{64}") && t.titel().startsWith(t.nummer() + " ");
         }
-        p.gleich("Teile aus install/selbsttest.sql", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101]", nr.toString());
+        p.gleich("Teile aus install/selbsttest.sql", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104]", nr.toString());
         p.pruefe("je Teil ein Block DECLARE … END; mit Titel aus PROMPT und SHA-256", q.fehler() == null && bloecke,
                 q.fehler());
+        p.pruefe("104: der Test ist der zweite Block (davor prüft SQL*Plus nur, ob ein Skript fehlt)", q.teil("104")
+                .block().contains("l_zeilen") && !q.teil("104").block().contains("TEIL 104 LAEUFT NICHT") && q.teil("104")
+                        .titel().startsWith("104 Selbsttest Stufe 7c"), q.teil("104").titel());
+        p.pruefe("103 und 104 schreiben und brauchen einen freien Leitstand, 102 nicht", q.teil("103").schreibend()
+                && q.teil("103").ohneLauf() && q.teil("104").schreibend() && q.teil("104").ohneLauf()
+                && !q.teil("102").schreibend(), null);
         p.pruefe("95, 97 und 99 schreiben kurz, 97 und 99 brauchen einen freien Leitstand", q.teil("95").schreibend()
                 && q.teil("99").schreibend() && q.teil("99").ohneLauf() && !q.teil("98").schreibend()
                 && q.teil("97").schreibend() && q.teil("97").ohneLauf() && !q.teil("95").ohneLauf()
@@ -239,6 +245,13 @@ public final class E2SmokeTest {
         p.pruefe("Summe wie Teil 95: „ORDIMAGE: x von y in ORDX_IMAGE“, alle vorhanden", su.test()
                 .matches("ORDIMAGE: (\\d+) von \\1 in ORDX_IMAGE") && su.meldung().equals("alle vorhanden"),
                 su.test() + " – " + su.meldung());
+        Kompatibilitaet.Zeile gm = k.zeile("ORDIMAGE", "GETMETADATA");
+        Kompatibilitaet.Zeile pm = k.zeile("ORD_IMAGE", "PUTMETADATA");
+        p.pruefe("getMetadata und putMetadata: seit ORDX 0.7 vorhanden, je drei Fassungen als Ersatz", gm != null
+                && gm.stufe() == Kompatibilitaet.Stufe.DA && gm.fassungen() == 3
+                && "ordx.ordx_image.get_metadata (3)".equals(gm.ersatzText()) && pm != null && pm.fassungen() == 2
+                && pm.stufe() == Kompatibilitaet.Stufe.DA && "ordx.ordx_image.put_metadata (3)".equals(pm.ersatzText()),
+                gm == null ? null : gm.ersatzText());
         Kompatibilitaet.Zeile sc = k.zeile("SQLMM", "SI_SCOREBYFTRLIST");
         p.pruefe("SQL/MM: SI_ScoreByFtrList, Ersatz ordx_si.si_score_by_ftr_list", sc != null
                 && sc.stufe() == Kompatibilitaet.Stufe.DA && "SI_ScoreByFtrList".equals(sc.anzeige())
@@ -584,7 +597,7 @@ public final class E2SmokeTest {
                 && !edt(() -> h.befehle().finde("ausfuehren").geht())
                 && !edt(() -> h.befehle().finde("pruefstand.selbsttest.starten").geht()), pr.leertext());
         p.pruefe("Selbsttest kennt die Quelle schon ohne Verbindung", edt(() -> pr.selbsttest().quelle() != null
-                && pr.selbsttest().teilzeilen().size() == 11 && pr.selbsttest().quelleText().contains("selbsttest.sql")),
+                && pr.selbsttest().teilzeilen().size() == 14 && pr.selbsttest().quelleText().contains("selbsttest.sql")),
                 edt(() -> pr.selbsttest().quelleText()));
 
         verbinden(v);
@@ -623,13 +636,14 @@ public final class E2SmokeTest {
         File ablageOrdner = new File(heim, "selbsttest");
         edt(() -> h.befehle().finde("pruefstand.selbsttest").ausfuehren());
         p.gleich("vorn: Selbsttest", PruefstandModul.SELBSTTEST, edt(pr::vorderer));
-        p.gleich("alle neun Teile gewählt", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101]", edt(() -> st.gewaehlteTeile().toString()));
+        p.gleich("alle Teile gewählt", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104]", edt(() -> st.gewaehlteTeile().toString()));
         antwort[0] = false;
         int f0 = fragen.get();
         boolean gestartet = edt(st::starten);
-        p.pruefe("mit 95, 97 und 99: Rückfrage, „nein“ startet nichts", !gestartet && fragen.get() == f0 + 1
+        p.pruefe("mit 95, 97, 99, 103 und 104: Rückfrage, „nein“ startet nichts", !gestartet && fragen.get() == f0 + 1
                 && frage.get().contains("Teil 95") && frage.get().contains("Teil 97")
-                && frage.get().contains("Teil 99") && !edt(st::laeuft), frage.get());
+                && frage.get().contains("Teil 99") && frage.get().contains("Teil 103")
+                && frage.get().contains("Teil 104") && !edt(st::laeuft), frage.get());
         antwort[0] = true;
         edt(() -> st.teileWaehlen(Set.of("91", "92", "93", "94", "96")));
         f0 = fragen.get();

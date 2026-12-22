@@ -38,7 +38,7 @@ import javax.swing.JTextArea;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
- * Reiter „Selbsttest“ (Entscheidungen E-4 bis E-6 A): die Teile 91–99 aus {@code install/selbsttest.sql}
+ * Reiter „Selbsttest“ (Entscheidungen E-4 bis E-6 A): die Teile ab 91 aus {@code install/selbsttest.sql}
  * von ORD_DEMO, wählbar, nacheinander auf einer zweiten Verbindung; je Teil Zahlen und Dauer, darunter die
  * Tests mit Filter und daneben DBMS_OUTPUT; Vergleich mit dem letzten Lauf, Protokoll wie aus SQL*Plus.
  */
@@ -231,7 +231,7 @@ public final class SelbsttestAnsicht extends Flaeche {
         }
     }
 
-    /** Die Rückfrage vor den schreibenden Teilen 95, 97 und 99 (Prüfklassen setzen eine Antwort ein). */
+    /** Die Rückfrage vor den schreibenden Teilen ({@link Selbsttestquelle#SCHREIBEND}; Prüfklassen setzen eine Antwort ein). */
     public void rueckfrage(Predicate<String> r) {
         rueckfrage = r;
     }
@@ -408,6 +408,13 @@ public final class SelbsttestAnsicht extends Flaeche {
         }
         if (schreibend.contains("99")) {
             s.append("Teil 99 lädt B41 und B06 neu und legt Ableitungen an (KA_ABLEITEN, mit COMMIT).\n");
+        }
+        if (schreibend.contains("103")) {
+            s.append("Teil 103 lädt eine Kopie von B01, bearbeitet ihr XMP und schreibt es in eine Ableitung (KA_META,"
+                    + " mit COMMIT).\n");
+        }
+        if (schreibend.contains("104")) {
+            s.append("Teil 104 lädt eine Kopie von B01 und einen Text (KA_LADEN, mit COMMIT) und sucht sie.\n");
         }
         return s.append("Danach räumt der Selbsttest wieder auf. Fortfahren?").toString();
     }

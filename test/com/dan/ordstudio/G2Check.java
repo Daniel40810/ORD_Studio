@@ -61,7 +61,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * Prüflauf für Stufe G2 (eigene Datei, Farbe, Farbnamen und Paletten, Übersicht, SQL/MM im Labor) gegen die echte
- * Datenbank (PDBORCL, ORD_DEMO 6b). Er liest nur: Eigene Bilder gehen als temporäre BLOBs hin, die Aufrufe des
+ * Datenbank (PDBORCL, ORD_DEMO ab 6b). Er liest nur: Eigene Bilder gehen als temporäre BLOBs hin, die Aufrufe des
  * Labors enden mit ROLLBACK.
  *
  * <ol>
@@ -220,7 +220,7 @@ public final class G2Check {
 
     private void stand() throws Exception {
         Sitzung s = offen.sitzung();
-        p.gleich("KA_AEHNLICH vorhanden (sonst als SYS @install/stufe6b_aktualisieren.sql)", "6b", s.jetzt("Stand",
+        p.gleich("KA_AEHNLICH vorhanden (sonst " + Einspielen.neu() + ")", "6b", s.jetzt("Stand",
                 Aehnlichkeiten::stand));
         p.gleich("ORDX in der Datenbank wie im Studio", Version.ORDX_ERWARTET, text(
                 "SELECT ordx.ordx_info.version FROM dual"));

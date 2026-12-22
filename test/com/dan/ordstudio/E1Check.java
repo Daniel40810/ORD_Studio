@@ -52,7 +52,7 @@ import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 
 /**
- * Prüflauf für Stufe E1 (ORDX-Labor) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab ORDX 0.6.0).
+ * Prüflauf für Stufe E1 (ORDX-Labor) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab ORDX 0.7.1).
  * Er ändert nichts: jeder Block arbeitet auf einer Kopie und rollt zurück.
  *
  * <ol>
@@ -342,13 +342,14 @@ public final class E1Check {
                 && au.ordx().fehlerzeile().contains("ORDX: Probe aus dem Labor"), text(au));
 
         byte[] inhalt = s.jetzt("Inhalt B01", q -> Objekte.inhalt(q, b01, Teil.HAUPT, null)).daten();
+        metadaten(inhalt);
         Laborbuch.Eintrag si = aufruf("ORDX_SI", "SI_GET_THMBNL", null, Map.of());
-        p.pruefe("B01 ordx_si.si_get_thmbnl(BLOB): gleich der Engine im Studio (maxScale=80 80)", si != null
-                && si.ordx().blob() != null && gleichLokal(si.ordx().blob(), inhalt, "maxScale=80 80"), text(si));
+        p.pruefe("B01 ordx_si.si_get_thmbnl(BLOB): gleich der Engine im Studio (maxScale=80 80 nometadata)", si != null
+                && si.ordx().blob() != null && gleichLokal(si.ordx().blob(), inhalt, "maxScale=80 80 nometadata"), text(si));
         Laborbuch.Eintrag sz = aufruf("ORDX_SI", "SI_GET_SIZED_THMBNL", null, Map.of("P_HEIGHT", "60", "P_WIDTH",
                 "100"));
         p.pruefe("B01 ordx_si.si_get_sized_thmbnl(BLOB, 60, 100): 100 × 60, gleich der Engine im Studio", sz != null
-                && sz.ordx().blob() != null && gleichLokal(sz.ordx().blob(), inhalt, "fixedScale=100 60"), text(sz));
+                && sz.ordx().blob() != null && gleichLokal(sz.ordx().blob(), inhalt, "fixedScale=100 60 nometadata"), text(sz));
 
         String[][] je = {{"A01", "ORDX_AUDIO", "GET_SAMPLING_RATE"}, {"V01", "ORDX_VIDEO", "GET_FRAME_RATE"},
             {"D01", "ORDX_DOC", "GET_MIME_TYPE"}};
@@ -370,6 +371,12 @@ public final class E1Check {
                         ? null : g.ordx().ausgabe(Aufrufbauer.RUECKGABE).wert());
             }
         }
+        Laborbuch.Eintrag tx = aufruf("ORDX_FORMAT", "TEXTAUSZUG", "p_quelle,p_text", Map.of());
+        byte[] d01 = s.jetzt("Inhalt D01", q -> Objekte.inhalt(q, medium("D01"), Teil.HAUPT, null)).daten();
+        String soll = com.dan.ordx.text.Textauszug.lesen(new com.dan.ordx.quelle.ByteQuelle(d01), null).text;
+        p.pruefe("D01 textauszug: derselbe Text wie mit der Engine im Studio", tx != null && !tx.ordx().wirft()
+                && soll != null && soll.equals(tx.ordx().clob()), text(tx) + " · " + (soll == null ? 0 : soll.length())
+                        + " Zeichen");
         File sql = new File(heim, "laborbuch.sql");
         p.pruefe("Laborbuch als SQL-Skript (" + lab.buch().eintraege().size() + " Aufrufe)", edt(() ->
                 lab.skriptSichern(sql)) && Files.readString(sql.toPath()).contains("ROLLBACK;"), null);
@@ -377,6 +384,38 @@ public final class E1Check {
         if (ziel.getParentFile().isDirectory()) {
             Files.copy(sql.toPath(), ziel.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             p.info("Laborbuch: docs/pruefung/e1_check_laborbuch.sql");
+        }
+    }
+
+    /** getMetadata und putMetadata (ORDX 0.7): XMLSequenceType heraus, XMLType herein, gegen die Engine im Studio. */
+    private void metadaten(byte[] inhalt) throws Exception {
+        com.dan.ordx.metadaten.Metadatenwerkstatt.Lesung l = com.dan.ordx.metadaten.Metadatenwerkstatt.lesen(
+                new com.dan.ordx.quelle.ByteQuelle(inhalt), null, "ALL");
+        Laborbuch.Eintrag gm = aufruf("ORDX_IMAGE", "GET_METADATA", "p_bild,p_metadata_type", Map.of());
+        Map<String, String> dok = gm == null ? Map.of() : gm.ordx().dokumente();
+        p.pruefe("B01 get_metadata: Attribute, XMP und EXIF als eigene Dokumente, ORDSYS wirft", gm != null
+                && !gm.ordx().wirft() && gm.ordsys() != null && gm.ordsys().wirft() && List.copyOf(dok.keySet()).equals(
+                        List.of("ordImageAttributes", "xmpMetadata", "exifMetadata")), text(gm) + " · " + dok.keySet());
+        p.pruefe("XMP und EXIF: Element für Element wie mit der Engine im Studio", gleichesXml(dok.get("xmpMetadata"),
+                l.xmp) && gleichesXml(dok.get("exifMetadata"), l.exif), null);
+        bild("e1_check_metadaten.png");
+        Laborbuch.Eintrag pm = aufruf("ORDX_IMAGE", "PUT_METADATA",
+                "p_image_blob,p_dest,p_xml_data,p_metadata_type,p_encoding", Map.of());
+        byte[] neu = pm == null ? null : pm.ordx().blob();
+        String xmp = neu == null ? null : com.dan.ordx.metadaten.Metadatenwerkstatt.lesen(
+                new com.dan.ordx.quelle.ByteQuelle(neu), null, "XMP").xmp;
+        p.pruefe("B01 put_metadata(BLOB): das XMP der Vorlage steht in der neuen Datei, das Medium bleibt", xmp != null
+                && xmp.contains("Probe aus dem Labor") && zahl("SELECT COUNT(*) FROM ka_bild b JOIN ka_medium m"
+                        + " ON m.medium_id = b.medium_id WHERE m.kennung = 'B01' AND DBMS_LOB.GETLENGTH("
+                        + "b.bild.source.localData) = " + inhalt.length) == 1, text(pm));
+    }
+
+    private static boolean gleichesXml(String a, String b) {
+        try {
+            return a != null && b != null && com.dan.ordstudio.daten.XmlBaum.lesen(a).equals(
+                    com.dan.ordstudio.daten.XmlBaum.lesen(b));
+        } catch (IllegalArgumentException x) {
+            return false;
         }
     }
 

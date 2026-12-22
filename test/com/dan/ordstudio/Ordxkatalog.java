@@ -132,6 +132,9 @@ final class Ordxkatalog {
     /** Datentyp, Typbesitzer, Typname wie in ALL_ARGUMENTS. */
     static Object[] typ(String t) {
         String u = t.toUpperCase(Locale.ROOT);
+        if (u.equals("SYS.XMLTYPE") || u.equals("SYS.XMLSEQUENCETYPE")) {
+            return new Object[] {u.endsWith("SEQUENCETYPE") ? "VARRAY" : "OPAQUE/XMLTYPE", "SYS", u.substring(4)};
+        }
         if (u.startsWith("ORDSYS.")) {
             return new Object[] {u.endsWith("SLIST") ? "VARRAY" : "OBJECT", "ORDSYS", u.substring(7)};
         }
@@ -172,6 +175,24 @@ final class Ordxkatalog {
         m(l, sub, "ORDIMAGE", "GETPROPERTIES", "1", null, "IMAGEBLOB IN BLOB", "ATTRIBUTES IN/OUT CLOB");
         m(l, sub, "ORDIMAGE", "GETPROPERTIES", "2", null, "IMAGEBFILE IN BFILE", "ATTRIBUTES IN/OUT CLOB");
         m(l, sub, "ORDIMAGE", "PROCESS", null, null, "SELF IN/OUT ORDSYS.ORDIMAGE", "COMMAND IN VARCHAR2");
+        // Metadaten wie in PDBORCL (ORD_DEMO, Inventar 7, A6)
+        String folge = "SYS.XMLSEQUENCETYPE";
+        String[] typ = {"METADATATYPE IN VARCHAR2 =", "ENCODING IN VARCHAR2 ="};
+        m(l, sub, "ORDIMAGE", "GETMETADATA", "1", folge, "SELF IN ORDSYS.ORDIMAGE", typ[0]);
+        m(l, sub, "ORDIMAGE", "GETMETADATA", "2", folge, "IMAGEBLOB IN BLOB", typ[0]);
+        m(l, sub, "ORDIMAGE", "GETMETADATA", "3", folge, "IMAGEBFILE IN BFILE", typ[0]);
+        m(l, sub, "ORDIMAGE", "PUTMETADATA", "1", null, "SELF IN/OUT ORDSYS.ORDIMAGE", "XMLDATA IN SYS.XMLTYPE",
+                typ[0], typ[1]);
+        m(l, sub, "ORDIMAGE", "PUTMETADATA", "2", null, "IMAGEBLOB IN BLOB", "DEST IN/OUT BLOB",
+                "XMLDATA IN SYS.XMLTYPE", typ[0], typ[1]);
+        m(l, sub, "ORDIMAGE", "PUTMETADATA", "3", null, "IMAGEBFILE IN BFILE", "DEST IN/OUT BLOB",
+                "XMLDATA IN SYS.XMLTYPE", typ[0], typ[1]);
+        m(l, sub, "ORD_IMAGE", "GETMETADATA", "1", folge, "IMAGEBFILE IN BFILE", typ[0]);
+        m(l, sub, "ORD_IMAGE", "GETMETADATA", "2", folge, "IMAGEBLOB IN BLOB", typ[0]);
+        m(l, sub, "ORD_IMAGE", "PUTMETADATA", "1", null, "IMAGEBFILE IN BFILE", "DEST IN/OUT BLOB",
+                "XMLDATA IN SYS.XMLTYPE", typ[0], typ[1]);
+        m(l, sub, "ORD_IMAGE", "PUTMETADATA", "2", null, "IMAGEBLOB IN BLOB", "DEST IN/OUT BLOB",
+                "XMLDATA IN SYS.XMLTYPE", typ[0], typ[1]);
         // ORD_IMAGE (relational)
         m(l, sub, "ORD_IMAGE", "GETPROPERTIES", "1", null, "IMAGEBLOB IN BLOB", "MIMETYPE OUT VARCHAR2",
                 "WIDTH OUT NUMBER", "HEIGHT OUT NUMBER", "FILEFORMAT OUT VARCHAR2", "CONTENTFORMAT OUT VARCHAR2",
@@ -329,14 +350,14 @@ final class Ordxkatalog {
         sub[0]++;
         int seq = 1;
         if (rueck != null) {
-            Object[] t = rueck.startsWith("ORDSYS.") ? typ(rueck) : new Object[] {rueck, null, null};
+            Object[] t = rueck.startsWith("ORDSYS.") || rueck.startsWith("SYS.") ? typ(rueck) : new Object[] {rueck, null, null};
             l.add(new Object[] {paket, name, ov, z(sub[0]), z(0), z(seq++), null, t[0], "OUT", t[1], t[2], "N"});
         }
         int pos = 1;
         for (String a : args) {
             boolean vorgabe = a.endsWith(" =");
             String[] w = a.replace(" =", "").split(" ", 3);
-            Object[] t = w[2].startsWith("ORDSYS.") ? typ(w[2]) : new Object[] {w[2], null, null};
+            Object[] t = w[2].startsWith("ORDSYS.") || w[2].startsWith("SYS.") ? typ(w[2]) : new Object[] {w[2], null, null};
             l.add(new Object[] {paket, name, ov, z(sub[0]), z(pos++), z(seq++), w[0], t[0], w[1], t[1], t[2],
                 vorgabe ? "Y" : "N"});
         }

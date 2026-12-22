@@ -1,7 +1,9 @@
 package com.dan.ordstudio.start;
 
+import com.dan.ordstudio.Einspielen;
 import com.dan.ordstudio.Version;
 import com.dan.ordstudio.daten.Laeufe;
+import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.engine.Engine;
 import com.dan.ordstudio.engine.Manifest;
 import com.dan.ordstudio.oberflaeche.Ampel;
@@ -9,6 +11,7 @@ import com.dan.ordstudio.oberflaeche.Ampelliste.Punkt;
 import com.dan.ordstudio.vorschau.Vorschauablage;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -26,16 +29,17 @@ public final class Umgebungscheck {
      * Was ohne Datenbank feststeht.
      *
      * @param vorschauAnzahl Bilder in der Vorschau-Ablage; {@code -1} = nicht erhoben (kein Prüfpunkt)
+     * @param summen         SHA-256 je Archivmedium laut Manifest (Kennung → Prüfsumme), leer = nicht erhoben
      */
     public record Lokal(int javaFeature, String javaText, String engineJar, String engineFehler, File medien,
             String manifestVersion, int manifestArchiv, String manifestFehler, long vorschauAnzahl,
-            long vorschauBytes, File vorschauOrdner) {
+            long vorschauBytes, File vorschauOrdner, Map<String, String> summen) {
 
         /** Ohne Angaben zur Vorschau-Ablage (wie bis A1). */
         public Lokal(int javaFeature, String javaText, String engineJar, String engineFehler, File medien,
                 String manifestVersion, int manifestArchiv, String manifestFehler) {
             this(javaFeature, javaText, engineJar, engineFehler, medien, manifestVersion, manifestArchiv,
-                    manifestFehler, -1, 0, null);
+                    manifestFehler, -1, 0, null, Map.of());
         }
     }
 
@@ -62,6 +66,7 @@ public final class Umgebungscheck {
         }
         String mv = null;
         int archiv = 0;
+        Map<String, String> summen = new HashMap<>();
         String mf = null;
         if (medien != null) {
             try {
@@ -70,6 +75,9 @@ public final class Umgebungscheck {
                 for (Manifest.Eintrag e : m.eintraege()) {
                     if (e.imArchiv()) {
                         archiv++;
+                        if (e.soll.get("sha256") != null) {
+                            summen.put(e.id, e.soll.get("sha256").toString());
+                        }
                     }
                 }
             } catch (Exception x) {
@@ -89,7 +97,7 @@ public final class Umgebungscheck {
         }
         return new Lokal(Runtime.version().feature(),
                 System.getProperty("java.version") + " (" + System.getProperty("java.vendor", "?") + ")",
-                jar, jarFehler, medien, mv, archiv, mf, vAnzahl, vBytes, vOrdner);
+                jar, jarFehler, medien, mv, archiv, mf, vAnzahl, vBytes, vOrdner, summen);
     }
 
     /** Ordner, aus dem die Klassen des Studios geladen wurden (JAR oder build/classes). */
@@ -160,7 +168,7 @@ public final class Umgebungscheck {
             if (!db) {
                 t.append(" · erwartet ").append(Version.ORDX_ERWARTET);
                 if (aelter(u.ordxVersion, Version.ORDX_ERWARTET)) {
-                    t.append(" – in ORD_DEMO als SYS: @install/stufe6_aktualisieren.sql");
+                    t.append(" – ").append(Einspielen.ordx(u.ordxVersion));
                 }
             }
             t.append(u.jdkDb == null ? "" : " · OJVM Java " + u.jdkDb);
@@ -206,7 +214,7 @@ public final class Umgebungscheck {
         if (r.ordxVersion() != null && u.ordxVersion != null && !r.ordxVersion().equals(u.ordxVersion)) {
             if (stand(r.ordxVersion()).equals(stand(u.ordxVersion)) || gleicheErgebnisse(r.ordxVersion(),
                     u.ordxVersion)) {
-                // dritte Stelle, und von 0.4.0 bis 0.6.x auch die zweite: dieselben Ergebnisse (ORDX Version.java)
+                // dritte Stelle, und ab 0.4.0 auch die zweite: dieselben Ergebnisse (ORDX Version.java)
                 t.append(", mit ORDX ").append(r.ordxVersion()).append(" geladen (gleiche Ergebnisse)");
             } else {
                 a = Ampel.schlechter(a, Ampel.WARNUNG);
@@ -215,8 +223,21 @@ public final class Umgebungscheck {
         }
         if (l.manifestVersion() != null && r.manifestVersion() != null
                 && !r.manifestVersion().equals(l.manifestVersion())) {
-            a = Ampel.schlechter(a, Ampel.WARNUNG);
-            t.append(", Manifest ").append(r.manifestVersion()).append(" statt ").append(l.manifestVersion());
+            List<String> neu = geaendert(u, l);
+            if (neu == null) {
+                a = Ampel.schlechter(a, Ampel.WARNUNG);
+                t.append(", Manifest ").append(r.manifestVersion()).append(" statt ").append(l.manifestVersion());
+            } else if (neu.isEmpty()) {
+                // ein neues Manifest mit weiteren Sollwerten, aber denselben Dateien (7c)
+                t.append(", Manifest ").append(r.manifestVersion()).append(" (jetzt ").append(l.manifestVersion())
+                        .append(", Dateien unverändert)");
+            } else {
+                a = Ampel.schlechter(a, Ampel.WARNUNG);
+                t.append(", ").append(neu.size()).append(neu.size() == 1 ? " Datei" : " Dateien")
+                        .append(" seit dem Laden geändert (").append(String.join(", ", neu.subList(0, Math.min(5,
+                                neu.size())))).append(neu.size() > 5 ? " …" : "")
+                        .append(") – als ORD_DEMO @install/metadaten.sql lädt sie neu");
+            }
         }
         long ausManifest = u.anzahl - u.hinzugefuegt;
         if (l.manifestVersion() != null && ausManifest != l.manifestArchiv()) {
@@ -229,16 +250,35 @@ public final class Umgebungscheck {
         return new Punkt("Letzter Ladelauf", a, t.toString());
     }
 
+    /** Medien, deren Datei laut Manifest anders ist als im Archiv; {@code null}, wenn eine Seite fehlt. */
+    private static List<String> geaendert(Uebersicht u, Lokal l) {
+        if (u.stand == null || l.summen().isEmpty()) {
+            return null;
+        }
+        List<String> neu = new ArrayList<>();
+        for (Medium m : u.stand.medien()) {
+            String soll = m.hinzugefuegt() ? null : l.summen().get(m.kennung());
+            if (soll != null && m.pruefsumme() != null && !soll.equalsIgnoreCase(m.pruefsumme())) {
+                neu.add(m.kennung());
+            }
+        }
+        return neu;
+    }
+
     /** Stand von KA_LADEN: Läufe aus dem Studio brauchen 4d (Stufe D). */
     private static Punkt lader(Uebersicht u) {
         if (u.ladenStand == null) {
             return new Punkt("Lader (KA_LADEN)", Ampel.FEHLER, "nicht lesbar" + problem(u, "Lader"));
         }
-        if (Laeufe.ab4d(u.ladenStand)) {
+        if (Laeufe.ab(u.ladenStand, Laeufe.STAND_7C)) {
             return new Punkt("Lader (KA_LADEN)", Ampel.OK, "Stand " + u.ladenStand + " – Läufe aus dem Studio (Laden, Strg+L)");
         }
+        if (Laeufe.ab4d(u.ladenStand)) {
+            return new Punkt("Lader (KA_LADEN)", Ampel.INFO, "Stand " + u.ladenStand + " – Läufe aus dem Studio gehen; "
+                    + "Metadaten und Volltext ab " + Laeufe.STAND_7C + " " + Einspielen.lader(u.ladenStand));
+        }
         return new Punkt("Lader (KA_LADEN)", Ampel.WARNUNG, "Stand " + u.ladenStand
-                + " – für den Lade-Leitstand in ORD_DEMO als SYS: @install/stufe6_aktualisieren.sql");
+                + " – für den Lade-Leitstand " + Einspielen.lader(u.ladenStand));
     }
 
     /** „0.4“ aus „0.4.1“: Hauptversion und Stufe; die dritte Stelle ändert keine Ergebnisse. */
@@ -249,7 +289,8 @@ public final class Umgebungscheck {
 
     /**
      * Laden beide Versionen dieselben Ergebnisse? Von 0.4.0 bis zur erwarteten Version kamen in ORDX nur neue
-     * Fähigkeiten dazu (Werkstatt, Wasserzeichen, Merkmale); Erkennung und Kenndaten blieben gleich.
+     * Fähigkeiten dazu (Werkstatt, Wasserzeichen, Merkmale, Metadaten, Text); Erkennung und Kenndaten blieben
+     * gleich. (Mit 0.7 nimmt process die Metadaten mit – das ändert Ableitungen, nicht den Ladelauf.)
      */
     static boolean gleicheErgebnisse(String a, String b) {
         for (String v : new String[] {a, b}) {

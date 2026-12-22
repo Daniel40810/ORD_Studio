@@ -6,6 +6,7 @@ import com.dan.ficons.FIcon;
 import com.dan.fscrollpane.FScrollPane;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
+import com.dan.ordstudio.Einspielen;
 import com.dan.ordstudio.ablage.Einstellungen;
 import com.dan.ordstudio.archiv.Anzeige;
 import com.dan.ordstudio.archiv.Galerie;
@@ -668,8 +669,7 @@ public final class AehnlichModul implements Modul {
         if (!gelesen || st == null) {
             leerZeigen("Der Katalog wird gelesen …", false);
         } else if (stand == null) {
-            leerZeigen("Die Ähnlichkeitssuche braucht ORD_DEMO 6b\n"
-                    + "als SYS @install/stufe6b_aktualisieren.sql, dann als ORD_DEMO @install/merkmale.sql", false);
+            leerZeigen("Die Ähnlichkeitssuche braucht KA_AEHNLICH (ab ORD_DEMO 6b)\n" + Einspielen.neu(), false);
         } else if (saetze.isEmpty()) {
             leerZeigen("Das Archiv hat noch keine Merkmale\nHier rechnen oder als ORD_DEMO @install/merkmale.sql",
                     true);

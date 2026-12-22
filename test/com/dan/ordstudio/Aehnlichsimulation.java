@@ -145,7 +145,7 @@ final class Aehnlichsimulation {
         for (Kuestenarchiv.Eintrag e : k.medien) {
             Satz s = saetze.get(e.id);
             if (s != null) {
-                l.add(new Object[] {z(e.id), e.kennung, s.quelle, s.aktuell ? "JA" : "NEIN", "0.6.0", z(s.ms),
+                l.add(new Object[] {z(e.id), e.kennung, s.quelle, s.aktuell ? "JA" : "NEIN", "0.7.1", z(s.ms),
                     Kuestenarchiv.t(LocalDateTime.of(2026, 12, 21, 18, 42, 0)), s.text});
             }
         }

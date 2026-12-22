@@ -45,12 +45,12 @@ import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 
 /**
- * Prüflauf für Stufe E2 (Prüfstand) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab Stufe 6b, ORDX 0.6.0).
+ * Prüflauf für Stufe E2 (Prüfstand) gegen die echte Datenbank (PDBORCL, ORD_DEMO ab Stufe 7c, ORDX 0.7.1).
  *
  * <ol>
  *   <li>Formate: der Katalog gegen eigene Abfragen (ORDX_FORMATE, SI_IMAGE_FORMATS, das Archiv je Format),
  *       Engine im Studio = Engine in der Datenbank, die fünf SQL/MM-Sichten lesbar.</li>
- *   <li>Selbsttest: alle Teile aus ORD_DEMO (91–99) auf der zweiten Verbindung (95, 97 und 99 nach Rückfrage);
+ *   <li>Selbsttest: alle Teile aus ORD_DEMO (ab 91) auf der zweiten Verbindung (95, 97, 99, 103 und 104 nach Rückfrage);
  *       0 FEHLER, die Zeilen stimmen mit der Summenzeile in DBMS_OUTPUT überein wie in SQL*Plus;
  *       Protokoll als {@code docs/pruefung/e2_check_selbsttest.txt}; ein zweiter Lauf von 91 ist „wie am …“.</li>
  *   <li>Matrix: die Summen gleich den UMFANG-Zeilen von Teil 95; „Prüfen“ ruft alles auf – ORDSYS läuft
@@ -282,8 +282,9 @@ public final class E2Check {
     private void selbsttest() throws Exception {
         SelbsttestAnsicht st = pr.selbsttest();
         edt(() -> h.befehle().finde("pruefstand.selbsttest").ausfuehren());
-        p.pruefe("Quelle: elf Teile aus ORD_DEMO", edt(() -> st.quelle() != null && st.quelle().fehler() == null
-                && st.teilzeilen().size() == 11), edt(st::quelleText));
+        p.pruefe("Quelle: alle Teile aus ORD_DEMO, mindestens 91 bis 104", edt(() -> st.quelle() != null
+                && st.quelle().fehler() == null && st.teilzeilen().size() == st.quelle().teile().size()
+                && st.teilzeilen().size() >= 14), edt(st::quelleText));
         p.info(edt(st::quelleText));
         // alle, die selbsttest.sql nennt: ein neuer Teil von ORD_DEMO läuft von selbst mit
         List<String> alle = edt(() -> st.quelle().teile().stream().map(Selbsttestquelle.Teil::nummer).toList());
@@ -291,7 +292,7 @@ public final class E2Check {
         int f0 = fragen.get();
         long t0 = System.currentTimeMillis();
         boolean los = edt(st::starten);
-        p.pruefe("gestartet, nach einer Rückfrage (95, 97, 99)", los && fragen.get() == f0 + 1, edt(st::summeText));
+        p.pruefe("gestartet, nach einer Rückfrage (95, 97, 99, 103, 104)", los && fragen.get() == f0 + 1, edt(st::summeText));
         st.warten(30 * 60_000L);
         warte(() -> !st.laeuft() && !st.letzte().isEmpty(), 30000);
         selbsttest = edt(st::letzte);
@@ -325,7 +326,7 @@ public final class E2Check {
         if (prot.getParentFile().isDirectory()) {
             boolean ok = edt(() -> st.protokollSichern(prot));
             String text = ok ? Files.readString(prot.toPath(), StandardCharsets.UTF_8) : "";
-            p.pruefe("Protokoll gespeichert (docs/pruefung/e2_check_selbsttest.txt)", ok && text.contains("=== 101 ")
+            p.pruefe("Protokoll gespeichert (docs/pruefung/e2_check_selbsttest.txt)", ok && text.contains("=== 104 ")
                     && text.contains("Tests: "), null);
         }
         edt(() -> st.teilWaehlen("94"));

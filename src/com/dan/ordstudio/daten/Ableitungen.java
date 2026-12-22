@@ -10,14 +10,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Die Ableitungen des Küstenarchivs (ORD_DEMO 5c): liest den Baum aus {@code KA_ABLEITUNGSBAUM} und
+ * Die Ableitungen des Küstenarchivs (ab ORD_DEMO 5c): liest den Baum aus {@code KA_ABLEITUNGSBAUM} und
  * ruft das Paket {@code KA_ABLEITEN}. Gerechnet und geschrieben wird nur in der Datenbank
  * (Entscheidung F-7 A); die Aufrufe schreiben dort selbst fest. Alles läuft auf dem Faden der Sitzung.
  */
 public final class Ableitungen {
 
     /** Der Stand von {@code KA_ABLEITEN}, für den die Werkstatt gebaut ist. */
-    public static final String STAND = "5c";
+    public static final String STAND = "7b";
 
     static final String STANDFRAGE = "SELECT ka_ableiten.stand FROM dual";
 

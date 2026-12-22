@@ -28,8 +28,18 @@ public record Parameter(String name, int position, String modus, String datentyp
         return position == 0;
     }
 
+    /** {@code SYS.XMLType} (putMetadata) – {@code ALL_ARGUMENTS} nennt ihn {@code OPAQUE/XMLTYPE}. */
+    public boolean xml() {
+        return "XMLTYPE".equals(typName) || datentyp != null && datentyp.toUpperCase(Locale.ROOT).endsWith("XMLTYPE");
+    }
+
+    /** {@code SYS.XMLSequenceType}: mehrere Dokumente (getMetadata). */
+    public boolean xmlFolge() {
+        return "XMLSEQUENCETYPE".equals(typName);
+    }
+
     public boolean objekt() {
-        return typName != null && ("OBJECT".equals(datentyp) || datentyp == null || "VARRAY".equals(datentyp)
+        return typName != null && !xml() && !xmlFolge() && ("OBJECT".equals(datentyp) || datentyp == null || "VARRAY".equals(datentyp)
                 && "ORDSYS".equals(typBesitzer));
     }
 
@@ -41,6 +51,12 @@ public record Parameter(String name, int position, String modus, String datentyp
     /** Die Art des Werts für Formular und Block. */
     public Sorte sorte() {
         String t = datentyp == null ? "" : datentyp.toUpperCase(Locale.ROOT);
+        if (xml()) {
+            return Sorte.XML;
+        }
+        if (xmlFolge()) {
+            return Sorte.XMLFOLGE;
+        }
         if (objekt()) {
             return Sorte.OBJEKT;
         }
@@ -87,7 +103,7 @@ public record Parameter(String name, int position, String modus, String datentyp
 
     /** Wie die Werte im Labor ankommen. */
     public enum Sorte {
-        TEXT, ZAHL, DATUM, ROH, WAHR, BLOB, CLOB, BFILE, OBJEKT, UNBEKANNT
+        TEXT, ZAHL, DATUM, ROH, WAHR, BLOB, CLOB, BFILE, OBJEKT, XML, XMLFOLGE, UNBEKANNT
     }
 
     /** Die Deklaration einer PL/SQL-Variablen dieses Typs, oder {@code null}, wenn das Labor ihn nicht kennt. */
@@ -112,6 +128,10 @@ public record Parameter(String name, int position, String modus, String datentyp
                 return "BFILE";
             case OBJEKT:
                 return typBesitzer + "." + typName;
+            case XML:
+                return "SYS.XMLType";
+            case XMLFOLGE:
+                return "SYS.XMLSequenceType";
             default:
                 return null;
         }
@@ -121,6 +141,9 @@ public record Parameter(String name, int position, String modus, String datentyp
     public String typ() {
         if (objekt()) {
             return "ORDSYS".equals(typBesitzer) ? Methodenkatalog.typAnzeige(typName) : typBesitzer + "." + typName;
+        }
+        if (xml() || xmlFolge()) {
+            return xml() ? "XMLType" : "XMLSequenceType";
         }
         if ("PL/SQL BOOLEAN".equals(datentyp)) {
             return "BOOLEAN";

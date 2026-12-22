@@ -108,7 +108,8 @@ public final class Operatoren {
                 Angabe.schalter("tiled", "Nur TIFF: in Kacheln statt Streifen"),
                 Angabe.wahl("scanlineOrder", "Nur BMP: Zeilen von oben (NORMAL) oder von unten (INVERSE)", "NORMAL",
                         "NORMAL", "INVERSE"),
-                Angabe.schalter("nometadata", "Ohne Metadaten – bei ORDX immer so, Stufe 7 ändert das"),
+                Angabe.schalter("nometadata", "Ohne Metadaten; sonst nimmt process EXIF, IPTC und XMP der Quelle mit, soweit das"
+                        + " Format sie trägt (ab ORDX 0.7)"),
                 Angabe.gesperrt("channelOrder", "Gibt es nur bei Raw Pixel (RPIX); das liest und schreibt ORDX nicht"),
                 Angabe.gesperrt("pixelOrder", "Gibt es nur bei Raw Pixel (RPIX); das liest und schreibt ORDX nicht"),
                 Angabe.gesperrt("inputChannels", "Gibt es nur bei Raw Pixel (RPIX); das liest und schreibt ORDX"

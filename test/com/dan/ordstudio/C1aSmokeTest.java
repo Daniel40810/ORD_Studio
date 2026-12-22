@@ -169,11 +169,16 @@ public final class C1aSmokeTest {
         int mitPixel = 0;
         int varianten = 0;
         int variantenPixel = 0;
+        int variantenSoll = 0;
+        int bilder = 0;
+        List<String> pixelFehlt = new ArrayList<>();
         long t0 = System.nanoTime();
         for (Manifest.Eintrag e : manifest.eintraege()) {
             if (!"BILD".equals(e.art)) {
                 continue;
             }
+            bilder++;
+            variantenSoll += e.imArchiv() ? 0 : 1;
             byte[] d = Files.readAllBytes(manifest.datei(e).toPath());
             Bildleser.Ergebnis r = Bildleser.lesen(d, e.dateiname());
             Ergebnis eng = Engine.analysieren(d, e.dateiname(), true);
@@ -196,6 +201,9 @@ public final class C1aSmokeTest {
                 masseAbweichend.add(e.id + " " + bd.breite() + "×" + bd.hoehe());
             }
             Object ps = eng.wert("pixel_sha256");
+            if (ps == null && e.soll.get("pixel_sha256") != null) {
+                pixelFehlt.add(e.id);
+            }
             if (ps != null) {
                 mitPixel++;
                 if (!e.imArchiv()) {
@@ -206,15 +214,15 @@ public final class C1aSmokeTest {
                 }
             }
         }
-        p.info("71 Bilder gelesen in " + (System.nanoTime() - t0) / 1_000_000 + " ms (mit Engine-Analyse)");
+        p.info(bilder + " Bilder gelesen in " + (System.nanoTime() - t0) / 1_000_000 + " ms (mit Engine-Analyse)");
         p.gleich("Archiv: Dekoder je Bild", "{ImageIO=38, ORDX=8, nichts=5}", dekoder.toString());
         p.gleich("nicht lesbar: leer, CRC, unbekannt, nur Kopf, falsche Höhe",
                 List.of("F01", "F05", "F06", "F11", "F12"), nichts);
-        p.gleich("Prüfvarianten: alle 20 lesbar", 20, varianten);
+        p.gleich("Prüfvarianten: alle " + variantenSoll + " des Manifests lesbar", variantenSoll, varianten);
         p.pruefe("Maße wie im Manifest", masseAbweichend.isEmpty(), masseAbweichend.toString());
         p.pruefe("Pixel-SHA-256 des ersten Bildes gleich der Engine (verlustfreie Formate)",
-                pixelAbweichend.isEmpty() && mitPixel == 41, mitPixel + " verglichen (davon " + variantenPixel
-                        + " Varianten), abweichend " + pixelAbweichend);
+                pixelAbweichend.isEmpty() && pixelFehlt.isEmpty() && mitPixel >= 41, mitPixel + " verglichen (davon " + variantenPixel
+                        + " Varianten), abweichend " + pixelAbweichend + ", ohne " + pixelFehlt);
 
         Bilddaten b08 = lesen("B08").daten();
         int summe = b08.bilder().stream().mapToInt(Einzelbild::verzoegerung).sum();
@@ -354,6 +362,8 @@ public final class C1aSmokeTest {
         int n = 0;
         int merkerGleich = 0;
         int mitGps = 0;
+        List<String> gpsFehlt = new ArrayList<>();
+        List<String> xmpKaputt = new ArrayList<>();
         int gpsAmOrt = 0;
         int beide = 0;
         int beideGleich = 0;
@@ -381,7 +391,12 @@ public final class C1aSmokeTest {
                 mitXmp++;
                 if (md.xmpBaum() != null) {
                     xmpBaum++;
+                } else {
+                    xmpKaputt.add(e.id);
                 }
+            }
+            if (md.gps() == null && Boolean.TRUE.equals(e.soll.get("gps"))) {
+                gpsFehlt.add(e.id);
             }
             if (md.gps() != null) {
                 mitGps++;
@@ -400,10 +415,11 @@ public final class C1aSmokeTest {
             }
         }
         p.pruefe("EXIF-, XMP- und GPS-Merker gleich der Engine für alle " + n + " Bilder", merkerGleich == n
-                && n == 71, merkerGleich + " von " + n + " " + abweichend);
-        p.pruefe("XMP als Baum lesbar, wo vorhanden", xmpBaum == mitXmp && mitXmp > 0, xmpBaum + " von " + mitXmp);
-        p.pruefe("GPS liegt am Ort des Manifests (± 0,001°)", gpsAmOrt == mitGps && mitGps == 32,
-                gpsAmOrt + " von " + mitGps);
+                && n == manifest.eintraege().stream().filter(e -> "BILD".equals(e.art)).count(), merkerGleich + " von " + n + " " + abweichend);
+        p.pruefe("XMP als Baum lesbar, wo vorhanden – bis auf P51 (absichtlich kaputt)", List.of("P51").equals(xmpKaputt)
+                && xmpBaum == mitXmp - 1, xmpBaum + " von " + mitXmp + ", nicht " + xmpKaputt);
+        p.pruefe("GPS am Ort des Manifests (± 0,001°), bei jedem Bild, das es haben soll", gpsAmOrt == mitGps
+                && mitGps > 30 && gpsFehlt.isEmpty(), gpsAmOrt + " von " + mitGps + ", ohne " + gpsFehlt);
         p.pruefe("EXIF- und XMP-Position stimmen überein, wo beide da sind", beide > 0 && beideGleich == beide,
                 beideGleich + " von " + beide);
 

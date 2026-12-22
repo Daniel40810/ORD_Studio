@@ -70,9 +70,9 @@ public final class Modulkatalog {
                             "Fast-Dubletten und Karte des Archivs, Abgleich mit KA_AEHNLICH")),
             new Eintrag("karte", "Karte", Glyphe.KARTE, "H", "7", "Metadaten, GPS, Volltext",
                     "Mit ORD_DEMO Stufe 7: Metadaten, Orte und Volltext.", List.of(
-                            "EXIF/IPTC/XMP lesen und schreiben",
-                            "Orte und GPS auf der Karte, GPX-Spur",
-                            "Volltext über CTX")),
+                            "Medien und GPX-Spur auf der Karte, Umkreissuche",
+                            "Volltextsuche mit Ausschnitt und Sprung zur Fundstelle",
+                            "Metadaten bearbeiten und in die Datei schreiben")),
             new Eintrag("migration", "Migration", Glyphe.MIGRATION, "I", "8", "klassisch und modern",
                     "Mit ORD_DEMO Stufe 8: SecureFiles und JSON neben ORDSYS.", List.of(
                             "klassisch und modern nebeneinander",

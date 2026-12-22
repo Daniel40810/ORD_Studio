@@ -46,9 +46,10 @@ public final class Zeitleiste extends JComponent implements Scrollable {
 
     private static final long serialVersionUID = 1L;
 
-    /** Die Schritte von KA_LADEN in ihrer Reihenfolge (VORSCHAU und ABLEITEN ab ORD_DEMO 5c, MERKMALE ab 6b). */
+    /** Die Schritte von KA_LADEN in ihrer Reihenfolge (VORSCHAU und ABLEITEN ab ORD_DEMO 5c, MERKMALE ab 6b,
+     * METADATEN ab 7b, TEXT ab 7c). */
     public static final List<String> SCHRITTE = List.of("STAMMDATEN", "KOPF", "LADEN", "PRUEFSUMME", "ANALYSE",
-            "VOLL", "STANDBILD", "VORSCHAU", "MERKMALE", "ROH", "SPEICHERN", "ABLEITEN");
+            "VOLL", "STANDBILD", "VORSCHAU", "MERKMALE", "METADATEN", "TEXT", "ROH", "SPEICHERN", "ABLEITEN");
     /** Zeile der Schritte ohne Medium. */
     public static final String STAMMDATEN = "Stammdaten";
 
@@ -466,6 +467,8 @@ public final class Zeitleiste extends JComponent implements Scrollable {
             case "STANDBILD" -> new Color(0xC2649A);
             case "VORSCHAU" -> new Color(0xB7A03A);
             case "MERKMALE" -> new Color(0x5E6FD0);
+            case "METADATEN" -> new Color(0xB65D8F);
+            case "TEXT" -> new Color(0x4F86A6);
             case "ROH" -> new Color(0x8C9A52);
             case "SPEICHERN" -> new Color(0x3E9E62);
             case "ABLEITEN" -> new Color(0xA8654A);

@@ -8,9 +8,10 @@ import java.time.LocalDateTime;
  * Original ({@code id} ist {@code null}, Ebene 0) oder eine Zeile aus {@code KA_ABLEITUNG}.
  *
  * @param elternId      Ableitung, aus der diese gerechnet ist; {@code null} = das Original
- * @param art           ORIGINAL, VORSCHAU, STANDBILD, VARIANTE oder WASSERZEICHEN
+ * @param art           ORIGINAL, VORSCHAU, STANDBILD, VARIANTE, WASSERZEICHEN oder ab 7b METADATEN (das
+ *                      Original mit bearbeitetem XMP)
  * @param herkunft      LADER, DEMO oder EIGEN, {@code null} beim Original
- * @param rechenweg     Text der Sicht („maxScale=640 640“, „Wasserzeichen "…"“)
+ * @param rechenweg     Text der Sicht („maxScale=640 640“, „Wasserzeichen "…"“, „XMP-Fassung 2“)
  * @param befehl        kanonischer Befehl (VORSCHAU, VARIANTE)
  * @param wzMediumId    Medium des Wasserzeichenbilds
  * @param eigenschaften Eigenschaften des Wasserzeichens, {@code name=wert} je Zeile

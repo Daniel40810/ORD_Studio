@@ -83,7 +83,25 @@ final class Ladesimulation {
     interface Leben extends Predicate<String> {
     }
 
-    private static final String[] SCHRITTE = {"KOPF", "LADEN", "PRUEFSUMME", "ANALYSE", "ROH", "SPEICHERN"};
+    /** Die Schritte eines Mediums wie in KA_LADEN 7c: Vorschau und Merkmale bei Bildern, Text bei Dokumenten. */
+    static List<String> schritteVon(Kuestenarchiv.Eintrag e) {
+        List<String> l = new ArrayList<>(List.of("KOPF", "LADEN", "PRUEFSUMME", "ANALYSE"));
+        if (!"FEHLER".equals(e.status)) {
+            if ("VIDEO".equals(e.art)) {
+                l.add("STANDBILD");
+            }
+            if ("BILD".equals(e.art) || "VIDEO".equals(e.art)) {
+                l.addAll(List.of("VORSCHAU", "MERKMALE"));
+            }
+            l.add("METADATEN");
+            if ("DOKUMENT".equals(e.art)) {
+                l.add("TEXT");
+            }
+        }
+        l.addAll(List.of("ROH", "SPEICHERN"));
+        return l;
+    }
+
     private static final DateTimeFormatter TEXT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     private final Kuestenarchiv k;
@@ -92,8 +110,8 @@ final class Ladesimulation {
     private long naechsteProtokollId;
     private Leben leben = s -> false;
 
-    /** Stand von KA_LADEN: {@code 4d}, {@code 5c} oder {@code 4b} (ohne {@code ka_laden.stand}). */
-    volatile String stand = "4d";
+    /** Stand von KA_LADEN: {@code 7c} oder {@code 4b} (ohne {@code ka_laden.stand}). */
+    volatile String stand = "7c";
     /** Wie lange ein Schritt dauert. */
     volatile int msJeSchritt = 4;
     /** Wie viele {@code laden}-Aufrufe begannen. */
@@ -327,7 +345,7 @@ final class Ladesimulation {
             Kuestenarchiv.Eintrag e = eintrag(medien.get(i));
             boolean warn = false;
             boolean dublette = false;
-            for (String s : SCHRITTE) {
+            for (String s : schritteVon(e)) {
                 long s0 = System.nanoTime();
                 warten(abbruch);
                 String st = "OK";
@@ -482,7 +500,7 @@ final class Ladesimulation {
         e.schlagworte = b.get(6) == null ? null : b.get(6).toString();
         e.aufgenommen = b.get(5) instanceof Timestamp ts ? ts.toLocalDateTime() : null;
         e.beschreibung = b.get(7) == null ? null : b.get(7).toString();
-        for (String sch : SCHRITTE) {
+        for (String sch : schritteVon(e)) {
             long s0 = System.nanoTime();
             try {
                 warten(abbruch);

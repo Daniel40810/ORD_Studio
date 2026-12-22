@@ -1,5 +1,5 @@
 ORD_Studio · A1 Check – Verbindung und Startübersicht gegen PDBORCL
-Lauf 20.12.2026 19:02:10 · Java 21.0.8 · ORD_Studio 0.2.0 (A2)
+Lauf 22.12.2026 07:54:04 · Java 21.0.8 · ORD_Studio 0.13.1 (G2)
   info    verbunden: ORD_DEMO@PDBORCL über jdbc:oracle:thin:@//localhost:1521/PDBORCL (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Verbindung über das Studio
@@ -15,8 +15,8 @@ Lauf 20.12.2026 19:02:10 · Java 21.0.8 · ORD_Studio 0.2.0 (A2)
 
 == 2 Startübersicht gegen eigene Abfragen
   ok      gelesen ohne Probleme – []
-  ok      auf dem Faden der Sitzung – ordstudio-db-A1_Check · 186 ms
-  info    langsamste Anweisung beim ersten Lesen: 40 ms · SELECT DISTINCT privilege FROM all_tab_privs WHERE table_name = ? AND grantee IN (USER, 'P
+  ok      auf dem Faden der Sitzung – ordstudio-db-A1_Check · 239 ms
+  info    langsamste Anweisung beim ersten Lesen: 74 ms · SELECT DISTINCT privilege FROM all_tab_privs WHERE table_name = ? AND grantee IN (USER, 'P
   ok      Medien – 92
   ok      analysiert – 82
   ok      davon mit Warnung – 8
@@ -25,48 +25,49 @@ Lauf 20.12.2026 19:02:10 · Java 21.0.8 · ORD_Studio 0.2.0 (A2)
   ok      je Art – {BILD=51, AUDIO=20, VIDEO=8, DOKUMENT=13}
   ok      Sammlungen – 6
   ok      Orte – 8
-  ok      belegter Platz – 139132928
-  ok      ORDX-Version – 0.4.0
+  ok      belegter Platz – 291766272
+  ok      ORDX-Version – 0.7.1
   ok      ORDSYS-Methoden aus – NEIN
-  ok      letzter Ladelauf – Ladelauf[id=1, status=FERTIG, gestartet=20.12.2026 16:31, dauerMs=2166, tiefe=STRUKTUR, filter=null, ordxVersion=0.4.0, manifestVersion=3c, anzahl=92, analysiert=82, mitWarnung=8, fehler=10, dubletten=4]
-  ok      Ladelauf passt zum Bestand – 92/82/8/10/4
+  ok      letzter Ladelauf – Ladelauf[id=180, status=FERTIG, gestartet=22.12.2026 03:43, dauerMs=1475, tiefe=STRUKTUR, filter=D08, ordxVersion=0.7.0, manifestVersion=7b, anzahl=1, analysiert=1, mitWarnung=0, fehler=0, dubletten=0]
+  info    letzter Lauf mit Filter D08 – kein Vergleich der Zahlen
   ok      ORD_DEMO_MEDIEN lesbar, manifest.json darin – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
   ok      ORD_DEMO_EXPORT beschreibbar (USER_TAB_PRIVS) – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
-  info    Platz: 132,7 MB [ORD_DEMO_DATA], Kontingent {ORD_DEMO_DATA=-1}
+  info    Platz: 278,3 MB [ORD_DEMO_DATA], Kontingent {ORD_DEMO_DATA=-1}
 
 == 3 Umgebungscheck
-  ok      elf Prüfpunkte (seit A2 mit der Vorschau-Ablage) – 11
+  ok      zwölf Prüfpunkte (A2: Vorschau-Ablage, D1: Lader) – 12
   ok      Java: OK – 21.0.8 (Oracle Corporation)
-  ok      ORDX-Engine (JAR): OK – Version 0.4.0 wie erwartet
-  ok      ORD_DEMO-Repo: OK – Manifest 3c, 92 Medien fürs Archiv · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO
-  ok      Vorschau-Ablage: OK – 0 Vorschaubilder, 0 Byte · C:\Users\Dan40810\.ordstudio\vorschau
+  ok      ORDX-Engine (JAR): OK – Version 0.7.1 wie erwartet
+  ok      ORD_DEMO-Repo: OK – Manifest 7c, 92 Medien fürs Archiv · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO
+  ok      Vorschau-Ablage: OK – 50 Vorschaubilder, 1,8 MB · C:\Users\Dan40810\.ordstudio\vorschau
   ok      Sitzung: OK – ORD_DEMO@PDBORCL
-  ok      ORDX (Datenbank): OK – Version 0.4.0, Stufe 4 (4a) · OJVM Java 1.8.0_301
+  ok      ORDX (Datenbank): OK – Version 0.7.1, Stufe 7 (7c) · OJVM Java 1.8.0_301
   ok      ORDSYS-Methoden: OK – aus – ORDX übernimmt
   ok      ORD_DEMO_MEDIEN: OK – lesbar · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
   ok      ORD_DEMO_EXPORT: OK – beschreibbar · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
-  ok      Letzter Ladelauf: OK – Lauf 1 vom 20.12.2026 16:31: FERTIG
-  ok      Belegter Platz: OK – 132,7 MB · ORD_DEMO_DATA 132,7 MB (unbegrenzt)
+  ok      Letzter Ladelauf: OK – Lauf 180 vom 22.12.2026 03:43: FERTIG, Filter D08, mit ORDX 0.7.0 geladen (gleiche Ergebnisse), Manifest 7b (jetzt 7c, Dateien unverändert)
+  ok      Lader (KA_LADEN): OK – Stand 7c – Läufe aus dem Studio (Laden, Strg+L)
+  ok      Belegter Platz: OK – 278,3 MB · ORD_DEMO_DATA 278,3 MB (unbegrenzt)
 
 == 4 Protokoll
-  ok      zwölf Anweisungen protokolliert (seit A2 mit Katalog und Stempel) – 12
+  ok      15 Anweisungen protokolliert (A2: Katalog und Stempel, D1: Stand von KA_LADEN) – 15
   ok      alle ohne Fehler, mit Dauer und Zeilen
   ok      Bindewerte der Directories
-  info    Summe der Anweisungen 121 ms, Übersicht 140 ms
+  info    Summe der Anweisungen 133 ms, Übersicht 155 ms
   ok      SQL-Skript enthält die Anweisungen
-  ok      Tagesdatei geschrieben – C:\Users\Dan40810\.ordstudio\protokoll\ordstudio-2026-12-20.log
+  ok      Tagesdatei geschrieben – C:\Users\Dan40810\.ordstudio\protokoll\ordstudio-2026-12-22.log
 
 == 5 Abbrechen
-  ok      rechnender Block (10 s) nach 0,7 s mit ORA-01013 beendet – 832 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
-  ok      SLEEP(5): Abbruch kommt an (ORA-01013) – 5003 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
-  info    SLEEP(5) endet nach 5003 ms – die schlafende Sitzung bemerkt den Abbruch erst nach dem Aufwachen
+  ok      rechnender Block (10 s) nach 0,7 s mit ORA-01013 beendet – 824 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  ok      SLEEP(5): Abbruch kommt an (ORA-01013) – 5010 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  info    SLEEP(5) endet nach 5010 ms – die schlafende Sitzung bemerkt den Abbruch erst nach dem Aufwachen
   ok      Sitzung danach nutzbar – 1
 
 == 6 Nichts verändert
-  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-20 16:31:52, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-22 07:45:07, 2 Läufe, 568 Protokollzeilen, 92 KA_ROH
   ok      keine offene Transaktion in der Studio-Sitzung
 
 == 7 Trennen
   ok      Sitzung und Verbindung zu
 
-48 bestanden, 0 fehlgeschlagen, 6 Hinweise · 13877 ms
+48 bestanden, 0 fehlgeschlagen, 7 Hinweise · 17008 ms

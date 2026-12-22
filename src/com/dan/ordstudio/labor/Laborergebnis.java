@@ -93,6 +93,38 @@ public record Laborergebnis(Aufrufbauer.Block block, Long code, String text, Dou
         return null;
     }
 
+    private static final java.util.regex.Pattern WURZEL = java.util.regex.Pattern.compile(
+            "<(?:[\\w.-]+:)?([A-Za-z_][\\w.-]*)");
+
+    /** Hat die Methode eine {@code XMLSequenceType} geliefert, steht im CLOB mehr als ein Dokument. */
+    private boolean folge() {
+        Parameter r = block.methode().rueckgabe();
+        return r != null && r.xmlFolge();
+    }
+
+    /** Die XML-Dokumente des Ergebnisses je Wurzelelement; leer, wenn der CLOB kein XML ist. */
+    public Map<String, String> dokumente() {
+        Map<String, String> m = new LinkedHashMap<>();
+        if (clob == null || !clob.stripLeading().startsWith("<")) {
+            return m;
+        }
+        if (!folge()) {
+            m.put("Ergebnis", clob.trim());
+            return m;
+        }
+        for (String d : clob.split(String.valueOf(Aufrufbauer.ZEILE))) {
+            java.util.regex.Matcher w = WURZEL.matcher(d);
+            String n = w.find() ? w.group(1) : "Dokument";
+            int nr = 2;
+            String k = n;
+            while (m.containsKey(k)) {
+                k = n + " (" + nr++ + ")";
+            }
+            m.put(k, d.trim());
+        }
+        return m;
+    }
+
     /** Attribute als Abbildung (Reihenfolge wie im Block). */
     public static Map<String, String> attribute(String text) {
         Map<String, String> m = new LinkedHashMap<>();

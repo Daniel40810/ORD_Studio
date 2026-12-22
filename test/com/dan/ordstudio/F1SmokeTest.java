@@ -325,7 +325,7 @@ public final class F1SmokeTest {
         ablage.ersterStart();
         Verbindungen vb = new Verbindungen(fake.fabrik());
         Sitzung s = verbinden(vb);
-        p.gleich("Stand von KA_ABLEITEN", "5c", s.jetzt("stand", Ableitungen::stand));
+        p.gleich("Stand von KA_ABLEITEN", Ableitungen.STAND, s.jetzt("stand", Ableitungen::stand));
         Medium b01 = medium(s, "B01");
         Medium b02 = medium(s, "B02");
         List<Ableitung> l = s.jetzt("baum", a -> Ableitungen.baum(a, b01));
@@ -868,8 +868,8 @@ public final class F1SmokeTest {
         edt(() -> h.modulOeffnen("werkstatt"));
         warte(() -> String.valueOf(w.leertext()).contains("ORD_DEMO 5c"), 5000);
         p.pruefe("Datenbank ohne 5c: sagt, was einzuspielen ist", edt(w::leertext).contains(
-                "stufe6_aktualisieren.sql"), edt(w::leertext).replace('\n', ' '));
-        fake.werkstatt.stand = "5c";
+                "@install/install.sql"), edt(w::leertext).replace('\n', ' '));
+        fake.werkstatt.stand = Ableitungen.STAND;
     }
 
     // ================================================================ Hilfen

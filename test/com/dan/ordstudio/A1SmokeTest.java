@@ -42,6 +42,7 @@ import java.nio.file.Files;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -495,7 +496,7 @@ public final class A1SmokeTest {
         p.gleich("je Art", "{BILD=51, AUDIO=20, VIDEO=8, DOKUMENT=13}", u.jeArt.toString());
         p.gleich("Fehler je Art", "{BILD=6, AUDIO=2, VIDEO=1, DOKUMENT=1}", u.fehlerJeArt.toString());
         p.pruefe("Sammlungen und Orte", u.sammlungen == 7 && u.orte == 12, u.sammlungen + " / " + u.orte);
-        p.pruefe("ORDX 0.6.0, Stufe 6 (6a), ORDSYS aus", "0.6.0".equals(u.ordxVersion) && "6 (6a)".equals(u.ordxStufe)
+        p.pruefe("ORDX 0.7.1, Stufe 7 (7c), ORDSYS aus", "0.7.1".equals(u.ordxVersion) && "7 (7c)".equals(u.ordxStufe)
                 && "NEIN".equals(u.ordsysAktiv), u.ordxVersion + " · " + u.ordxStufe + " · " + u.ordsysAktiv);
         p.pruefe("letzter Ladelauf", u.lauf != null && u.lauf.id() == 1 && "FERTIG".equals(u.lauf.status())
                 && u.lauf.vollstaendig() && u.lauf.dauerMs() == 2166, String.valueOf(u.lauf));
@@ -556,6 +557,21 @@ public final class A1SmokeTest {
         List<Punkt> anders = Umgebungscheck.pruefen(gut, w);
         p.pruefe("anderes Manifest", punkt(anders, "Letzter Ladelauf") == Ampel.WARNUNG
                 && hinweis(anders, "Letzter Ladelauf").contains("Manifest 3b statt 3c"), hinweis(anders, "Letzter Ladelauf"));
+        // mit den Prüfsummen des Manifests zählt, ob sich Dateien geändert haben, nicht die Versionsnummer
+        Map<String, String> summen = new HashMap<>();
+        w.stand.medien().forEach(m -> summen.put(m.kennung(), m.pruefsumme()));
+        Umgebungscheck.Lokal mitSummen = new Umgebungscheck.Lokal(21, "21", Version.ORDX_ERWARTET, null,
+                new File("ORD_DEMO/media"), "3c", 92, null, -1, 0, null, summen);
+        List<Punkt> gleicheDateien = Umgebungscheck.pruefen(mitSummen, w);
+        p.pruefe("anderes Manifest, dieselben Dateien: OK", punkt(gleicheDateien, "Letzter Ladelauf") == Ampel.OK
+                && hinweis(gleicheDateien, "Letzter Ladelauf").contains("Dateien unverändert"), hinweis(gleicheDateien,
+                        "Letzter Ladelauf"));
+        summen.put("D08", "0".repeat(64));
+        List<Punkt> neueDatei = Umgebungscheck.pruefen(mitSummen, w);
+        p.pruefe("eine Datei geändert: Warnung mit Kennung und Skript", punkt(neueDatei, "Letzter Ladelauf")
+                == Ampel.WARNUNG && hinweis(neueDatei, "Letzter Ladelauf").contains("1 Datei seit dem Laden geändert (D08)")
+                && hinweis(neueDatei, "Letzter Ladelauf").contains("@install/metadaten.sql"), hinweis(neueDatei,
+                        "Letzter Ladelauf"));
         w.lauf = null;
         p.gleich("kein Ladelauf", Ampel.WARNUNG, punkt(Umgebungscheck.pruefen(gut, w), "Letzter Ladelauf"));
         p.pruefe("Größen lesbar", Umgebungscheck.groesse(512).equals("512 Byte")
@@ -711,7 +727,7 @@ public final class A1SmokeTest {
                 && db.stream().allMatch(q -> q.ampel() == Ampel.OK),
                 text(db));
         p.info("Umgebungscheck lokal: " + text(alle.subList(0, ab)));
-        p.gleich("Statuszeile: ORDX und JAR", "ORDX 0.6.0 · JAR " + Version.ORDX_ERWARTET, h.statuszeile().ordx());
+        p.gleich("Statuszeile: ORDX und JAR", "ORDX " + Version.ORDX_ERWARTET + " · JAR " + Version.ORDX_ERWARTET, h.statuszeile().ordx());
         p.pruefe("verbunden: Trennen möglich", h.befehle().finde("verbindung.trennen").geht(), null);
         Map<String, Integer> faeden = fake.faeden();
         p.pruefe("alle Anweisungen auf dem Faden der Sitzung", faeden.keySet().stream()

@@ -1,78 +1,78 @@
 ORD_Studio · D2 Check – Hinzufügen, Entfernen, Exportieren gegen PDBORCL
-Lauf 21.12.2026 18:54:49 · Java 21.0.8 · ORD_Studio 0.11.1 (F2)
+Lauf 22.12.2026 07:46:05 · Java 21.0.8 · ORD_Studio 0.13.1 (G2)
   info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2check-935921144498209113
-  info    vorher: 92 Medien, zuletzt 2026-12-21 18:54:11, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH, höchste Laufnummer 1, höchste MEDIUM_ID 1091
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2check-10954810256396457774
+  info    vorher: 92 Medien, zuletzt 2026-12-22 07:45:07, 2 Läufe, 568 Protokollzeilen, 92 KA_ROH, höchste Laufnummer 180, höchste MEDIUM_ID 1091
 
 == 1 Stand 4d, Stammdaten, Exportordner
-  ok      KA_LADEN ab Stand 4d (sonst erst @install/stufe6_aktualisieren.sql als SYS) – Stand 6b
+  ok      KA_LADEN ab Stand 4d (sonst erst als SYS @install/stufe7c_aktualisieren.sql) – Stand 7c
   ok      kein Lauf unterwegs, Hinzufügen frei – 0 auf LAEUFT · null
   ok      Sammlung und Ort für den Check – LEUCHTTURM · BUESUM
   ok      ORD_DEMO_EXPORT sichtbar – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
   info    Exportordner C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export – auch von hier aus lesbar
   ok      die beiden Dateien sind neu (keine Dublette) – 0
-  ok      im Export liegt noch keine d2check_20261221_185515.png – 0
+  ok      im Export liegt noch keine d2check_20261222_074614.png – 0
 
 == 2 Zwei Dateien über den Dialog hinzufügen
   ok      Dialog „Medien hinzufügen“ offen
-  ok      Vorprüfung: PNG BILD OK, Text DOKUMENT – 2 · Vorpruefung[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2check-935921144498209113\dateien\d2check_20261221_185515.png, bytes=1251, art=BILD, format=PNGF, status=OK, befund=null, zulaessig=true] · Vorpruefung[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2check-935921144498209113\dateien\d2check_20261221_185515.txt, bytes=91, art=DOKUMENT, format=TXT, status=OK, befund=null, zulaessig=true]
+  ok      Vorprüfung: PNG BILD OK, Text DOKUMENT – 2 · Vorpruefung[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2check-10954810256396457774\dateien\d2check_20261222_074614.png, bytes=1280, art=BILD, format=PNGF, status=OK, befund=null, zulaessig=true] · Vorpruefung[datei=C:\Users\Dan40810\AppData\Local\Temp\ordstudio-d2check-10954810256396457774\dateien\d2check_20261222_074614.txt, bytes=91, art=DOKUMENT, format=TXT, status=OK, befund=null, zulaessig=true]
   ok      Start frei: „2 Dateien hinzufügen“ – 2 Dateien · 1,3 KB – je Datei ein eigener Lauf, die Kennung M<id> vergibt die Datenbank
-  ok      „2 Medien hinzugefügt“ – 2 Medien hinzugefügt · [M1223, M1224]
-  info    hinzugefügt: M1223, M1224 in 426 ms
-  ok      M1223: Kopfsatz (ID = Kennung, Art, Status, Herkunft, Titel, Datei, Schlagworte, Sammlung, Ort, Zeit) – 1223|BILD|ANALYSIERT|HINZUGEFUEGT|D2 Check Bild|d2check_20261221_185515.png|D2Check, Test|angelegt vom D2 Check|LEUCHTTURM|BUESUM|2026-12-21 12:00|-
-  ok      M1223: SHA-256 = Datei – 880f42db45d13f3969e4e92e87595438769b275e97cdb7dc1e590f0bccc7f129
-  ok      M1223: Inhalt in KA_BILD = Datei – 1251 Byte
-  ok      M1223: relationale Spur in KA_ROH
-  ok      M1224: Kopfsatz (ID = Kennung, Art, Status, Herkunft, Titel, Datei, Schlagworte, Sammlung, Ort, Zeit) – 1224|DOKUMENT|ANALYSIERT|HINZUGEFUEGT|d2check 20261221 185515|d2check_20261221_185515.txt|D2Check, Test|angelegt vom D2 Check|LEUCHTTURM|BUESUM|2026-12-21 12:00|-
-  ok      M1224: SHA-256 = Datei – bb3fb6f333346e9194820814f59137fcbe05b2312d4f4f070c358f81c2533128
-  ok      M1224: Inhalt in KA_DOKUMENT = Datei – 91 Byte
-  ok      M1224: relationale Spur in KA_ROH
-  ok      je Datei ein Lauf: HINZUGEFUEGT, Filter = Dateiname, FERTIG, 1 von 1, Sitzung vermerkt – [HINZUGEFUEGT|d2check_20261221_185515.png|FERTIG|1|1|S, HINZUGEFUEGT|d2check_20261221_185515.txt|FERTIG|1|1|S]
-  ok      Leitstand: der Lauf der Textdatei vorn und gewählt – Lauf 90 · FERTIG · 21.12.2026 18:55:16 · hinzugefügt: d2check_20261221_185515.txt · Tiefe struktur · ORDX 0.6.0 · ORD_DEMO
-  ok      Archiv neu gelesen, M1224 gewählt – M1224
-  ok      M1223 im Archiv: hinzugefügt, Titel, Schlagworte – D2 Check Bild · [D2Check, Test]
+  ok      „2 Medien hinzugefügt“ – 2 Medien hinzugefügt · [M1425, M1426]
+  info    hinzugefügt: M1425, M1426 in 538 ms
+  ok      M1425: Kopfsatz (ID = Kennung, Art, Status, Herkunft, Titel, Datei, Schlagworte, Sammlung, Ort, Zeit) – 1425|BILD|ANALYSIERT|HINZUGEFUEGT|D2 Check Bild|d2check_20261222_074614.png|D2Check, Test|angelegt vom D2 Check|LEUCHTTURM|BUESUM|2026-12-21 12:00|-
+  ok      M1425: SHA-256 = Datei – 720816c507d6d8c35d0537bd7f76d632adc24330a3c561252f8fe6449003469e
+  ok      M1425: Inhalt in KA_BILD = Datei – 1280 Byte
+  ok      M1425: relationale Spur in KA_ROH
+  ok      M1426: Kopfsatz (ID = Kennung, Art, Status, Herkunft, Titel, Datei, Schlagworte, Sammlung, Ort, Zeit) – 1426|DOKUMENT|ANALYSIERT|HINZUGEFUEGT|d2check 20261222 074614|d2check_20261222_074614.txt|D2Check, Test|angelegt vom D2 Check|LEUCHTTURM|BUESUM|2026-12-21 12:00|-
+  ok      M1426: SHA-256 = Datei – a1d4cd7d5c220c78080aefe7cca10b4f817b7f09cdee91b2e64486116910b681
+  ok      M1426: Inhalt in KA_DOKUMENT = Datei – 91 Byte
+  ok      M1426: relationale Spur in KA_ROH
+  ok      je Datei ein Lauf: HINZUGEFUEGT, Filter = Dateiname, FERTIG, 1 von 1, Sitzung vermerkt – [HINZUGEFUEGT|d2check_20261222_074614.png|FERTIG|1|1|S, HINZUGEFUEGT|d2check_20261222_074614.txt|FERTIG|1|1|S]
+  ok      Leitstand: der Lauf der Textdatei vorn und gewählt – Lauf 254 · FERTIG · 22.12.2026 07:46:15 · hinzugefügt: d2check_20261222_074614.txt · Tiefe struktur · ORDX 0.7.1 · ORD_DEMO
+  ok      Archiv neu gelesen, M1426 gewählt – M1426
+  ok      M1425 im Archiv: hinzugefügt, Titel, Schlagworte – D2 Check Bild · [D2Check, Test]
   info    Bild: docs/pruefung/d2_check_leitstand.png
 
 == 3 Export nach ORD_DEMO_EXPORT
-  ok      M1223 gewählt: Export geht – ||d2check_20261221_185515.png|1|1251|2026-12-21 18:55:16
-  ok      Rückfrage nennt Medium, Datei und Ordner – M1223 (d2check_20261221_185515.png) nach ORD_DEMO_EXPORT exportieren?
+  ok      M1425 gewählt: Export geht – ||d2check_20261222_074614.png|1|1280|2026-12-22 07:46:15
+  ok      Rückfrage nennt Medium, Datei und Ordner – M1425 (d2check_20261222_074614.png) nach ORD_DEMO_EXPORT exportieren?
 
 Ordner: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
 Der Inhalt geht unverändert in die Datei; das Objekt in der Datenbank bleibt.
-  ok      geschrieben: 1, nichts überschrieben – Exportbericht[geschrieben=1, ueberschrieben=0, namen=[d2check_20261221_185515.png], pfad=C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export, fehler=null]
+  ok      geschrieben: 1, nichts überschrieben – Exportbericht[geschrieben=1, ueberschrieben=0, namen=[d2check_20261222_074614.png], pfad=C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export, fehler=null]
   ok      die Datei liegt im Export (FILEEXISTS) – 1
-  ok      Datei = Inhalt (SHA-256) – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export\d2check_20261221_185515.png
-  ok      das Objekt bleibt, wie es ist (Quelle, local, Länge, updateTime) – ||d2check_20261221_185515.png|1|1251|2026-12-21 18:55:16
-  ok      noch einmal: Rückfrage nennt die Datei, die überschrieben wird – M1223 (d2check_20261221_185515.png) nach ORD_DEMO_EXPORT exportieren?
+  ok      Datei = Inhalt (SHA-256) – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export\d2check_20261222_074614.png
+  ok      das Objekt bleibt, wie es ist (Quelle, local, Länge, updateTime) – ||d2check_20261222_074614.png|1|1280|2026-12-22 07:46:15
+  ok      noch einmal: Rückfrage nennt die Datei, die überschrieben wird – M1425 (d2check_20261222_074614.png) nach ORD_DEMO_EXPORT exportieren?
 
 Ordner: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
-Schon da und wird überschrieben: d2check_20261221_185515.png
+Schon da und wird überschrieben: d2check_20261222_074614.png
   ok      nach dem Überschreiben: Datei = Inhalt
 
 == 4 Entfernen
   ok      B01: „Entfernen …“ gesperrt
   ok      ka_laden.entfernen('B01'): ORA-20806 – ORA-20806: KA_LADEN: B01 stammt aus dem Manifest - entfernen geht nur bei hinzugefuegten Medien, ein Lauf laedt es neu
-ORA-06512: in "ORD_DEMO.KA_LADEN", Zeile 1321
+ORA-06512: in "ORD_DEMO.KA_LADEN", Zeile 1375
 ORA-06512: in Zeile 1
 
 https://docs.oracle.com/error-help/db/ora-20806/
-  ok      M1224: „Entfernen …“ geht
-  ok      M1224: Rückfrage – M1224 „d2check 20261221 185515“ entfernen?
+  ok      M1426: „Entfernen …“ geht
+  ok      M1426: Rückfrage – M1426 „d2check 20261222 074614“ entfernen?
 
 Kopfsatz, Inhalt, Detailzeile und relationale Spur (KA_ROH) gehen weg; der Lauf, mit dem es kam, bleibt im Protokoll.
-  ok      M1224: Kopfsatz, KA_DOKUMENT und KA_ROH weg
-  ok      M1223: „Entfernen …“ geht
-  ok      M1223: Rückfrage – M1223 „D2 Check Bild“ entfernen?
+  ok      M1426: Kopfsatz, KA_DOKUMENT und KA_ROH weg
+  ok      M1425: „Entfernen …“ geht
+  ok      M1425: Rückfrage – M1425 „D2 Check Bild“ entfernen?
 
 Kopfsatz, Inhalt, Detailzeile und relationale Spur (KA_ROH) gehen weg; der Lauf, mit dem es kam, bleibt im Protokoll.
-  ok      M1223: Kopfsatz, KA_BILD und KA_ROH weg
+  ok      M1425: Kopfsatz, KA_BILD und KA_ROH weg
   ok      Archiv neu gelesen: beide weg
   ok      die beiden Läufe bleiben – 2
 
 == 5 Aufräumen – am Ende nichts verändert
   info    2 Läufe dieses Checks gelöscht (ihr Protokoll mit ON DELETE CASCADE)
-  ok      exportierte Datei d2check_20261221_185515.png weg (von hier gelöscht) – von hier gelöscht
-  ok      Medien, Läufe, Protokoll, KA_ROH wie vorher – 92 Medien, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      exportierte Datei d2check_20261222_074614.png weg (von hier gelöscht) – von hier gelöscht
+  ok      Medien, Läufe, Protokoll, KA_ROH wie vorher – 92 Medien, 2 Läufe, 568 Protokollzeilen, 92 KA_ROH
   ok      keine offene Transaktion in der Studio-Sitzung
 
-43 bestanden, 0 fehlgeschlagen, 7 Hinweise · 28984 ms
+43 bestanden, 0 fehlgeschlagen, 7 Hinweise · 12394 ms

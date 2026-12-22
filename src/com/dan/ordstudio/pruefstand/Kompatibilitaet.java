@@ -40,7 +40,7 @@ public final class Kompatibilitaet {
         return quelle != null && (quelle.startsWith("SI_") || "SQLMM".equals(quelle));
     }
 
-    /** Was später kommt (Listen aus Teil 95). */
+    /** Was einer älteren Datenbank noch fehlt (Listen aus Teil 95); mit ORDX 0.7 ist alles da. */
     static final Map<String, Set<String>> SPAETER5 = Map.of(
             "ORDIMAGE", Set.of("PROCESS", "PROCESSCOPY", "APPLYWATERMARK"),
             "ORD_IMAGE", Set.of("APPLYWATERMARK", "CONVERT", "CROP", "FLIP", "GRAYSCALE", "MIRROR", "PAGE", "PROCESS",

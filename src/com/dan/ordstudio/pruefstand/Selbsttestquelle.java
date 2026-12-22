@@ -16,15 +16,16 @@ import java.util.regex.Pattern;
 /**
  * Die Skripte des Selbsttests aus dem Repo ORD_DEMO neben dem Studio (Entscheidung E-4 A): welche
  * Teile es gibt, liest der Prüfstand aus {@code install/selbsttest.sql} (die {@code @…}-Zeilen); je Teil
- * Titel ({@code PROMPT === … ===}), Kopfkommentar, SHA-256 der Datei und der PL/SQL-Block – jeder Teil
- * ist genau ein Block von {@code DECLARE}/{@code BEGIN} bis zur Zeile {@code /}.
+ * Titel ({@code PROMPT === … ===}), Kopfkommentar, SHA-256 der Datei und der PL/SQL-Block von
+ * {@code DECLARE}/{@code BEGIN} bis zur Zeile {@code /}. Hat ein Teil mehrere Blöcke, ist der letzte der Test;
+ * davor steht nur, was SQL*Plus vorab prüft (104: fehlt ein Skript? – das sagt hier der Umgebungscheck).
  */
 public final class Selbsttestquelle {
 
     /** Teile, die schreiben (und selbst aufräumen) – sie laufen nur nach Rückfrage (E-5 A). */
-    public static final Set<String> SCHREIBEND = Set.of("95", "97", "99");
+    public static final Set<String> SCHREIBEND = Set.of("95", "97", "99", "103", "104");
     /** Teile, die nicht laufen dürfen, solange ein Ladelauf läuft. */
-    public static final Set<String> OHNE_LAUF = Set.of("97", "99");
+    public static final Set<String> OHNE_LAUF = Set.of("97", "99", "103", "104");
 
     private static final Pattern AUFRUF = Pattern.compile("^\\s*@@?(\\S+\\.sql)\\s*$", Pattern.CASE_INSENSITIVE);
     private static final Pattern TITEL = Pattern.compile("^PROMPT\\s+===\\s*(.+?)\\s*===\\s*$");
@@ -109,10 +110,11 @@ public final class Selbsttestquelle {
         StringBuilder kopf = new StringBuilder();
         boolean imKopf = true;
         StringBuilder block = new StringBuilder();
+        String letzter = "";
         boolean imBlock = false;
         for (String z : text.split("\r?\n", -1)) {
             Matcher t = TITEL.matcher(z.trim());
-            if (!imBlock && t.matches()) {
+            if (!imBlock && t.matches() && letzter.isEmpty()) {
                 titel = t.group(1);
             }
             if (imKopf && z.startsWith("--")) {
@@ -128,15 +130,21 @@ public final class Selbsttestquelle {
             }
             if (imBlock) {
                 if (z.trim().equals("/")) {
-                    break;
+                    letzter = block.toString();
+                    block.setLength(0);
+                    imBlock = false;
+                    continue;
                 }
                 block.append(z).append('\n');
             }
         }
-        if (block.length() == 0) {
+        if (imBlock) {
+            letzter = block.toString();    // ohne „/“ am Ende
+        }
+        if (letzter.isEmpty()) {
             throw new IOException(datei.getName() + ": kein PL/SQL-Block (DECLARE/BEGIN … /)");
         }
-        return new Teil(nummer, datei, titel, kopf.toString().trim(), block.toString(), sha256(roh));
+        return new Teil(nummer, datei, titel, kopf.toString().trim(), letzter, sha256(roh));
     }
 
     static String sha256(byte[] d) {

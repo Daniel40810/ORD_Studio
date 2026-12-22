@@ -41,7 +41,7 @@ public final class Selbsttestlauf {
             return "OK".equals(status);
         }
 
-        /** FEHLER – INFO (Teile 92–97: ein offener Punkt, kein Fehler) zählt nicht. */
+        /** FEHLER – INFO (ab Teil 92: ein offener Punkt, kein Fehler) zählt nicht. */
         public boolean fehler() {
             return "FEHLER".equals(status);
         }

@@ -72,7 +72,16 @@ public record Gegenstueck(Methode ordsys, String art, Map<String, Parameter> zuo
     public static Gegenstueck finden(Methodenkatalog k, Methode x) {
         String p = x.paket();
         if ("ORDX_FORMAT".equals(p)) {
-            return neu("ORDX_FORMAT ist neu: die Formaterkennung ohne Objekt – bei Oracle steckte sie in setProperties");
+            return neu(switch (x.name()) {
+                case "METADATEN" -> "ordx_format.metadaten ist der Kern von ordx_image.get_metadata: alle Dokumente in"
+                        + " einem XML, die Analyse als JSON, ohne Ausnahmen";
+                case "XMP_SCHREIBEN" -> "ordx_format.xmp_schreiben ist der Kern von ordx_image.put_metadata, ohne"
+                        + " Ausnahmen; das Ergebnis kommt als BLOB";
+                case "TEXTAUSZUG" -> "ordx_format.textauszug gibt es in Oracle Multimedia nicht: der sichtbare Text eines"
+                        + " Dokuments";
+                default -> "ORDX_FORMAT ist neu: die Formaterkennung ohne Objekt – bei Oracle steckte sie in"
+                        + " setProperties";
+            });
         }
         if ("ORDX_INFO".equals(p) || "ORDX_FEHLER".equals(p)) {
             return neu(p.toLowerCase(java.util.Locale.ROOT) + " gehört zu ORDX selbst");

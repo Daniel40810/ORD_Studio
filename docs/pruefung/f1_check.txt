@@ -1,35 +1,35 @@
 ORD_Studio · F1 Check – Werkstatt gegen PDBORCL
-Lauf 21.12.2026 15:51:39 · Java 21.0.8 · ORD_Studio 0.10.0 (F1)
+Lauf 22.12.2026 07:47:06 · Java 21.0.8 · ORD_Studio 0.13.1 (G2)
   info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Stand und Baum
-  ok      KA_ABLEITEN vorhanden (sonst als SYS @install/stufe5_aktualisieren.sql) – 5c
-  ok      ORDX in der Datenbank wie im Studio – 0.5.2
+  ok      KA_ABLEITEN vorhanden (sonst als SYS @install/stufe7c_aktualisieren.sql) – 7b
+  ok      ORDX in der Datenbank wie im Studio – 0.7.1
   ok      kein Lauf unterwegs
-  ok      Baum von B01 im Studio wie KA_ABLEITUNGSBAUM – [0|-|ORIGINAL|JA|d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b, 1|1|VORSCHAU|JA|713ba447c8b7ec26cc16ae72fcb063d0e63220ed17dbbb1899c231f97bf803fe, 1|60|VARIANTE|JA|6e797c2edf47211e7b72a880fd12dacedcf85a5a56972b6303699b9245c16929, 2|61|WASSERZEICHEN|JA|4a2a507ea56379bdf320a588ce6a2ec86a409eec10e58b81d2dbab0a0b1eb54a, 3|62|VARIANTE|JA|032ab0d3b7b378062590096d50c30d4d8c0e0e04cb9d9f0af77c7c5b43d2b7c6, 1|63|VARIANTE|JA|0ff12979f90e9034565682bf54c14327060181e4973748376a5858a4341ce05f, 2|64|VARIANTE|JA|a1c2f89b2aca01a78b8b399f8af13567cb0a2954ba9ce6390347be9c98849adc]
+  ok      Baum von B01 im Studio wie KA_ABLEITUNGSBAUM – [0|-|ORIGINAL|JA|d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b, 1|1|VORSCHAU|JA|713ba447c8b7ec26cc16ae72fcb063d0e63220ed17dbbb1899c231f97bf803fe, 1|60|VARIANTE|JA|7e1cf46128af82e89c01ea251b48301c7f85dda41059b81dd110237268b9cab6, 2|61|WASSERZEICHEN|JA|08656b2d8a3396d011823853b9cd1cc6170bd570955636c24be4a4985ddf390e, 3|62|VARIANTE|JA|838d54cbd82779cf1c58d84d4a36230d1ad4157e1abfc433d1b509dc23b486d8, 1|63|VARIANTE|JA|866f48a24c9fa2d1ee3046913a11638c32f163164045c34948bdb8a51fa8ca69, 2|64|VARIANTE|JA|c8632f656f28a737e4bab1630ec890f425743a3288f082e58c42493875414f22]
   ok      Zahl der veralteten Ableitungen – 0
   ok      Reiter Rezepte: die Demo-Rezepte des Archivs – 12
-  info    vorher: 92 Medien, 71 Ableitungen (Summe 143855632154), 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  info    vorher: 92 Medien, 71 Ableitungen (Summe 154650310806), 2 Läufe, 568 Protokollzeilen, 92 KA_ROH
 
 == 2 Alle Ableitungen des Archivs hier nachgerechnet
-  ok      alle 64 Vorschauen und Ableitungen (12 Demo) hier gerechnet wie in der Datenbank – {BYTES=63, PIXEL=1} in 2301 ms []
+  ok      alle 64 Vorschauen und Ableitungen (12 Demo) hier gerechnet wie in der Datenbank – {BYTES=63, PIXEL=1} in 2291 ms []
 
 == 3 Kopie anlegen und in der Werkstatt öffnen
   ok      Hinzufügen gestartet
   ok      Kopie im Archiv – 1 Medium hinzugefügt
-  ok      M1168 in der Werkstatt: Original und die Vorschau des Laders – [Original, Vorschau]
+  ok      M1427 in der Werkstatt: Original und die Vorschau des Laders – [Original, Vorschau]
 
 == 4 Ableiten über die Werkstatt
-  ok      F1 Web: abgelegt, Byte für Byte wie die Vorschau – 238 ms · „F1 Web“ abgelegt, Byte für Byte wie die Vorschau · 173 ms in der Datenbank · aus: Original · JFIF 1280×720 · 45,3 KB | → JFIF 640×360 24BITRGB · 26,8 KB (59 %) · 22 ms |  
-  ok      F1 Web: Zeile in KA_ABLEITUNG – VARIANTE|EIGEN|F1 Web|-|f092ad26fe0ae07e66b364d10dbb67669c2a3dfcff19f8fed085eccd5af0919a
-  ok      F1 Schriftzug: abgelegt, Byte für Byte wie die Vorschau – 119 ms · „F1 Schriftzug“ abgelegt, Byte für Byte wie die Vorschau · 22 ms in der Datenbank · aus: F1 Web · JFIF 640×360 · 26,8 KB | → JFIF 640×360 24BITRGB · 27,1 KB (101 %) · 9 ms |  
-  ok      F1 Schriftzug: Zeile in KA_ABLEITUNG – WASSERZEICHEN|EIGEN|F1 Schriftzug|83|a2a5a1dc62aca93b7b9c2800c9429ce106a09678650f70912c1cf84aea9b22b2
-  ok      F1 GIF: abgelegt, Byte für Byte wie die Vorschau – 158 ms · „F1 GIF“ abgelegt, Byte für Byte wie die Vorschau · 71 ms in der Datenbank · aus: F1 Schriftzug · JFIF 640×360 · 27,1 KB | → GIFF 320×180 8BITLUTRGB · 20,0 KB (74 %) · 27 ms |  
-  ok      F1 GIF: Zeile in KA_ABLEITUNG – VARIANTE|EIGEN|F1 GIF|84|01e3eb04d517c47d93efc15bda92c31335285adc94c9a39b431b8cb6f8252147
-  ok      F1 Bildzeichen: abgelegt, Byte für Byte wie die Vorschau – 192 ms · „F1 Bildzeichen“ abgelegt, Byte für Byte wie die Vorschau · 113 ms in der Datenbank · aus: Original · JFIF 1280×720 · 45,3 KB | → JFIF 1280×720 24BITRGB · 48,0 KB (106 %) · 31 ms |  
-  ok      F1 Bildzeichen: Zeile in KA_ABLEITUNG – WASSERZEICHEN|EIGEN|F1 Bildzeichen|-|c97700c20ed990077ab99c27c311455e82b0a04bdac78ed865e7b0e582b18e7b
-  ok      F1 Ausschnitt: abgelegt, Pixel wie die Vorschau (Datei anders gepackt) – 178 ms · „F1 Ausschnitt“ abgelegt, Pixel wie die Vorschau (Datei anders gepackt) · 88 ms in der Datenbank · aus: Original · JFIF 1280×720 · 45,3 KB | → PNGF 633×451 24BITRGB · 133,5 KB (295 %) · 41 ms | Schieber geht nur, wenn sich die Bilder decken
-  ok      F1 Ausschnitt: Zeile in KA_ABLEITUNG – VARIANTE|EIGEN|F1 Ausschnitt|-|e80e46818c2a51ed50035b782821d0bddb8f902d48c75cf35b9d4a0bc650f1fa
+  ok      F1 Web: abgelegt, Byte für Byte wie die Vorschau – 217 ms · „F1 Web“ abgelegt, Byte für Byte wie die Vorschau · 128 ms in der Datenbank · aus: Original · JFIF 1280×720 · 47,6 KB | → JFIF 640×360 24BITRGB · 29,0 KB (61 %) · 21 ms |  
+  ok      F1 Web: Zeile in KA_ABLEITUNG – VARIANTE|EIGEN|F1 Web|-|ca5a70c4f99e9bdad0fc285b47e5eda639cb2b224dcce506877418cf891a8d74
+  ok      F1 Schriftzug: abgelegt, Byte für Byte wie die Vorschau – 99 ms · „F1 Schriftzug“ abgelegt, Byte für Byte wie die Vorschau · 30 ms in der Datenbank · aus: F1 Web · JFIF 640×360 · 29,0 KB | → JFIF 640×360 24BITRGB · 29,3 KB (101 %) · 10 ms |  
+  ok      F1 Schriftzug: Zeile in KA_ABLEITUNG – WASSERZEICHEN|EIGEN|F1 Schriftzug|341|53c93b3acdbfe7c879016cf0f2816db8d87c8841434b872bbe12d9370c936825
+  ok      F1 GIF: abgelegt, Byte für Byte wie die Vorschau – 121 ms · „F1 GIF“ abgelegt, Byte für Byte wie die Vorschau · 55 ms in der Datenbank · aus: F1 Schriftzug · JFIF 640×360 · 29,3 KB | → GIFF 320×180 8BITLUTRGB · 22,4 KB (76 %) · 34 ms | ORDX-0611: Metadaten der Quelle nicht uebernommen (EXIF: GIFF traegt kein EXIF)
+  ok      F1 GIF: Zeile in KA_ABLEITUNG – VARIANTE|EIGEN|F1 GIF|342|86cfac56e0bdc9de0a4487e729340ba83168a5d919763892f05eb0b1d8a2da5d
+  ok      F1 Bildzeichen: abgelegt, Byte für Byte wie die Vorschau – 161 ms · „F1 Bildzeichen“ abgelegt, Byte für Byte wie die Vorschau · 85 ms in der Datenbank · aus: Original · JFIF 1280×720 · 47,6 KB | → JFIF 1280×720 24BITRGB · 50,3 KB (106 %) · 30 ms |  
+  ok      F1 Bildzeichen: Zeile in KA_ABLEITUNG – WASSERZEICHEN|EIGEN|F1 Bildzeichen|-|f261fceb9a1a0df48edb55ac3ba27a10c6ed69483bca2ece30939ccbb70636f2
+  ok      F1 Ausschnitt: abgelegt, Pixel wie die Vorschau (Datei anders gepackt) – 146 ms · „F1 Ausschnitt“ abgelegt, Pixel wie die Vorschau (Datei anders gepackt) · 87 ms in der Datenbank · aus: Original · JFIF 1280×720 · 47,6 KB | → PNGF 633×451 24BITRGB · 135,7 KB (285 %) · 39 ms | Schieber geht nur, wenn sich die Bilder decken
+  ok      F1 Ausschnitt: Zeile in KA_ABLEITUNG – VARIANTE|EIGEN|F1 Ausschnitt|-|059a6ec9c3e82f8d93f8b01458d35eab5cbf8fa75424d2100eed73a03ef3e219
   ok      im Baum: Original, Vorschau, fünf neue – 7
   info    Bild: docs/pruefung/f1_check_werkstatt.png
   ok      Fehler der Datenbank kommen mit ihrer Nummer an: falscher Befehl, Ton, fremde Eltern, Vorschau entfernen – [20707, 20811, 20812, 20816]
@@ -39,14 +39,14 @@ Lauf 21.12.2026 15:51:39 · Java 21.0.8 · ORD_Studio 0.10.0 (F1)
   ok      nach F5: „F1 Web“ und die beiden darunter veraltet – 3 veraltet im Archiv
   ok      Erneuern: alles wieder aktuell, gleiche Prüfsumme – „F1 Web“ erneuert
   ok      „Alle veralteten“ gesperrt: keine da
-  ok      Entfernen: Rückfrage nennt die zwei darunter – „F1 Web“ von M1168 entfernen?
+  ok      Entfernen: Rückfrage nennt die zwei darunter – „F1 Web“ von M1427 entfernen?
 
 Darunter hängen 2 Ableitungen, sie gehen mit: F1 Schriftzug, F1 GIF
   ok      weg mit dem Teilbaum, die anderen bleiben; Quelle ist das Original – „F1 Web“ entfernt, dazu 2 darunter
 
 == 6 Aufräumen – am Ende nichts verändert
-  info    entfernt: [M1168] mit ihren Ableitungen, dazu 1 Lauf (sein Protokoll mit ON DELETE CASCADE)
-  ok      Medien, Ableitungen (mit Prüfsummen), Läufe, Protokoll, KA_ROH wie vorher – 92 Medien, 71 Ableitungen (Summe 143855632154), 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  info    entfernt: [M1427] mit ihren Ableitungen, dazu 1 Lauf (sein Protokoll mit ON DELETE CASCADE)
+  ok      Medien, Ableitungen (mit Prüfsummen), Läufe, Protokoll, KA_ROH wie vorher – 92 Medien, 71 Ableitungen (Summe 154650310806), 2 Läufe, 568 Protokollzeilen, 92 KA_ROH
   ok      keine offene Transaktion in der Studio-Sitzung
 
-30 bestanden, 0 fehlgeschlagen, 4 Hinweise · 21347 ms
+30 bestanden, 0 fehlgeschlagen, 4 Hinweise · 19556 ms

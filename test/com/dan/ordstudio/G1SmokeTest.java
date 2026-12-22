@@ -161,7 +161,7 @@ public final class G1SmokeTest {
         while (m.find()) {
             long id = l.size() + 1;
             String t = m.group(2) + "|" + m.group(3) + "|" + m.group(4) + "|" + m.group(5);
-            l.add(new Merkmalsatz(id, m.group(1), "BILD", true, "0.6.0", 1L, null, t, Merkmale.lesen(t)));
+            l.add(new Merkmalsatz(id, m.group(1), "BILD", true, "0.7.1", 1L, null, t, Merkmale.lesen(t)));
             medien.add(new Medium(id, m.group(1), m.group(1).startsWith("V") ? Art.VIDEO : Art.BILD, "Probe", null,
                     id % 3, null, null, "bilder/x.jpg", List.of(), null, null,
                     com.dan.ordstudio.daten.Status.ANALYSIERT, null, null, null, "image/jpeg", "JFIF", 1L, 1L, 1L, null,
@@ -609,7 +609,7 @@ public final class G1SmokeTest {
         edt(() -> h.modulOeffnen("aehnlich"));
         warte(() -> x.bereit(), 5000);
         p.pruefe("Datenbank ohne 6b: sagt, was einzuspielen ist", edt(x::leertext).contains(
-                "@install/stufe6b_aktualisieren.sql") && edt(x::leertext).contains("@install/merkmale.sql") && !edt(() -> x
+                "@install/install.sql") && edt(x::leertext).contains("@install/laden.sql") && !edt(() -> x
                         .leerKnopf().isVisible()), edt(x::leertext).replace('\n', ' '));
         fake.aehnlich.stand = "6b";
         edt(() -> h.trennen());

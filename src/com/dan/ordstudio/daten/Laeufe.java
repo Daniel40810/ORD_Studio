@@ -69,15 +69,23 @@ public final class Laeufe {
     /** Der Stand, den Stufe D braucht. */
     public static final String STAND_4D = "4d";
 
+    /** Der Stand mit Metadaten und Text je Medium (Schritte METADATEN ab 7b und TEXT). */
+    public static final String STAND_7C = "7c";
+
     /** Der Stand mit Vorschaubildern und Demo-Ableitungen (Schritte VORSCHAU und ABLEITEN). */
     public static final String STAND_5C = "5c";
 
     /**
      * Kann {@code KA_LADEN} mit diesem Stand, was der Lade-Leitstand braucht – {@value #STAND_4D} oder
-     * später? Stände sind Stufe und Buchstabe ({@code 4b}, {@code 4d}, {@code 5c}, {@code 6b}).
+     * später? Stände sind Stufe und Buchstabe ({@code 4b}, {@code 4d}, {@code 5c}, {@code 7c}).
      */
     public static boolean ab4d(String stand) {
-        return stand != null && stand.compareTo(STAND_4D) >= 0;
+        return ab(stand, STAND_4D);
+    }
+
+    /** Ist {@code stand} mindestens {@code soll}? {@code null} ist es nie. */
+    public static boolean ab(String stand, String soll) {
+        return stand != null && stand.compareTo(soll) >= 0;
     }
 
     private Laeufe() {

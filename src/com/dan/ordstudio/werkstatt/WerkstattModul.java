@@ -7,6 +7,7 @@ import com.dan.foptionpane.FOptionPane;
 import com.dan.fsplitpane.FSplitPane;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
+import com.dan.ordstudio.Einspielen;
 import com.dan.ordstudio.archiv.Anzeige;
 import com.dan.ordstudio.betrachter.Zoombar;
 import com.dan.ordstudio.betrachter.bild.Bildleser;
@@ -563,8 +564,7 @@ public final class WerkstattModul implements Modul {
             baum.veraltetImArchiv(veraltet);
             rezepteZeigen();
             if (stand == null) {
-                leerZeigen("Die Werkstatt braucht den Ableitungsbaum aus ORD_DEMO 5c\n"
-                        + "als SYS @install/stufe6_aktualisieren.sql, dann als ORD_DEMO @install/ableiten.sql");
+                leerZeigen("Die Werkstatt braucht den Ableitungsbaum (ab ORD_DEMO 5c)\n" + Einspielen.neu());
             } else {
                 Medium m = wartend != null ? wartend : archivWahl.get();
                 wartend = null;

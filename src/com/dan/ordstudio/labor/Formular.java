@@ -208,7 +208,8 @@ public final class Formular extends JPanel {
             f.setPreferredSize(new Dimension(BREITE, f.getPreferredSize().height));
             return f;
         }
-        Auswahlpille pille = new Auswahlpille("P_OPTIONEN".equals(n) ? "Vorlage" : SiWerte.kennt(p) ? "Wert" : "Name");
+        Auswahlpille pille = new Auswahlpille("P_OPTIONEN".equals(n) || xmp(n, p) ? "Vorlage"
+                : SiWerte.kennt(p) || metadatentyp(n) || kodierung(n) ? "Wert" : "Name");
         pille.setzen(schnell);
         pille.beobachten(() -> {
             if (!pille.gewaehlt().isEmpty()) {
@@ -239,12 +240,26 @@ public final class Formular extends JPanel {
                 return "Hex (0x… oder Paare), leer = NULL";
             case CLOB:
                 return "Text; leer = NULL (IN OUT: ein leerer temporärer CLOB)";
+            case XML:
+                return "ein XML-Dokument; für XMP ein xmpMetadata mit rdf:RDF nach Oracles Schema, leer = NULL";
             default:
                 return p.vorgabe() ? "leer = die Vorgabe der Methode" : "leer = NULL";
         }
     }
 
-    /** Schnellwahl: Optionen der Analyse, Attributnamen für {@code get_attribute}. */
+    private static boolean xmp(String n, Parameter p) {
+        return p.sorte() == Parameter.Sorte.XML || "P_XMP".equals(n);
+    }
+
+    private static boolean metadatentyp(String n) {
+        return "P_TYP".equals(n) || "P_METADATA_TYPE".equals(n);
+    }
+
+    private static boolean kodierung(String n) {
+        return "P_KODIERUNG".equals(n) || "P_ENCODING".equals(n);
+    }
+
+    /** Schnellwahl: Optionen der Analyse, Attributnamen für {@code get_attribute}, Metadatentyp, Kodierung, XMP. */
     static List<Schalterleiste.Schalter> schnellwahl(String n, Parameter p, Art art) {
         List<Schalterleiste.Schalter> l = new ArrayList<>();
         if (SiWerte.kennt(p)) {
@@ -253,6 +268,15 @@ public final class Formular extends JPanel {
                 l.add(sch("", "–"));
                 w.forEach(x -> l.add(sch(x, x)));
             }
+        } else if (xmp(n, p)) {
+            l.add(sch("", "–"));
+            l.add(sch(Aufrufbauer.XMP_VORLAGE, "XMP mit Titel"));
+        } else if (metadatentyp(n)) {
+            l.add(sch("", "–"));
+            List.of("ALL", "ORDIMAGE", "XMP", "EXIF", "IPTC-IIM").forEach(x -> l.add(sch(x, x)));
+        } else if (kodierung(n)) {
+            l.add(sch("", "–"));
+            List.of("UTF-8", "UTF-16", "UTF-16BE", "UTF-16LE").forEach(x -> l.add(sch(x, x)));
         } else if ("P_OPTIONEN".equals(n)) {
             l.add(sch("", "–"));
             for (String o : List.of("tiefe=struktur", "tiefe=voll", "tiefe=voll; pruefsumme=ja", "pruefsumme=ja",

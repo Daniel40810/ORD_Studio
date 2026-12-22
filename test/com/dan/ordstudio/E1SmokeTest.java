@@ -77,6 +77,9 @@ import javax.swing.SwingUtilities;
  */
 public final class E1SmokeTest {
 
+    /** Alle Fassungen in den Paketköpfen von ORDX 0.7.1 (install/20_ordx): 466 aus 0.6.0 und 15 für Metadaten und Text. */
+    private static final int FASSUNGEN = 481;
+
     private static final Pattern SCHREIBEND = Pattern.compile(
             "(?i)\\bUPDATE\\s+\\w|\\bINSERT\\s+INTO\\b|\\bDELETE\\s+FROM\\b|\\bCOMMIT\\b|\\bMERGE\\s+INTO\\b");
 
@@ -159,7 +162,7 @@ public final class E1SmokeTest {
         p.info("Version " + Version.STUDIO + " · " + Version.STUFE + " (E1 kam mit 0.8.0)");
         katalog = new Methodenkatalog(Methodenkatalog.bauen("ORDX", Ordxkatalog.ordx()),
                 Methodenkatalog.bauen("ORDSYS", Ordxkatalog.ordsys()));
-        p.gleich("Katalog: 466 ORDX-Fassungen aus den Paketspezifikationen", 466, katalog.ordx().size());
+        p.gleich("Katalog: " + FASSUNGEN + " ORDX-Fassungen aus den Paketspezifikationen", FASSUNGEN, katalog.ordx().size());
         Map<String, int[]> z = katalog.zaehlung();
         p.pruefe("neun Pakete, ORDX_SI dabei", z.size() == 9 && z.keySet().containsAll(Methodenkatalog.ORDX_PAKETE), z.keySet()
                 .toString());
@@ -186,13 +189,18 @@ public final class E1SmokeTest {
         Gegenstueck eigen = Gegenstueck.finden(katalog, katalog.fassungen("ORDX_SI", "VERGLEICHEN").get(0));
         p.pruefe("ordx_si.vergleichen: neu in ORDX, kein Name von SQL/MM", eigen.neu() && !eigen.sqlmm()
                 && eigen.hinweis().contains("neu in ORDX"), eigen.hinweis());
-        p.pruefe("ORDX_IMAGE: 51 Namen, 94 Fassungen", z.get("ORDX_IMAGE")[0] == 51 && z.get("ORDX_IMAGE")[1] == 94,
+        p.pruefe("ORDX_IMAGE: 53 Namen, 100 Fassungen", z.get("ORDX_IMAGE")[0] == 53 && z.get("ORDX_IMAGE")[1] == 100,
                 z.get("ORDX_IMAGE")[0] + "/" + z.get("ORDX_IMAGE")[1]);
         int summe = 0;
         for (Methodenkatalog.Gruppe g : Methodenkatalog.Gruppe.values()) {
             summe += katalog.inGruppe(g).size();
         }
-        p.gleich("jede Fassung in genau einer Gruppe", 466, summe);
+        p.gleich("jede Fassung in genau einer Gruppe", FASSUNGEN, summe);
+        List<Methode> md = katalog.inGruppe(Methodenkatalog.Gruppe.METADATEN);
+        p.pruefe("Metadaten und Text: fünf Namen, je drei Fassungen (Objekt, BLOB, BFILE), alle aufrufbar",
+                md.size() == 15 && md.stream().map(Methode::name).distinct().count() == 5
+                && md.stream().allMatch(m -> Methodenkatalog.gesperrt(m) == null), md.stream().map(Methode::anzeigeName)
+                        .distinct().toList().toString());
         p.gleich("ORDX_FORMAT.ANALYSIEREN: sechs Fassungen", 6, katalog.fassungen("ORDX_FORMAT", "ANALYSIEREN").size());
         long gesperrt = katalog.ordx().stream().filter(m -> Methodenkatalog.gesperrt(m) != null).count();
         long exporte = katalog.ordx().stream().filter(m -> "EXPORT".equals(m.name())).count();
@@ -222,7 +230,7 @@ public final class E1SmokeTest {
         Gegenstueck pr = Gegenstueck.finden(katalog, katalog.fassungen("ORDX_IMAGE", "PRUEFEN").get(0));
         p.pruefe("ordx_image.pruefen: neu in ORDX", pr.neu(), pr.hinweis());
         long mit = katalog.ordx().stream().filter(m -> !Gegenstueck.finden(katalog, m).neu()).count();
-        p.info(mit + " von 466 Fassungen mit ORDSYS-Gegenstück im Stellvertreter-Ausschnitt von ORDSYS");
+        p.info(mit + " von " + FASSUNGEN + " Fassungen mit ORDSYS-Gegenstück im Stellvertreter-Ausschnitt von ORDSYS");
         p.pruefe("mindestens 30 Gegenstücke im Ausschnitt", mit >= 30, String.valueOf(mit));
 
         // Blöcke
@@ -264,6 +272,36 @@ public final class E1SmokeTest {
         String f = fehler(() -> Aufrufbauer.wert(nr, "zwölf"));
         p.pruefe("Eingabe „zwölf“ für eine Zahl: deutsche Meldung", f != null && f.contains("p_nr"), f);
         p.gleich("Eingabe „3,5“ für eine Zahl", new java.math.BigDecimal("3.5"), Aufrufbauer.wert(nr, "3,5"));
+
+        // Metadaten: XMLType herein, XMLSequenceType heraus (ORDX 0.7)
+        Methode gm = fassung("ORDX_IMAGE", "GET_METADATA", "p_bild,p_metadata_type");
+        Gegenstueck ggm = Gegenstueck.finden(katalog, gm);
+        p.pruefe("get_metadata(p_bild) → ORDImage.getMetadata, Typ zugeordnet", !ggm.neu() && "ORDIMAGE".equals(ggm
+                .ordsys().paket()) && "Methode des Typs".equals(ggm.art()) && ggm.zuordnung().containsKey(
+                        "METADATATYPE"), ggm.neu() ? ggm.hinweis() : ggm.ordsys().signatur());
+        Aufrufbauer.Block bgm = Aufrufbauer.ordx(gm, b01, Aufrufbauer.vorgaben(gm, null, true));
+        Aufrufbauer.Block bgs = Aufrufbauer.ordsys(ggm, gm, b01, Aufrufbauer.vorgaben(gm, null, true));
+        p.pruefe("Block get_metadata: XMLSequenceType, je Dokument ein Stück im CLOB, Vorgabe ALL bleibt weg",
+                bgm.jdbc().contains("v_r     SYS.XMLSequenceType;") && bgm.jdbc().contains("a_folge(v_r)")
+                && bgm.jdbc().contains("LOOP xml_aus(v_r(i)); END LOOP;") && bgm.jdbc().contains(
+                        "ordx.ordx_image.get_metadata(p_bild => v_p_bild)") && zaehle(bgm.jdbc(), "? :=")
+                        == Aufrufbauer.AUS && bgs.jdbc().contains("v_self.getMetadata("), null);
+        Methode pm = fassung("ORDX_IMAGE", "PUT_METADATA", "p_image_blob,p_dest,p_xml_data,p_metadata_type,p_encoding");
+        Map<String, String> vpm = Aufrufbauer.vorgaben(pm, null, true);
+        Aufrufbauer.Block bpm = Aufrufbauer.ordx(pm, b01, vpm);
+        p.pruefe("Block put_metadata: XMLTYPE('' || ?) mit der Vorlage als Bindewert, Ziel ein leerer BLOB", bpm.jdbc()
+                .contains("v_p_xml_data := XMLTYPE('' || ?);") && bpm.rein().stream().anyMatch(x -> Aufrufbauer.XMP_VORLAGE
+                        .equals(x.wert())) && Aufrufbauer.LEER.equals(vpm.get("P_DEST")) && !bpm.jdbc().contains(
+                                "a_folge"), null);
+        p.pruefe("Metadaten-Blöcke: nur ASCII, nichts Schreibendes", List.of(bgm, bgs, bpm).stream().allMatch(x ->
+                x.jdbc().chars().allMatch(c -> c < 128) && x.skript().replaceFirst("(?s)^.*?DECLARE", "").chars()
+                        .allMatch(c -> c < 128) && !SCHREIBEND.matcher(x.jdbc()).find()), null);
+        Parameter xp = pm.parameter("P_XML_DATA");
+        String fx = fehler(() -> Aufrufbauer.wert(xp, "<xmpMetadata><offen></xmpMetadata>"));
+        p.pruefe("Eingabe mit kaputtem XML: lesbare Meldung statt Blockfehler", fx != null && fx.startsWith(
+                "p_xml_data: kein lesbares XML"), fx);
+        Gegenstueck tx = Gegenstueck.finden(katalog, katalog.fassungen("ORDX_FORMAT", "TEXTAUSZUG").get(0));
+        p.pruefe("textauszug: neu in ORDX, mit eigenem Grund", tx.neu() && tx.hinweis().contains("Text"), tx.hinweis());
 
         // Vergleich
         String j = "{\"status\":\"OK\",\"art\":\"BILD\",\"breite\":640,\"pruefsumme\":\"ABCDEF\","
@@ -383,7 +421,7 @@ public final class E1SmokeTest {
             return;
         }
         Methodenkatalog k = s.jetzt("katalog", Methodenkatalog::lesen);
-        p.pruefe("Katalog über die Sitzung: 466 ORDX, ORDSYS-Ausschnitt", k.ordx().size() == 466
+        p.pruefe("Katalog über die Sitzung: alle ORDX-Fassungen, ORDSYS-Ausschnitt", k.ordx().size() == FASSUNGEN
                 && k.ordsys().size() > 20, k.ordx().size() + " / " + k.ordsys().size());
         Kuestenarchiv.Eintrag e1 = fake.archiv.medien.get(0);
         Aufrufbauer.Ziel ziel = new Aufrufbauer.Ziel(e1.id, e1.kennung, Art.BILD);
@@ -498,7 +536,7 @@ public final class E1SmokeTest {
         edt(() -> h.befehle().finde("archiv.labor").ausfuehren());
         warte(() -> lab.katalog() != null && lab.medium() != null, 8000);
         p.gleich("„Im Labor öffnen“: Labor vorn", "labor", edt(() -> h.dock().vorne(Zone.MITTE).kennung()));
-        p.pruefe("Katalog gelesen, Medium B01", lab.katalog() != null && lab.katalog().ordx().size() == 466
+        p.pruefe("Katalog gelesen, Medium B01", lab.katalog() != null && lab.katalog().ordx().size() == FASSUNGEN
                 && lab.medium() != null && "B01".equals(lab.medium().kennung()), lab.medium() == null ? null
                         : lab.medium().kennung());
         p.pruefe("links vorn der Methodenbaum, daneben der Baum des Archivs; rechts das Detailblatt von B01",
@@ -571,6 +609,36 @@ public final class E1SmokeTest {
         String art = edt(() -> lab.ordxSeite().detailArt());
         p.pruefe("get_content: BLOB als Bild oder Hex", gc != null && gc.ordx().blob() != null
                 && ("bild".equals(art) || "text".equals(art)), art);
+
+        // Metadaten (ORDX 0.7): mehrere XML-Dokumente, XMP schreiben, Textauszug
+        edt(() -> {
+            lab.waehle("ORDX_IMAGE", "GET_METADATA", null);
+            lab.waehleFassung("p_bild,p_metadata_type");
+        });
+        Laborbuch.Eintrag gme = ausfuehren(() -> lab.ausfuehren());
+        p.pruefe("get_metadata(B01): je Dokument eine Quelle in der XML-Ansicht, ORDSYS wirft", gme != null
+                && !gme.ordx().wirft() && gme.ordsys() != null && gme.ordsys().benutzerdefiniert()
+                && "xml".equals(edt(() -> lab.ordxSeite().detailArt()))
+                && edt(() -> List.copyOf(lab.ordxSeite().xml().gelesen().keySet())).equals(List.of(
+                        "ordImageAttributes", "xmpMetadata", "exifMetadata")), gme == null ? null : gme.ordx()
+                                .ausgabe("RETURN") == null ? gme.ordx().text() : gme.ordx().ausgabe("RETURN").wert());
+        bild(h.frame(), "e1_metadaten.png");
+        edt(() -> lab.formular().setze("P_METADATA_TYPE", "XMP"));
+        Laborbuch.Eintrag gmx = ausfuehren(() -> lab.ausfuehren());
+        p.pruefe("Metadatentyp XMP: ein Dokument", gmx != null && gmx.ordx().dokumente().keySet().equals(java.util.Set
+                .of("xmpMetadata")), gmx == null ? null : gmx.ordx().dokumente().keySet().toString());
+        edt(() -> {
+            lab.waehle("ORDX_IMAGE", "PUT_METADATA", null);
+            lab.waehleFassung("p_image_blob,p_dest,p_xml_data,p_metadata_type,p_encoding");
+        });
+        Laborbuch.Eintrag pme = ausfuehren(() -> lab.ausfuehren());
+        p.pruefe("put_metadata(BLOB): die neue Datei als Bild, das XMP aus der Vorlage steht darin", pme != null
+                && !pme.ordx().wirft() && pme.ordx().blob() != null && "bild".equals(edt(() -> lab.ordxSeite()
+                        .detailArt())) && new String(pme.ordx().blob(), StandardCharsets.ISO_8859_1).contains(
+                                "Probe aus dem Labor"), pme == null ? null : pme.ordxText());
+        edt(() -> lab.formular().setze("P_XML_DATA", "<kaputt"));
+        p.pruefe("kaputtes XML im Formular: Meldung mit dem Parameter", edt(() -> lab.formular().pruefen()) != null
+                && edt(() -> lab.formular().pruefen()).startsWith("p_xml_data"), edt(() -> lab.formular().pruefen()));
 
         // ORDX_SI (seit F1 im Baum): vier Fassungen mit gleichen Argumentnamen
         edt(() -> lab.waehle("ORDX_SI", "SI_GET_THMBNL", null));
@@ -709,6 +777,26 @@ public final class E1SmokeTest {
             p.pruefe(m + ": analysieren läuft, Datenbank = lokal", x != null && !x.ordx().wirft()
                     && x.vergleich() != null && x.vergleich().gleich(), x == null ? null : x.vergleichText());
         }
+        // D01: Analyse und Text nebeneinander
+        edt(() -> {
+            ar.waehlen("D01");
+            lab.waehle("ORDX_FORMAT", "TEXTAUSZUG", null);
+            lab.waehleFassung("p_quelle,p_text");
+        });
+        Laborbuch.Eintrag txt = ausfuehren(() -> lab.ausfuehren());
+        p.pruefe("textauszug(D01): der Text vorn, die Analyse einen Klick daneben", txt != null && !txt.ordx().wirft()
+                && txt.ordx().clob() != null && txt.ordx().json() != null && "text".equals(edt(() -> lab.ordxSeite()
+                        .detailArt())) && edt(() -> lab.ordxSeite().detailWahl().isVisible())
+                && edt(() -> lab.ordxSeite().detailText()).equals(txt.ordx().clob()), txt == null ? null : Vergleich
+                        .flach(txt.ordx().json()).get("text_woerter") + " Wörter");
+        edt(() -> lab.ordxSeite().detailWahl().umschalten("json"));
+        p.pruefe("„Analyse“: das JSON als Baum", "json".equals(edt(() -> lab.ordxSeite().detailArt()))
+                && edt(() -> lab.ordxSeite().json().knoten()) > 5, null);
+        bild(h.frame(), "e1_textauszug.png");
+        edt(() -> {
+            lab.waehle("ORDX_FORMAT", "ANALYSIEREN", null);
+            lab.waehleFassung("p_quelle,p_optionen");
+        });
         p.pruefe("A01 → Baum mit ordx_audio, ohne ordx_image", edt(() -> {
             ar.waehlen("A01");
             return lab.baum().pakete().contains("ordx_audio") && !lab.baum().pakete().contains("ordx_image");

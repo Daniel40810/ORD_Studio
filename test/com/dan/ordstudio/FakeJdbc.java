@@ -147,7 +147,7 @@ final class FakeJdbc {
         antwort("FROM dual", (s, b) -> zeilen(new Object[] {new BigDecimal(1)}));
         antwort("SYS_CONTEXT('USERENV','CON_NAME')", (s, b) -> zeilen(new Object[] {"ORD_DEMO", "PDBORCL", dbaWert, "ORCL"}));
         antwort("CLIENT_PROGRAM_NAME", (s, b) -> zeilen(new Object[] {"ORD_Studio"}));
-        antwort("ordx.ordx_info.version", (s, b) -> zeilen(new Object[] {"0.6.0", new BigDecimal(6), "6a", "0.6.0",
+        antwort("ordx.ordx_info.version", (s, b) -> zeilen(new Object[] {"0.7.1", new BigDecimal(7), "7c", "0.7.1",
             "1.8.0_301", "NEIN"}));
         // Startübersicht
         antwort("TO_CHAR(gestartet_am", (s, b) -> zeilen(new Object[] {new BigDecimal(1), "FERTIG", "20.12.2026 16:31",
@@ -231,7 +231,7 @@ final class FakeJdbc {
             Kuestenarchiv.Eintrag e = k.nachId.get(((Number) b.get(0)).longValue());
             return e == null ? new ArrayList<>() : zeilen(k.roh(e));
         });
-        antwort("getClobVal", (s, b) -> {
+        antwort("r.eigenschaften.getClobVal", (s, b) -> {
             Kuestenarchiv.Eintrag e = k.nachId.get(((Number) b.get(0)).longValue());
             return e == null ? new ArrayList<>() : zeilen(new Object[] {k.eigenschaften(e)});
         });

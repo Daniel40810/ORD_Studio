@@ -55,6 +55,11 @@ public final class Seitenansicht extends JPanel {
     private final CardLayout reiterKarten = new CardLayout();
     private final JPanel reiterFlaeche = new JPanel(reiterKarten);
     private final Feldliste ausgaben = new Feldliste();
+    /** „Analyse“ und Inhalt nebeneinander, wenn eine Methode JSON und einen Inhalt liefert. */
+    private final Schalterleiste detailWahl = new Schalterleiste(true);
+    /** Die Zeilen über dem Detail; ausgeblendet kosten sie auch keinen Abstand. */
+    private final JPanel ueberDetail = new JPanel(new BorderLayout(0, 4));
+    private final JPanel wahlzeile = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
     private final CardLayout karten = new CardLayout();
     private final JPanel detail = new JPanel(karten);
     private final JsonAnsicht json = new JsonAnsicht();
@@ -97,7 +102,18 @@ public final class Seitenansicht extends JPanel {
         JPanel erg = new JPanel(new BorderLayout(0, 6));
         erg.setOpaque(false);
         erg.setBorder(BorderFactory.createEmptyBorder(6, 2, 2, 2));
-        erg.add(ausgaben, BorderLayout.NORTH);
+        ueberDetail.setOpaque(false);
+        ueberDetail.add(ausgaben, BorderLayout.CENTER);
+        wahlzeile.setOpaque(false);
+        wahlzeile.add(detailWahl);
+        ueberDetail.add(wahlzeile, BorderLayout.SOUTH);
+        zeilenZeigen(true, false);
+        detailWahl.beobachten(() -> {
+            if (detailWahl.gewaehlt() != null) {
+                zeigen(detailWahl.gewaehlt());
+            }
+        });
+        erg.add(ueberDetail, BorderLayout.NORTH);
         erg.add(detail, BorderLayout.CENTER);
 
         aufruf.setEditable(false);
@@ -209,7 +225,7 @@ public final class Seitenansicht extends JPanel {
         status.setToolTipText(grund == null || grund.isBlank() ? null : grund);
         status.setForeground(Look.leise());
         ausgaben.setzen(List.of());
-        ausgaben.setVisible(true);
+        zeilenZeigen(true, false);
         objekt.setzen(List.of());
         aufruf.setText("");
         aufrufHinweis.setText(" ");
@@ -259,41 +275,32 @@ public final class Seitenansicht extends JPanel {
         }
         ausgaben.setzen(f);
         // nur eine JSON-Ausgabe: sie steht unten als Baum, die Zeile darüber spart Höhe
-        ausgaben.setVisible(!(f.size() == 1 && !e.wirft() && e.ausgaben().size() == 1 && e.ausgaben().get(0).json()));
+        boolean mitAusgaben = !(f.size() == 1 && !e.wirft() && e.ausgaben().size() == 1 && e.ausgaben().get(0).json());
         // die Hauptausgabe im Detail
         String js = e.json();
+        zeilenZeigen(mitAusgaben, false);
         if (e.wirft() && js == null) {
             text.setText(e.benutzerdefiniert() ? e.text() + "\n\nBenutzerdefinierte Ausnahme (SQLCODE 1): so melden die "
                     + "ORDSYS-Methoden in Oracle 21c, dass sie abgeschaltet sind. Ohne Handler meldet die Datenbank "
                     + "ORA-06510." : e.text());
             text.setCaretPosition(0);
             zeigen(TEXT);
-        } else if (js != null) {
-            json.setzen(js);
-            zeigen(JSON);
-        } else if (e.blob() != null) {
-            BufferedImage bi = bild(e.blob());
-            if (bi != null) {
-                bild.setIcon(new ImageIcon(bi));
-                bild.setText(null);
-                zeigen(BILD);
-            } else {
-                text.setText(e.blob().length + " Byte\n\n" + Hexansicht.hex(e.blob(), 4096));
-                text.setCaretPosition(0);
-                zeigen(TEXT);
-            }
-        } else if (e.clob() != null) {
-            String c = e.clob().trim();
-            if (c.startsWith("<")) {
-                xml.setzen(Map.of("Ergebnis", c));
-                zeigen(XML);
-            } else {
-                text.setText(e.clob());
-                text.setCaretPosition(0);
-                zeigen(TEXT);
-            }
         } else {
-            zeigen(NICHTS);
+            String inhalt = inhaltSetzen(e);
+            if (js != null) {
+                json.setzen(js);
+            }
+            // beides da: bei Metadaten und Text zählt der Inhalt, sonst die Analyse
+            boolean beides = js != null && !NICHTS.equals(inhalt);
+            boolean erstInhalt = Methodenkatalog.gruppe(e.block().methode()) == Methodenkatalog.Gruppe.METADATEN;
+            String erst = js == null || beides && erstInhalt ? inhalt : JSON;
+            if (beides) {
+                detailWahl.setzen(List.of(new Schalterleiste.Schalter(JSON, "Analyse"), new Schalterleiste.Schalter(
+                        inhalt, XML.equals(inhalt) ? "XML" : BILD.equals(inhalt) ? "Bild" : "Text")));
+                detailWahl.setzeAn(Set.of(erst));
+            }
+            zeilenZeigen(mitAusgaben, beides);
+            zeigen(erst);
         }
         // Objekt vorher → nachher
         List<Feldliste.Feld> o = new ArrayList<>();
@@ -327,6 +334,38 @@ public final class Seitenansicht extends JPanel {
                 vergleichKopf.setForeground(v.gleich() ? Look.ok() : Look.fehler());
             }
         }
+    }
+
+    private void zeilenZeigen(boolean mitAusgaben, boolean mitWahl) {
+        ausgaben.setVisible(mitAusgaben);
+        wahlzeile.setVisible(mitWahl);
+        ueberDetail.setVisible(mitAusgaben || mitWahl);
+    }
+
+    /** Füllt Bild, XML oder Text mit dem Inhalt des Ergebnisses; liefert die Karte oder {@link #NICHTS}. */
+    private String inhaltSetzen(Laborergebnis e) {
+        if (e.blob() != null) {
+            BufferedImage bi = bild(e.blob());
+            if (bi != null) {
+                bild.setIcon(new ImageIcon(bi));
+                bild.setText(null);
+                return BILD;
+            }
+            text.setText(e.blob().length + " Byte\n\n" + Hexansicht.hex(e.blob(), 4096));
+            text.setCaretPosition(0);
+            return TEXT;
+        }
+        if (e.clob() == null) {
+            return NICHTS;
+        }
+        Map<String, String> dok = e.dokumente();
+        if (!dok.isEmpty()) {
+            xml.setzen(dok);
+            return XML;
+        }
+        text.setText(e.clob());
+        text.setCaretPosition(0);
+        return TEXT;
     }
 
     private void vergleichFiltern() {
@@ -375,6 +414,15 @@ public final class Seitenansicht extends JPanel {
 
     public JsonAnsicht json() {
         return json;
+    }
+
+    public XmlAnsicht xml() {
+        return xml;
+    }
+
+    /** „Analyse“ neben dem Inhalt; sichtbar nur, wenn eine Methode beides liefert. */
+    public Schalterleiste detailWahl() {
+        return detailWahl;
     }
 
     public Feldliste ausgaben() {
