@@ -3,6 +3,7 @@
 Stand 20.12.2026. Plan und Entscheidungen: [KONZEPT.md](../KONZEPT.md) („Entscheidungen zu C1“, alle zwölf A). C1 kommt in zwei Lieferungen (Entscheidung 12): **C1a Bild** (Punkte 1–5 und 11) jetzt, **C1b Dokument** (Punkte 6–10) danach.
 
 > **Abgeschlossen (20.12.2026, 20:33):** `C1aSmokeTest` 107 bestanden, 0 fehlgeschlagen; `C1aCheck` 22 bestanden, 0 fehlgeschlagen; `A1SmokeTest` 176 bestanden, 0 fehlgeschlagen. Gebaut (`exe`) und gepusht.
+> **Erneut mit 0.16.0 (22.12.2026, H3):** `C1aCheck` 22 bestanden, 0 fehlgeschlagen. EXIF, XMP und GPS liest seitdem die Engine.
 
 ![Betrachter mit B01 aus PDBORCL (C1aCheck)](c1a_check_betrachter.png)
 

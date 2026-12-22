@@ -1,6 +1,6 @@
 # ORD_Studio – Konzept
 
-Stand: 22.12.2026 (0.14.0: H1 Karte gebaut, alle SmokeTests ohne Fehler; `H1Check` gegen PDBORCL steht aus)
+Stand: 22.12.2026 (0.16.0: Stufe H abgeschlossen – Karte, Suche, Metadaten; als Nächstes ORD_DEMO Stufe 8, dann I)
 
 ## Ziel
 
@@ -627,5 +627,5 @@ Alles Lokale liegt unter `~/.ordstudio/` (Entscheidung 7):
 - Nachtrag 0.13.1 zu ORD_DEMO Stufe 7 (7a–7c: Metadaten, Positionen, Volltext), gebaut ([pruefung/Nachtrag_0.13.1.md](pruefung/Nachtrag_0.13.1.md)): ORDX 0.7.1 erwartet, `Einspielen` nennt die fehlenden Skripte; Schritte METADATEN und TEXT; Selbsttest 102 bis 104; Labor mit `XMLType` und `XMLSequenceType`; Medienzahlen aus dem Manifest. Alle 17 SmokeTests ohne Fehler, elf Checks gegen PDBORCL ohne Fehler. Für ORD_DEMO vorgemerkt: `stufe6_aktualisieren.sql`, `stufe6b_aktualisieren.sql` und `stufe7a_aktualisieren.sql` brechen mit den heutigen Dateien an ihrer eigenen Versionsprüfung ab – als abgelöst kennzeichnen.
 - H1 abgeschlossen (0.14.0 · H1): `H1SmokeTest` 105/0, `H1Check` 21/0 gegen PDBORCL im ersten Lauf ([pruefung/H1.md](pruefung/H1.md)): Entfernungen und Umkreise wie Oracle Spatial, Datenbank danach wie vorher.
 - H2 abgeschlossen (0.15.0 · H2): `H2SmokeTest` 97/0, `H2Check` 21/0 gegen PDBORCL im zweiten Lauf ([pruefung/H2.md](pruefung/H2.md)): Suchen, Fundstellen und Umkreise wie `KA_SUCHE`, alle 193 Sprünge im Bild; im ersten Lauf lagen sechs außerhalb schmaler Spalten.
-- H3 gebaut (0.16.0 · H3): `H3SmokeTest` 75/0, alle übrigen SmokeTests ohne Fehler ([pruefung/H3.md](pruefung/H3.md)). Der erste `H3Check` (13/27) fand, dass das Studio CLOB-Spalten falsch las; behoben. Offen: `H3Check` und `C1aCheck` gegen PDBORCL. Damit ist H bis auf die Checks fertig; als Nächstes ORD_DEMO Stufe 8 (Migration), dann I.
+- H3 abgeschlossen (0.16.0 · H3): `H3SmokeTest` 75/0, `H3Check` 42/0 gegen PDBORCL im zweiten Lauf, `C1aCheck` 22/0 ([pruefung/H3.md](pruefung/H3.md)). Der erste Lauf (13/27) fand, dass das Studio CLOB-Spalten falsch las. Damit ist H (Karte und Metadaten) fertig; als Nächstes ORD_DEMO Stufe 8 (Migration), dann I. Für den nächsten Nachtrag vorgemerkt: Textbreiten werden mit anderen Einstellungen gemessen als gemalt, unter Windows kürzt das Schlagworte ohne Not und schneidet Hinweise ab.
 - Der Abbruch eines Laufs geht über den Abbruchwunsch, den `KA_LADEN` (4d) vor jedem Medium prüft; den Abbruch der Anweisung (ORA-01013) braucht das Studio nur noch als letzten Ausweg beim Beenden.
