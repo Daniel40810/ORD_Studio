@@ -63,6 +63,8 @@ public final class StartModul implements Modul {
     private final Map<String, Kennzahl> karten = new LinkedHashMap<>();
     private final JLabel laufZeile1 = new JLabel(" ");
     private final JLabel laufZeile2 = new JLabel(" ");
+    private final com.dan.ordstudio.pruefstand.Flaeche.Verweis laufVerweis = new com.dan.ordstudio.pruefstand.Flaeche
+            .Verweis("Alle Läufe im Dashboard");
     private final Ampelliste ampeln = new Ampelliste();
     private final List<Kachel> kacheln = new ArrayList<>();
     private final List<JLabel> ueberschriften = new ArrayList<>();
@@ -161,6 +163,21 @@ public final class StartModul implements Modul {
 
     private void lokalLesen() {
         lokal = Umgebungscheck.lokal();
+    }
+
+    /**
+     * Macht die Kennzahlen zu Verweisen ins Dashboard (Entscheidung J-4 A): Die Startseite bleibt die schnelle
+     * Übersicht, das Dashboard zeigt dieselben Zahlen aufgeschlüsselt.
+     *
+     * @param reiter öffnet das Dashboard mit diesem Reiter
+     */
+    public void zumDashboard(Consumer<String> reiter) {
+        for (Map.Entry<String, Kennzahl> e : karten.entrySet()) {
+            String ziel = "Belegt".equals(e.getKey()) ? "Speicher" : "Bestand";
+            e.getValue().beiKlick("Dashboard › " + ziel + " öffnen", () -> reiter.accept(ziel));
+        }
+        laufVerweis.beiKlick(() -> reiter.accept("Läufe"));
+        laufVerweis.setVisible(true);
     }
 
     /** Meldet jede gezeigte Übersicht ({@code null} ohne Datenbank); auf dem EDT. */
@@ -320,6 +337,9 @@ public final class StartModul implements Modul {
         lauf.add(laufZeile1);
         lauf.add(Box.createVerticalStrut(3));
         lauf.add(laufZeile2);
+        lauf.add(Box.createVerticalStrut(4));
+        laufVerweis.setVisible(false);
+        lauf.add(laufVerweis);
         zeile(lauf);
 
         abschnitt("Umgebungscheck");
@@ -383,6 +403,7 @@ public final class StartModul implements Modul {
         laufZeile1.setForeground(Look.text());
         laufZeile2.setFont(Look.schrift(FFontRole.BODY));
         laufZeile2.setForeground(Look.leise());
+        laufVerweis.faerben();
         karten.get("Analysiert").setzeAkzent(Look.ok());
         karten.get("Fehler").setzeAkzent(Look.warnung());
         karten.get("Dubletten").setzeAkzent(Look.akzent());

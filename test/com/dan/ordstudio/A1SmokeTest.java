@@ -637,12 +637,13 @@ public final class A1SmokeTest {
         p.gleich("Abschnitte der Modulleiste", Arrays.asList(Hauptfenster.ABSCHNITT_STUDIO, Hauptfenster.ABSCHNITT_DB),
                 h.modulleiste().abschnitte());
         long geplant = h.module().stream().filter(Modul::geplant).count();
-        p.pruefe("Start, Archiv, Betrachter, Laden, Labor, Prüfstand, Werkstatt, Ähnlichkeit, Karte, Suche, Migration gebaut, eins geplant (seit I1)", geplant == 1
+        p.pruefe("Start, Archiv, Betrachter, Laden, Labor, Prüfstand, Werkstatt, Ähnlichkeit, Karte, Suche, Migration,"
+                + " Dashboard gebaut, keines mehr geplant (seit J1)", geplant == 0
                 && !h.modul("start").geplant() && !h.modul("archiv").geplant() && !h.modul("betrachter").geplant()
                 && !h.modul("laden").geplant() && !h.modul("labor").geplant() && !h.modul("pruefstand").geplant()
                 && !h.modul("werkstatt").geplant() && !h.modul("aehnlich").geplant()
                 && !h.modul("karte").geplant() && !h.modul("suche").geplant()
-                && !h.modul("migration").geplant(),
+                && !h.modul("migration").geplant() && !h.modul("dashboard").geplant(),
                 geplant + " geplant");
 
         // Dock
@@ -656,9 +657,9 @@ public final class A1SmokeTest {
         p.gleich("Karte Medien ohne Verbindung", "–", start.karte("Medien").angezeigt());
         p.gleich("Umgebungscheck: Datenbank offen", Ampel.OFFEN, punkt(start.ampeln().punkte(), "Datenbank"));
         p.pruefe("Unterzeile: nicht verbunden", start.unterzeile().startsWith("Nicht verbunden"), start.unterzeile());
-        p.pruefe("elf Kacheln, eine geplant (Archiv seit B, Betrachter seit C1, Laden seit D1, Labor seit E1, Prüfstand "
-                + "seit E2, Werkstatt seit F1, Ähnlichkeit seit G1, Karte seit H1, Suche seit H2, Migration seit I1)", start.kacheln().size() == 11
-                && start.kacheln().stream().filter(Kachel::geplant).count() == 1, null);
+        p.pruefe("elf Kacheln, keine geplant (Archiv seit B, Betrachter seit C1, Laden seit D1, Labor seit E1, Prüfstand "
+                + "seit E2, Werkstatt seit F1, Ähnlichkeit seit G1, Karte seit H1, Suche seit H2, Migration seit I1, Dashboard"
+                + " seit J1)", start.kacheln().size() == 11 && start.kacheln().stream().noneMatch(Kachel::geplant), null);
         p.pruefe("Statuszeile: JAR, nicht verbunden", h.statuszeile().ordx().contains("JAR " + Version.ORDX_ERWARTET)
                 && h.statuszeile().sitzung().isEmpty(), h.statuszeile().ordx());
 

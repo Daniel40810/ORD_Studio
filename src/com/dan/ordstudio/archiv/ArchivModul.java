@@ -10,6 +10,7 @@ import com.dan.ordstudio.ablage.Einstellungen;
 import com.dan.ordstudio.daten.Ableitung;
 import com.dan.ordstudio.daten.Archiv;
 import com.dan.ordstudio.daten.Archivstand;
+import com.dan.ordstudio.daten.Filter;
 import com.dan.ordstudio.daten.Inhalt;
 import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.daten.Teil;
@@ -115,6 +116,8 @@ public final class ArchivModul implements Modul {
     private Archiv archiv;
     private Archivstand stand;
     private Knoten knoten;
+    /** Filter, Gruppierung und Knoten, die auf den ersten Archivstand warten (seit J1). */
+    private Object[] wunsch;
     private List<Medium> vorauswahl = List.of();
     private List<Medium> treffer = List.of();
     private Medium gewaehlt;
@@ -397,6 +400,10 @@ public final class ArchivModul implements Modul {
         karten.show(kartenFlaeche, ansicht);
         neuFiltern();
         detail.zeigen(gewaehlt, s);
+        if (wunsch != null) {
+            Object[] w = wunsch;
+            filtern((Filter) w[0], (Gruppierung) w[1], (String) w[2]);
+        }
     }
 
     /** Filter der Leiste neu anwenden: Vorauswahl, Knoten mit Zahlen, Treffer. */
@@ -530,6 +537,36 @@ public final class ArchivModul implements Modul {
         gruppierungSetzen(g);
         if (!navigator.waehlen(schluessel)) {
             melden.accept("Kein Knoten " + schluessel);
+        }
+    }
+
+    /**
+     * Zeigt, was ein Filter und ein Knoten auswählen – so öffnet das Dashboard das Archiv (seit J1). Was vorher
+     * gesetzt war, gilt nicht mehr; das gewählte Medium bleibt gewählt. Ohne Archivstand merkt sich das Modul den
+     * Wunsch bis zum nächsten Stand.
+     *
+     * @param g      die Gruppierung des Baums oder {@code null}: wie sie ist
+     * @param knoten der Schlüssel eines Knotens, etwa {@code sammlung:3}, oder {@code null} für „Alle“
+     */
+    public void filtern(Filter f, Gruppierung g, String knoten) {
+        if (stand == null) {
+            wunsch = new Object[] {f, g, knoten};
+            return;
+        }
+        wunsch = null;
+        if (g != null) {
+            gruppierungSetzen(g);
+        }
+        this.knoten = null;
+        leiste.setzen(f == null ? Filter.ALLE : f);
+        String k = knoten == null ? Knoten.ALLE : knoten;
+        if (!navigator.waehlen(k)) {
+            melden.accept("Kein Knoten " + k);
+        }
+        if (this.knoten == null) {
+            // „Alle“ war schon gewählt: der Baum meldet dann nichts
+            this.knoten = navigator.gewaehlt();
+            trefferAnwenden();
         }
     }
 

@@ -33,6 +33,8 @@ public class Kennzahl extends JComponent {
     private boolean mini;
     private String kurztitel;
     private final Timer zaehler;
+    private transient Runnable aktion;
+    private transient java.awt.event.MouseListener klicker;
 
     public Kennzahl(FIcon glyphe, String ueberschrift) {
         this.glyphe = glyphe;
@@ -124,6 +126,42 @@ public class Kennzahl extends JComponent {
     public void setzeKurztitel(String k) {
         kurztitel = k;
         repaint();
+    }
+
+    /**
+     * Macht die Karte zu einem Verweis (seit J1): Hand, Tooltip, und ein Klick führt weiter. Mit {@code null} ist sie
+     * wieder nur eine Zahl.
+     */
+    public void beiKlick(String wohin, Runnable r) {
+        if (klicker != null) {
+            removeMouseListener(klicker);
+            klicker = null;
+        }
+        aktion = r;
+        setCursor(r == null ? null : java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        if (!mini) {
+            setToolTipText(r == null ? null : wohin);
+        }
+        if (r != null) {
+            klicker = new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent e) {
+                    klicken();
+                }
+            };
+            addMouseListener(klicker);
+        }
+    }
+
+    /** Wie ein Klick auf die Karte; ohne Ziel geschieht nichts. */
+    public void klicken() {
+        if (aktion != null) {
+            aktion.run();
+        }
+    }
+
+    public boolean klickbar() {
+        return aktion != null;
     }
 
     /** Was die Karte gerade zeigt (für Prüfklassen). */

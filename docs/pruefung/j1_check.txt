@@ -1,0 +1,62 @@
+ORD_Studio · J1 Check – Dashboard gegen PDBORCL
+Lauf 23.12.2026 00:27:40 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+  info    vorher: Medien 92, Ladeläufe 1, Protokoll 868, Prüfläufe 37
+
+== 1 Gelesen
+  ok      das Dashboard ist gelesen, auch der Platz je Spur – ORD_DEMO@PDBORCL · 21.3.0.0.0 · gelesen um 00:27:49 in 395 ms · Hell: belegt, also vom Tablespace geholt. Kräftig: davon wirklich benutzt.
+
+== 2 Bestand gegen eigene Abfragen
+  ok      Medien – 92
+  ok      je Art und Status (8 besetzte Felder) – []
+  ok      mit Warnung: analysiert und eine Meldung – 8
+  ok      Dubletten wie KA_DUBLETTEN – 4
+  ok      ohne Manifest hinzugefügt – 0
+  ok      jede der 6 Sammlungen gegen KA_MEDIUM_UEBERSICHT – []
+  ok      jeder der 8 Orte, auch „ohne Ort“; zusammen alle Medien – []
+  ok      jedes der 27 Formate: Medien und Länge der Inhalte – []
+  ok      Länge aller Inhalte – 44665047
+  ok      die Kennzahlen zeigen diese Zahlen – [92, 82, 8, 10, 4, 42,6 MB]
+  ok      das Diagramm hat die Arten, die es gibt, und die Status, die vorkommen – [BILD, AUDIO, VIDEO, DOKUMENT] [ANALYSIERT, FEHLER]
+  info    Bild: docs/pruefung/j1_check_bestand.png
+
+== 3 Der Sprung ins Archiv
+  ok      12 Sprünge aus dem Diagramm: Das Archiv zeigt so viele Medien, wie die Datenbank zählt – []
+  ok      6 Sammlungen: der Knoten im Baum und so viele Medien – []
+  ok      8 Orte: der Knoten im Baum und so viele Medien – []
+  ok      fünf Kennzahlen führen ins Archiv, mit so vielen Medien – []
+
+== 4 Speicher
+  ok      belegt wie USER_SEGMENTS – 299237376
+  ok      4 Spuren: belegt und benutzt wie ka_vergleich.platz – [Klassisch 47,4 MB von 134,0 MB, Modern 48,3 MB von 76,8 MB, Relational 43,7 MB von 64,9 MB, Gemeinsam 752,0 KB von 7,3 MB]
+  ok      Inhalte je Art – []
+  ok      die zehn größten Medien – [A01, A02, A11, V04, V06, V05, A14, V01, B06, B20]
+  ok      Kennzahl „Belegt“ – 285,4 MB
+  info    Tablespaces: ORD_DEMO_DATA · Kontingent unbegrenzt · klassisch 47,4 MB, modern 48,3 MB (benutzt, 2 % mehr als klassisch)
+  info    Bild: docs/pruefung/j1_check_speicher.png
+
+== 5 Läufe
+  ok      Zahl der Läufe – 1
+  ok      in der Tabelle, der neueste oben – [1]
+  ok      Verlauf: eine Linie ab zwei Läufen über das Manifest, sonst sagt es die Ansicht – 1 Läufe über das Manifest · Bisher ein Lauf (Lauf 1, 64,4 s) – ein Verlauf entsteht mit dem zweiten.
+  ok      1 Läufe: Schritte, ihre Zeit und die langsamsten Medien gegen KA_LADEPROTOKOLL – Lauf 1: 64,1 s in 14 Schritten, Lauf im Ganzen 64,4 s
+  info    Kennzahlen: [Läufe 1 (1 über das Manifest), Letzter Lauf 64,4 s (Lauf 1 · 22.12.26 22:45 · FERTIG), Je Medium 700 ms (Lauf 1: 92 Medien, Tiefe STRUKTUR), Nicht in Ordnung 10 (Fehler in Lauf 1 · 8 mit Warnung)]
+  info    Bild: docs/pruefung/j1_check_laeufe.png
+
+== 6 Übersicht und Startseite
+  ok      Kachel Bestand – 92 Medien
+  ok      Kachel Läufe – 1 Lauf
+  ok      Kachel Speicher – 285,4 MB belegt
+  info    Bestand: [51 Bilder · 20 Töne · 8 Filme · 13 Dokumente, 82 analysiert, 8 mit Warnung · 10 Fehler, 6 Sammlungen · 8 Orte · 4 Dubletten]
+  info    Speicher: [Inhalte der Medien: 42,6 MB, benutzt: klassisch 47,4 MB, modern 48,3 MB, ORD_DEMO_DATA · Kontingent unbegrenzt]
+  info    Läufe: [Letzter: Lauf 1 · 22.12.26 22:45 · FERTIG · 64,4 s, 92 Medien: 82 analysiert (8 mit Warnung), 10 Fehler, 1 über das Manifest]
+  info    Bild: docs/pruefung/j1_check_uebersicht.png
+  ok      Startseite und Dashboard nennen dieselben Zahlen – [92, 82, 10, 4]
+  ok      die Kennzahlen der Startseite führen ins Dashboard
+  ok      „Belegt“ öffnet Dashboard › Speicher – Speicher
+
+== 7 Nichts verändert
+  ok      Zählung vorher = nachher (Medien, Ladeläufe, Protokoll, Prüfläufe) – Medien 92, Ladeläufe 1, Protokoll 868, Prüfläufe 37
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+33 bestanden, 0 fehlgeschlagen, 11 Hinweise · 24314 ms

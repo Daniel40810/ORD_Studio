@@ -188,6 +188,38 @@ public class Filterleiste extends JPanel {
         }
     }
 
+    /**
+     * Setzt Suche und Schalter auf einmal, wie das Dashboard sie will (seit J1); meldet einmal. Sammlung und Ort eines
+     * Filters gehören nicht hierher, sie sind Knoten im Baum.
+     */
+    public void setzen(Filter f) {
+        still = true;
+        try {
+            suche.setText(f.text() == null ? "" : f.text());
+            Set<String> a = new java.util.HashSet<>();
+            for (Art x : f.arten()) {
+                a.add(x.name());
+            }
+            arten.setzeAn(a);
+            Set<String> s = new java.util.HashSet<>();
+            for (Status x : f.status()) {
+                s.add(x.name());
+            }
+            status.setzeAn(s);
+            Set<String> b = new java.util.HashSet<>();
+            if (f.nurDubletten()) {
+                b.add(DUBLETTEN);
+            }
+            if (f.nurMitWarnung()) {
+                b.add(WARNUNG);
+            }
+            besondere.setzeAn(b);
+        } finally {
+            still = false;
+        }
+        melden();
+    }
+
     /** Setzt den Suchtext (meldet). */
     public void setzeText(String t) {
         suche.setText(t == null ? "" : t);

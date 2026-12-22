@@ -15,6 +15,7 @@ import com.dan.ordstudio.betrachter.BetrachterModul;
 import com.dan.ordstudio.daten.Archiv;
 import com.dan.ordstudio.daten.Archivstand;
 import com.dan.ordstudio.daten.Inhaltsspeicher;
+import com.dan.ordstudio.dashboard.DashboardModul;
 import com.dan.ordstudio.daten.Migration;
 import com.dan.ordstudio.dock.Ansicht;
 import com.dan.ordstudio.dock.Dock;
@@ -126,6 +127,7 @@ public final class Hauptfenster {
     private final KarteModul karteModul;
     private final SucheModul sucheModul;
     private final MigrationModul migrationModul;
+    private final DashboardModul dashboardModul;
     private final Kartengrund kartengrund;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
@@ -268,6 +270,43 @@ public final class Hauptfenster {
             }
         });
         betrachterModul.modern().ueberfuehrer(migrationModul::ueberfuehren, migrationModul::kannUeberfuehren);
+        // Dashboard (J1): liest nur; ein Klick führt ins Archiv mit dem passenden Filter oder in ein anderes Modul
+        dashboardModul = new DashboardModul(new DashboardModul.Ziele() {
+            @Override
+            public void archiv(com.dan.ordstudio.daten.Filter f, Gruppierung g, String knoten) {
+                modulOeffnen(archivModul.kennung());
+                archivModul.filtern(f, g, knoten);
+            }
+
+            @Override
+            public void medium(String kennung, boolean betrachten) {
+                Archivstand st = archiv == null ? null : archiv.stand();
+                com.dan.ordstudio.daten.Medium m = st == null ? null : st.medium(kennung);
+                if (m == null) {
+                    status.setzeMeldung(kennung + " steht nicht im Archivstand – F5");
+                } else if (betrachten) {
+                    modulOeffnen(betrachterModul.kennung());
+                    betrachterModul.oeffnen(m);
+                } else {
+                    modulOeffnen(archivModul.kennung());
+                    archivModul.springen(m);
+                }
+            }
+
+            @Override
+            public void modul(String kennung, String reiter) {
+                modulOeffnen(kennung);
+                if (reiter != null && kennung.equals(migrationModul.kennung())) {
+                    migrationModul.reiterWaehlen(reiter);
+                }
+            }
+
+            @Override
+            public void lauf(com.dan.ordstudio.daten.Ladelauf l) {
+                modulOeffnen(ladenModul.kennung());
+                ladenModul.laufWaehlen(l);
+            }
+        }, status::setzeMeldung);
         migrationModul.beiKonsole(sql -> {
             modulOeffnen(pruefstandModul.kennung());
             pruefstandModul.reiterWaehlen(PruefstandModul.KONSOLE);
@@ -315,6 +354,8 @@ public final class Hauptfenster {
                 uebrige.put(e.kennung(), sucheModul);
             } else if (e.kennung().equals(migrationModul.kennung())) {
                 uebrige.put(e.kennung(), migrationModul);
+            } else if (e.kennung().equals(dashboardModul.kennung())) {
+                uebrige.put(e.kennung(), dashboardModul);
             } else if (!e.kennung().equals("start")) {
                 uebrige.put(e.kennung(), new GeplantesModul(e));
             }
@@ -325,7 +366,15 @@ public final class Hauptfenster {
         module.putAll(uebrige);
         start.beiGeladen(this::uebersichtGeladen);
         // nach einem Lauf: Startübersicht und Katalog neu (das Archiv behält Filter und Auswahl)
-        ladenModul.nachLauf(start::aktualisieren);
+        ladenModul.nachLauf(() -> {
+            start.aktualisieren();
+            dashboardModul.veraltet();
+        });
+        // die Kennzahlen der Startseite führen ins Dashboard (Entscheidung J-4 A)
+        start.zumDashboard(r -> {
+            modulOeffnen(dashboardModul.kennung());
+            dashboardModul.reiterWaehlen(r);
+        });
         befehleAnlegen();
         archivModul.befehleSetzen(befehle);
         werkstattModul.befehleSetzen(befehle, List.of("werkstatt.laden", "werkstatt.betrachter",
@@ -381,8 +430,13 @@ public final class Hauptfenster {
         neu("verbindung.abbrechen", "Verbindung", "Laufende Anweisung abbrechen", null, this::abbrechen,
                 () -> sitzung != null && sitzung.beschaeftigt());
 
-        neu("ansicht.aktualisieren", "Ansicht", "Aktualisieren", "F5", start::aktualisieren)
-                .hilfe("Startübersicht und Katalog neu lesen; das Archiv behält Filter und Auswahl");
+        neu("ansicht.aktualisieren", "Ansicht", "Aktualisieren", "F5", () -> {
+            start.aktualisieren();
+            if (dashboardModul.ansicht().isShowing()) {
+                dashboardModul.neuLesen();
+            }
+        }).hilfe("Startübersicht und Katalog neu lesen; das Archiv behält Filter und Auswahl; ist das Dashboard vorn,"
+                + " liest es seine Zahlen neu");
         neu("ansicht.protokoll", "Ansicht", "Protokoll", "alt 0", this::protokollZeigen);
         neu("thema.labor", "Ansicht/Thema", "Labor", null, () -> themaSetzen(Thema.LABOR))
                 .schalter(() -> Thema.aktuell() == Thema.LABOR);
@@ -414,6 +468,7 @@ public final class Hauptfenster {
         karteBefehle();
         sucheBefehle();
         migrationBefehle();
+        dashboardBefehle();
         neu("hilfe.ueber", "Hilfe", "Über ORD_Studio", null, () -> new UeberDialog(frame).zeigen());
     }
 
@@ -709,6 +764,27 @@ public final class Hauptfenster {
                 .schalter(kartengrund::an).hilfe("Kacheln vom Kartenserver; ohne sie bleiben Gitter, Medien und Spuren");
         neu("karte.einstellen", "Karte", "Kartengrund einstellen …", null, () -> Grunddialog.zeigen(frame, kartengrund))
                 .hilfe("Kachelserver, Quellenangabe und die Ablage auf der Platte");
+    }
+
+    /** Die Befehle des Dashboards (Stufe J1). */
+    private void dashboardBefehle() {
+        DashboardModul x = dashboardModul;
+        for (String r : DashboardModul.REITER) {
+            neu("dashboard." + befehlsname(r), "Dashboard", r, null, () -> {
+                modulOeffnen(x.kennung());
+                x.reiterWaehlen(r);
+            }).schalter(() -> x.ansicht().isShowing() && r.equals(x.vorderer()));
+        }
+        neu("dashboard.neu", "Dashboard", "Neu lesen", null, () -> {
+            modulOeffnen(x.kennung());
+            x.neuLesen();
+        }, x::kannLesen).hilfe("Bestand, Speicher und Läufe neu lesen – wie F5, wenn das Dashboard vorn ist");
+        neu("dashboard.platz.neu", "Dashboard", "Platz je Spur neu messen", null, x::platzNeu, x::kannLesen);
+    }
+
+    /** Ein Reitername als Teil einer Befehlskennung: klein, Umlaute aufgelöst. */
+    static String befehlsname(String reiter) {
+        return reiter.toLowerCase(java.util.Locale.ROOT).replace("ä", "ae").replace("ö", "oe").replace("ü", "ue");
     }
 
     /** Die Befehle der Migration (Stufe I1). */
@@ -1564,6 +1640,10 @@ public final class Hauptfenster {
 
     public MigrationModul migrationModul() {
         return migrationModul;
+    }
+
+    public DashboardModul dashboardModul() {
+        return dashboardModul;
     }
 
     public KarteModul karteModul() {

@@ -122,6 +122,8 @@ final class FakeJdbc {
     final Migrationssimulation migration;
     /** KA_MODERN und KA_MIGRATION (Stufe I2). */
     final Modernsimulation modern;
+    /** Die Abfragen des Dashboards (Stufe J1). */
+    final Dashboardsimulation dashboard;
     private final Map<Long, Integer> langsam = new java.util.concurrent.ConcurrentHashMap<>();
     /** Verzögerung je Medium im Vergleichslauf des Labors (ms; zum Anhalten im SmokeTest). */
     volatile int langsamLabor;
@@ -145,6 +147,7 @@ final class FakeJdbc {
         migration = new Migrationssimulation(archiv);
         modern = new Modernsimulation(this);
         labor.modern = modern;
+        dashboard = new Dashboardsimulation(archiv, lader);
         archiv(null);
     }
 
@@ -283,6 +286,10 @@ final class FakeJdbc {
         // E2: der Prüfstand (zuletzt: die Selbsttest-Blöcke enthalten Texte vieler anderer Antworten)
         if (pruefstand != null) {
             pruefstand.anmelden(this);
+        }
+        // J1: die Abfragen des Dashboards tragen einen eigenen Kommentar und stören keine andere Antwort
+        if (dashboard != null) {
+            dashboard.anmelden(this);
         }
         return this;
     }

@@ -1,7 +1,7 @@
 ORD_Studio · B Check – Archiv gegen PDBORCL
-Lauf 20.12.2026 19:47:51 · Java 21.0.8 · ORD_Studio 0.3.0 (B)
+Lauf 23.12.2026 00:33:51 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-bcheck-17934070887614978454
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-bcheck-12139685721547633006
 
 == 1 Baum gegen GROUP BY
   ok      Alle – 92
@@ -30,12 +30,12 @@ Lauf 20.12.2026 19:47:51 · Java 21.0.8 · ORD_Studio 0.3.0 (B)
   ok      XML-Dokumente gelesen (comments und KA_ROH.EIGENSCHAFTEN) – 120
   ok      Elemente im XML-Baum gleich XMLQUERY count(//*) – 120
   ok      Vorschau im Kopf des Detailblatts – 92
-  info    92 Detailblätter in 8859 ms
+  info    92 Detailblätter in 8625 ms
 
 == 4 Prüfsumme aller Inhalte
   ok      Medien mit Inhalt und Prüfsumme – 91
   ok      „Prüfsumme prüfen“: SHA-256 gleich PRUEFSUMME – 91
-  info    91 Inhalte über das Detailblatt geprüft in 6768 ms
+  info    91 Inhalte über das Detailblatt geprüft in 6225 ms
 
 == 5 Sprünge
   ok      Dublette → Original und zurück ([F03, F04, F13, F14]) – 4
@@ -47,10 +47,10 @@ Lauf 20.12.2026 19:47:51 · Java 21.0.8 · ORD_Studio 0.3.0 (B)
   ok      Archiv vorn, Baum links, Detailblatt rechts
 
 == 7 Nichts verändert
-  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-20 16:31:52, 1 Läufe, 560 Protokollzeilen, 92 KA_ROH
+  ok      Zählung vorher = nachher (KA_MEDIUM, Ladeläufe, Protokoll, KA_ROH) – 92 Medien, zuletzt 2026-12-22 22:59:11, 1 Läufe, 868 Protokollzeilen, 92 KA_ROH
   ok      keine offene Transaktion in der Studio-Sitzung
 
 == 8 Trennen
   ok      Sitzung und Verbindung zu, Archiv zeigt „Nicht verbunden“
 
-30 bestanden, 0 fehlgeschlagen, 6 Hinweise · 28746 ms
+30 bestanden, 0 fehlgeschlagen, 6 Hinweise · 27987 ms

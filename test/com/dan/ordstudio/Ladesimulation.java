@@ -165,6 +165,28 @@ final class Ladesimulation {
         return null;
     }
 
+    /**
+     * Ein Lauf, der schon zu Ende ist (für das Dashboard, J1): wie Lauf 1 über das ganze Manifest oder als einzeln
+     * hinzugefügtes Medium, ohne Protokoll.
+     */
+    synchronized Lauf fertigerLauf(LocalDateTime gestartet, long dauerMs, boolean einzeln, long fehler) {
+        long id = 1;
+        for (Lauf l : laeufe) {
+            id = Math.max(id, l.id);
+        }
+        Lauf l = new Lauf(id + 1, gestartet, einzeln ? "bild/neu.jpg" : null, "VOLL", manifest, "1.0.0", "FERTIG",
+                einzeln ? "HINZUGEFUEGT" : "MANIFEST", null);
+        l.beendet = gestartet.plusNanos(dauerMs * 1_000_000L);
+        l.dauer = dauerMs;
+        l.anzahl = einzeln ? 1 : 92;
+        l.fehler = fehler;
+        l.analysiert = l.anzahl - fehler;
+        l.warnung = einzeln ? 0 : 8;
+        l.dubletten = einzeln ? 0 : 4;
+        laeufe.add(l);
+        return l;
+    }
+
     /** Setzt alles zurück (nur Lauf 1). */
     synchronized void zuruecksetzen() {
         laeufe.clear();

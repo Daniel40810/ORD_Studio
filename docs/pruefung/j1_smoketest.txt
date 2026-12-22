@@ -1,0 +1,135 @@
+ORD_Studio · J1 SmokeTest – Dashboard
+Lauf 23.12.2026 00:28:53 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-j1-8847777566062867723
+
+== 1 Bausteine
+  ok      runde Achse in vier Schritten: 64,4 → 80, 3,1 → 4, 100 → 100, 1314 → 1600, 0 → 4 – 80.0 4.0 100.0 1600.0 4.0
+  ok      Schritte eines Laufs in der Folge des Laders, Unbekanntes dahinter – [KOPF, ANALYSE, TEXT, NEUES]
+  ok      je Schritt über alle Status: Zahl, Zeit, Warnungen, Fehler – Schrittsumme[schritt=ANALYSE, anzahl=98, dauerMs=910, warnungen=8, fehler=10]
+  ok      Zeit aller Schritte eines Laufs – 1091
+  ok      ein Lauf ohne Protokoll hat keine Schritte – []
+  ok      Zeiten in Worten – [850 ms, 2,2 s, 64,4 s, 315 s]
+  ok      modern gegen klassisch in Worten – [benutzt, 1 % weniger als klassisch, benutzt, so viel wie klassisch, benutzt, 25 % mehr als klassisch, benutzt]
+  ok      Tablespaces mit Kontingent – USERS · Kontingent unbegrenzt, DATEN · 25 % von 4,0 KB, ALT
+  ok      Bestand: Summen je Art und Status; Status, die vorkommen, dazu analysiert und Fehler immer – [BILD, DOKUMENT] [GELADEN, ANALYSIERT, FEHLER]
+  ok      ohne Ort und ohne Format haben einen Namen – ohne Ort, ohne Format
+
+== 2 Datenschicht gegen die Dashboardsimulation
+  ok      je Art: Medien und Fehler wie im künstlichen Archiv – 51/6 20/2 8/1 13/1 
+  ok      92 Medien, 82 analysiert, 8 mit Warnung, 10 Fehler, 4 Dubletten, keines hinzugefügt – 92 82 8 10 4 0
+  ok      sieben Sammlungen in ihrer Folge, zusammen alle Medien, mit Kennfarbe oder ohne – [Sammlungszahl[id=1, kuerzel=LEUCHTTURM, name=Leuchttürme, farbe=#C81E1E, anzahl=15], Sammlungszahl[id=2, kuerzel=ROBBE, name=Robben, farbe=#6E7F80, anzahl=14], Sammlungszahl[id=3, kuerzel=HAFEN, name=Häfen, farbe=#1F6FB2, anzahl=13], Sammlungszahl[id=4, kuerzel=STRAND, name=Strände, farbe=#E0B04A, anzahl=13], Sammlungszahl[id=5, kuerzel=WETTER, name=Wetter, farbe=#4A5A6A, anzahl=13], Sammlungszahl[id=6, kuerzel=VOGEL, name=Vögel, farbe=#3A9A5B, anzahl=13], Sammlungszahl[id=7, kuerzel=KUESTE, name=Küste, farbe=null, anzahl=11]]
+  ok      Orte: zusammen alle Medien, die ohne Ort als eigene Zeile, die meisten zuerst – 17 ohne Ort, 13 Zeilen
+  ok      Formate: vier, zusammen alle Medien und die Länge aller Inhalte – 42,6 MB
+  ok      die zehn größten Medien, das größte zuerst – A01 3,4 MB
+  ok      Tablespace mit Kontingent – USERS · Kontingent unbegrenzt
+  ok      ein Lauf über das Manifest; er ist der letzte und noch kein Verlauf – [Ladelauf[id=1, gestartetAm=2026-12-20T16:31:49, beendetAm=2026-12-20T16:31:52, dauerMs=2166, benutzer=ORD_DEMO, filter=null, tiefe=STRUKTUR, manifestVersion=3c, ordxVersion=0.5.2, status=FERTIG, anzahl=92, analysiert=82, mitWarnung=8, fehler=10, dubletten=4, meldung=null, quelle=MANIFEST, geplant=null, abbruchAm=null]]
+  ok      Schritte von Lauf 1 in der Folge des Laders – [STAMMDATEN, KOPF, LADEN, PRUEFSUMME, ANALYSE, ROH, SPEICHERN]
+  ok      ANALYSE: 92 Schritte, 8 Warnungen, 10 Fehler – 92 8 10
+  ok      die zehn langsamsten Medien von Lauf 1, das langsamste zuerst – Langsam[kennung=A01, dauerMs=18, schritte=6]
+  ok      ein Lauf ohne Protokoll: keine – []
+  ok      neun Abfragen mit dem Kommentar des Dashboards, jede ein SELECT, keine schreibt – 10 Anweisungen
+  ok      scheitert eine Abfrage, scheitert das Lesen mit ihrer Meldung – ORA-04063: view "ORD_DEMO.KA_MEDIUM_UEBERSICHT" hat Fehler
+
+== 3 Hauptfenster: Übersicht
+  ok      Dashboard gebaut, nicht mehr geplant; kein Modul ist mehr geplant – J1–J2
+  ok      Befehle: vier Reiter, neu lesen, Platz neu messen – []
+  ok      ohne Verbindung: „Nicht verbunden“, nichts zu lesen – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      gelesen: die Übersicht steht da, mit Zeit und Verbindung im Kopf – ORD_DEMO@PDBORCL · 21.3.0.0.0 · gelesen um 00:28:55 in 11 ms
+  ok      fünf Kacheln: drei Ansichten, zwei folgen mit J2 – [Bestand, Speicher, Läufe, Zustand J2, Prüfung J2]
+  ok      Bestand: die Zahl – 92 Medien
+  ok      Bestand: drei Zeilen – [51 Bilder · 20 Töne · 8 Filme · 13 Dokumente, 82 analysiert, 8 mit Warnung · 10 Fehler, 7 Sammlungen · 12 Orte · 4 Dubletten]
+  ok      Bestand: der Streifen zeigt die Arten – [51, 20, 8, 13]
+  ok      Speicher: belegt wie auf der Startseite – 132,8 MB belegt
+  ok      Speicher: Inhalte, benutzt je Archiv, Tablespace; der Streifen zeigt die vier Spuren – [Inhalte der Medien: 42,6 MB, benutzt: klassisch 47,9 MB, modern 47,2 MB, USERS · Kontingent unbegrenzt]
+  ok      Läufe: die Zahl – 1 Lauf
+  ok      Läufe: der letzte Lauf, seine Medien, die Quelle; der Streifen: in Ordnung, Warnung, Fehler – [Letzter: Lauf 1 · 20.12.26 16:31 · FERTIG · 2,2 s, 92 Medien: 82 analysiert (8 mit Warnung), 10 Fehler, 1 über das Manifest]
+  ok      was eine schmale Kachel kürzt, steht ganz im Tooltip, darunter, was der Klick tut – <html>Letzter: Lauf 1 · 20.12.26 16:31 · FERTIG · 2,2 s<br>92 Medien: 82 analysiert (8 mit Warnung), 10 Fehler<br>1 über das Manifest<br><i>Klick: Reiter „Läufe“ öffnen</i></html>
+  info    Bild: docs/pruefung/j1_uebersicht.png
+  ok      eine Kachel, die erst mit J2 kommt, öffnet nichts – Übersicht
+  ok      ein Klick auf die Kachel „Speicher“ öffnet den Reiter – Speicher
+  ok      ein Klick auf die Kachel „Läufe“ öffnet den Reiter – Läufe
+  ok      ein Klick auf die Kachel „Bestand“ öffnet den Reiter – Bestand
+
+== 4 Bestand und der Sprung ins Archiv
+  ok      Kennzahlen – [92, 82, 8, 10, 4, 42,6 MB]
+  ok      darunter – [7 Sammlungen · 12 Orte, 89 %, analysiert, mit Meldung, 11 %, gleiche Prüfsumme, 4 Formate]
+  ok      Diagramm: vier Arten, zwei Reihen (analysiert, Fehler) – die Status, wie das Archiv sie filtert – [BILD, AUDIO, VIDEO, DOKUMENT] [ANALYSIERT, FEHLER]
+  info    Bild: docs/pruefung/j1_bestand.png
+  ok      zwölf Sprünge aus dem Diagramm: das Archiv ist vorn und zeigt genau so viele Medien, wie der Balken hoch ist – []
+  ok      die Schalter des Archivs stehen so (zuletzt: Dokumente, Fehler) – 1 von 92
+  ok      mit der Maus neben die Balken von „Töne“: das Archiv mit allen 20 – 20 von 92
+  ok      mit der Maus auf einen Balken: Art und Status – [ANALYSIERT] 18
+  ok      nach dem Sprung ist im Diagramm nichts mehr gewählt – -1
+  ok      sieben Segmente des Rings: das Archiv mit dem Knoten der Sammlung und so vielen Medien – []
+  ok      der Filter von vorher (Töne) ist weg: Der Sprung setzt, was er meint
+  ok      die Liste neben dem Ring ist die Legende: Name, Zahl, Kennfarbe – Leuchttürme 15 #C81E1E
+  ok      ein Klick auf eine Zeile der Liste führt genauso ins Archiv
+  ok      13 Orte, auch „ohne Ort“: das Archiv nach Ort gruppiert, mit so vielen Medien – []
+  ok      fünf Kennzahlen führen ins Archiv: alle, analysiert, mit Warnung, Fehler, Dubletten – []
+  ok      zuletzt Dubletten: der Schalter steht, der Baum auf „Alle“
+  ok      „Inhalte“ führt zum Speicher – Speicher
+  ok      Formate: vier Zeilen mit Medien, Inhalt und Anteil – Formatzahl[art=BILD, format=JFIF, anzahl=51, bytes=15325885]
+
+== 5 Speicher
+  ok      Kennzahlen – [132,8 MB, 42,6 MB, 47,9 MB, 47,2 MB]
+  ok      darunter – [USERS · Kontingent unbegrenzt, 92 Medien, wie sie geladen wurden, benutzt, belegt 176,4 MB, benutzt, 1 % weniger als klassisch]
+  ok      vier Spuren in fester Folge, benutzt vor belegt – [Klassisch 47,9 MB von 176,4 MB, Modern 47,2 MB von 113,2 MB, Relational 43,7 MB von 96,9 MB, Gemeinsam 757,8 KB von 7,3 MB]
+  ok      der helle Balken ist das Belegte, der kräftige das Benutzte
+  ok      Inhalte je Art: vier Zeilen, zusammen alle Inhalte – 14,6 MB · 51
+  info    Bild: docs/pruefung/j1_speicher.png
+  ok      ein Klick auf „Filme“: das Archiv mit den acht Filmen – 8 von 92
+  ok      die zehn größten Medien, das größte oben – A01 3,4 MB
+  ok      „Neu messen“ liest den Platz noch einmal – 2
+  ok      „Modern“ führt zur Migration, Reiter Platz
+
+== 6 Läufe
+  ok      Kennzahlen bei einem Lauf – [1, 2,2 s, 24 ms, 10]
+  ok      darunter – [1 über das Manifest, Lauf 1 · 20.12.26 16:31 · FERTIG, Lauf 1: 92 Medien, Tiefe STRUKTUR, Fehler in Lauf 1 · 8 mit Warnung]
+  ok      ein Lauf: kein Verlauf, die Ansicht sagt es (Entscheidung J-7) – Bisher ein Lauf (Lauf 1, 2,2 s) – ein Verlauf entsteht mit dem zweiten.
+  ok      der neueste Lauf ist gewählt; sieben Schritte in der Folge des Laders – Lauf 1: 1,7 s in 7 Schritten, Lauf im Ganzen 2,2 s
+  ok      ANALYSE mit Fehlern und Warnungen – 276 ms · 92 × · 10 Fehler · 8 Warnungen
+  ok      Zeit der Schritte neben der Dauer des Laufs – Lauf 1: 1,7 s in 7 Schritten, Lauf im Ganzen 2,2 s
+  ok      die zehn langsamsten Medien kommen nach – 18 ms · 6 Schritte
+  info    Bild: docs/pruefung/j1_laeufe_einer.png
+  ok      ein Klick auf ein langsames Medium zeigt es im Archiv – A03
+  ok      fünf Läufe, der neueste oben – [5, 4, 3, 2, 1]
+  ok      Kennzahlen bei fünf Läufen – [5, 19,8 s, 215 ms, 0]
+  ok      vier über das Manifest, einer einzeln – 4 über das Manifest, 1 einzeln
+  ok      Verlauf: eine Linie mit vier Punkten – der einzeln hinzugefügte Lauf zählt nicht mit – 80.0 s
+  ok      der gewählte Lauf bleibt über das Neulesen
+  info    Bild: docs/pruefung/j1_laeufe.png
+  ok      ein Lauf ohne Protokoll: sagt es, keine Balken – Lauf 5: kein Protokoll
+  ok      in der Übersicht – 5 Läufe
+  ok      „Letzter Lauf“ führt in den Lade-Leitstand zu diesem Lauf – 5
+
+== 7 Wann gelesen wird
+  ok      hinten wird nicht gelesen – 44
+  ok      kommt das Dashboard nach vorn, liest es neu – den Platz nicht
+  ok      F5 liest neu, wenn das Dashboard vorn ist
+  ok      vier Wünsche auf einmal: einmal lesen und einmal danach – 48
+  ok      nach einem Ladelauf: neu gelesen, der Platz neu gemessen, das hinzugefügte Medium zählt – davon 1 ohne Manifest
+  ok      Startseite: sechs Kennzahlen führen ins Dashboard, „Belegt“ zum Speicher, die übrigen zum Bestand – []
+  ok      Startseite und Dashboard nennen dieselben Zahlen – [92, 82, 10, 4]
+
+== 8 Fehler, Größen, Themen, Trennen
+  ok      scheitert das Neulesen, bleiben die Zahlen stehen und die Statuszeile nennt den Grund – Dashboard: Stand nicht gelesen: ORA-04063: view "ORD_DEMO.KA_MEDIUM_UEBERSICHT" hat Fehler
+  ok      gelingt es wieder, sagt die Statuszeile auch das – Dashboard wieder gelesen in 3 ms
+  ok      kein Kopf ragt in die Zeile darunter (drei Breiten) – []
+  ok      breit: Arten und Sammlungen nebeneinander, Kennzahlen mit Untertitel; schmal: untereinander, Kennzahlen in der Mini-Form – 456 und 889 Pixel
+  info    Bild: docs/pruefung/j1_1536_uebersicht.png
+  info    Bild: docs/pruefung/j1_1536_bestand.png
+  info    Bild: docs/pruefung/j1_1536_speicher.png
+  info    Bild: docs/pruefung/j1_1536_laeufe.png
+  info    Bild: docs/pruefung/j1_thema.png
+  ok      im Thema Labor: die Diagramme haben den Grund des Themas
+  ok      Trennen: leer – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      ohne KA_VERGLEICH: Bestand und Läufe stehen da, der Platz je Spur sagt, was fehlt – Nicht gemessen: Der Platz je Spur braucht KA_VERGLEICH (ORD_DEMO ab 8b).
+  ok      die Kachel sagt es auch – Platz je Spur nicht gemessen
+  info    Bild: docs/pruefung/j1_ohne_platz.png
+  ok      ist KA_VERGLEICH da, genügt „Neu messen“
+  ok      lässt sich gar nichts lesen: die Fläche sagt, warum – Dashboard nicht gelesen – ORA-00942: Tabelle oder View nicht vorhanden
+  ok      danach genügt „Neu lesen“
+  ok      nichts bestätigt, keine Abfrage des Dashboards schreibt – 0 []
+  ok      keine Ausnahme auf dem EDT
+
+103 bestanden, 0 fehlgeschlagen, 12 Hinweise · 34257 ms

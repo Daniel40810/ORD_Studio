@@ -1,0 +1,271 @@
+package com.dan.ordstudio.dashboard;
+
+import com.dan.ordstudio.archiv.Anzeige;
+import com.dan.ordstudio.daten.Art;
+import com.dan.ordstudio.daten.Dashboard.Bestand;
+import com.dan.ordstudio.daten.Dashboard.Laeufe;
+import com.dan.ordstudio.daten.Dashboard.Stand;
+import com.dan.ordstudio.daten.Ladelauf;
+import com.dan.ordstudio.daten.Migration.Platz;
+import com.dan.ordstudio.daten.Status;
+import com.dan.ordstudio.oberflaeche.Breitenhoehe;
+import com.dan.ordstudio.oberflaeche.Glyphe;
+import com.dan.ordstudio.oberflaeche.Look;
+import com.dan.ordstudio.oberflaeche.Stapel;
+import com.dan.ordstudio.oberflaeche.Umbruchleiste;
+import com.dan.ordstudio.pruefstand.Flaeche;
+import com.dan.ordstudio.start.Umgebungscheck;
+import com.dan.fscrollpane.FScrollPane;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Dimension;
+import java.awt.Insets;
+import java.awt.LayoutManager;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+
+/**
+ * Reiter „Übersicht“: je Thema eine Kachel mit seiner wichtigsten Zahl; ein Klick öffnet die Ansicht
+ * (Entscheidung J-5 A). Zustand und Prüfung folgen mit J2 und stehen bis dahin gedämpft daneben.
+ */
+public final class UebersichtAnsicht extends Flaeche {
+
+    private static final long serialVersionUID = 1L;
+    private static final DateTimeFormatter UHR = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final DateTimeFormatter ZEIT = DateTimeFormatter.ofPattern("dd.MM.yy HH:mm");
+
+    private final JLabel kopf = new JLabel(" ");
+    private final Verweis neu = new Verweis("Neu lesen (F5)");
+    private final Map<String, Themenkachel> kacheln = new LinkedHashMap<>();
+    private final Raster raster = new Raster();
+    private final FScrollPane rollen;
+    private transient Stand stand;
+    private transient List<Platz> platz;
+    private String platzMeldung = "Platz je Spur wird gemessen …";
+
+    UebersichtAnsicht(Consumer<String> reiter, Runnable neuLesen) {
+        super(new BorderLayout());
+        Umbruchleiste leiste = new Umbruchleiste(14, 4, new Insets(12, 14, 6, 12));
+        leiste.add(kopf);
+        leiste.add(neu);
+        neu.beiKlick(neuLesen);
+        kachel(DashboardModul.BESTAND, Glyphe.ARCHIV, false, reiter);
+        kachel(DashboardModul.SPEICHER, Glyphe.DASHBOARD, false, reiter);
+        kachel(DashboardModul.LAEUFE, Glyphe.LADEN, false, reiter);
+        kachel("Zustand", Glyphe.WERKSTATT, true, reiter);
+        kachel("Prüfung", Glyphe.PRUEFSTAND, true, reiter);
+        Stapel spalte = new Stapel(0, new Insets(4, 12, 16, 12));
+        spalte.add(raster);
+        rollen = new FScrollPane(spalte);
+        rollen.setBorder(BorderFactory.createEmptyBorder());
+        rollen.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        add(leiste, BorderLayout.NORTH);
+        add(rollen, BorderLayout.CENTER);
+        leeren();
+    }
+
+    private void kachel(String titel, com.dan.ficons.FIcon g, boolean folgt, Consumer<String> reiter) {
+        Themenkachel k = new Themenkachel(g, titel, folgt);
+        k.beiKlick(() -> reiter.accept(titel));
+        k.hinweis(folgt ? "Folgt mit J2" : "Klick: Reiter „" + titel + "“ öffnen");
+        kacheln.put(titel, k);
+        raster.add(k);
+    }
+
+    @Override
+    protected void faerben() {
+        text(kopf, 13f, Look.text());
+        neu.faerben();
+        rollen.getViewport().setBackground(Look.grund());
+        rollen.setBodyColor(Look.grund());
+        if (stand != null) {
+            zeigen();    // die Farben der Streifen kommen aus dem Thema
+        }
+    }
+
+    void leeren() {
+        stand = null;
+        platz = null;
+        platzMeldung = "Platz je Spur wird gemessen …";
+        kopf.setText(" ");
+        neu.setVisible(false);
+        for (Themenkachel k : kacheln.values()) {
+            if (!k.folgt()) {
+                k.setzen("–", "", List.of(), List.of());
+            }
+        }
+        kacheln.get("Zustand").setzen("J2", "", List.of("Ableitungen, Merkmale, Metadaten, Text,", "Überführung: Was ist"
+                + " aktuell?"), List.of());
+        kacheln.get("Prüfung").setzen("J2", "", List.of("Selbsttest im Verlauf, Kompatibilitätsmatrix,", "Trockenlauf,"
+                + " Bericht „Stand des Archivs“"), List.of());
+    }
+
+    void liest(String wer) {
+        kopf.setText(wer + " · wird gelesen …");
+    }
+
+    void setzen(Stand s, String wer) {
+        stand = s;
+        kopf.setText(wer + " · gelesen um " + s.gelesenUm().format(UHR) + " in " + s.dauerMs() + " ms");
+        neu.setVisible(true);
+        zeigen();
+    }
+
+    void platzSetzen(List<Platz> l, String meldung) {
+        platz = l;
+        platzMeldung = meldung;
+        if (stand != null) {
+            zeigen();
+        }
+    }
+
+    private void zeigen() {
+        Bestand b = stand.bestand();
+        List<Themenkachel.Anteil> arten = new ArrayList<>();
+        StringBuilder je = new StringBuilder();
+        for (Art a : b.arten()) {
+            arten.add(new Themenkachel.Anteil(Anzeige.farbe(a), b.anzahl(a)));
+            je.append(je.length() == 0 ? "" : " · ").append(b.anzahl(a)).append(' ').append(b.anzahl(a) == 1 ? a.text()
+                    : a.mehrzahl());
+        }
+        kacheln.get(DashboardModul.BESTAND).setzen(Long.toString(b.medien()), b.medien() == 1 ? "Medium" : "Medien",
+                List.of(je.toString(), b.anzahl(Status.ANALYSIERT) + " analysiert, " + b.mitWarnung() + " mit Warnung · "
+                        + b.anzahl(Status.FEHLER) + " Fehler", b.sammlungenMitMedien() + " Sammlungen · " + b
+                                .orteMitMedien() + " Orte · " + b.dubletten() + " Dubletten"), arten);
+
+        String[] g = Umgebungscheck.groesse(stand.belegt()).split(" ");
+        List<Themenkachel.Anteil> spuren = new ArrayList<>();
+        String zeile;
+        if (platz == null) {
+            zeile = platzMeldung;
+        } else {
+            long k = 0;
+            long m = 0;
+            for (String[] s : SpeicherAnsicht.SPUREN) {
+                long ben = platz.stream().filter(p -> p.spur().equals(s[0])).mapToLong(Platz::benutzt).sum();
+                spuren.add(new Themenkachel.Anteil(SpeicherAnsicht.farbe(s[0]), ben));
+                if (s[0].equals(SpeicherAnsicht.KLASSISCH)) {
+                    k = ben;
+                } else if (s[0].equals(SpeicherAnsicht.MODERN)) {
+                    m = ben;
+                }
+            }
+            zeile = "benutzt: klassisch " + Umgebungscheck.groesse(k) + ", modern " + Umgebungscheck.groesse(m);
+        }
+        kacheln.get(DashboardModul.SPEICHER).setzen(g[0], g.length > 1 ? g[1] + " belegt" : "belegt", List.of(
+                "Inhalte der Medien: " + Umgebungscheck.groesse(b.bytes()), zeile, SpeicherAnsicht.tablespaces(stand
+                        .tablespaces())), spuren);
+
+        Laeufe l = stand.laeufe();
+        Ladelauf r = l.letzter();
+        Ladelauf m = l.letzterManifest();
+        List<Themenkachel.Anteil> lauf = new ArrayList<>();
+        List<String> zeilen = new ArrayList<>();
+        if (r == null) {
+            zeilen.add("Noch kein Ladelauf");
+        } else {
+            zeilen.add("Letzter: Lauf " + r.id() + (r.gestartetAm() == null ? "" : " · " + r.gestartetAm().format(ZEIT))
+                    + " · " + r.status() + (r.dauerMs() == null ? "" : " · " + LaeufeAnsicht.sekunden(r.dauerMs())));
+        }
+        if (m != null) {
+            lauf.add(new Themenkachel.Anteil(Look.ok(), Math.max(0, m.analysiert() - m.mitWarnung())));
+            lauf.add(new Themenkachel.Anteil(Look.warnung(), m.mitWarnung()));
+            lauf.add(new Themenkachel.Anteil(Look.fehler(), m.fehler()));
+            zeilen.add((m == r ? "" : "Lauf " + m.id() + ": ") + m.anzahl() + " Medien: " + m.analysiert()
+                    + " analysiert (" + m.mitWarnung() + " mit Warnung), " + m.fehler() + " Fehler");
+        }
+        long einzeln = l.laeufe().stream().filter(Ladelauf::hinzugefuegt).count();
+        zeilen.add((l.laeufe().size() - einzeln) + " über das Manifest" + (einzeln == 0 ? "" : ", " + einzeln
+                + " einzeln hinzugefügt"));
+        kacheln.get(DashboardModul.LAEUFE).setzen(Long.toString(l.laeufe().size()), l.laeufe().size() == 1 ? "Lauf"
+                : "Läufe", zeilen, lauf);
+    }
+
+    // ------------------------------------------------------------------ Prüfklassen
+
+    public Themenkachel kachel(String titel) {
+        return kacheln.get(titel);
+    }
+
+    public List<Themenkachel> kacheln() {
+        return List.copyOf(kacheln.values());
+    }
+
+    public String kopfText() {
+        return kopf.getText();
+    }
+
+    public Verweis neuLesen() {
+        return neu;
+    }
+
+    /** Die Kacheln in so vielen Spalten, wie mit mindestens 280 Pixeln je Kachel in die Breite passen. */
+    private static final class Raster extends JPanel implements Breitenhoehe {
+        private static final long serialVersionUID = 1L;
+        private static final int MIN = 280;
+        private static final int LUECKE = 14;
+
+        Raster() {
+            setOpaque(false);
+            setLayout(new LayoutManager() {
+                @Override
+                public void addLayoutComponent(String name, Component comp) {
+                    // nichts zu merken
+                }
+
+                @Override
+                public void removeLayoutComponent(Component comp) {
+                    // nichts zu merken
+                }
+
+                @Override
+                public Dimension preferredLayoutSize(Container parent) {
+                    return getPreferredSize();
+                }
+
+                @Override
+                public Dimension minimumLayoutSize(Container parent) {
+                    return new Dimension(MIN, 100);
+                }
+
+                @Override
+                public void layoutContainer(Container parent) {
+                    int w = parent.getWidth();
+                    int sp = spalten(w);
+                    int b = (w - (sp - 1) * LUECKE) / sp;
+                    int h = hoehe();
+                    for (int i = 0; i < getComponentCount(); i++) {
+                        getComponent(i).setBounds((i % sp) * (b + LUECKE), (i / sp) * (h + LUECKE), b, h);
+                    }
+                }
+            });
+        }
+
+        private static int spalten(int breite) {
+            return Math.max(1, Math.min(3, (breite + LUECKE) / (MIN + LUECKE)));
+        }
+
+        private int hoehe() {
+            return getComponentCount() == 0 ? 0 : getComponent(0).getPreferredSize().height;
+        }
+
+        @Override
+        public int hoeheBei(int breite) {
+            int zeilen = (getComponentCount() + spalten(breite) - 1) / spalten(breite);
+            return zeilen * hoehe() + Math.max(0, zeilen - 1) * LUECKE;
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            return new Dimension(3 * MIN, hoeheBei(getWidth() > 0 ? getWidth() : 3 * MIN));
+        }
+    }
+}

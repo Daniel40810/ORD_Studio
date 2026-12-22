@@ -1,9 +1,9 @@
 ORD_Studio · A1 SmokeTest – Hülle, Verbindung, Startübersicht ohne Datenbank
-Lauf 20.12.2026 23:31:19 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-a1-8239162726640664346
+Lauf 23.12.2026 00:30:33 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-a1-3316712718313796070
 
 == 1 Ablage und Einstellungen
-  ok      Ablage folgt ordstudio.home – C:\Users\Dan40810\AppData\Local\Temp\ordstudio-a1-8239162726640664346
+  ok      Ablage folgt ordstudio.home – C:\Users\Dan40810\AppData\Local\Temp\ordstudio-a1-3316712718313796070
   ok      Vorgabe für fehlenden Text – x
   ok      Vorgabe für fehlende Zahl – 7
   ok      einstellungen.properties geschrieben – einstellungen.properties
@@ -55,7 +55,7 @@ Lauf 20.12.2026 23:31:19 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
   ok      Skript: PL/SQL-Block mit Schrägstrich
   ok      Skript: Fehler vermerkt
   ok      Skript: nur Anweisungen
-  ok      Tagesdatei in der Ablage – ordstudio-2026-12-20.log
+  ok      Tagesdatei in der Ablage – ordstudio-2026-12-23.log
   ok      Tagesdatei enthält Fehler samt Stapel
   ok      Ringpuffer hält 2000 – 2000
 
@@ -80,7 +80,7 @@ Lauf 20.12.2026 23:31:19 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
   ok      Fehler kommt auf dem EDT an – java.sql.SQLException: ORA-00942: Tabelle oder View nicht vorhanden (FakeJdbc kennt: SELECT * FROM gibtsnicht)
   ok      gescheiterte Anweisung im Protokoll
   ok      beschäftigt mit „Schlafen“
-  ok      Abbrechen beendet die Anweisung mit ORA-01013 – 205 ms · java.sql.SQLException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  ok      Abbrechen beendet die Anweisung mit ORA-01013 – 206 ms · java.sql.SQLException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
   ok      Protokoll: Abbruch angefordert
   ok      nichts mehr zum Abbrechen
   ok      Sitzung danach weiter nutzbar – 1
@@ -105,15 +105,15 @@ Lauf 20.12.2026 23:31:19 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
   ok      je Art – {BILD=51, AUDIO=20, VIDEO=8, DOKUMENT=13}
   ok      Fehler je Art – {BILD=6, AUDIO=2, VIDEO=1, DOKUMENT=1}
   ok      Sammlungen und Orte – 7 / 12
-  ok      ORDX 0.4.0, Stufe 4 (4a), ORDSYS aus – 0.4.0 · 4 (4a) · NEIN
-  ok      letzter Ladelauf – Ladelauf[id=1, status=FERTIG, gestartet=20.12.2026 16:31, dauerMs=2166, tiefe=STRUKTUR, filter=null, ordxVersion=0.4.0, manifestVersion=3c, anzahl=92, analysiert=82, mitWarnung=8, fehler=10, dubletten=4]
+  ok      ORDX 1.0.0, Stufe 9 (9b), ORDSYS aus – 1.0.0 · 9 (9b) · NEIN
+  ok      letzter Ladelauf – Ladelauf[id=1, status=FERTIG, gestartet=20.12.2026 16:31, dauerMs=2166, tiefe=STRUKTUR, filter=null, ordxVersion=0.5.2, manifestVersion=3c, anzahl=92, analysiert=82, mitWarnung=8, fehler=10, dubletten=4]
   ok      Platz und Kontingent – 132,8 MB
   ok      Directories mit Rechten – [Verzeichnis[name=ORD_DEMO_MEDIEN, pfad=C:\ORD_DEMO\media, lesen=true, schreiben=false], Verzeichnis[name=ORD_DEMO_EXPORT, pfad=C:\ORD_DEMO\export, lesen=true, schreiben=true]]
-  ok      zwölf Anweisungen (seit A2 mit Katalog und Stempel) – 12
-  ok      alle im Protokoll – 12
+  ok      15 Anweisungen (seit A2 mit Katalog und Stempel, seit D1 mit KA_LADEN-Stand) – 15
+  ok      alle im Protokoll – 15
   ok      Bindewerte der Directories im Protokoll
-  ok      zehn Prüfpunkte – 10
-  ok      alle OK – Java OK; ORDX-Engine (JAR) OK; ORD_DEMO-Repo OK; Sitzung OK; ORDX (Datenbank) OK; ORDSYS-Methoden OK; ORD_DEMO_MEDIEN OK; ORD_DEMO_EXPORT OK; Letzter Ladelauf OK; Belegter Platz OK
+  ok      elf Prüfpunkte (seit D1 mit dem Lader) – 11
+  ok      alle OK – Java OK; ORDX-Engine (JAR) OK; ORD_DEMO-Repo OK; Sitzung OK; ORDX (Datenbank) OK; ORDSYS-Methoden OK; ORD_DEMO_MEDIEN OK; ORD_DEMO_EXPORT OK; Letzter Ladelauf OK; Lader (KA_LADEN) OK; Belegter Platz OK
   ok      ohne Datenbank: Datenbank offen – OFFEN
   ok      Java 17 – FEHLER
   ok      Engine-JAR fehlt – FEHLER
@@ -127,32 +127,34 @@ Lauf 20.12.2026 23:31:19 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
   ok      mit DBA-Rolle – WARNUNG
   ok      Kontingent fast voll – WARNUNG
   ok      Lauf abgebrochen – WARNUNG
-  ok      anderes Manifest – Lauf 3 vom 20.12.2026 17:00: FERTIG, Manifest 3b statt 3c
+  ok      anderes Manifest – Lauf 3 vom 20.12.2026 17:00: FERTIG, mit ORDX 0.4.0 geladen (gleiche Ergebnisse), Manifest 3b statt 3c
+  ok      anderes Manifest, dieselben Dateien: OK – Lauf 3 vom 20.12.2026 17:00: FERTIG, mit ORDX 0.4.0 geladen (gleiche Ergebnisse), Manifest 3b (jetzt 3c, Dateien unverändert)
+  ok      eine Datei geändert: Warnung mit Kennung und Skript – Lauf 3 vom 20.12.2026 17:00: FERTIG, mit ORDX 0.4.0 geladen (gleiche Ergebnisse), 1 Datei seit dem Laden geändert (D08) – als ORD_DEMO @install/metadaten.sql lädt sie neu
   ok      kein Ladelauf – WARNUNG
   ok      Größen lesbar – 132,8 MB
   ok      hier: Java – OK
   ok      hier: Engine-JAR – OK
-  info    hier: ORD_DEMO-Repo OK – Manifest 3c, 92 Medien fürs Archiv · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO
+  info    hier: ORD_DEMO-Repo OK – Manifest 7c, 92 Medien fürs Archiv · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO
 
 == 7 Hauptfenster
   ok      startet maximiert auf die Arbeitsfläche (Knopf des FFrame: Wiederherstellen) – java.awt.Rectangle[x=0,y=0,width=1536,height=816] / java.awt.Rectangle[x=0,y=0,width=1536,height=816]
   ok      Tasten ohne Fehler – []
-  ok      Tasten eindeutig – [ctrl shift E, ctrl Q, ctrl shift C, ctrl shift R, ctrl shift D, F5, alt 0, ctrl T, ctrl K, alt 1, alt 2, alt 3, alt 4, alt 5, alt 6, alt 7, alt 8, alt 9, ctrl F, alt LEFT, alt RIGHT, ctrl W, ctrl 0, ctrl 1, ctrl PLUS, ctrl MINUS, F3, shift F3]
-  ok      Menüs Datei, Verbindung, Ansicht, Module, Hilfe – [Datei, Verbindung, Ansicht, Ansicht/Thema, Module, Archiv, Archiv/Ansicht, Archiv/Gruppieren, Archiv/Kopieren, Betrachter, Hilfe]
+  ok      Tasten eindeutig – [ctrl shift E, ctrl Q, ctrl shift C, ctrl shift R, ctrl shift D, F5, alt 0, ctrl T, ctrl K, alt 1, alt 2, alt 3, alt 4, alt 5, alt 6, alt 7, alt 8, alt 9, ctrl F, alt LEFT, alt RIGHT, ctrl shift F, ctrl shift K, ctrl W, ctrl 0, ctrl 1, ctrl PLUS, ctrl MINUS, F3, shift F3, ctrl I, ctrl M, ctrl J, ctrl S, ctrl G, ctrl L, ctrl shift A, ctrl ENTER, ctrl shift S]
+  ok      Menüs Datei, Verbindung, Ansicht, Module, Hilfe – [Datei, Verbindung, Ansicht, Ansicht/Thema, Module, Archiv, Archiv/Ansicht, Archiv/Gruppieren, Archiv/Kopieren, Betrachter, Betrachter/Metadaten, Laden, Labor, Prüfstand, Werkstatt, Werkstatt/Vergleich, Ähnlichkeit, Ähnlichkeit/Ansicht, Ähnlichkeit/Gewichte, Karte, Suche, Migration, Dashboard, Hilfe]
   ok      Alt+1 … Alt+9 und Alt+0
   ok      Befehlsleiste mit sieben Befehlen – 7
   ok      ohne Verbindung: Trennen und Abbrechen ruhen
-  ok      elf Module in der Reihenfolge des Katalogs – [start, archiv, betrachter, laden, labor, pruefstand, werkstatt, aehnlich, karte, migration, dashboard]
+  ok      elf Module in der Reihenfolge des Katalogs – [start, archiv, betrachter, laden, labor, pruefstand, werkstatt, aehnlich, karte, suche, migration, dashboard]
   ok      Abschnitte der Modulleiste – [Studio, Mit ORD_DEMO 5–9]
-  ok      Start, Archiv und Betrachter gebaut, acht geplant (seit C1) – 8 geplant
+  ok      Start, Archiv, Betrachter, Laden, Labor, Prüfstand, Werkstatt, Ähnlichkeit, Karte, Suche, Migration, Dashboard gebaut, keines mehr geplant (seit J1) – 0 geplant
   ok      Mitte: Start – [start]
   ok      unten: Protokoll – [protokoll]
   ok      links und rechts leer, solange das Archiv zu ist
   ok      Karte Medien ohne Verbindung – –
   ok      Umgebungscheck: Datenbank offen – OFFEN
   ok      Unterzeile: nicht verbunden – Nicht verbunden – die Kennzahlen kommen aus ORD_DEMO. Verbinden … (Strg+Umschalt+C)
-  ok      zehn Kacheln, acht geplant (Archiv seit B, Betrachter seit C1)
-  ok      Statuszeile: JAR, nicht verbunden – JAR 0.4.0
+  ok      elf Kacheln, keine geplant (Archiv seit B, Betrachter seit C1, Laden seit D1, Labor seit E1, Prüfstand seit E2, Werkstatt seit F1, Ähnlichkeit seit G1, Karte seit H1, Suche seit H2, Migration seit I1, Dashboard seit J1)
+  ok      Statuszeile: JAR, nicht verbunden – JAR 1.0.0
   ok      Befehl „Archiv“ öffnet das Modul – archiv · Archiv
   ok      Kachel öffnet das Labor – labor
   ok      Modulleiste öffnet die Karte – karte
@@ -168,12 +170,12 @@ Lauf 20.12.2026 23:31:19 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
   ok      Dubletten – 4
   ok      Sammlungen – 7
   ok      Belegt – 132,8 MB
-  ok      Ladelauf – Lauf 1 · 20.12.2026 16:31 · FERTIG · STRUKTUR · 2,2 s | 92 Medien: 82 analysiert (8 mit Warnung), 10 Fehler, 4 Dubletten · ORDX 0.4.0 · Manifest 3c
-  ok      Umgebungscheck: Datenbankteil OK – Sitzung OK; ORDX (Datenbank) OK; ORDSYS-Methoden OK; ORD_DEMO_MEDIEN OK; ORD_DEMO_EXPORT OK; Letzter Ladelauf OK; Belegter Platz OK
+  ok      Ladelauf – Lauf 1 · 20.12.2026 16:31 · FERTIG · STRUKTUR · 2,2 s | 92 Medien: 82 analysiert (8 mit Warnung), 10 Fehler, 4 Dubletten · ORDX 0.5.2 · Manifest 7c
+  ok      Umgebungscheck: Datenbankteil OK (seit D1 acht Punkte) – Sitzung OK; ORDX (Datenbank) OK; ORDSYS-Methoden OK; ORD_DEMO_MEDIEN OK; ORD_DEMO_EXPORT OK; Letzter Ladelauf OK; Lader (KA_LADEN) OK; Belegter Platz OK
   info    Umgebungscheck lokal: Java OK; ORDX-Engine (JAR) OK; ORD_DEMO-Repo OK; Vorschau-Ablage OK
-  ok      Statuszeile: ORDX und JAR – ORDX 0.4.0 · JAR 0.4.0
+  ok      Statuszeile: ORDX und JAR – ORDX 1.0.0 · JAR 1.0.0
   ok      verbunden: Trennen möglich
-  ok      alle Anweisungen auf dem Faden der Sitzung – {ordstudio-db-Küstenarchiv=13}
+  ok      alle Anweisungen auf dem Faden der Sitzung – {ordstudio-db-Küstenarchiv=18}
   ok      Protokollansicht zeigt Verbinden und Anweisungen
   ok      F5 liest neu
   ok      Hauptfenster gezeichnet – 1536×816
@@ -181,7 +183,7 @@ Lauf 20.12.2026 23:31:19 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
   ok      Schalter „Labor“ an
   ok      getrennt: Verbindung zu, ROLLBACK, kein COMMIT – 1 Rollbacks
   ok      getrennt: Karten leer, Statuszeile ohne Sitzung
-  ok      Über: Version und Stufe – 0.5.0 · Stufe C2b
+  ok      Über: Version und Stufe – 0.19.0 · Stufe J1
   ok      gemerkte Module – archiv,labor,karte
   ok      gemerktes Thema – labor
   ok      nach Neustart: Module wieder offen – [start, archiv, labor, karte]
@@ -197,4 +199,4 @@ Lauf 20.12.2026 23:31:19 · Java 21.0.8 · ORD_Studio 0.5.0 (C2b)
   ok      packaging/ORD_Studio.ico liegt bereit – 47566 Byte
   ok      build.xml hat das Ziel exe
 
-177 bestanden, 0 fehlgeschlagen, 3 Hinweise · 7655 ms
+179 bestanden, 0 fehlgeschlagen, 3 Hinweise · 9213 ms

@@ -1,0 +1,101 @@
+ORD_Studio · I2 SmokeTest – Dokument, Überführen, JSON im Labor
+Lauf 23.12.2026 00:31:39 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-i2-3351786944338809575
+
+== 1 Bausteine
+  ok      Version – 0.19.0 J1
+  ok      flach: Pfad und Wert – [b.y=2.5, b.x=1, a[0]=eins, a[1].k=null, leer={}]
+  ok      geordnet: erst die genannten, dann nach dem Alphabet, auch innen – [leer, a, b, t] [x, y]
+  ok      eingerückt und wieder lesbar, mit Zeilenumbruch, Tabulator und Steuerzeichen – {b.y=2.5, b.x=1, a[0]=eins, a[1].k=null, leer={}, t=Zeile 1
+Zeile 2	"}
+  ok      wann zwei Werte gleich sind (12 Paare) – []
+  ok      Marken: am Knoten, und ein eigener Knoten, wo das JSON nichts hat – 9 Werte
+  ok      ein Pfad lässt sich wählen, ein unbekannter nicht
+  ok      Rückfrage für eins: der Grund – B02 nach KA_MODERN überführen?  Veraltet: Kopfsatz. Die vorhandene Zeile in KA_MODERN und ihre Bilder werden ersetzt, das klassische Archiv bleibt, wie es ist.
+  ok      aktuell oder noch gar nicht da: anders gefragt
+  ok      elf: acht genannt, der Rest gezählt
+
+== 2 Dokumente lesen, vergleichen, überführen
+  ok      jedes Medium: Dokument gelesen, kein Feld weicht ab – 92 Medien, 3905 Felder, 1643 ms
+  ok      B01: aktuell, mit Zeit und Version – Stand[aktuell=true, grund=null, bytes=68876, hinweise=nicht analysiert: ORDX-0302: Daten hinter dem Ende, ordx=1.0.0, ms=32, am=2026-12-22T17:42]
+  ok      die Abschnitte in fester Folge – [kennung, art, titel, beschreibung, sammlung, ort, aufgenommen_am, schlagworte, herkunft, status, meldung, datei, technik, metadaten, position, merkmale, befunde]
+  ok      woher der klassische Wert kommt
+  ok      Ton: encoding und compressionType stehen beide in kompression – ORDAudio.encoding, compressionType
+  ok      nur modern: was ORDImage kein Attribut hat – [technik.einzelbilder, befunde[0].text, befunde[0].code, befunde[0].stufe]
+  ok      B01 geändert: veraltet, der Titel ist anders, ein Schlagwort nur klassisch – [titel] [schlagworte[3]]
+  ok      und steht bei seinem Abschnitt, nicht am Ende
+  ok      überführt: die Meldung der Datenbank, danach weicht nichts mehr ab – 68876 Byte, SHA-256 gleich, 6 Bilder; exif, xmp
+  ok      unbekannt: der Fehler der Datenbank – ORA-20870: KA_MIGRATION: Medium Z99 gibt es nicht
+ORA-06512: in "ORD_DEMO.KA_MIGRATION", Zeile 582
+  ok      die Ableitungen von B01 mit ihrem Dokument aus KA_MODERN_BILD – 6 []
+  ok      Wasserzeichen: Text und Eigenschaften, Attribute des ORDImage
+  ok      noch einmal gerechnet, derselbe Inhalt: aktuell, nur der Zeitpunkt weicht ab, und das Studio weiß warum – [gerechnet_am]
+  ok      D03 noch nicht überführt: kein Dokument, kein Vergleich
+  ok      ohne Oracle Multimedia: das Dokument steht für sich, der Vergleich entfällt mit Grund – ORA-04063: view "ORD_DEMO.KA_BILD" hat Fehler
+
+== 3 ORDX_MODERN im Labor
+  ok      zwölf Fassungen, keine gesperrt
+  ok      alle zwölf an B01 mit den Vorgaben: JSON – []
+  ok      analysieren: 1280 × 720
+  ok      exif_json aus dem Archiv
+  ok      aehnlichkeit: B01 gegen B04, vier Zahlen – {"farbe":6.9638,"histogramm":9.5712,"position":10.6754,"textur":2.5475}
+  ok      bearbeiten: das neue Bild als BLOB, dazu das JSON
+  ok      Vorgaben: dieses Medium gegen B04 – {P_GESUCHT=merkmale, P_BILD=B04}
+  ok      Block: Variablen vom Typ JSON, Merkmale aus KA_MODERN, Ausgabe über JSON_OBJECT_T
+  ok      Skript: dieselben Kennungen als Text
+  ok      ein eigenes JSON: mit parse gebildet; mit sich selbst verglichen lauter 0 – {"farbe":0,"histogramm":0,"position":0,"textur":0}
+  ok      exif_json: das Dokument über seinen Text wie beim Überführen
+  ok      xmp_json mit eigenem XML – {dc:title=Probe aus dem Labor}
+  ok      NULL hinein, NULL heraus
+  ok      kein JSON: sagt, was hineingehört – p_bild: „merkmale“, eine Kennung wie B04 oder ein JSON-Objekt – JSON: '"' erwartet bei Zeichen 1
+  ok      analysieren lässt sich mit der Engine im Studio vergleichen
+
+== 4 Hauptfenster
+  ok      Befehle da, ohne Verbindung gesperrt
+  ok      B01 offen, das Dokument noch nicht gelesen
+  ok      Strg+J: „Modern“ vorn, Zoom und Abspielen gelten nicht mehr
+  ok      Kopf: warum es nicht passt – Veraltet: Kopfsatz · überführt am 22.12.2026 17:42 mit ORDX 1.0.0 in 32 ms
+  ok      darunter, wie viel abweicht – 77 Felder, 2 weichen ab · nicht analysiert: ORDX-0302: Daten hinter dem Ende
+  ok      im Baum steht der klassische Wert daneben
+  ok      die Tafel zeigt gleich, was abweicht – [titel, schlagworte[3]]
+  ok      und der Baum steht beim ersten Feld, das abweicht – titel
+  info    Bild: docs/pruefung/i2_modern.png
+  ok      darunter beide Werte in voller Länge – modern:    Titel B01 | klassisch: Leuchtturm im Nebel
+  info    Bild: docs/pruefung/i2_vergleich.png
+  ok      Metadaten lösen das Dokument ab
+  ok      noch einmal Strg+J: zurück zum Bild
+  ok      „Überführen …“ fragt; Nein: nichts geschieht – [B01 nach KA_MODERN überführen?
+
+Veraltet: Kopfsatz.
+Die vorhandene Zeile in KA_MODERN und ihre Bilder werden ersetzt, das klassische Archiv bleibt, wie es ist.]
+  ok      Ja: läuft, der Knopf ruht – Wird überführt …
+  ok      danach neu gelesen: aktuell, nichts weicht ab, der neue Titel – 77 Felder, keins weicht ab · nicht analysiert: ORDX-0302: Daten hinter dem Ende
+  ok      auf einer eigenen Verbindung, die wieder zu ist
+  ok      eine Ableitung hat ihr eigenes Dokument – 15 Felder, keins weicht ab · nicht analysiert: ORDX-0302: Daten hinter dem Ende
+  info    Bild: docs/pruefung/i2_ableitung.png
+  ok      dieselbe Ableitung noch einmal gerechnet: der Kopf sagt, dass der Inhalt derselbe ist – 15 Felder, 1 weicht ab: seither neu gerechnet, derselbe Inhalt · nicht analysiert: ORDX-0302: Daten hinter dem Ende
+  ok      V01 gleich mit seinem Dokument geöffnet – 51 Felder, keins weicht ab · nicht analysiert: ORDX-0302: Daten hinter dem Ende
+  ok      Stand: zwei sind übrig, beide Knöpfe da
+  ok      Alle nachholen: gefragt mit Gründen, D03 geschafft, B02 nicht, der Lauf ging weiter – 1 von 2 überführt, 1 mit Fehler
+  ok      die Zeile sagt es, der Satz darunter warum – B02 · nicht überführt: ORA-20871: KA_MIGRATION: B02 passt nicht zur Pruefsumme im Kopfsatz
+  info    Bild: docs/pruefung/i2_stand.png
+  ok      B02 einzeln: alle aktuell, der Fehler ist weg – 1 von 1 überführt
+  ok      während des Laufs: Abbrechen da, die laufende Zeile sagt es, die fertige auch – wird überführt …
+  info    Bild: docs/pruefung/i2_lauf.png
+  ok      abgebrochen: das Fertige bleibt, der Rest ist noch offen – 3 von 6 überführt, abgebrochen; 3 nicht aktuell
+  ok      Formular: Merkmale dieses Mediums gegen B04 – {P_GESUCHT=merkmale, P_BILD=B04}
+  ok      eine falsche Eingabe: das Formular sagt es
+  ok      aehnlichkeit: JSON im Baum – läuft · 10 ms in der Datenbank · 3 ms im Studio
+  ok      analysieren: Datenbank = lokal – Datenbank = lokal: gleich (16 Schlüssel) · OJVM 8,3 ms, lokal 0 ms
+  info    Bild: docs/pruefung/i2_labor.png
+  info    Bild: docs/pruefung/i2_modern_1536.png
+  info    Bild: docs/pruefung/i2_vergleich_1536.png
+  ok      1536 × 816: der Kopf des Reiters bricht um, kein Knopf fehlt
+  info    Bild: docs/pruefung/i2_stand_1536.png
+  info    Bild: docs/pruefung/i2_thema.png
+  ok      Trennen: das Überführen ist abgebrochen, B05 bleibt veraltet, die Verbindung ist zu
+  ok      ohne KA_MODERN: sagt, was einzuspielen ist – Das moderne Archiv gibt es in dieser Datenbank noch nicht (ORD_DEMO ab 8a) – in ORD_DEMO neu installieren (ersetzt ORDX und ORD_DEMO): als SYS @install/install.sql, dann als ORD_DEMO @install/laden.sql
+  ok      das Studio selbst schreibt nichts fest (das tut KA_MIGRATION) – 0
+  ok      keine Ausnahme auf dem EDT
+
+73 bestanden, 0 fehlgeschlagen, 11 Hinweise · 18719 ms
