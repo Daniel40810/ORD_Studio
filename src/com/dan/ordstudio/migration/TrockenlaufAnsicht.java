@@ -75,8 +75,8 @@ public final class TrockenlaufAnsicht extends Flaeche {
         rollen.getViewport().setOpaque(false);
         rollen.setOpaque(false);
         FSplitPane teil = FSplitPane.verticalSplit(tafel, rollen);
-        teil.setResizeWeight(0.6);
-        teil.setDividerPosition(0.6);
+        teil.setResizeWeight(0.52);
+        teil.setDividerPosition(0.52);
         add(oben, BorderLayout.NORTH);
         add(teil, BorderLayout.CENTER);
         leeren();

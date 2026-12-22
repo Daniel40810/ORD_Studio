@@ -283,9 +283,12 @@ public final class Methodenkatalog {
         return SiWerte.kommtVor(m);
     }
 
-    /** Braucht die Methode ein Medium (Objekt, BLOB oder BFILE als Eingabe)? */
+    /** Braucht die Methode ein Medium (Objekt, BLOB, BFILE oder etwas aus dem Archiv als Eingabe)? */
     public static boolean brauchtMedium(Methode m) {
         for (Parameter p : m.argumente()) {
+            if (p.rein() && (p.json() || Aufrufbauer.archivspalte(p) != null)) {
+                return true;
+            }
             if (p.rein() && (p.sorte() == Parameter.Sorte.OBJEKT && (!SiWerte.kennt(p) || SiWerte.ausMedium(p
                     .ordsysTyp())) || p.sorte() == Parameter.Sorte.BLOB
                     || p.sorte() == Parameter.Sorte.BFILE)) {

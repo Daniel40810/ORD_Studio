@@ -10,6 +10,7 @@ import com.dan.ordstudio.betrachter.dokument.DokumentAnsicht;
 import com.dan.ordstudio.betrachter.dokument.Fundziel;
 import com.dan.ordstudio.betrachter.film.FilmAnsicht;
 import com.dan.ordstudio.betrachter.metadaten.MetadatenAnsicht;
+import com.dan.ordstudio.betrachter.modern.ModernAnsicht;
 import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.ton.TonAnsicht;
 import com.dan.ordstudio.daten.Ableitung;
@@ -43,7 +44,8 @@ import javax.swing.SwingUtilities;
  * <p>Seit F2 kann ein Reiter statt des Originals eine Ableitung zeigen. Hat das Medium Ableitungen, steht
  * im Kopf die Auswahl „Fassung“; eine andere Fassung öffnet ihren eigenen Reiter.</p>
  *
- * <p>Seit H3 gibt es eine dritte Sicht, „Metadaten“ (Strg+M); auch sie entsteht beim ersten Umschalten.</p>
+ * <p>Seit H3 gibt es eine dritte Sicht, „Metadaten“ (Strg+M), seit I2 eine vierte, „Modern“ (Strg+J): das Dokument aus
+ * {@code KA_MODERN}. Auch sie entstehen beim ersten Umschalten.</p>
  */
 public class Reiter extends JPanel {
 
@@ -52,6 +54,7 @@ public class Reiter extends JPanel {
     private static final String KARTE_ANSICHT = "ansicht";
     private static final String KARTE_STRUKTUR = "struktur";
     private static final String KARTE_METADATEN = "metadaten";
+    private static final String KARTE_MODERN = "modern";
 
     /** Wo das Laden steht. */
     public enum Zustand {
@@ -65,8 +68,10 @@ public class Reiter extends JPanel {
     private JComponent ansicht;
     private StrukturAnsicht struktur;
     private MetadatenAnsicht metadaten;
+    private ModernAnsicht modern;
     private boolean strukturVorn;
     private boolean metadatenVorn;
+    private boolean modernVorn;
     private volatile boolean strukturLaedt;
     private volatile Zustand zustand = Zustand.LAEDT;
     private String fortschritt = "";
@@ -80,6 +85,8 @@ public class Reiter extends JPanel {
             + "Stelle (Strg+I)");
     private final Wahlknopf metadatenKnopf = new Wahlknopf("Metadaten", "EXIF, IPTC und XMP; bei Bildern Titel, Beschreibung, "
             + "Schlagworte, Ort, Urheber und Rechte bearbeiten (Strg+M)");
+    private final Wahlknopf modernKnopf = new Wahlknopf("Modern", "Das JSON-Dokument aus KA_MODERN, Feld für Feld neben dem "
+            + "klassischen Archiv (Strg+J)");
     private final Auswahlpille fassung = new Auswahlpille("Fassung");
     private final FButton speichernKnopf = knopf("Speichern …", "Diese Ableitung in eine Datei schreiben; die "
             + "Datenbank bleibt, wie sie ist");
@@ -89,6 +96,7 @@ public class Reiter extends JPanel {
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
     private Runnable beiStrukturWunsch = () -> { };
     private Runnable beiMetadatenWunsch = () -> { };
+    private Runnable beiModernWunsch = () -> { };
     private Consumer<Ableitung> beiFassung = a -> { };
     private boolean still;
     /** Wohin das Dokument springen soll, wenn es geladen ist, oder {@code null}. */
@@ -115,6 +123,13 @@ public class Reiter extends JPanel {
                 zeigeMetadaten(true);
             }
         });
+        modernKnopf.addActionListener(e -> {
+            if (modern == null) {
+                beiModernWunsch.run();
+            } else {
+                zeigeModern(true);
+            }
+        });
         strukturKnopf.addActionListener(e -> {
             if (struktur == null) {
                 beiStrukturWunsch.run();
@@ -125,6 +140,7 @@ public class Reiter extends JPanel {
         kopf.add(ansichtKnopf);
         kopf.add(strukturKnopf);
         kopf.add(metadatenKnopf);
+        kopf.add(modernKnopf);
         kopf.add(fassung);
         kopf.add(speichernKnopf);
         aehnlichKnopf.setVisible(com.dan.ordstudio.aehnlich.AehnlichModul.hindernis(m) == null);
@@ -284,11 +300,16 @@ public class Reiter extends JPanel {
         if (metadaten != null) {
             mitte.remove(metadaten);
         }
+        if (modern != null) {
+            mitte.remove(modern);
+        }
         ansicht = null;
         struktur = null;
         metadaten = null;
+        modern = null;
         strukturVorn = false;
         metadatenVorn = false;
+        modernVorn = false;
         strukturLaedt = false;
         zustand = Zustand.LAEDT;
         ladetext = "Lese";
@@ -316,7 +337,7 @@ public class Reiter extends JPanel {
 
     /** Steht der Inspektor vorn? */
     public boolean strukturVorn() {
-        return strukturVorn && !metadatenVorn() && struktur != null;
+        return strukturVorn && !metadatenVorn() && !modernVorn() && struktur != null;
     }
 
     /** Die Metadaten, sobald sie einmal gewählt wurden, sonst {@code null}. */
@@ -365,6 +386,52 @@ public class Reiter extends JPanel {
             abspielbar().anhaltenVonAussen();
         }
         metadatenVorn = ja;
+        modernVorn = false;
+        kartenZeigen();
+    }
+
+    /** Das Dokument aus KA_MODERN, sobald es einmal gewählt wurde, sonst {@code null}. */
+    public ModernAnsicht modern() {
+        return modern;
+    }
+
+    /** Steht das Dokument vorn? */
+    public boolean modernVorn() {
+        return modernVorn && modern != null;
+    }
+
+    /** Lässt sich das Dokument zeigen? Es steht für sich, auch wenn der Inhalt fehlt oder nicht lesbar ist. */
+    public boolean kannModern() {
+        return zustand != Zustand.LAEDT && !strukturLaedt && ansicht != null;
+    }
+
+    /** Der Knopf „Modern“ im Kopf des Reiters. */
+    public FButton modernKnopf() {
+        return modernKnopf;
+    }
+
+    /** Wer das Dokument lesen lässt, wenn es zum ersten Mal gewählt wird. */
+    void beiModernWunsch(Runnable r) {
+        beiModernWunsch = r;
+    }
+
+    /** Hängt die Sicht ein und zeigt sie; sie füllt sich, sobald gelesen ist. */
+    void setzeModern(ModernAnsicht a) {
+        modern = a;
+        mitte.add(a, KARTE_MODERN);
+        zeigeModern(true);
+    }
+
+    /** Zeigt das Dokument oder wieder das, was vorher vorn war. */
+    public void zeigeModern(boolean ja) {
+        if (ja && modern == null) {
+            return;
+        }
+        if (ja && abspielbar() != null && abspielbar().spielt()) {
+            abspielbar().anhaltenVonAussen();
+        }
+        modernVorn = ja;
+        metadatenVorn = false;
         kartenZeigen();
     }
 
@@ -373,6 +440,8 @@ public class Reiter extends JPanel {
             karten.show(mitte, KARTE_LADEN);
         } else if (metadatenVorn()) {
             karten.show(mitte, KARTE_METADATEN);
+        } else if (modernVorn()) {
+            karten.show(mitte, KARTE_MODERN);
         } else if (strukturVorn()) {
             karten.show(mitte, ansicht == struktur ? KARTE_ANSICHT : KARTE_STRUKTUR);
         } else {
@@ -535,12 +604,16 @@ public class Reiter extends JPanel {
         }
         strukturVorn = ja;
         metadatenVorn = false;
+        modernVorn = false;
         kartenZeigen();
     }
 
     private void knoepfe() {
         boolean vorn = strukturVorn();
-        ansichtKnopf.setzeAktiv(!vorn && !metadatenVorn() && hatAnsicht());
+        ansichtKnopf.setzeAktiv(!vorn && !metadatenVorn() && !modernVorn() && hatAnsicht());
+        modernKnopf.setzeAktiv(modernVorn());
+        modernKnopf.setEnabled(kannModern());
+        modernKnopf.repaint();
         metadatenKnopf.setzeAktiv(metadatenVorn());
         metadatenKnopf.setEnabled(kannMetadaten());
         metadatenKnopf.repaint();

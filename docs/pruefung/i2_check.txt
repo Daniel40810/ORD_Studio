@@ -1,0 +1,73 @@
+ORD_Studio · I2 Check – Dokument, Überführen, JSON im Labor gegen PDBORCL
+Lauf 22.12.2026 20:44:27 · Java 21.0.8 · ORD_Studio 0.18.0 (I2)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+  info    vorher: 92 Medien 185998177507, 92 in KA_MODERN 217343463719, 71 Bilder 163936702994, 0 veraltet, 2 Läufe, 71 Ableitungen
+
+== 1 Der Typ JSON im Katalog
+  info    ALL_ARGUMENTS in ORDX_MODERN: DATA_TYPE=BLOB PLS_TYPE=BLOB TYPE=null.null IN × 6
+  info    ALL_ARGUMENTS in ORDX_MODERN: DATA_TYPE=BLOB PLS_TYPE=BLOB TYPE=null.null IN/OUT × 1
+  info    ALL_ARGUMENTS in ORDX_MODERN: DATA_TYPE=CLOB PLS_TYPE=CLOB TYPE=null.null IN/OUT × 1
+  info    ALL_ARGUMENTS in ORDX_MODERN: DATA_TYPE=JSON PLS_TYPE=JSON TYPE=null.null IN × 2
+  info    ALL_ARGUMENTS in ORDX_MODERN: DATA_TYPE=JSON PLS_TYPE=JSON TYPE=null.null OUT × 10
+  info    ALL_ARGUMENTS in ORDX_MODERN: DATA_TYPE=OPAQUE/XMLTYPE PLS_TYPE=null TYPE=PUBLIC.XMLTYPE IN × 4
+  info    ALL_ARGUMENTS in ORDX_MODERN: DATA_TYPE=VARCHAR2 PLS_TYPE=VARCHAR2 TYPE=null.null IN × 6
+  info    ALL_ARGUMENTS in ORDX_MODERN: DATA_TYPE=VARCHAR2 PLS_TYPE=VARCHAR2 TYPE=null.null OUT × 2
+  ok      zwölf Fassungen, zehn liefern JSON, keine ist gesperrt – 12 Fassungen, 10 mit JSON; gesperrt: []
+
+== 2 Dokumente
+  ok      jedes Dokument wie mit eigenem SQL gelesen – 92 Medien, 4362 Felder []
+  ok      jedes ließ sich mit dem klassischen Archiv vergleichen
+  ok      bei aktuellen Medien weicht kein Feld ab
+  ok      die klassischen Werte sind die aus KA_MEDIUM_UEBERSICHT
+  info    gelesen und verglichen in 1772 ms, am längsten A01 mit 137 ms
+  info    nur im Dokument: {befunde[]=54, technik.bildrate_genau=7, technik.bom=12, technik.dauer_ms=25, technik.einzelbilder=45, technik.einzelwerte=18, technik.farbtiefe=7, technik.fassungen=2, technik.kodierung=18, technik.pdf_version=3, technik.seiten=12, technik.sprache=3, technik.ton=7, technik.ton_abtastrate=2, technik.ton_bits=2, technik.ton_kanaele=2, technik.ton_kodierung=2, technik.ton_kompression=2, technik.verschluesselt=3, technik.zeichensatz=34, technik.zeilenende=9}
+  ok      Ableitungen in KA_MODERN_BILD – 71
+  ok      und auch dort weicht kein Feld ab, außer dem Zeitpunkt nach erneutem Rechnen mit gleichem Ergebnis
+  info    seit dem Überführen neu gerechnet, SHA-256 gleich (ein abgebrochener Ladelauf überführt nicht): [B01 Vorschau 2026-12-22T07:45:06 → 2026-12-22T18:48:16, B02 Vorschau 2026-12-22T07:45:07 → 2026-12-22T18:48:16]
+
+== 3 ORDX_MODERN im Labor
+  ok      alle zwölf Methoden an B01, A01, V01 und D01: kein Block scheitert, keine wirft
+  ok      B01 analysieren: Datenbank = Engine im Studio – gleich (16 Schlüssel)
+  ok      A01 analysieren: Datenbank = Engine im Studio – gleich (18 Schlüssel)
+  ok      V01 analysieren: Datenbank = Engine im Studio – gleich (28 Schlüssel)
+  ok      D01 analysieren: Datenbank = Engine im Studio – gleich (12 Schlüssel)
+  ok      pruefsumme(B01) steht als sha256 im Dokument – d185efa4cea677696a9ff1217207532094380a95525cc5c9a42aca1e939ed32b
+  ok      B01 exif_json = metadaten.exif im Dokument – 23 Werte
+  ok      B01 xmp_json = metadaten.xmp im Dokument – 16 Werte
+  ok      A01 medium_json = metadaten im Dokument – 8 Werte
+  ok      V01 medium_json = metadaten im Dokument – 10 Werte
+  ok      B01 merkmale = merkmale im Dokument – 4 Werte
+  ok      aehnlichkeit B01 gegen B04: vier Zahlen – {"farbe":6.9638,"histogramm":9.5712,"position":10.6754,"textur":2.5475}
+  ok      B01 gegen sich selbst: lauter 0 – {"farbe":0,"histogramm":0,"position":0,"textur":0}
+  ok      dieselben Merkmale als eigenes JSON: dasselbe Ergebnis – {"farbe":6.9638,"histogramm":9.5712,"position":10.6754,"textur":2.5475}
+  ok      textauszug(D01): so viele Zeichen, wie das Dokument nennt – 1688 Zeichen
+  ok      bearbeiten(maxScale=200 200): das neue Bild und sein JSON – 5228 Byte
+  ok      im Fenster: metadaten(B01) als Baum – läuft · 17 ms in der Datenbank · 22 ms im Studio
+  info    Bild: docs/pruefung/i2_check_labor.png
+
+== 4 Die Sicht „Modern“
+  ok      V01: Dokument mit Stand und Vergleich – Aktuell · überführt am 22.12.2026 17:31 mit ORDX 0.7.2 in 48 ms – 56 Felder, keins weicht ab
+  ok      D01: Dokument mit Stand und Vergleich – Aktuell · überführt am 22.12.2026 17:31 mit ORDX 0.7.2 in 0 ms – 32 Felder, keins weicht ab
+  ok      B01: Dokument mit Stand und Vergleich – Aktuell · überführt am 22.12.2026 17:31 mit ORDX 0.7.2 in 326 ms – 73 Felder, keins weicht ab
+  info    Bild: docs/pruefung/i2_check_modern.png
+  info    Bild: docs/pruefung/i2_check_vergleich.png
+
+== 5 Nachholen
+  ok      vorher alles aktuell – 0
+  ok      ein unbekanntes Medium: ORA-20870 – ORA-20870: KA_MIGRATION: Medium Z99 gibt es nicht ORA-06512…
+  ok      B02 mit verändertem Dokument: veraltet, der Titel ist anders, die Herkunft nur klassisch – Veraltet: Kopfsatz · überführt am 22.12.2026 17:31 mit ORDX 0.7.2 in 5 ms – 73 Felder, 2 weichen ab
+  info    Bild: docs/pruefung/i2_check_veraltet.png
+  ok      D03 ohne Zeile: noch nicht überführt – Noch nicht überführt
+  ok      Stand: zwei Medien mit ihrem Grund – [B02 Kopfsatz, D03 fehlt]
+  ok      „Alle nachholen …“: gefragt, beide überführt, die Sitzung blieb frei – 2 von 2 überführt in 384 ms
+  info    Bild: docs/pruefung/i2_check_stand.png
+  ok      B02: wieder dasselbe Dokument wie vorher
+  ok      D03: wieder dasselbe Dokument wie vorher
+  ok      die offene Sicht von B02 hat neu gelesen – Aktuell · überführt am 22.12.2026 20:44 mit ORDX 0.7.2 in 92 ms
+  ok      aus dem Betrachter noch einmal: anders gefragt, danach aktuell – Aktuell · überführt am 22.12.2026 20:44 mit ORDX 0.7.2 in 92 ms → Aktuell · überführt am 22.12.2026 20:44 mit ORDX 0.7.2 in 60 ms
+
+== 6 Wie vorher
+  ok      Medien, KA_MODERN mit Prüfsummen und Stand, Bilder, Läufe, Ableitungen wie vorher – 92 Medien 185998177507, 92 in KA_MODERN 217343463719, 71 Bilder 163936702994, 0 veraltet, 2 Läufe, 71 Ableitungen
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+39 bestanden, 0 fehlgeschlagen, 18 Hinweise · 22389 ms

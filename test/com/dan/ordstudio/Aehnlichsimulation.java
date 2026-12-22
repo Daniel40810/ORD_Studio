@@ -68,6 +68,13 @@ final class Aehnlichsimulation {
         });
     }
 
+    /** {@code ordx_si.merkmalstext} eines Mediums oder {@code null}. */
+    synchronized String merkmalstext(long id) {
+        fuellen();
+        Satz s = saetze.get(id);
+        return s == null ? null : s.text;
+    }
+
     private Kuestenarchiv.Eintrag medium(String kennung) {
         return k.medien.stream().filter(e -> e.kennung.equals(kennung)).findFirst().orElse(null);
     }

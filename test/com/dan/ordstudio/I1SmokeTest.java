@@ -288,7 +288,7 @@ public final class I1SmokeTest {
         h = hf[0];
         x = h.migrationModul();
         Thread.sleep(300);
-        p.pruefe("Migration gebaut, nicht mehr geplant", !h.modul("migration").geplant() && "I1".equals(h.modul("migration")
+        p.pruefe("Migration gebaut, nicht mehr geplant", !h.modul("migration").geplant() && "I1–I2".equals(h.modul("migration")
                 .stufe()), null);
         List<String> befehle = new ArrayList<>();
         for (String b : List.of("stand", "fragen", "platz", "trockenlauf", "vergleichen", "abbrechen", "konsole.klassisch",

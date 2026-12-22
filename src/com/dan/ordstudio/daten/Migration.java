@@ -37,6 +37,9 @@ public final class Migration {
             + " SUM(CASE WHEN p.messung = 'SEGMENT' THEN p.belegt ELSE 0 END)"
             + " FROM TABLE(ka_vergleich.platz) p GROUP BY p.spur, p.tabelle ORDER BY p.spur, 3 DESC, p.tabelle";
 
+    /** Schreibt selbst fest; liefert die Meldung mit den Hinweisen. */
+    static final String UEBERFUEHREN = "BEGIN ? := ka_migration.ueberfuehren(?); END;";
+
     static final String TROCKENLAUF = "SELECT t.schema_name, t.art, t.objekt, t.wirkung, t.weg, t.ersatz, t.ersatz_durch"
             + " FROM ka_trockenlauf t ORDER BY t.schema_name, t.art, t.objekt";
 
@@ -65,6 +68,10 @@ public final class Migration {
      */
     public record Ueberfuehrung(String kennung, String art, String titel, boolean aktuell, String grund, Long bytes,
             Long bilder, Long bilderBytes, String hinweise, String ordx, Long ms, LocalDateTime am) {
+    }
+
+    /** Ein Medium, das überführt werden soll; {@code grund}: warum, {@code null}, wenn es noch aktuell ist. */
+    public record Auftrag(String kennung, String grund) {
     }
 
     /** Ein Index auf {@code KA_MODERN}. */
@@ -208,6 +215,21 @@ public final class Migration {
             Zeile z = new Zeile(rs);
             return new Wirkung(z.text(1), z.text(2), z.text(3), z.text(4), z.text(5), z.text(6), z.text(7));
         });
+    }
+
+    /**
+     * Überführt ein Medium nach {@code KA_MODERN} und schreibt fest; eine vorhandene Zeile wird ersetzt.
+     *
+     * @return was dabei herauskam, etwa {@code 68876 Byte, SHA-256 gleich, 2 Bilder; exif, xmp}
+     * @throws SQLException ORA-20870 bis 20872 von {@code KA_MIGRATION}; dann ist nichts geändert
+     */
+    public static String ueberfuehren(Abfrage a, String kennung) throws SQLException {
+        return a.aufruf(UEBERFUEHREN, cs -> {
+            cs.registerOutParameter(1, java.sql.Types.VARCHAR);
+            cs.setString(2, kennung);
+            cs.execute();
+            return cs.getString(1);
+        }, kennung);
     }
 
     /** Legt zwei Antworten Zeile für Zeile nebeneinander; gleiche Zeilen stehen auf einer Höhe. */

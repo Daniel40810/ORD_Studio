@@ -47,6 +47,8 @@ final class Laborsimulation {
     volatile int analysen;
 
     private final Stillbildsimulation still;
+    /** Für {@code ORDX_MODERN} (I2). */
+    Modernsimulation modern;
 
     Laborsimulation(Kuestenarchiv k) {
         this.k = k;
@@ -71,6 +73,10 @@ final class Laborsimulation {
                     1013);
         }
         Map<String, Object> rein = eingaben(sql, b);
+        Matcher ar = Pattern.compile("SELECT CASE WHEN x\\.(\\w+) IS NOT NULL[^;]*?INTO v_(\\w+) FROM ka_metadaten").matcher(sql);
+        if (ar.find()) {
+            rein.put(ar.group(2), "archiv:" + ar.group(1));
+        }
         Long id = rein.get("medium_id") instanceof Number n ? n.longValue() : null;
         Kuestenarchiv.Eintrag e = id == null ? null : k.nachId.get(id);
         Parameter objekt = Aufrufbauer.objektParameter(m);
@@ -184,6 +190,9 @@ final class Laborsimulation {
                 Matcher v = Pattern.compile("v_(\\w+) :=").matcher(z);
                 if (z.contains("medium_id = ?")) {
                     name = "medium_id";
+                } else if (z.contains("ka_modern n WHERE n.kennung = ?")) {
+                    Matcher w = Pattern.compile("INTO v_(\\w+)").matcher(z);
+                    name = w.find() ? w.group(1) : "?";
                 } else if (v.find()) {
                     name = v.group(1);
                     if (z.contains("BFILENAME(")) {
@@ -292,6 +301,9 @@ final class Laborsimulation {
             aus.put(ziel, json);
             return 8 + (System.nanoTime() - t0) / 1_000_000.0 * 3;
         }
+        if ("ORDX_MODERN".equals(p)) {
+            return modern(n, rein, e, aus);
+        }
         if ("ORDX_FEHLER".equals(p)) {
             Object t = rein.get("p_text");
             switch (n) {
@@ -392,6 +404,82 @@ final class Laborsimulation {
                 }
         }
         return 1.5;
+    }
+
+    /** {@code ORDX_MODERN} mit der lokalen Engine: ein Fehler steht im JSON, das Paket wirft nicht. */
+    private double modern(String n, Map<String, Object> rein, Kuestenarchiv.Eintrag e, Map<String, Object> aus) {
+        String r = Aufrufbauer.RUECKGABE;
+        ByteQuelle q = e == null ? null : new ByteQuelle(e.inhalt);
+        String name = wert(rein, "p_name");
+        long t0 = System.nanoTime();
+        switch (n) {
+            case "VERSION" -> aus.put(r, "0.7.2");
+            case "PRUEFSUMME" -> aus.put(r, e == null ? null : e.sha);
+            case "METADATEN" -> aus.put(r, modern.metadatenJson(e));
+            case "MERKMALE" -> aus.put(r, com.dan.ordx.merkmal.Merkmalsrechner.ergebnis(q, name).alsJson());
+            case "AEHNLICHKEIT" -> {
+                String[] t = com.dan.ordx.db.OrdxDb.aehnlichkeit(textform(rein.get("p_gesucht")), textform(rein.get("p_bild")))
+                        .split(";", -1);
+                StringBuilder s = new StringBuilder("{");
+                String[] k = {"farbe", "histogramm", "position", "textur"};
+                for (int i = 0; i < k.length; i++) {
+                    s.append(i == 0 ? "" : ",").append('"').append(k[i]).append("\":").append(i >= t.length || t[i].isEmpty()
+                            ? "null" : t[i].startsWith(".") ? "0" + t[i] : t[i]);
+                }
+                aus.put(r, s.append('}').toString());
+            }
+            case "TEXTAUSZUG" -> {
+                com.dan.ordx.text.Textauszug.Lesung l = com.dan.ordx.text.Textauszug.lesen(q, name);
+                aus.put(r, l.ergebnis.alsJson());
+                aus.put("p_text", l.text == null ? null : new StringBuilder(l.text));
+            }
+            case "BEARBEITEN" -> {
+                com.dan.ordx.bearbeitung.Werkstueck w = com.dan.ordx.bearbeitung.Werkstatt.bearbeiten(q, name, wert(rein,
+                        "p_befehl"));
+                aus.put(r, w.ergebnis.alsJson());
+                aus.put("p_ziel", w.daten);
+            }
+            default -> {
+                Object x = rein.values().stream().filter(w -> w instanceof String s && (s.startsWith("archiv:") || s.startsWith(
+                        "<"))).findFirst().orElse(null);
+                String xml = x == null ? null : x.toString();
+                if (xml != null && xml.startsWith("archiv:")) {
+                    xml = modern.dokumentXml(e, xml.substring(7));
+                }
+                Map<String, Object> m = switch (n) {
+                    case "EXIF_JSON" -> Modernsimulation.exifJson(xml);
+                    case "IPTC_JSON" -> Modernsimulation.iptcJson(xml);
+                    case "XMP_JSON" -> Modernsimulation.xmpJson(xml);
+                    default -> Modernsimulation.mediumJson(xml);
+                };
+                aus.put(r, m == null ? null : com.dan.ordstudio.daten.JsonText.eingerueckt(m));
+            }
+        }
+        return 2 + (System.nanoTime() - t0) / 1_000_000.0 * 3;
+    }
+
+    /** Merkmale als Text der Engine: eine Kennung meint die in {@code KA_MODERN}, sonst ist es ein JSON. */
+    private String textform(Object w) {
+        if (w == null) {
+            return "|||";
+        }
+        String s = w.toString();
+        Map<String, String> m;
+        if (s.startsWith("{")) {
+            m = com.dan.ordstudio.daten.JsonText.flach(s);
+        } else {
+            Kuestenarchiv.Eintrag e = modern.medium(s);
+            m = new LinkedHashMap<>();
+            if (e != null) {
+                com.dan.ordstudio.daten.JsonText.flach(modern.dokument(e)).forEach((k, v) -> {
+                    if (k.startsWith("merkmale.")) {
+                        m.put(k.substring(9), v);
+                    }
+                });
+            }
+        }
+        return m.getOrDefault("farbe", "") + "|" + m.getOrDefault("histogramm", "") + "|" + m.getOrDefault("positionen", "")
+                + "|" + m.getOrDefault("textur", "");
     }
 
     /** Eine XMLSequenceType: die Dokumente einzeln, wie der Block sie im CLOB trennt. */

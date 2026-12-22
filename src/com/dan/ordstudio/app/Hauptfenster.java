@@ -251,8 +251,23 @@ public final class Hauptfenster {
         migrationModul = new MigrationModul(() -> archiv, verbindungen, status::setzeMeldung);
         migrationModul.beiMedium(this::betrachterVorn, m -> {
             modulOeffnen(betrachterModul.kennung());
-            betrachterModul.oeffnen(m);
+            betrachterModul.oeffnenModern(m);
         });
+        // Überführen (I2): die Migration tut es, der Betrachter bittet darum und liest danach neu
+        migrationModul.rueckfrage(t -> rueckfrage.test(t));
+        migrationModul.besetzt(() -> ladenModul.laeuft() || ladenModul.fuegtHinzu());
+        migrationModul.zuhoerer(new MigrationModul.Zuhoerer() {
+            @Override
+            public void medium(String kennung, String laeuft, String fehler) {
+                betrachterModul.modernUeberfuehrt(kennung, laeuft, fehler);
+            }
+
+            @Override
+            public void zustand() {
+                betrachterModul.modernKnoepfe();
+            }
+        });
+        betrachterModul.modern().ueberfuehrer(migrationModul::ueberfuehren, migrationModul::kannUeberfuehren);
         migrationModul.beiKonsole(sql -> {
             modulOeffnen(pruefstandModul.kennung());
             pruefstandModul.reiterWaehlen(PruefstandModul.KONSOLE);
@@ -261,11 +276,13 @@ public final class Hauptfenster {
         ladenModul.beiZustand(() -> {
             werkstattModul.aktualisieren();
             aehnlichModul.aktualisieren();
+            migrationModul.aktualisieren();
         });
         werkstattModul.beiAenderung(id -> {
             archivModul.detailblatt().ableitungenNeuLesen(id);
             betrachterModul.ableitungenNeuLesen(id);
             betrachterModul.metadatenNeuLesen(id);
+            betrachterModul.modernNeuLesen(id);
         });
         // Metadaten (H3): eine Fassung oder eine Kopie der Datei mehr oder weniger
         betrachterModul.metadaten().besetzt(() -> ladenModul.laeuft() || ladenModul.fuegtHinzu());
@@ -274,6 +291,7 @@ public final class Hauptfenster {
             betrachterModul.ableitungenNeuLesen(id);
             werkstattModul.ableitungenNeuLesen(id);
             sucheModul.angabenGeaendert(id);
+            betrachterModul.modernNeuLesen(id);
         });
         Map<String, Modul> uebrige = new LinkedHashMap<>();
         for (Modulkatalog.Eintrag e : Modulkatalog.ALLE) {
@@ -702,6 +720,16 @@ public final class Hauptfenster {
                 x.reiterWaehlen(r);
             });
         }
+        neu("migration.ueberfuehren", "Migration", "Gewähltes Medium überführen …", null, x::gewaehltesUeberfuehren,
+                () -> x.kannUeberfuehren() && x.stand().tafel().gewaehlt() != null)
+                .hilfe("Das im Reiter Stand gewählte Medium neu nach KA_MODERN überführen (Stufe I2)");
+        neu("migration.nachholen", "Migration", "Alle nachholen …", null, () -> {
+            modulOeffnen(x.kennung());
+            x.reiterWaehlen(MigrationModul.STAND);
+            x.nachholen();
+        }, x::kannNachholen).hilfe("Alles überführen, was in KA_MODERN fehlt oder veraltet ist, auf einer zweiten Verbindung");
+        neu("migration.ueberfuehren.abbrechen", "Migration", "Überführen abbrechen", null, x::ueberfuehrenAbbrechen,
+                x::ueberfuehrt);
         neu("migration.vergleichen", "Migration", "Vergleichen", null, () -> {
             modulOeffnen(x.kennung());
             x.reiterWaehlen(MigrationModul.FRAGEN);
@@ -923,6 +951,10 @@ public final class Hauptfenster {
                 () -> vorn.getAsBoolean() && b.kannMetadaten()).schalter(() -> metadatenVorn() != null)
                 .hilfe("Im vorderen Reiter EXIF, IPTC und XMP zeigen; bei Bildern lassen sich Titel, Beschreibung, "
                         + "Schlagworte, Ort, Urheber und Rechte bearbeiten (Stufe H3)");
+        neu("betrachter.modern", "Betrachter", "Modern", "ctrl J", b::modernUmschalten,
+                () -> vorn.getAsBoolean() && b.kannModern()).schalter(() -> vorn.getAsBoolean() && b.modernVorn() != null)
+                .hilfe("Im vorderen Reiter das JSON-Dokument aus KA_MODERN zeigen, Feld für Feld neben dem klassischen Archiv "
+                        + "(Stufe I2)");
         neu("metadaten.speichern", "Betrachter/Metadaten", "Als Fassung speichern", "ctrl S", () -> metadatenVorn().speichern(),
                 () -> metadatenVorn() != null && metadatenVorn().speichernKnopf().isEnabled())
                 .hilfe("Das bearbeitete XMP neben dem Original ablegen (ka_meta.xmp_setzen)");
@@ -963,7 +995,7 @@ public final class Hauptfenster {
     /** Das Dokument im vorderen Reiter, wenn der Betrachter vorn ist, sonst {@code null}. */
     private com.dan.ordstudio.betrachter.dokument.DokumentAnsicht dokumentVorn() {
         return betrachterVorn() && betrachterModul.strukturVorn() == null && betrachterModul.metadatenVorn() == null
-                ? betrachterModul.dokumentVorn() : null;
+                && betrachterModul.modernVorn() == null ? betrachterModul.dokumentVorn() : null;
     }
 
     /** Die Metadaten im vorderen Reiter, wenn sie vorn stehen, sonst {@code null}. */

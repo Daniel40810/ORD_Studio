@@ -1,11 +1,10 @@
 package com.dan.ordstudio.labor;
 
+import com.dan.ordstudio.daten.JsonText;
 import com.dan.ordx.Optionen;
 import com.dan.ordx.Ordx;
 import com.dan.ordx.quelle.ByteQuelle;
-import com.dan.ordx.werkzeug.JsonLeser;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -79,6 +78,9 @@ public final class Vergleich {
                 default:
                     return null;
             }
+        }
+        if ("ORDX_MODERN".equals(p)) {
+            return "ANALYSIEREN".equals(n) ? new Regel(null, leer(name), false) : null;
         }
         String art = switch (p) {
             case "ORDX_IMAGE" -> "BILD";
@@ -173,37 +175,6 @@ public final class Vergleich {
 
     /** Ein JSON als Pfad → Wert ({@code befunde[0].code}); ein unlesbares als ein Eintrag. */
     public static Map<String, String> flach(String json) {
-        Map<String, String> m = new LinkedHashMap<>();
-        if (json == null) {
-            return m;
-        }
-        try {
-            flach(JsonLeser.lesen(json), "", m);
-        } catch (RuntimeException x) {
-            m.put("(JSON)", json);
-        }
-        return m;
-    }
-
-    @SuppressWarnings("unchecked")
-    private static void flach(Object o, String pfad, Map<String, String> m) {
-        if (o instanceof Map<?, ?> map) {
-            if (map.isEmpty()) {
-                m.put(pfad, "{}");
-            }
-            for (Map.Entry<?, ?> e : ((Map<Object, Object>) map).entrySet()) {
-                flach(e.getValue(), pfad.isEmpty() ? e.getKey().toString() : pfad + "." + e.getKey(), m);
-            }
-        } else if (o instanceof List<?> l) {
-            if (l.isEmpty()) {
-                m.put(pfad, "[]");
-            }
-            for (int i = 0; i < l.size(); i++) {
-                flach(l.get(i), pfad + "[" + i + "]", m);
-            }
-        } else {
-            m.put(pfad, o == null ? "null" : o instanceof Double d && d == Math.rint(d) && !Double.isInfinite(d)
-                    ? Long.toString(d.longValue()) : o.toString());
-        }
+        return JsonText.flach(json);
     }
 }

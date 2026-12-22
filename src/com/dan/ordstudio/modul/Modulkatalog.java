@@ -39,7 +39,8 @@ public final class Modulkatalog {
                             "Dokument: Text mit Zeichensatz, CSV, HTML, RTF, XML/GPX, PDF",
                             "Ton: Wiedergabe, Wellenform, Spektrogramm",
                             "Film: Abspieler mit Tonspur, Bildleiste, Einzelbild",
-                            "Struktur-Inspektor: Hex-Ansicht mit Blockbaum (ORDX 0.4.1)")),
+                            "Struktur-Inspektor: Hex-Ansicht mit Blockbaum (ORDX 0.4.1)",
+                            "Modern: das JSON-Dokument aus KA_MODERN neben dem klassischen Archiv")),
             new Eintrag("laden", "Laden", Glyphe.LADEN, "D", null, "Lade-Leitstand",
                     "Ladeläufe verfolgen, neu laden, Spuren vergleichen.", List.of(
                             "Läufe und Schritte je Medium als Zeitleiste",
@@ -79,8 +80,9 @@ public final class Modulkatalog {
                             "Treffer mit Ausschnitt und markierten Fundworten",
                             "Filter nach Art und Umkreis, Treffer auch auf der Karte",
                             "Sprung zur Fundstelle im Betrachter")),
-            new Eintrag("migration", "Migration", Glyphe.MIGRATION, "I1", "8", "klassisch und modern",
+            new Eintrag("migration", "Migration", Glyphe.MIGRATION, "I1–I2", "8", "klassisch und modern",
                     "Mit ORD_DEMO Stufe 8: SecureFiles und JSON neben ORDSYS.", List.of(
+                            "Überführen: ein Medium oder alles, was nicht mehr passt",
                             "Zehn Fragen an beide Archive: Antwort, Zeiten, Zugriffsweg, SQL",
                             "Platz je Spur, belegt und benutzt",
                             "Trockenlauf 26ai: was ohne Oracle Multimedia fällt und was es ersetzt")),

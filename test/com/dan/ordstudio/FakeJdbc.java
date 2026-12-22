@@ -120,6 +120,8 @@ final class FakeJdbc {
     final Metasimulation meta;
     /** KA_VERGLEICH und KA_MODERNSTAND (Stufe I1). */
     final Migrationssimulation migration;
+    /** KA_MODERN und KA_MIGRATION (Stufe I2). */
+    final Modernsimulation modern;
     private final Map<Long, Integer> langsam = new java.util.concurrent.ConcurrentHashMap<>();
     /** Verzögerung je Medium im Vergleichslauf des Labors (ms; zum Anhalten im SmokeTest). */
     volatile int langsamLabor;
@@ -141,6 +143,8 @@ final class FakeJdbc {
         raum = new Raumsimulation(archiv);
         suche = new Suchsimulation(archiv);
         migration = new Migrationssimulation(archiv);
+        modern = new Modernsimulation(this);
+        labor.modern = modern;
         archiv(null);
     }
 
@@ -275,6 +279,7 @@ final class FakeJdbc {
         suche.anmelden(this);
         meta.anmelden(this);
         migration.anmelden(this);
+        modern.anmelden();
         // E2: der Prüfstand (zuletzt: die Selbsttest-Blöcke enthalten Texte vieler anderer Antworten)
         if (pruefstand != null) {
             pruefstand.anmelden(this);
@@ -749,8 +754,7 @@ final class FakeJdbc {
                     return ergebnis(aktuell.ausfuehren());
                 case "executeUpdate":
                     aktuell = new AnweisungsHandler((String) a[0], v);
-                    aktuell.ausfuehren();
-                    return 0;
+                    return aktuell.ausfuehren().size();    // eine Zeile der Antwort je geänderter
                 case "getMoreResults":
                     if (implizit != null && !implizit.isEmpty() && stand == 0) {
                         stand = 1;

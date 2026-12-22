@@ -209,7 +209,7 @@ public final class Formular extends JPanel {
             return f;
         }
         Auswahlpille pille = new Auswahlpille("P_OPTIONEN".equals(n) || xmp(n, p) ? "Vorlage"
-                : SiWerte.kennt(p) || metadatentyp(n) || kodierung(n) ? "Wert" : "Name");
+                : SiWerte.kennt(p) || p.json() || metadatentyp(n) || kodierung(n) ? "Wert" : "Name");
         pille.setzen(schnell);
         pille.beobachten(() -> {
             if (!pille.gewaehlt().isEmpty()) {
@@ -240,7 +240,13 @@ public final class Formular extends JPanel {
                 return "Hex (0x… oder Paare), leer = NULL";
             case CLOB:
                 return "Text; leer = NULL (IN OUT: ein leerer temporärer CLOB)";
+            case JSON:
+                return "merkmale = die Merkmale des Mediums aus KA_MODERN, eine Kennung wie B04 = die jenes Mediums, oder"
+                        + " ein JSON-Objekt; leer = NULL";
             case XML:
+                if (Aufrufbauer.archivspalte(p) != null) {
+                    return "archiv = das Dokument des Mediums aus KA_METADATEN, oder ein XML; leer = NULL";
+                }
                 return "ein XML-Dokument; für XMP ein xmpMetadata mit rdf:RDF nach Oracles Schema, leer = NULL";
             default:
                 return p.vorgabe() ? "leer = die Vorgabe der Methode" : "leer = NULL";
@@ -268,6 +274,13 @@ public final class Formular extends JPanel {
                 l.add(sch("", "–"));
                 w.forEach(x -> l.add(sch(x, x)));
             }
+        } else if (p.json()) {
+            l.add(sch("", "–"));
+            l.add(sch(Aufrufbauer.MERKMALE, "Merkmale des Mediums"));
+            List.of("B01", "B04", "B16", "F14").forEach(x -> l.add(sch(x, x)));
+        } else if (Aufrufbauer.archivspalte(p) != null) {
+            l.add(sch("", "–"));
+            l.add(sch(Aufrufbauer.ARCHIV, "aus dem Archiv"));
         } else if (xmp(n, p)) {
             l.add(sch("", "–"));
             l.add(sch(Aufrufbauer.XMP_VORLAGE, "XMP mit Titel"));

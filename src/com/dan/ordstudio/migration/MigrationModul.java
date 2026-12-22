@@ -22,14 +22,17 @@ import java.sql.SQLException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 
 /**
  * Die Migration (Stufe I1): klassisch (ORDSYS, XML) und modern (BLOB, JSON) nebeneinander, mit den Zahlen aus
- * {@code KA_VERGLEICH}. Vier Reiter: Stand, Fragen, Platz, Trockenlauf. Liest nur.
+ * {@code KA_VERGLEICH}. Vier Reiter: Stand, Fragen, Platz, Trockenlauf. Seit I2 überführt sie auch: ein Medium, auf
+ * Wunsch des Betrachters ebenso, oder alles, was nicht mehr passt – immer mit Rückfrage und auf einer zweiten Verbindung.
  */
 public final class MigrationModul implements Modul {
 
@@ -44,7 +47,17 @@ public final class MigrationModul implements Modul {
     public static final String TROCKENLAUF = "Trockenlauf";
     public static final List<String> REITER = List.of(STAND, FRAGEN, PLATZ, TROCKENLAUF);
 
+    /** Hört beim Überführen zu; alle Aufrufe auf dem EDT. */
+    public interface Zuhoerer {
+        /** @param laeuft was mit dem Medium geschieht; {@code null}: fertig, mit {@code fehler} oder ohne */
+        void medium(String kennung, String laeuft, String fehler);
+
+        /** Es darf wieder überführt werden oder gerade nicht. */
+        void zustand();
+    }
+
     private final Supplier<Archiv> archivQuelle;
+    private final Verbindungen verbindungen;
     private final Consumer<String> melden;
     private final CardLayout karten = new CardLayout();
     private final JPanel ansicht = new JPanel(karten);
@@ -56,20 +69,38 @@ public final class MigrationModul implements Modul {
     private final TrockenlaufAnsicht trockenlauf = new TrockenlaufAnsicht();
     private Consumer<Medium> beiWahl = m -> { };
     private Consumer<Medium> beiBetrachten = m -> { };
+    private Predicate<String> rueckfrage = t -> true;
+    private BooleanSupplier besetzt = () -> false;
+    private Zuhoerer zuhoerer = new Zuhoerer() {
+        @Override
+        public void medium(String kennung, String laeuft, String fehler) {
+            // niemand
+        }
+
+        @Override
+        public void zustand() {
+            // niemand
+        }
+    };
 
     private Sitzung sitzung;
+    private Ueberfuehrungslauf lauf;
+    /** Der Stand hat sich geändert, während er gelesen wurde. */
+    private boolean standNochmal;
     /** Was gerade gelesen wird: ein zweiter Auftrag für dasselbe wäre überflüssig und käme mitten hinein. */
     private final Set<String> liest = new HashSet<>();
     private final Set<String> gelesen = new HashSet<>();
 
     public MigrationModul(Supplier<Archiv> archiv, Verbindungen verbindungen, Consumer<String> melden) {
         this.archivQuelle = archiv;
+        this.verbindungen = verbindungen;
         this.melden = melden;
         fragen = new FragenAnsicht(verbindungen, melden);
         fragen.beiStand(this::fragenstand);
         platz.beiNeu(() -> neu(PLATZ));
         stand.beiWahl(u -> medium(u.kennung(), beiWahl));
         stand.beiDoppelklick(u -> medium(u.kennung(), beiBetrachten));
+        stand.beiUeberfuehren(this::gewaehltesUeberfuehren, this::nachholen, this::ueberfuehrenAbbrechen);
         reiter.setCloseable(false);
         reiter.addTab(STAND, stand);
         reiter.addTab(FRAGEN, fragen);
@@ -145,6 +176,11 @@ public final class MigrationModul implements Modul {
             return;
         }
         sitzung = s;
+        if (lauf != null) {
+            lauf.abbrechen();
+            lauf = null;
+        }
+        standNochmal = false;
         liest.clear();
         gelesen.clear();
         stand.leeren();
@@ -197,6 +233,15 @@ public final class MigrationModul implements Modul {
     private record Gelesen(Migration.Stand stand, String laden) {
     }
 
+    /** Nach einer Änderung: Was gerade gelesen wird, kann von vorher sein, dann folgt noch einmal. */
+    private void standNeuLesen() {
+        if (liest.contains(STAND)) {
+            standNochmal = true;
+        } else if (gelesen.contains(STAND)) {
+            standLesen();
+        }
+    }
+
     private void standLesen() {
         lesen(STAND, a -> {
             Migration.Stand m = Migration.stand(a);
@@ -219,6 +264,10 @@ public final class MigrationModul implements Modul {
             stand.setzen(g.stand());
             fragenstand();
             karten.show(ansicht, INHALT);
+            if (standNochmal) {
+                standNochmal = false;
+                standLesen();
+            }
             if (!gelesen.contains(FRAGEN)) {
                 lesen(FRAGEN, Migration::fragen, f -> {
                     fragen.setzen(f);
@@ -236,6 +285,138 @@ public final class MigrationModul implements Modul {
                 melden.accept(t);
             } else {
                 leerZeigen(t);
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ Überführen (I2)
+
+    /** Vor jedem Überführen. */
+    public void rueckfrage(Predicate<String> r) {
+        rueckfrage = r;
+    }
+
+    /** Läuft gerade ein Ladelauf? Der überführt seine Medien selbst. */
+    public void besetzt(BooleanSupplier b) {
+        besetzt = b;
+    }
+
+    /** Wer mitbekommt, was mit den Medien geschieht (der Betrachter). */
+    public void zuhoerer(Zuhoerer z) {
+        zuhoerer = z;
+    }
+
+    public boolean kannUeberfuehren() {
+        return sitzung != null && !sitzung.geschlossen() && lauf == null && !besetzt.getAsBoolean();
+    }
+
+    public boolean ueberfuehrt() {
+        return lauf != null;
+    }
+
+    /** Ein Ladelauf begann oder endete. */
+    public void aktualisieren() {
+        stand.sperren(besetzt.getAsBoolean());
+        zuhoerer.zustand();
+    }
+
+    /** Das im Stand gewählte Medium. */
+    public void gewaehltesUeberfuehren() {
+        Migration.Ueberfuehrung u = stand.tafel().gewaehlt();
+        if (u != null) {
+            ueberfuehren(List.of(new Migration.Auftrag(u.kennung(), u.aktuell() ? null : u.grund())));
+        }
+    }
+
+    public boolean kannNachholen() {
+        return kannUeberfuehren() && !stand.veraltete().isEmpty();
+    }
+
+    /** Alles, was fehlt oder veraltet ist. */
+    public void nachholen() {
+        ueberfuehren(stand.veraltete());
+    }
+
+    public void ueberfuehrenAbbrechen() {
+        if (lauf != null) {
+            lauf.abbrechen();
+        }
+    }
+
+    /** Die Rückfrage vor dem Überführen. */
+    public static String frage(List<Migration.Auftrag> l) {
+        String folge = "\n\nDie vorhandene Zeile in KA_MODERN und ihre Bilder werden ersetzt, das klassische Archiv bleibt, wie"
+                + " es ist.";
+        if (l.size() == 1) {
+            Migration.Auftrag a = l.get(0);
+            return a.kennung() + (a.grund() == null ? " ist in KA_MODERN aktuell. Trotzdem neu überführen?" + folge
+                    : " nach KA_MODERN überführen?\n\n" + ("fehlt".equals(a.grund()) ? "Dort steht es noch nicht. Das"
+                            + " klassische Archiv bleibt, wie es ist." : "Veraltet: " + a.grund() + "." + folge.substring(1)));
+        }
+        StringBuilder s = new StringBuilder().append(l.size()).append(" Medien nach KA_MODERN überführen?\n\n");
+        for (int i = 0; i < Math.min(8, l.size()); i++) {
+            Migration.Auftrag a = l.get(i);
+            s.append(i == 0 ? "" : ", ").append(a.kennung()).append(a.grund() == null ? "" : " (" + a.grund() + ")");
+        }
+        if (l.size() > 8) {
+            s.append(" und ").append(l.size() - 8).append(" weitere");
+        }
+        return s.append(". Vorhandene Zeilen und ihre Bilder werden ersetzt, das klassische Archiv bleibt, wie es ist. Jedes"
+                + " Medium wird für sich festgeschrieben; Abbrechen geht jederzeit.").toString();
+    }
+
+    /** Fragt und überführt dann, Medium für Medium. */
+    public void ueberfuehren(List<Migration.Auftrag> auftraege) {
+        if (auftraege.isEmpty() || !kannUeberfuehren()) {
+            if (besetzt.getAsBoolean()) {
+                melden.accept("Es läuft ein Ladelauf – danach noch einmal");
+            }
+            return;
+        }
+        if (!rueckfrage.test(frage(auftraege))) {
+            return;
+        }
+        Ueberfuehrungslauf l = new Ueberfuehrungslauf(verbindungen, auftraege);
+        lauf = l;
+        stand.laufBeginnt();
+        zuhoerer.zustand();
+        int[] zahl = new int[2];
+        String[] offen = new String[1];
+        l.starten(new Ueberfuehrungslauf.Beobachter() {
+            @Override
+            public void beginnt(String kennung, int nr) {
+                if (l == lauf) {
+                    offen[0] = kennung;
+                    stand.laufMedium(kennung, nr, auftraege.size());
+                    zuhoerer.medium(kennung, "Wird überführt …", null);
+                }
+            }
+
+            @Override
+            public void fertig(Ueberfuehrungslauf.Ergebnis e) {
+                zahl[e.fehler() == null ? 0 : 1]++;
+                if (l == lauf) {
+                    offen[0] = null;
+                    stand.laufFertig(e);
+                    zuhoerer.medium(e.kennung(), null, e.fehler());
+                }
+            }
+
+            @Override
+            public void ende(String fehler, boolean abgebrochen) {
+                if (l != lauf) {
+                    return;    // die Sitzung hat gewechselt
+                }
+                lauf = null;
+                if (offen[0] != null) {
+                    zuhoerer.medium(offen[0], null, null);    // mitten darin beendet: neu lesen, was gilt
+                }
+                String t = zahl[0] + " von " + auftraege.size() + " überführt" + (zahl[1] == 0 ? "" : ", " + zahl[1]
+                        + " mit Fehler") + (fehler != null ? " – " + fehler : abgebrochen ? ", abgebrochen" : "");
+                stand.laufEnde(t, fehler != null || zahl[1] > 0);
+                melden.accept("Migration: " + t);
+                zuhoerer.zustand();
+                standNeuLesen();
             }
         });
     }
@@ -317,6 +498,7 @@ public final class MigrationModul implements Modul {
 
     public void beenden() {
         fragen.abbrechen();
+        ueberfuehrenAbbrechen();
     }
 
     // ------------------------------------------------------------------ Zugriff (Befehle, Prüfklassen)

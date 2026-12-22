@@ -209,12 +209,11 @@ public final class E1SmokeTest {
         long exporte = katalog.ordx().stream().filter(m -> "EXPORT".equals(m.name())).count();
         List<Methode> modern = katalog.inGruppe(Methodenkatalog.Gruppe.MODERN);
         long json = modern.stream().filter(m -> m.rueckgabe() != null && "JSON".equals(m.rueckgabe().datentyp())).count();
-        p.pruefe("ORDX_MODERN in eigener Gruppe: offen sind version und pruefsumme, der Typ JSON noch nicht",
+        p.pruefe("ORDX_MODERN in eigener Gruppe, zehn Fassungen mit dem Typ JSON, alle aufrufbar",
                 modern.size() == 12 && json == 10 && modern.stream().allMatch(m -> "ORDX_MODERN".equals(m.paket())
-                        && (Methodenkatalog.gesperrt(m) == null) == List.of("VERSION", "PRUEFSUMME").contains(m.name())),
-                modern.size() + " Fassungen, " + json + " mit JSON");
-        p.pruefe("gesperrt sind export (schreibt eine Datei), der Typ JSON und die zwei Listen von ORDX_INFO",
-                gesperrt == exporte + json + 2 && exporte == 14 && katalog.fassungen("ORDX_INFO", "KANTEN").stream()
+                        && Methodenkatalog.gesperrt(m) == null), modern.size() + " Fassungen, " + json + " mit JSON");
+        p.pruefe("gesperrt sind export (schreibt eine Datei) und die zwei Listen von ORDX_INFO",
+                gesperrt == exporte + 2 && exporte == 14 && katalog.fassungen("ORDX_INFO", "KANTEN").stream()
                         .allMatch(m -> Methodenkatalog.gesperrt(m) != null), gesperrt + " gesperrt, " + exporte + " export");
         p.pruefe("offen sind alle 93 Fassungen von ORDX_SI", katalog.ordx().stream()
                 .filter(m -> "ORDX_SI".equals(m.paket()) && Methodenkatalog.gesperrt(m) == null).count() == 93, null);

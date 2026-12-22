@@ -38,8 +38,13 @@ public record Parameter(String name, int position, String modus, String datentyp
         return "XMLSEQUENCETYPE".equals(typName);
     }
 
+    /** Der Datentyp {@code JSON} (Methoden von {@code ORDX_MODERN}). */
+    public boolean json() {
+        return "JSON".equals(datentyp);
+    }
+
     public boolean objekt() {
-        return typName != null && !xml() && !xmlFolge() && ("OBJECT".equals(datentyp) || datentyp == null || "VARRAY".equals(datentyp)
+        return typName != null && !xml() && !xmlFolge() && !json() && ("OBJECT".equals(datentyp) || datentyp == null || "VARRAY".equals(datentyp)
                 && "ORDSYS".equals(typBesitzer));
     }
 
@@ -56,6 +61,9 @@ public record Parameter(String name, int position, String modus, String datentyp
         }
         if (xmlFolge()) {
             return Sorte.XMLFOLGE;
+        }
+        if (json()) {
+            return Sorte.JSON;
         }
         if (objekt()) {
             return Sorte.OBJEKT;
@@ -103,7 +111,7 @@ public record Parameter(String name, int position, String modus, String datentyp
 
     /** Wie die Werte im Labor ankommen. */
     public enum Sorte {
-        TEXT, ZAHL, DATUM, ROH, WAHR, BLOB, CLOB, BFILE, OBJEKT, XML, XMLFOLGE, UNBEKANNT
+        TEXT, ZAHL, DATUM, ROH, WAHR, BLOB, CLOB, BFILE, OBJEKT, XML, XMLFOLGE, JSON, UNBEKANNT
     }
 
     /** Die Deklaration einer PL/SQL-Variablen dieses Typs, oder {@code null}, wenn das Labor ihn nicht kennt. */
@@ -132,6 +140,8 @@ public record Parameter(String name, int position, String modus, String datentyp
                 return "SYS.XMLType";
             case XMLFOLGE:
                 return "SYS.XMLSequenceType";
+            case JSON:
+                return "JSON";
             default:
                 return null;
         }
@@ -144,6 +154,9 @@ public record Parameter(String name, int position, String modus, String datentyp
         }
         if (xml() || xmlFolge()) {
             return xml() ? "XMLType" : "XMLSequenceType";
+        }
+        if (json()) {
+            return "JSON";
         }
         if ("PL/SQL BOOLEAN".equals(datentyp)) {
             return "BOOLEAN";

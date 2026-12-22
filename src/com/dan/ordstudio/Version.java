@@ -9,10 +9,10 @@ package com.dan.ordstudio;
 public final class Version {
 
     /** Stand des Studios. */
-    public static final String STUDIO = "0.17.0";
+    public static final String STUDIO = "0.18.0";
 
     /** Erreichte Studio-Stufe. */
-    public static final String STUFE = "I1";
+    public static final String STUFE = "I2";
 
     /** ORDX-Version, für die dieser Stand gebaut ist (Abgleich beim Start ab A1). */
     public static final String ORDX_ERWARTET = "0.7.2";

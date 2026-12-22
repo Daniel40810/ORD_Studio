@@ -79,7 +79,9 @@ public final class Verbindungen {
     /** Programmnamen der zweiten Verbindungen des Prüfstands (E2). */
     public static final String PROGRAMM_SELBSTTEST = "ORD_Studio-Selbsttest";
     public static final String PROGRAMM_KONSOLE = "ORD_Studio-Konsole";
+    /** Die zweiten Verbindungen der Migration (I1, I2). */
     public static final String PROGRAMM_VERGLEICH = "ORD_Studio-Vergleich";
+    public static final String PROGRAMM_UEBERFUEHREN = "ORD_Studio-Ueberfuehren";
 
     public Properties eigenschaften(Profil p, char[] passwort) {
         Properties e = new Properties();

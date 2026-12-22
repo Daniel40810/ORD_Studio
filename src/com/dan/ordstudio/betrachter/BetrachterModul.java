@@ -19,6 +19,8 @@ import com.dan.ordstudio.betrachter.film.Filmdaten;
 import com.dan.ordstudio.betrachter.film.Filmleser;
 import com.dan.ordstudio.betrachter.metadaten.MetadatenAnsicht;
 import com.dan.ordstudio.betrachter.metadaten.Metadatensteuerung;
+import com.dan.ordstudio.betrachter.modern.ModernAnsicht;
+import com.dan.ordstudio.betrachter.modern.Modernsteuerung;
 import com.dan.ordstudio.betrachter.struktur.Struktur;
 import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.ton.Sollwert;
@@ -85,6 +87,9 @@ import javax.swing.SwingUtilities;
  *
  * <p>Seit H3 hat jeder Reiter die Sicht „Metadaten“ (Strg+M). Ein Reiter mit nicht gespeicherten Angaben schließt erst nach
  * einer Rückfrage.</p>
+ *
+ * <p>Seit I2 hat er die Sicht „Modern“ (Strg+J): das Dokument aus {@code KA_MODERN} neben dem klassischen Archiv, auch für
+ * Ableitungen.</p>
  */
 public final class BetrachterModul implements Modul {
 
@@ -121,6 +126,7 @@ public final class BetrachterModul implements Modul {
     private Consumer<Medium> aehnliche = m -> { };
     private volatile Kartengrund kartengrund;
     private final Metadatensteuerung metadaten;
+    private final Modernsteuerung modern = new Modernsteuerung(() -> this.archiv);
     /** Beim Trennen und Beenden ist schon gefragt. */
     private boolean ohneRueckfrage;
 
@@ -259,6 +265,7 @@ public final class BetrachterModul implements Modul {
         Reiter r = new Reiter(m, f);
         r.beiStrukturWunsch(() -> strukturLaden(r, true));
         r.beiMetadatenWunsch(() -> metadatenLaden(r));
+        r.beiModernWunsch(() -> modernLaden(r));
         r.beiFassung(a -> oeffnen(r.medium(), a));
         r.beiSpeichern(() -> speichernFragen(r.medium(), r.ableitung()));
         r.beiAehnlichen(() -> aehnliche.accept(r.medium()));
@@ -806,6 +813,98 @@ public final class BetrachterModul implements Modul {
         return offen.stream().filter(Reiter::ungespeichert).map(r -> r.medium().kennung()).toList();
     }
 
+    // ------------------------------------------------------------------ Modern (I2)
+
+    /** Wer überführt und ob es gerade geht. */
+    public Modernsteuerung modern() {
+        return modern;
+    }
+
+    private void modernLaden(Reiter r) {
+        if (!r.kannModern()) {
+            return;
+        }
+        ModernAnsicht a = modern.ansicht(r.medium(), r.ableitung());
+        r.setzeModern(a);
+        modern.lesen(a, r.medium(), r.ableitung());
+    }
+
+    /** Liest die Dokumente offener Reiter neu ({@code null}: alle Medien). */
+    public void modernNeuLesen(Long mediumId) {
+        for (Reiter r : new ArrayList<>(offen)) {
+            if ((mediumId == null || mediumId == r.medium().id()) && r.modern() != null) {
+                modern.lesen(r.modern(), r.medium(), r.ableitung());
+            }
+        }
+    }
+
+    /**
+     * Das Überführen eines Mediums beginnt oder endet.
+     *
+     * @param laeuft was gerade geschieht; {@code null}: fertig
+     * @param fehler warum es scheiterte, oder {@code null}; dann bleibt das alte Dokument stehen
+     */
+    public void modernUeberfuehrt(String kennung, String laeuft, String fehler) {
+        for (Reiter r : new ArrayList<>(offen)) {
+            if (r.modern() == null || !r.medium().kennung().equals(kennung)) {
+                continue;
+            }
+            r.modern().setzeLaeuft(laeuft);
+            if (fehler != null) {
+                r.modern().setzeFehler(fehler);
+            } else if (laeuft == null) {
+                modern.lesen(r.modern(), r.medium(), r.ableitung());
+            }
+        }
+    }
+
+    /** Prüft an allen offenen Dokumenten neu, ob sich überführen lässt. */
+    public void modernKnoepfe() {
+        offen.stream().filter(r -> r.modern() != null).forEach(r -> r.modern().knopf());
+    }
+
+    /** Strg+J: im vorderen Reiter das Dokument zeigen oder zurück zur vorigen Sicht. */
+    public void modernUmschalten() {
+        Reiter r = vorn();
+        if (r == null) {
+            return;
+        }
+        if (r.modern() == null) {
+            modernLaden(r);
+        } else {
+            r.zeigeModern(!r.modernVorn());
+        }
+    }
+
+    /** Öffnet ein Medium gleich mit seinem Dokument (Migration). */
+    public void oeffnenModern(Medium m) {
+        oeffnen(m);
+        for (Reiter r : offen) {
+            if (m != null && r.zeigt(m, null)) {
+                r.wennGeladen(() -> {
+                    if (r.modern() == null) {
+                        modernLaden(r);
+                    } else {
+                        r.zeigeModern(true);
+                    }
+                });
+                return;
+            }
+        }
+    }
+
+    /** Kann der vordere Reiter sein Dokument zeigen? */
+    public boolean kannModern() {
+        Reiter r = vorn();
+        return r != null && r.kannModern();
+    }
+
+    /** Das Dokument, wenn es im vorderen Reiter vorn steht, sonst {@code null}. */
+    public ModernAnsicht modernVorn() {
+        Reiter r = vorn();
+        return r != null && r.modernVorn() ? r.modern() : null;
+    }
+
     private void ableitungOeffnen(Medium m, long id) {
         Archiv a = archiv;
         if (a == null) {
@@ -1010,6 +1109,7 @@ public final class BetrachterModul implements Modul {
             }
         }
         metadatenNeuLesen(null);
+        modernNeuLesen(null);
         ableitungenNeuLesen(null);
     }
 
@@ -1058,7 +1158,7 @@ public final class BetrachterModul implements Modul {
     /** Was im vorderen Reiter spielen kann (Ton oder Film) oder {@code null} – nicht, wenn der Inspektor vorn steht. */
     public Abspielbar abspielbarVorn() {
         Reiter r = vorn();
-        return r == null || r.strukturVorn() || r.metadatenVorn() ? null : r.abspielbar();
+        return r == null || r.strukturVorn() || r.metadatenVorn() || r.modernVorn() ? null : r.abspielbar();
     }
 
     /**
@@ -1066,7 +1166,7 @@ public final class BetrachterModul implements Modul {
      * Reiter, sonst {@code null}.
      */
     public Zoombar zoomVorn() {
-        if (strukturVorn() != null || metadatenVorn() != null) {
+        if (strukturVorn() != null || metadatenVorn() != null || modernVorn() != null) {
             return null;
         }
         BildAnsicht b = bildVorn();

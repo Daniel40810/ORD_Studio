@@ -120,6 +120,9 @@ public record Gegenstueck(Methode ordsys, String art, Map<String, Parameter> zuo
             if (k.ordsys().isEmpty()) {
                 return neu("kein ORDSYS-Katalog (ALL_ARGUMENTS zeigt dem Benutzer keine ORDSYS-Methoden)");
             }
+            if (typ == null && paket == null) {
+                return neu(x.paket() + " kommt ohne ORDSYS aus");
+            }
             return neu("ORDSYS kennt kein " + Methodenkatalog.kamel(x.name()) + " in "
                     + Methodenkatalog.typAnzeige(typ) + (paket == null ? "" : " oder " + paket));
         }

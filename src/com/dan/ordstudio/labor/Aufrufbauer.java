@@ -71,6 +71,11 @@ public final class Aufrufbauer {
     public static final String INHALT = "inhalt";
     public static final String LEER = "leer";
     public static final String DATEI = "datei";
+    /** Ein XML-Dokument des Mediums aus {@code KA_METADATEN} (Eingaben von {@code exif_json} und den anderen). */
+    public static final String ARCHIV = "archiv";
+    /** Die Merkmale des Mediums aus {@code KA_MODERN} (Eingaben von {@code aehnlichkeit}). */
+    public static final String MERKMALE = "merkmale";
+    private static final java.util.regex.Pattern KENNUNG = java.util.regex.Pattern.compile("[A-Za-z]\\d{1,5}");
 
     /** Ein XMP, das nach Oracles Schema {@code xmp} gilt: Vorlage für putMetadata und {@code xmp_schreiben}. */
     public static final String XMP_VORLAGE = "<xmpMetadata xmlns=\"http://xmlns.oracle.com/ord/meta/xmp\">"
@@ -130,6 +135,20 @@ public final class Aufrufbauer {
         return typ(art).equals(typ) || "ORDSOURCE".equals(typ) || "ORDDOC".equals(typ);
     }
 
+    /** Die Spalte von {@code KA_METADATEN}, deren Dokument dieser Parameter nimmt, oder {@code null}. */
+    static String archivspalte(Parameter p) {
+        if (p.name() == null || !p.xml() || !p.rein()) {
+            return null;
+        }
+        return switch (p.name().toUpperCase(Locale.ROOT)) {
+            case "P_EXIF" -> "exif";
+            case "P_IPTC" -> "iptc";
+            case "P_XMP" -> "xmp";
+            case "P_MEDIUM" -> "medium";
+            default -> null;
+        };
+    }
+
     /** Vorgaben fürs Formular (Entscheidung E-5 A). */
     public static Map<String, String> vorgaben(Methode m, String dateiname, boolean dateiQuelle) {
         Map<String, String> v = new LinkedHashMap<>();
@@ -148,7 +167,10 @@ public final class Aufrufbauer {
                     w = "P_XMP".equals(n) ? XMP_VORLAGE : "";
                     break;
                 case XML:
-                    w = XMP_VORLAGE;    // nur putMetadata nimmt XML herein
+                    w = archivspalte(p) != null ? ARCHIV : XMP_VORLAGE;    // sonst nur putMetadata
+                    break;
+                case JSON:
+                    w = "P_BILD".equals(n) ? "B04" : MERKMALE;    // aehnlichkeit: dieses Medium gegen ein anderes
                     break;
                 case BFILE:
                     w = dateiQuelle ? DATEI : NULL;
@@ -158,6 +180,8 @@ public final class Aufrufbauer {
                         w = dateiname == null ? "" : dateiname.replaceAll(".*[/\\\\]", "");
                     } else if ("P_OPTIONEN".equals(n)) {
                         w = "tiefe=struktur";
+                    } else if ("P_BEFEHL".equals(n) && "ORDX_MODERN".equals(m.paket())) {
+                        w = "maxScale=200 200";
                     } else if ("P_TYP".equals(n) && "METADATEN".equals(m.name())) {
                         w = "ALL";
                     } else if (SiWerte.kommtVor(m) && n.replace("_", "").contains("TARGETFORMAT")) {
@@ -293,6 +317,9 @@ public final class Aufrufbauer {
         hilfen(d);
         if (mitXml(m)) {
             xmlHilfen(d);
+        }
+        if (m.rueckgabe() != null && m.rueckgabe().json() || m.parameter().stream().anyMatch(p -> p.raus() && p.json())) {
+            jsonHilfe(d);
         }
 
         b.append("BEGIN\n");
@@ -518,6 +545,30 @@ public final class Aufrufbauer {
         d.append("  END;\n");
     }
 
+    /** Ein JSON als Ausgabe: das erste Zeichen über {@code aus}, der Rest ohne Längengrenze hinterher. */
+    private void jsonHilfe(StringBuilder d) {
+        d.append("  PROCEDURE aus_json(n VARCHAR2, v JSON) IS\n");
+        d.append("    l_o JSON_OBJECT_T;\n");
+        d.append("    l_c CLOB;\n");
+        d.append("  BEGIN\n");
+        d.append("    IF v IS NULL THEN\n");
+        d.append("      aus(n, 'JSON', NULL);\n");
+        d.append("      RETURN;\n");
+        d.append("    END IF;\n");
+        d.append("    l_o := JSON_OBJECT_T(v);\n");
+        d.append("    l_c := l_o.to_clob;\n");
+        if (skript) {
+            d.append("    aus(n, 'JSON', DBMS_LOB.SUBSTR(l_c, 8000, 1));\n");
+        } else {
+            d.append("    aus(n, 'JSON', DBMS_LOB.SUBSTR(l_c, 1, 1));\n");
+            d.append("    IF DBMS_LOB.GETLENGTH(l_c) > 1 THEN\n");
+            d.append("      DBMS_LOB.COPY(l_aus, l_c, DBMS_LOB.GETLENGTH(l_c) - 1, DBMS_LOB.GETLENGTH(l_aus) + 1, 2);\n");
+            d.append("    END IF;\n");
+        }
+        d.append("    IF DBMS_LOB.ISTEMPORARY(l_c) = 1 THEN DBMS_LOB.FREETEMPORARY(l_c); END IF;\n");
+        d.append("  END;\n");
+    }
+
     /** Ein IN-Platz: {@code ?} (und die Bindung) oder der Wert als Literal. */
     private String platz(String name, Object wert, int typ) {
         if (skript) {
@@ -607,8 +658,28 @@ public final class Aufrufbauer {
                     b.append("  ").append(v).append(" := ").append(platz(n, e, Types.VARCHAR)).append(";\n");
                 }
                 return;
+            case JSON:
+                if (MERKMALE.equals(text) || KENNUNG.matcher(text).matches()) {
+                    String k = MERKMALE.equals(text) ? ziel == null ? null : ziel.kennung() : text.toUpperCase(Locale.ROOT);
+                    ausTabelle(b, "JSON_QUERY(n.dok, '$.merkmale' RETURNING JSON)", v, "ka_modern n WHERE n.kennung = "
+                            + platz(n, k, Types.VARCHAR));
+                } else if (!text.isEmpty()) {
+                    // '' || wie bei XMLTYPE: parse ist überladen
+                    b.append("  ").append(v).append(" := ").append(text.startsWith("[") ? "JSON_ARRAY_T" : "JSON_OBJECT_T")
+                            .append(".parse(").append(skript ? "" : "'' || ").append(platz(n, wert(p, text), Types.VARCHAR))
+                            .append(").to_json;\n");
+                }
+                return;
             case XML:
-                if (!text.isEmpty()) {
+                if (ARCHIV.equals(text) && archivspalte(p) != null) {
+                    if (ziel != null) {
+                        String s = "x." + archivspalte(p);
+                        // über den Text wie KA_MIGRATION: so kommen Zahlen, wie sie in der Datei stehen
+                        ausTabelle(b, "CASE WHEN " + s + " IS NOT NULL THEN XMLTYPE(XMLSERIALIZE(CONTENT " + s
+                                + " AS CLOB)) END", v, "ka_metadaten x WHERE x.medium_id = " + platz("medium_id",
+                                        BigDecimal.valueOf(ziel.mediumId()), Types.NUMERIC));
+                    }
+                } else if (!text.isEmpty()) {
                     // '' || macht aus dem Platzhalter sicher einen VARCHAR2: XMLTYPE ist mehrfach überladen (PLS-00307)
                     b.append("  ").append(v).append(" := XMLTYPE(").append(skript ? "" : "'' || ").append(platz(n,
                             wert(p, text), Types.VARCHAR)).append(");\n");
@@ -629,6 +700,15 @@ public final class Aufrufbauer {
                     b.append("  ").append(v).append(" := ").append(platz(n, w, typ)).append(";\n");
                 }
         }
+    }
+
+    /** Holt eine Eingabe aus dem Archiv; ohne Zeile bleibt sie NULL. */
+    private static void ausTabelle(StringBuilder b, String was, String v, String woher) {
+        b.append("  BEGIN\n");
+        b.append("    SELECT ").append(was).append("\n      INTO ").append(v).append(" FROM ").append(woher).append(";\n");
+        b.append("  EXCEPTION\n");
+        b.append("    WHEN NO_DATA_FOUND THEN NULL;\n");
+        b.append("  END;\n");
     }
 
     private static String initPaket(String typ) {
@@ -676,7 +756,24 @@ public final class Aufrufbauer {
                     throw new IllegalArgumentException(n + ": " + nicht);
                 }
                 return text;
+            case JSON:
+                if (MERKMALE.equals(text) || KENNUNG.matcher(text).matches()) {
+                    return text;
+                }
+                try {
+                    Object o = com.dan.ordx.werkzeug.JsonLeser.lesen(text);
+                    if (!(o instanceof Map) && !(o instanceof List)) {
+                        throw new IllegalArgumentException("weder Objekt noch Liste");
+                    }
+                } catch (RuntimeException x) {
+                    throw new IllegalArgumentException(n + ": „merkmale“, eine Kennung wie B04 oder ein JSON-Objekt – "
+                            + x.getMessage());
+                }
+                return text;
             case XML:
+                if (ARCHIV.equals(text) && archivspalte(p) != null) {
+                    return text;
+                }
                 try {
                     com.dan.ordstudio.daten.XmlBaum.lesen(text);
                 } catch (IllegalArgumentException x) {
@@ -847,6 +944,9 @@ public final class Aufrufbauer {
                 break;
             case BFILE:
                 b.append("  aus(").append(n).append(", ").append(t).append(", a_bfile(").append(v).append("));\n");
+                break;
+            case JSON:
+                b.append("  aus_json(").append(n).append(", ").append(v).append(");\n");
                 break;
             case XML:
                 b.append("  xml_aus(").append(v).append(");\n");

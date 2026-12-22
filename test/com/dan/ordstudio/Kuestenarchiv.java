@@ -90,6 +90,8 @@ final class Kuestenarchiv {
     /** Thread-sicher: seit D2 kommen Medien hinzu und gehen (auf der zweiten Verbindung, während die Sitzung liest). */
     final List<Eintrag> medien = new java.util.concurrent.CopyOnWriteArrayList<>();
     final Map<Long, Eintrag> nachId = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Die Attribute der ORDSYS-Objekte rechnet die Engine aus dem Inhalt (I2), statt überall dieselben zu nennen. */
+    volatile boolean echteAttribute;
 
     Kuestenarchiv(File medienOrdner) {
         Map<String, List<File>> dateien = new LinkedHashMap<>();
@@ -392,6 +394,9 @@ final class Kuestenarchiv {
     Object objekt(Eintrag e) {
         OrdSource q = new OrdSource().srcType("LOCAL").srcName(e.datei).local(1L).localData(blob(e.inhalt))
                 .updateTime(t(GELADEN));
+        if (echteAttribute) {
+            return Modernsimulation.objekt(e, q);
+        }
         switch (e.art) {
             case "BILD":
                 return new OrdImage().source(q).width(640L).height(480L).contentLength((long) e.inhalt.length)
