@@ -158,12 +158,14 @@ public final class E2SmokeTest {
             bloecke &= (b.startsWith("DECLARE") || b.startsWith("BEGIN")) && b.endsWith("END;")
                     && t.sha256().matches("[0-9a-f]{64}") && t.titel().startsWith(t.nummer() + " ");
         }
-        p.gleich("Teile aus install/selbsttest.sql", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106]", nr.toString());
+        p.gleich("Teile aus install/selbsttest.sql", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108]", nr.toString());
         p.pruefe("je Teil ein Block DECLARE … END; mit Titel aus PROMPT und SHA-256", q.fehler() == null && bloecke,
                 q.fehler());
-        p.pruefe("104: der Test ist der zweite Block (davor prüft SQL*Plus nur, ob ein Skript fehlt)", q.teil("104")
-                .block().contains("l_zeilen") && !q.teil("104").block().contains("TEIL 104 LAEUFT NICHT") && q.teil("104")
-                        .titel().startsWith("104 Selbsttest Stufe 7c"), q.teil("104").titel());
+        p.pruefe("104: das Skript ruft nur KA_SELBSTTEST, der Test steht im Schema", q.teil("104").block().replaceAll(
+                "\\s+", " ").trim().equals("BEGIN ka_selbsttest.teil(104); END;") && q.teil("104").titel().startsWith(
+                        "104 Selbsttest Stufe 7c"), q.teil("104").titel());
+        p.pruefe("107 und 108 laufen ohne Rückfrage", !q.teil("107").schreibend() && !q.teil("108").schreibend()
+                && !q.teil("107").ohneLauf() && !q.teil("108").ohneLauf(), null);
         p.pruefe("103 und 104 schreiben und brauchen einen freien Leitstand, 102 nicht", q.teil("103").schreibend()
                 && q.teil("103").ohneLauf() && q.teil("104").schreibend() && q.teil("104").ohneLauf()
                 && !q.teil("102").schreibend(), null);
@@ -446,7 +448,7 @@ public final class E2SmokeTest {
                 && sv.zu && sv.rollbacks.get() >= 2 && sv.commits.get() == 0, sv == null ? null
                         : sv.rollbacks.get() + " Rollbacks");
         p.pruefe("eigener Faden, nicht der der Sitzung", fake.ausgefuehrt().stream().anyMatch(x -> x.sql().contains(
-                "DBMS_SQL.RETURN_RESULT") && Selbsttestlauf.FADEN.equals(x.faden())), null);
+                "ka_selbsttest.teil(") && Selbsttestlauf.FADEN.equals(x.faden())), null);
         fake.pruefstand.fehler.put("92", Set.of(fake.pruefstand.tests.get("92").get(1)[1]));
         fake.pruefstand.scheitert = "94";
         erg = selbsttest(new Selbsttestlauf(vb, List.of(q.teil("92"), q.teil("94"), q.teil("96"))));
@@ -599,7 +601,7 @@ public final class E2SmokeTest {
                 && !edt(() -> h.befehle().finde("ausfuehren").geht())
                 && !edt(() -> h.befehle().finde("pruefstand.selbsttest.starten").geht()), pr.leertext());
         p.pruefe("Selbsttest kennt die Quelle schon ohne Verbindung", edt(() -> pr.selbsttest().quelle() != null
-                && pr.selbsttest().teilzeilen().size() == 16 && pr.selbsttest().quelleText().contains("selbsttest.sql")),
+                && pr.selbsttest().teilzeilen().size() == 18 && pr.selbsttest().quelleText().contains("selbsttest.sql")),
                 edt(() -> pr.selbsttest().quelleText()));
 
         verbinden(v);
@@ -638,7 +640,7 @@ public final class E2SmokeTest {
         File ablageOrdner = new File(heim, "selbsttest");
         edt(() -> h.befehle().finde("pruefstand.selbsttest").ausfuehren());
         p.gleich("vorn: Selbsttest", PruefstandModul.SELBSTTEST, edt(pr::vorderer));
-        p.gleich("alle Teile gewählt", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106]", edt(() -> st.gewaehlteTeile().toString()));
+        p.gleich("alle Teile gewählt", "[91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108]", edt(() -> st.gewaehlteTeile().toString()));
         antwort[0] = false;
         int f0 = fragen.get();
         boolean gestartet = edt(st::starten);

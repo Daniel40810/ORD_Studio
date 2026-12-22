@@ -23,9 +23,9 @@ import java.util.regex.Pattern;
 
 /**
  * Der Prüfstand im Stellvertreter (Stufe E2): die Sicht {@code ORDX_FORMATE} aus der Engine, die
- * SQL/MM-Sichten von Oracle, die Selbsttest-Teile 91–97 aus ORD_DEMO (je {@code melde}-Aufruf ein Test,
- * DBMS_OUTPUT wie im Skript, Fehler und Abbruch einstellbar), die Namen für die Matrix und die Vorlagen
- * der Konsole.
+ * SQL/MM-Sichten von Oracle, die Selbsttest-Teile aus ORD_DEMO (je {@code melde}-Aufruf in
+ * {@code install/40_selbsttest/ka_test_nn.sql} ein Test, DBMS_OUTPUT wie von {@code KA_SELBSTTEST}, Fehler
+ * und Abbruch einstellbar), die Namen für die Matrix und die Vorlagen der Konsole.
  */
 final class Pruefstandsimulation {
 
@@ -57,13 +57,23 @@ final class Pruefstandsimulation {
         for (Selbsttestquelle.Teil t : quelle.teile()) {
             Set<String> gesehen = new LinkedHashSet<>();
             List<String[]> l = new ArrayList<>();
-            Matcher m = p.matcher(t.block());
+            Matcher m = p.matcher(prozedur(t.nummer()));
             while (m.find()) {
                 if (gesehen.add(m.group(1) + "|" + m.group(2))) {
                     l.add(new String[] {m.group(1), m.group(2)});
                 }
             }
             tests.put(t.nummer(), l);
+        }
+    }
+
+    /** Der Text der Testprozedur (ab ORD_DEMO 9a steht der Test im Schema, das Skript ruft ihn nur). */
+    private static String prozedur(String nummer) {
+        java.io.File d = new java.io.File(Ordxkatalog.ordDemo(), "install/40_selbsttest/ka_test_" + nummer + ".sql");
+        try {
+            return java.nio.file.Files.readString(d.toPath());
+        } catch (java.io.IOException x) {
+            throw new java.io.UncheckedIOException(x);
         }
     }
 
@@ -124,8 +134,8 @@ final class Pruefstandsimulation {
                     new BigDecimal(1), java.sql.Timestamp.valueOf("2026-12-20 16:31:52"), new BigDecimal(2166),
                     "ORD_DEMO", null, "STRUKTUR", "FERTIG", new BigDecimal(92), new BigDecimal(82),
                     new BigDecimal(8), new BigDecimal(10)})));
-        // die Blöcke zuletzt: sie enthalten die Texte vieler Antworten (ka_roh, ka_laden …)
-        f.antwort("dbms_sql.return_result", (s, b) -> block(s));
+        // die Teile rufen nur noch den Rahmen im Schema
+        f.antwort("ka_selbsttest.teil(", (s, b) -> block(s));
     }
 
     // ------------------------------------------------------------------ Formate

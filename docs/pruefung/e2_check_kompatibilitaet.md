@@ -1,6 +1,6 @@
 ## Methoden, live geprüft
 
-Stand: 22.12.2026 19:38. Erzeugt vom Prüfstand des ORD_Studio: je Methode der ORDSYS-Typen und der Pakete `ORD_*`, ab ORDX 0.6.0 auch von SQL/MM Still Image (ohne Konstruktoren), die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.
+Stand: 22.12.2026 21:41. Erzeugt vom Prüfstand des ORD_Studio: je Methode der ORDSYS-Typen und der Pakete `ORD_*`, ab ORDX 0.6.0 auch von SQL/MM Still Image (ohne Konstruktoren), die Überladungen, was sie in Oracle 21c tun, der ORDX-Ersatz und was er tut – jede Fassung einmal aufgerufen, auf einer Kopie mit ROLLBACK.
 
 Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fehler der Eingabe (Vorgaben NULL) · – nicht aufgerufen
 
@@ -92,7 +92,7 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 | `putMetadata` | 3 | ❌ | ✅ | `ordx.ordx_image.put_metadata (3)` |
 | `readFromSource` | 1 | ❌ | ⚠ | `ordx.ordx_image.read_from_source` |
 | `setLocal` | 1 | ❌ | ✅ | `ordx.ordx_image.set_local` |
-| `setMimeType` | 1 | ❌ | ✅ | `ordx.ordx_image.set_mime_type` |
+| `setMimeType` | 1 | ❌ | ⚠ | `ordx.ordx_image.set_mime_type` |
 | `setProperties` | 2 | ❌ | ✅ | `ordx.ordx_image.set_properties (2)` |
 | `setSource` | 1 | ❌ | ✅ | `ordx.ordx_image.set_source` |
 | `setUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_image.set_update_time` |
@@ -153,7 +153,7 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 | `setFormat` | 1 | ❌ | ⚠ | `ordx.ordx_audio.set_format` |
 | `setKnownAttributes` | 1 | ❌ | ✅ | `ordx.ordx_audio.set_known_attributes` |
 | `setLocal` | 1 | ❌ | ✅ | `ordx.ordx_audio.set_local` |
-| `setMimeType` | 1 | ❌ | ✅ | `ordx.ordx_audio.set_mime_type` |
+| `setMimeType` | 1 | ❌ | ⚠ | `ordx.ordx_audio.set_mime_type` |
 | `setNumberOfChannels` | 1 | ❌ | ⚠ | `ordx.ordx_audio.set_number_of_channels` |
 | `setProperties` | 2 | ❌ | ✅ | `ordx.ordx_audio.set_properties (3)` |
 | `setSampleSize` | 1 | ❌ | ⚠ | `ordx.ordx_audio.set_sample_size` |
@@ -224,7 +224,7 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 | `setFrameSize` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_frame_size` |
 | `setKnownAttributes` | 1 | ❌ | ✅ | `ordx.ordx_video.set_known_attributes` |
 | `setLocal` | 1 | ❌ | ✅ | `ordx.ordx_video.set_local` |
-| `setMimeType` | 1 | ❌ | ✅ | `ordx.ordx_video.set_mime_type` |
+| `setMimeType` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_mime_type` |
 | `setNumberOfColors` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_number_of_colors` |
 | `setNumberOfFrames` | 1 | ❌ | ⚠ | `ordx.ordx_video.set_number_of_frames` |
 | `setProperties` | 2 | ❌ | ✅ | `ordx.ordx_video.set_properties (3)` |
@@ -265,7 +265,7 @@ Legende: ✅ läuft · ❌ wirft (ORDSYS: SQLCODE 1) · ⚠ ORDX-Meldung oder Fe
 | `readFromSource` | 1 | ❌ | ⚠ | `ordx.ordx_doc.read_from_source` |
 | `setFormat` | 1 | ❌ | ⚠ | `ordx.ordx_doc.set_format` |
 | `setLocal` | 1 | ❌ | ✅ | `ordx.ordx_doc.set_local` |
-| `setMimeType` | 1 | ❌ | ✅ | `ordx.ordx_doc.set_mime_type` |
+| `setMimeType` | 1 | ❌ | ⚠ | `ordx.ordx_doc.set_mime_type` |
 | `setProperties` | 1 | ❌ | ✅ | `ordx.ordx_doc.set_properties (3)` |
 | `setSource` | 1 | ❌ | ✅ | `ordx.ordx_doc.set_source` |
 | `setUpdateTime` | 1 | ❌ | ✅ | `ordx.ordx_doc.set_update_time` |

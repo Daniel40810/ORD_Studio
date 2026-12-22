@@ -282,9 +282,9 @@ public final class E2Check {
     private void selbsttest() throws Exception {
         SelbsttestAnsicht st = pr.selbsttest();
         edt(() -> h.befehle().finde("pruefstand.selbsttest").ausfuehren());
-        p.pruefe("Quelle: alle Teile aus ORD_DEMO, mindestens 91 bis 106", edt(() -> st.quelle() != null
+        p.pruefe("Quelle: alle Teile aus ORD_DEMO, mindestens 91 bis 108", edt(() -> st.quelle() != null
                 && st.quelle().fehler() == null && st.teilzeilen().size() == st.quelle().teile().size()
-                && st.teilzeilen().size() >= 16), edt(st::quelleText));
+                && st.teilzeilen().size() >= 18), edt(st::quelleText));
         p.info(edt(st::quelleText));
         // alle, die selbsttest.sql nennt: ein neuer Teil von ORD_DEMO läuft von selbst mit
         List<String> alle = edt(() -> st.quelle().teile().stream().map(Selbsttestquelle.Teil::nummer).toList());
