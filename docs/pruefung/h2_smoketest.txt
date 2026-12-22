@@ -1,0 +1,118 @@
+ORD_Studio · H2 SmokeTest – Volltextsuche
+Lauf 22.12.2026 14:14:04 · Java 21.0.8 · ORD_Studio 0.15.0 (H2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-h2-2066773318291717841
+
+== 1 Bausteine
+  info    ORD_Studio 0.15.0 · H2 (Volltextsuche seit 0.15.0)
+  ok      Marken: einfach, verschachtelt, ohne Anfang, ohne Ende – ab <Kutter>, <Kutters> und zu offen
+  ok      Fundworte: jedes einmal, groß und klein ist eins – [Kutter, Kutters]
+  ok      wie oft jedes – {kutter=3, kutters=1}
+  ok      eine Zeile: Tabulator und Zeilenwechsel werden ein Leerzeichen, die Stellen wandern mit – a <b c> d
+  ok      Teil und Zusammensetzen – x <Kutter> y … <Netz>
+  ok      Frage für CTX_DOC: ein Wort, ohne Gewichte – ({Kutter}) OR (${Kutter})
+  ok      mehrere Wörter, Folge mit Komma, Muster, Minus fällt weg, unscharf bleibt ganz – ({Nebel, 7 Uhr}) OR %turm% OR ({Kuter}) OR (${Kuter}) OR fuzzy({Kuter},60,20,weight)
+  ok      eine gekappte Zeile (4000 Byte) zählt nicht – ({Netz})
+  ok      nichts zu fragen: keine Frage
+  ok      Fundworte suchen: ganze Wörter, Folgen über den Zeilenwechsel, groß und klein gleich – KUTTER|Netz
+  geflickt|büsum|Netz: geflickt
+  ok      Zeichenfolge aus dem Suchfeld wie bisher, auch mitten im Wort
+  ok      Sonderzeichen in Fundworten – 1
+  ok      Eingabefehler von KA_SUCHE in Worten, andere Fehler nicht – Neben dem Stern mindestens zwei Buchstaben
+
+== 2 Datenschicht gegen die Suchsimulation
+  ok      Bestand: Stand 7c, Dokumente mit Text, alle Medien – Bestand[stand=7c, texte=12, medien=92]
+  ok      Kutter: Treffer nach Punkten, D01 und D10 im Text, Ausschnitt mit Fundwort – [D01 69, D10 66]
+  ok      die Frage für die Fundstellen – ({Kutter}) OR (${Kutter})
+  ok      Fundstellen in D01: Text unverändert, jedes „Kutter“ markiert – 3 von 3, {kutter=3}
+  ok      Angaben: Feld und Wert getrennt, gleiche Werte zusammen, der Feldname zählt nicht als Fund – [[titel, title]=<Titel> B07, [schlagworte]=Küste, B07, <Probe>]
+  ok      Kuter: wenn nötig unscharf, die Frage auch; mit „nie“ nichts und keine Frage – 2 Treffer
+  ok      die unscharfen Fundstellen heißen Kutter – [kutter]
+  ok      Datenbank ohne KA_SUCHE: kein Bestand, keine Ausnahme
+
+== 3 Sprung zur Fundstelle
+  ok      jede Fundstelle in jedem Dokument des Manifests: dieselbe Stelle in der Ansicht – 253 Sprünge {TEXT=29, CSV=57, HTML=39, RTF=24, XML=20, GPX=14, PDF=70} []
+  ok      die Stelle ist auch zu sehen – {}
+  ok      CSV in der Tabelle (die Kopfzeile im Text), XML im Baum, GPX-Wegpunkte auf der Spur, PDF auf den Seiten – {CSV tabelle=54, CSV text=3, GPX baum=12, GPX spur=2, HTML nebeneinander=37, HTML quelltext=2, PDF seiten=70, RTF nebeneinander=24, TEXT text=29, XML baum=19, XML klartext=1}
+  ok      Zähler steht auf der Fundstelle, F3 geht weiter, Umschalt+F3 zurück – 5 / 13
+  ok      die Fundworte stehen in der Leiste – [Kutter, Nebel, Nebelhorn]
+  ok      Tippen ins Suchfeld löst die Fundworte ab – 1 Treffer für Netz
+  ok      × hebt die Markierung auf
+  ok      anderer Zeichensatz: die Fundstelle bleibt gewählt – 13 / 13
+  ok      vor dem ersten Auslegen gesprungen: rollt nach, sobald die Ansicht steht
+
+== 4 Hauptfenster
+  ok      Modul Suche gebaut, Befehle da, Tasten ohne Fehler – []
+  ok      nicht verbunden: sagt es, das Feld ruht – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      vor der ersten Suche: Umfang und vier Beispiele – Volltextsuche in 12 Dokumenten und den Angaben von 92 Medien
+  ok      noch nichts gesucht – 0
+  info    Bild: docs/pruefung/h2_start.png
+  ok      ein Beispiel sucht gleich (*turm*) – [D04, D07, D09, D12, D13, D08, D01, B06, A04, A05, A13, B01, B02, B03, B04, B05, B07, B08, B19, B31, B35, B36, B42, V01, V05]
+  ok      geleert: Startseite mit der letzten Suche – [*turm*]
+  ok      Tippen allein sucht nicht – 1
+  ok      Enter sucht: Dokumente und Medien mit dem Wort in den Angaben – [B05, D01, D10, B14, V02, A03]
+  ok      Fußzeile mit Zahl und Zeit – 6 Treffer (KA_SUCHE, 12 ms)
+  ok      Ausschnitt aus dem Text: Fundworte ohne Klammern markiert – LOGBUCH <Kutter> „Seeschwalbe“ (fiktiv) · Heimathafen Bü … N 5 4 366 Möwen folgen dem <Kutter> beim Sieben 2026-06-16 04:43 15:38 S … NW 2 1 338 Möwen folgen dem <Kutter> beim Sieben 2026-06-21 05:08 14:50 N
+  ok      Ausschnitt aus den Angaben: nur Felder mit Fundwort, jeder Wert einmal – titel: <Kutter> vor Büsum · beschreibung: Ein <Kutter> läuft aus
+  ok      der erste Treffer ist gewählt, seine Fundstellen stehen rechts, das Archiv springt nicht mit – Kutter
+  ok      Klick: gewählt, das Detailblatt folgt, rechts die Angaben – [In den Angaben · 2, titel · title, beschreibung]
+  ok      Kontextmenü: Fundstelle, Archiv, Karte, Ähnliche
+  info    Bild: docs/pruefung/h2_treffer.png
+  ok      D01: alle Fundstellen im Text, der Reihe nach, mit Umfeld – 3 Fundstellen in 4 Zeilen, Kutter 3×
+  ok      noch einmal gewählt: Fundstellen aus dem Vorrat – 5
+  ok      Pfeiltasten in der Liste
+  ok      jede Zeile mit Vorschaubild
+  info    Bild: docs/pruefung/h2_fundstellen.png
+  ok      Doppelklick auf eine Fundstelle: der Betrachter steht genau dort und hat alle markiert – 3 / 3
+  info    Bild: docs/pruefung/h2_betrachter.png
+  ok      F3 geht zur nächsten Stelle (hier von vorn) – 0
+  ok      D09: „Leuchtturm“ im Betrachter markiert und zu sehen – seiten, 1 / 7
+  info    Bild: docs/pruefung/h2_d09.png
+  ok      D03: „Hochsand“ im Betrachter markiert und zu sehen – tabelle, 1 / 13
+  info    Bild: docs/pruefung/h2_d03.png
+  ok      D04: „Salzwiesen“ im Betrachter markiert und zu sehen – nebeneinander, 1 / 1
+  ok      D08: „Parkplatz“ im Betrachter markiert und zu sehen – baum, 1 / 2
+  ok      Treffer in den Angaben: das Bild geht auf, die Statuszeile nennt die Felder – B05: gefunden in titel, beschreibung
+  ok      Zahlen an den Arten – 6 · 2 · 1 · 1 · 2
+  ok      nur Dokumente: ohne neue Suche – 2 von 6 Treffern (KA_SUCHE, 3 ms)
+  ok      der gewählte Treffer gehört zum Filter
+  ok      Unscharf umgestellt: dieselbe Suche noch einmal
+  ok      „Kuter“ ohne unscharf: nichts, die Fußzeile sagt warum – Nichts gefunden für „Kuter“ – unscharf ist aus
+  ok      wenn nötig: unscharf gefunden, als Warnung im Fuß – Genau passt nichts, unscharf: 6 Treffer (KA_SUCHE, 10 ms)
+  ok      gar nichts: Vorschlag mit Stern – Nichts gefunden für „Klabautermann“, auch nicht unscharf – Teile von Wörtern findet *Klabautermann*
+  ok      Umkreis um einen Ort: 30 km, die Position in der Datei zählt vor dem Fundort – [D01, B14, V02, A03], 4 von 6 Treffern bis 30 km um Ort 2 (KA_SUCHE, 4 ms)
+  ok      jede Zeile nennt den Abstand
+  ok      Radius im Feld geändert – [B14, V02]
+  ok      Kreis der Karte ohne Karte: Hinweis, der alte Kreis bleibt – Auf der Karte steht kein Kreis – dort mit gedrückter Umschalttaste aufziehen
+  ok      überall: wieder alle – 6
+  ok      „Auf der Karte“: die Treffer hervorgehoben, die Kacheln in der Folge der Suche – 5 Treffer der Volltextsuche nach „Kutter“ – ein Kreis (mit Umschalt aufziehen) grenzt sie ein · 1 nicht auf der Karte (ohne Ort oder ausgeblendet)
+  ok      alle Treffer sind zu sehen
+  info    Bild: docs/pruefung/h2_karte.png
+  ok      ein Kreis auf der Karte grenzt die Suche ein: Karte und Liste zeigen dasselbe – [D01, B14, V02, A03], 4 Treffer der Volltextsuche nach „Kutter“ im Umkreis von 10,8 km
+  info    Bild: docs/pruefung/h2_karte_kreis.png
+  ok      Doppelklick auf eine Kachel der Karte öffnet den Treffer – D01
+  ok      neue Suche: die Karte zieht mit, der Kreis bleibt – 2 Treffer der Volltextsuche nach „Nebelhorn“ im Umkreis von 10,8 km
+  ok      auf der Karte aufgehoben: die Suche behält ihre Treffer und den Kreis
+  ok      Alt+← die vorige Suche, Alt+→ wieder vor
+  ok      vor
+  ok      die letzten Suchen, die jüngste zuerst, jede einmal – [Leuchtturm, Kutter, Nebelhorn, Klabautermann, Kuter, Parkplatz, Salzwiesen, Hochsand, *turm*]
+  ok      F5: dieselbe Suche neu, die Auswahl bleibt – D09
+  ok      Strg+F in der Suche: ins Suchfeld, nicht ins Archiv
+  ok      Strg+Umschalt+K nimmt den gewählten Treffer – 74 Medien auf der Karte: 25 mit Position in der Datei, 49 am Fundort · 18 ohne Ort
+  ok      Feld geleert: Startseite; überschrieben: die Treffer bleiben bis Enter
+  ok      „-Sturm“: Kein Suchwort – Kein Suchwort – Füllwörter wie „der“ und „und“ zählen nicht, ein Wort mit Minus allein genügt nicht
+  ok      „der und“: Kein Suchwort – Kein Suchwort – Füllwörter wie „der“ und „und“ zählen nicht, ein Wort mit Minus allein genügt nicht
+  ok      „*a*“: Neben dem Stern – Neben dem Stern mindestens zwei Buchstaben
+  ok      „a1 a2 a3 a4 a5 a6 a7 a8 a9 b1 b2 b3 b4“: Höchstens zwölf – Höchstens zwölf Wörter je Suche
+  ok      Text-Index fehlt: das Skript steht da – Der Text-Index fehlt oder ist gestört – in ORD_DEMO als ORD_DEMO: @install/volltext.sql
+  ok      Fundstellen nicht lesbar: die Treffer stehen trotzdem, rechts der Grund – Oracle Text nennt die Fundstellen nicht: ORA-20000: Oracle Text-Fehler: DRG-50857
+  ok      zwei Suchen schnell hintereinander: die letzte gilt – Seehunde
+  ok      schnell geblättert: höchstens ein paar Fundstellen gelesen – 2 für 11 Schritte in 91 Treffern
+  info    Bild: docs/pruefung/h2_1536.png
+  ok      1536 × 816: Treffer und Fundstellen nebeneinander – java.awt.Rectangle[x=0,y=0,width=407,height=283] + java.awt.Rectangle[x=0,y=0,width=245,height=195]
+  info    Bild: docs/pruefung/h2_labor.png
+  ok      getrennt: keine Treffer mehr – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      Datenbank ohne KA_SUCHE: Hinweis mit Skript, das Feld ruht – Die Volltextsuche braucht KA_SUCHE (ORD_DEMO 7c):
+in ORD_DEMO als SYS: @install/stufe7c_aktualisieren.sql, dann als ORD_DEMO @install/metadaten.sql und @install/volltext.sql
+  ok      keine Ausnahme auf dem EDT
+
+92 bestanden, 0 fehlgeschlagen, 12 Hinweise · 36232 ms

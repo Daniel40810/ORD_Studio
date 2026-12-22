@@ -15,7 +15,6 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.awt.Rectangle;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -60,6 +59,7 @@ public class CsvTabelle extends JPanel implements Durchsuchbar {
     private final List<int[]> treffer = new ArrayList<>();
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
     private int vorn = -1;
+    private Suchmuster gesucht = Suchmuster.text("");
 
     public CsvTabelle(CsvDaten csv, boolean kopf) {
         super(new BorderLayout());
@@ -274,12 +274,14 @@ public class CsvTabelle extends JPanel implements Durchsuchbar {
     // ------------------------------------------------------------------ Suche
 
     @Override
-    public int suchen(String muster) {
+    public int suchen(Suchmuster muster) {
+        Rollen.lasse(tabelle);
         treffer.clear();
-        if (muster != null && !muster.isEmpty()) {
+        gesucht = muster;
+        if (!muster.leer()) {
             for (int z = 0; z < modell.getRowCount(); z++) {
                 for (int s = 0; s < modell.getColumnCount(); s++) {
-                    if (Treffer.enthaelt((String) modell.getValueAt(z, s), muster)) {
+                    if (muster.trifft((String) modell.getValueAt(z, s))) {
                         treffer.add(new int[] {z, s});
                     }
                 }
@@ -300,10 +302,46 @@ public class CsvTabelle extends JPanel implements Durchsuchbar {
         int v = tabelle.convertRowIndexToView(t[0]);
         if (v >= 0) {
             tabelle.changeSelection(v, t[1], false, false);
-            Rectangle r = tabelle.getCellRect(v, t[1], true);
-            tabelle.scrollRectToVisible(r);
+            Rollen.halte(tabelle, () -> {
+                int z = tabelle.convertRowIndexToView(t[0]);
+                if (z >= 0) {
+                    Rollen.zeige(tabelle, tabelle.getCellRect(z, t[1], true));
+                }
+            });
         }
         tabelle.repaint();
+    }
+
+    /** Der Text der Tabelle in der Folge der Datei: je Zeile die Zellen, mit Tabulator getrennt. */
+    @Override
+    public List<Stelle> stellen() {
+        StringBuilder b = new StringBuilder();
+        for (int s = 0; kopf && s < modell.getColumnCount(); s++) {
+            b.append(csv.name(s, true)).append('\t');
+        }
+        b.append('\n');
+        List<int[]> l = new ArrayList<>();
+        int i = 0;
+        for (int z = 0; z < modell.getRowCount(); z++) {
+            for (int s = 0; s < modell.getColumnCount(); s++) {
+                String w = (String) modell.getValueAt(z, s);
+                if (i < treffer.size() && treffer.get(i)[0] == z && treffer.get(i)[1] == s) {
+                    for (int[] f : gesucht.finden(w)) {
+                        l.add(new int[] {i, b.length() + f[0], b.length() + f[1]});
+                    }
+                    i++;
+                }
+                b.append(w == null ? "" : w).append('\t');
+            }
+            b.append('\n');
+        }
+        String t = b.toString();
+        return l.stream().map(f -> Durchsuchbar.stelle(f[0], t, f[1], f[2])).toList();
+    }
+
+    /** Zeile (ab 0, ohne Kopfzeile, in der Folge der Datei) und Spalte eines Treffers. */
+    public int[] treffer(int i) {
+        return treffer.get(i).clone();
     }
 
     private boolean istTreffer(int zeile, int spalte) {

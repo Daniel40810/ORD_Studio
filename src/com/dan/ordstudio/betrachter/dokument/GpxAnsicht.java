@@ -62,6 +62,7 @@ public class GpxAnsicht extends JPanel implements Durchsuchbar {
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
     private int markiert = -1;
     private int vorn = -1;
+    private Suchmuster gesucht = Suchmuster.text("");
     private boolean still;
     private boolean eingepasst;
 
@@ -221,13 +222,14 @@ public class GpxAnsicht extends JPanel implements Durchsuchbar {
     // ------------------------------------------------------------------ Suche
 
     @Override
-    public int suchen(String muster) {
+    public int suchen(Suchmuster muster) {
         treffer.clear();
+        gesucht = muster;
         spur.hervorheben(-1);
-        if (muster != null && !muster.isEmpty()) {
+        if (!muster.leer()) {
             for (int w = 0; w < gpx.wegpunkte().size(); w++) {
                 GpxDaten.Punkt p = gpx.wegpunkte().get(w);
-                if (Treffer.enthaelt(p.name(), muster)) {
+                if (muster.trifft(p.name())) {
                     treffer.add(-(w + 1));
                 }
             }
@@ -236,7 +238,7 @@ public class GpxAnsicht extends JPanel implements Durchsuchbar {
                 for (int s = 0; s < modell.getColumnCount(); s++) {
                     sb.append(modell.getValueAt(z, s)).append(' ');
                 }
-                if (Treffer.enthaelt(sb.toString(), muster)) {
+                if (muster.trifft(sb.toString())) {
                     treffer.add(z);
                 }
             }
@@ -261,6 +263,26 @@ public class GpxAnsicht extends JPanel implements Durchsuchbar {
             spur.hervorheben(-1);
             markiere(t);
         }
+    }
+
+    /** Der Name des Wegpunkts, auf dem der vordere Treffer steht, oder {@code null}. */
+    public String trefferWegpunkt() {
+        return vorn < 0 || treffer.get(vorn) >= 0 ? null : gpx.wegpunkte().get(-treffer.get(vorn) - 1).name();
+    }
+
+    /** Nur Wegpunkte: in den Zahlen der Punkttabelle steht keine Fundstelle. */
+    @Override
+    public List<Stelle> stellen() {
+        List<Stelle> l = new ArrayList<>();
+        for (int i = 0; i < treffer.size(); i++) {
+            if (treffer.get(i) < 0) {
+                String n = gpx.wegpunkte().get(-treffer.get(i) - 1).name();
+                for (int[] f : gesucht.finden(n)) {
+                    l.add(Durchsuchbar.stelle(i, n, f[0], f[1]));
+                }
+            }
+        }
+        return l;
     }
 
     // ------------------------------------------------------------------ Hilfen

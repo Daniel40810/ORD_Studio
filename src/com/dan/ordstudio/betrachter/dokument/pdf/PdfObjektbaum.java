@@ -6,7 +6,7 @@ import com.dan.fstyle.FTheme;
 import com.dan.ftree.FTree;
 import com.dan.ordstudio.betrachter.Hexansicht;
 import com.dan.ordstudio.betrachter.dokument.Durchsuchbar;
-import com.dan.ordstudio.betrachter.dokument.Treffer;
+import com.dan.ordstudio.betrachter.dokument.Suchmuster;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordx.dokument.PdfDatei;
 import com.dan.ordx.dokument.PdfParser;
@@ -386,14 +386,14 @@ public class PdfObjektbaum extends JPanel implements Durchsuchbar {
     // ------------------------------------------------------------------ Suche
 
     @Override
-    public int suchen(String muster) {
+    public int suchen(Suchmuster muster) {
         treffer.clear();
-        if (muster != null && !muster.isEmpty()) {
+        if (!muster.leer()) {
             for (Map.Entry<Integer, DefaultMutableTreeNode> e : new java.util.TreeMap<>(objekte).entrySet()) {
                 Eintrag x = (Eintrag) e.getValue().getUserObject();
                 Object w = x.wert();
                 String s = x.text() + " " + syntax(w instanceof PdfParser.Strom st ? st.dict : w, 0);
-                if (Treffer.enthaelt(s, muster)) {
+                if (muster.trifft(s)) {
                     treffer.add(e.getValue());
                 }
             }

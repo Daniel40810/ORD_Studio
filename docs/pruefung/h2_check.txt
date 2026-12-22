@@ -1,0 +1,50 @@
+ORD_Studio · H2 Check – Volltextsuche gegen PDBORCL
+Lauf 22.12.2026 14:35:29 · Java 21.0.8 · ORD_Studio 0.15.0 (H2)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+
+== 1 Stand
+  ok      KA_SUCHE 7c vorhanden (sonst in ORD_DEMO als SYS: @install/stufe7c_aktualisieren.sql, dann als ORD_DEMO @install/metadaten.sql und @install/volltext.sql) – 7c, 12 Dokumente mit Text, 92 Medien
+  ok      ORDX in der Datenbank wie im Studio – 0.7.1
+  ok      beide Text-Indizes gültig (sonst als ORD_DEMO @install/volltext.sql) – KA_SUCHTEXT_CTX VALID, KA_TEXT_CTX VALID
+  ok      nichts wartet auf den Index – 0
+  info    vorher: 92 Medien, zuletzt 2026-12-22 07:45:07, 13 Texte (18463 Zeichen, zuletzt 07:45:05), 2 Läufe, 71 Ableitungen
+
+== 2 Suche gegen KA_SUCHE
+  ok      jede Suche: dieselben Treffer in derselben Folge, Punkte, Fundort, unscharf – 48 Suchen, 671 Treffer []
+  ok      Filter nach Art im Studio wie p_art in der Datenbank – []
+  info    Treffer: Kutter 6, Kutter Krabben 1, Krabben TXT 1, Kutter -Nebelhorn 5, "Nebelhorn gehört" 1, *turm* 41, Turm 3, Seehund 10, Buesum 14, Büsum 14, Kuter 8 unscharf, Leuchtturm Westerhever 19, Küstenarchiv 83, 2026-06-04 1, Strand* 18, Klabautermann 0
+  info    je Suche 135 ms
+  ok      Kuter findet unscharf – ({Kuter}) OR (${Kuter}) OR fuzzy({Kuter},60,20,weight)
+  ok      nur ein Wort mit Minus: der Fehler der Datenbank in Worten – Kein Suchwort – Füllwörter wie „der“ und „und“ zählen nicht, ein Wort mit Minus allein genügt nicht
+
+== 3 Fundstellen gegen KA_TEXT
+  ok      CTX_DOC.MARKUP: ohne die Marken genau der Text aus KA_TEXT – 225 Medien []
+  ok      wo KA_SUCHE „Text“ meldet, und nur da, gibt es Fundstellen im Text – 194 Fundstellen []
+  ok      jedes genaue Vorkommen eines Suchworts ist markiert – []
+  ok      wo KA_SUCHE „Angaben“ meldet, steht das Feld dabei – 657 Angaben []
+  info    was Oracle Text außer dem Wort selbst findet: {Seehund=[Seehunde]}
+  info    je Medium 11 ms
+
+== 4 Umkreis gegen suche_umkreis
+  ok      um jeden Ort: dieselben Treffer in derselben Folge, derselbe Abstand – 33 Suchen, 276 Treffer []
+
+== 5 Sprung zur Fundstelle
+  ok      jede Fundstelle: der Betrachter steht an derselben Stelle, sie ist zu sehen – 193 Sprünge in 12 Dokumenten []
+  info    Darstellungen: {CSV tabelle=2, CSV text=3, GPX baum=14, GPX spur=2, HTML nebeneinander=33, HTML quelltext=2, PDF seiten=68, RTF nebeneinander=8, TEXT text=17, XML baum=22, XML klartext=22}
+
+== 6 Fenster
+  ok      Suche nach „Kutter“ im Fenster – 6 Treffer (KA_SUCHE, 22 ms) [D01, D10, A12, B16, V04, B20]
+  ok      jede Zeile hat einen Ausschnitt mit Fundwort
+  info    Bild: docs/pruefung/h2_check_treffer.png
+  ok      das Detailblatt folgt der Suche – D09
+  info    Bild: docs/pruefung/h2_check_fundstellen.png
+  ok      geöffnet an der Fundstelle – 1 / 7 [Leuchttürme, Leuchtturm]
+  info    Bild: docs/pruefung/h2_check_betrachter.png
+  ok      alle Treffer auf der Karte, in der Folge der Suche – 6 Treffer der Volltextsuche nach „Kutter“ – ein Kreis (mit Umschalt aufziehen) grenzt sie ein
+  info    Bild: docs/pruefung/h2_check_karte.png
+
+== 7 Nichts verändert
+  ok      Medien, Texte, Läufe, Ableitungen wie vorher – 92 Medien, zuletzt 2026-12-22 07:45:07, 13 Texte (18463 Zeichen, zuletzt 07:45:05), 2 Läufe, 71 Ableitungen
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+21 bestanden, 0 fehlgeschlagen, 11 Hinweise · 68076 ms

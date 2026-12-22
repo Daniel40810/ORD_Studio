@@ -13,6 +13,7 @@ import com.dan.ordstudio.betrachter.bild.Histogramm;
 import com.dan.ordstudio.betrachter.dokument.DokumentAnsicht;
 import com.dan.ordstudio.betrachter.dokument.Dokumentdaten;
 import com.dan.ordstudio.betrachter.dokument.Dokumentleser;
+import com.dan.ordstudio.betrachter.dokument.Fundziel;
 import com.dan.ordstudio.betrachter.dokument.Verweisquelle;
 import com.dan.ordstudio.betrachter.film.FilmAnsicht;
 import com.dan.ordstudio.betrachter.film.Filmdaten;
@@ -260,6 +261,23 @@ public final class BetrachterModul implements Modul {
         beiVorn.accept(m);
         laden(r);
         fassungenLesen(r);
+    }
+
+    /**
+     * Öffnet ein Dokument an einer Fundstelle der Volltextsuche (H2) und markiert die Fundworte. Lässt es sich nicht als
+     * Dokument zeigen, öffnet nur der Reiter.
+     */
+    public void oeffnenAn(Medium m, Fundziel z) {
+        oeffnen(m);
+        if (m == null || z == null || z.leer()) {
+            return;
+        }
+        for (Reiter r : offen) {
+            if (r.zeigt(m, null)) {
+                r.zeigeFund(z);
+                return;
+            }
+        }
     }
 
     private static String reitertitel(Medium m, Ableitung f) {

@@ -171,9 +171,10 @@ public class HtmlAnsicht extends JPanel implements Durchsuchbar {
     // ------------------------------------------------------------------ Suche
 
     @Override
-    public int suchen(String muster) {
+    public int suchen(Suchmuster muster) {
+        Rollen.lasse(seite);
         treffer.clear();
-        treffer.addAll(Treffer.finden(text(), muster));
+        treffer.addAll(muster.finden(text()));
         vorn = treffer.isEmpty() ? -1 : 0;
         marken();
         return treffer.size();
@@ -186,13 +187,17 @@ public class HtmlAnsicht extends JPanel implements Durchsuchbar {
         }
         vorn = ((i % treffer.size()) + treffer.size()) % treffer.size();
         marken();
-        try {
-            Rectangle r = seite.modelToView2D(treffer.get(vorn)[0]).getBounds();
-            r.grow(0, 60);
-            seite.scrollRectToVisible(r);
-        } catch (BadLocationException | NullPointerException e) {
-            // noch nicht ausgelegt
-        }
+        Rollen.halte(seite, treffer.get(vorn)[0], treffer.get(vorn)[1]);
+    }
+
+    @Override
+    public List<Stelle> stellen() {
+        return Durchsuchbar.stellen(text(), treffer);
+    }
+
+    /** Die markierten Stellen im gerenderten Text. */
+    public List<int[]> treffer() {
+        return java.util.Collections.unmodifiableList(treffer);
     }
 
     private void marken() {

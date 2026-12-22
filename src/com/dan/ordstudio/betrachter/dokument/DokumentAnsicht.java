@@ -1,6 +1,7 @@
 package com.dan.ordstudio.betrachter.dokument;
 
 import com.dan.fbutton.FButton;
+import com.dan.fbutton.FButtonVariant;
 import com.dan.fcombobox.FComboBox;
 import com.dan.fscrollpane.FScrollPane;
 import com.dan.fsplitpane.FSplitPane;
@@ -80,6 +81,8 @@ public class DokumentAnsicht extends JPanel {
     private final JLabel trefferText = new JLabel(" ");
     private final FButton vorige = Pfeil.knopf(Pfeil.Richtung.LINKS, "voriger Treffer (Umschalt+F3)");
     private final FButton naechste = Pfeil.knopf(Pfeil.Richtung.RECHTS, "nächster Treffer (F3)");
+    /** Die Fundworte der Volltextsuche (H2); ein Klick hebt die Markierung auf. */
+    private final FButton fundworte = new FButton(" ");
     private final JLabel info = new JLabel(" ");
     private final JPanel mitte = new JPanel(new BorderLayout());
     private final Stapel stapel = new Stapel(8, new Insets(10, 10, 14, 10));
@@ -94,6 +97,13 @@ public class DokumentAnsicht extends JPanel {
     private boolean seiteGezogen;
     private boolean still;
     private String modus;
+    /** Die Darstellung, die der Anwender oder die Vorgabe gewählt hat – ein Sprung zur Fundstelle ändert sie nicht. */
+    private String eigene;
+    private Suchmuster muster = Suchmuster.text("");
+    /** Die Fundstelle, zu der die Volltextsuche wollte, oder {@code null}. */
+    private Fundziel ziel;
+    /** Der Treffer wurde gezeigt, bevor die Ansicht eine Größe hatte: nachholen, sobald sie steht. */
+    private boolean nachholen;
     private int treffer;
     private int vorn = -1;
 
@@ -158,13 +168,31 @@ public class DokumentAnsicht extends JPanel {
                 setzeModus(modusWahl.gewaehlt());
             }
         });
-        suchfeld.beiAenderung(this::suchen0);
+        suchfeld.beiAenderung(() -> {
+            if (!still) {
+                ziel = null;
+                muster = Suchmuster.text(suchfeld.getText());
+                fundworte.setVisible(false);
+                suchen0();
+            }
+        });
+        fundworte.setVariant(FButtonVariant.GHOST);
+        fundworte.setFocusable(false);
+        fundworte.setVisible(false);
+        fundworte.setToolTipText("Fundworte der Volltextsuche – ein Klick hebt die Markierung auf; F3 und Umschalt+F3 "
+                + "wandern");
+        fundworte.addActionListener(e -> fundAufheben());
         suchfeld.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "dok.weiter");
         suchfeld.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, KeyEvent.SHIFT_DOWN_MASK), "dok.zurueck");
         suchfeld.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "dok.leeren");
         suchfeld.getActionMap().put("dok.weiter", aktion(this::weiter));
         suchfeld.getActionMap().put("dok.zurueck", aktion(this::zurueck));
-        suchfeld.getActionMap().put("dok.leeren", aktion(() -> suchfeld.setText("")));
+        suchfeld.getActionMap().put("dok.leeren", aktion(() -> {
+            suchfeld.setText("");
+            if (ziel != null) {
+                fundAufheben();
+            }
+        }));
         vorige.addActionListener(e -> zurueck());
         naechste.addActionListener(e -> weiter());
 
@@ -190,6 +218,9 @@ public class DokumentAnsicht extends JPanel {
             @Override
             public void componentResized(ComponentEvent e) {
                 seiteEinpassen();
+                if (nachholen && teilung.getWidth() > 0) {
+                    javax.swing.SwingUtilities.invokeLater(DokumentAnsicht.this::nachholen);
+                }
             }
         });
         add(kopf, BorderLayout.NORTH);
@@ -290,7 +321,7 @@ public class DokumentAnsicht extends JPanel {
                     return s;
                 }, new Durchsuchbar() {
                     @Override
-                    public int suchen(String muster) {
+                    public int suchen(Suchmuster muster) {
                         t.suchen(muster);
                         return h.suchen(muster);
                     }
@@ -298,6 +329,16 @@ public class DokumentAnsicht extends JPanel {
                     @Override
                     public void zeigeTreffer(int i) {
                         h.zeigeTreffer(i);
+                        // der Quelltext geht zur selben Stelle mit
+                        int[] zu = Fundwahl.zuordnen(h.stellen(), t.stellen());
+                        if (i >= 0 && i < zu.length && zu[i] >= 0) {
+                            t.zeigeTreffer(zu[i]);
+                        }
+                    }
+
+                    @Override
+                    public List<Stelle> stellen() {
+                        return h.stellen();
                     }
                 }));
             }
@@ -335,7 +376,7 @@ public class DokumentAnsicht extends JPanel {
                 modi.put("seiten", new Modus("seiten", "Seiten", () -> p, p));
                 modi.put("objekte", new Modus("objekte", "Objekte", this::objektbaum, new Durchsuchbar() {
                     @Override
-                    public int suchen(String muster) {
+                    public int suchen(Suchmuster muster) {
                         return objektbaum().suchen(muster);
                     }
 
@@ -418,6 +459,7 @@ public class DokumentAnsicht extends JPanel {
             still = false;
             werkzeuge.add(zeichensatz);
         }
+        werkzeuge.add(fundworte);
         werkzeuge.add(suchfeld);
         werkzeuge.add(trefferText);
         werkzeuge.add(vorige);
@@ -447,6 +489,7 @@ public class DokumentAnsicht extends JPanel {
             return;
         }
         modus = k;
+        eigene = k;
         still = true;
         try {
             modusWahl.setzeAn(Set.of(k));
@@ -462,6 +505,10 @@ public class DokumentAnsicht extends JPanel {
             c.setVisible("seiten".equals(k));
         }
         werkzeuge.revalidate();
+        if (isShowing()) {
+            // erst auslegen, dann rollen: vorher hat die neue Darstellung noch keine Breite
+            validate();
+        }
         suchen0();
     }
 
@@ -534,19 +581,108 @@ public class DokumentAnsicht extends JPanel {
 
     private void suchen0() {
         Modus m = modus == null ? null : modi.get(modus);
-        String muster = suchfeld.getText();
         treffer = m == null || m.suche() == null ? 0 : m.suche().suchen(muster);
         vorn = treffer > 0 ? 0 : -1;
         if (treffer > 0) {
-            m.suche().zeigeTreffer(0);
+            vorn = ziel == null ? 0 : Math.max(0, Fundwahl.treffer(ziel, m.suche().stellen()));
+            m.suche().zeigeTreffer(vorn);
+            nachholen = mitte.getWidth() <= 0;
         }
-        trefferZeigen(muster);
+        trefferZeigen();
     }
 
-    private void trefferZeigen(String muster) {
-        trefferText.setText(muster == null || muster.isEmpty() ? " " : treffer == 0 ? "keine Treffer"
-                : (vorn + 1) + " / " + treffer);
-        trefferText.setForeground(muster != null && !muster.isEmpty() && treffer == 0 ? Look.warnung() : Look.leise());
+    private void nachholen() {
+        Modus m = modus == null ? null : modi.get(modus);
+        if (nachholen && m != null && m.suche() != null && vorn >= 0 && mitte.getWidth() > 0) {
+            nachholen = false;
+            m.suche().zeigeTreffer(vorn);
+        }
+    }
+
+    /**
+     * Springt zu einer Fundstelle der Volltextsuche (H2): wählt die Darstellung, in der sie steht – die eigene, wenn
+     * sie passt –, markiert alle Fundworte und zeigt diese Stelle. F3 wandert weiter.
+     *
+     * @return {@code false}, wenn keine Darstellung die Fundworte zeigt
+     */
+    public boolean zeige(Fundziel z) {
+        if (z == null || z.leer()) {
+            return false;
+        }
+        still = true;
+        try {
+            suchfeld.setText("");
+        } finally {
+            still = false;
+        }
+        ziel = z;
+        muster = Suchmuster.worte(z.worte());
+        String m = darstellung(z);
+        fundworte.setText(kurz(String.join(", ", z.worte())) + "  ×");
+        fundworte.setVisible(true);
+        werkzeuge.revalidate();
+        if ("seiten".equals(m)) {
+            pdf.lesbar();
+        }
+        if (m != null && !m.equals(modus)) {
+            String e = eigene;
+            setzeModus(m);
+            eigene = e;
+        } else {
+            suchen0();
+        }
+        return treffer > 0;
+    }
+
+    private static String kurz(String s) {
+        return s.length() > 40 ? s.substring(0, 39) + "…" : s;
+    }
+
+    /** Hebt die Markierung der Volltextsuche auf. */
+    public void fundAufheben() {
+        ziel = null;
+        muster = Suchmuster.text(suchfeld.getText());
+        fundworte.setVisible(false);
+        werkzeuge.revalidate();
+        suchen0();
+    }
+
+    /** Die Fundworte der Volltextsuche, die gerade markiert sind; leer, wenn keine. */
+    public List<String> fundworte() {
+        return muster.worte();
+    }
+
+    /** Zu welcher Fundstelle (ab 0) der Volltextsuche die Ansicht gesprungen ist, oder -1. */
+    public int fundstelle() {
+        return ziel == null ? -1 : ziel.nr();
+    }
+
+    /**
+     * Die erste Darstellung, die genau diese Fundstelle zeigt, beginnend mit der eigenen; sonst die erste mit einem der
+     * Fundworte. Den Titel einer HTML-Seite etwa zeigt nur der Quelltext.
+     */
+    private String darstellung(Fundziel z) {
+        List<String> folge = new ArrayList<>(modi.keySet());
+        folge.remove("objekte");
+        if (folge.remove(eigene)) {
+            folge.add(0, eigene);
+        }
+        String mitWort = null;
+        for (String k : folge) {
+            Durchsuchbar d = modi.get(k).suche();
+            if (d != null && d.suchen(muster) > 0) {
+                if (Fundwahl.treffer(z, d.stellen()) >= 0) {
+                    return k;
+                }
+                mitWort = mitWort == null ? k : mitWort;
+            }
+        }
+        return mitWort;
+    }
+
+    private void trefferZeigen() {
+        trefferText.setText(muster.leer() ? " " : treffer == 0 ? "keine Treffer" : (vorn + 1) + " / " + treffer);
+        trefferText.setForeground(!muster.leer() && treffer == 0 ? Look.warnung() : Look.leise());
         vorige.setEnabled(treffer > 1);
         naechste.setEnabled(treffer > 1);
     }
@@ -568,7 +704,7 @@ public class DokumentAnsicht extends JPanel {
         }
         vorn = ((vorn + richtung) % treffer + treffer) % treffer;
         m.suche().zeigeTreffer(vorn);
-        trefferZeigen(suchfeld.getText());
+        trefferZeigen();
     }
 
     public int treffer() {
@@ -585,7 +721,7 @@ public class DokumentAnsicht extends JPanel {
     }
 
     public boolean hatSuche() {
-        return !suchfeld.getText().isEmpty() && treffer > 0;
+        return !muster.leer() && treffer > 0;
     }
 
     // ------------------------------------------------------------------ Seitenleiste

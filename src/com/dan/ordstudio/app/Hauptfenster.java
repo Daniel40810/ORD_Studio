@@ -37,6 +37,7 @@ import com.dan.ordstudio.oberflaeche.Statuszeile;
 import com.dan.ordstudio.protokoll.Protokoll;
 import com.dan.ordstudio.protokoll.ProtokollAnsicht;
 import com.dan.ordstudio.start.StartModul;
+import com.dan.ordstudio.suche.SucheModul;
 import com.dan.ordstudio.start.Uebersicht;
 import com.dan.ordstudio.verbindung.PasswortAbfrage;
 import com.dan.ordstudio.verbindung.Profil;
@@ -121,6 +122,7 @@ public final class Hauptfenster {
     private final WerkstattModul werkstattModul;
     private final AehnlichModul aehnlichModul;
     private final KarteModul karteModul;
+    private final SucheModul sucheModul;
     private final Kartengrund kartengrund;
     private final AtomicBoolean beendet = new AtomicBoolean();
     private final Sitzung.Beobachter fadenBeobachter = (ja, auftrag) -> status.setzeBeschaeftigt(ja, auftrag);
@@ -223,10 +225,21 @@ public final class Hauptfenster {
                 status::setzeMeldung);
         karteModul.beiTreffer(this::betrachterVorn);
         archivModul.setzeKarte(this::aufKarteZeigen);
-        karteModul.beiBetrachten(m -> {
+        karteModul.beiBetrachten(this::kartenmediumOeffnen);
+        // Volltextsuche (H2): Treffer im Betrachter an der Fundstelle, auf der Karte, eingegrenzt durch deren Kreis
+        sucheModul = new SucheModul(() -> archiv, vorschau, einstellungen, karteModul::umkreis, status::setzeMeldung);
+        sucheModul.beiTreffer(this::betrachterVorn);
+        sucheModul.beiOeffnen((m, z) -> {
             modulOeffnen(betrachterModul.kennung());
-            betrachterModul.oeffnen(m);
+            betrachterModul.oeffnenAn(m, z);
         });
+        sucheModul.beiKarte(this::trefferAufKarte);
+        sucheModul.beiErgebnis(() -> {
+            if (karteModul.auswahl() == KarteModul.Auswahl.SUCHE) {
+                trefferAnKarte(!java.util.Objects.equals(karteModul.suchtext(), suchtext()));
+            }
+        });
+        karteModul.beiSuchkreis(sucheModul::umkreisSetzen);
         ladenModul.beiZustand(() -> {
             werkstattModul.aktualisieren();
             aehnlichModul.aktualisieren();
@@ -253,6 +266,8 @@ public final class Hauptfenster {
                 uebrige.put(e.kennung(), aehnlichModul);
             } else if (e.kennung().equals(karteModul.kennung())) {
                 uebrige.put(e.kennung(), karteModul);
+            } else if (e.kennung().equals(sucheModul.kennung())) {
+                uebrige.put(e.kennung(), sucheModul);
             } else if (!e.kennung().equals("start")) {
                 uebrige.put(e.kennung(), new GeplantesModul(e));
             }
@@ -271,6 +286,8 @@ public final class Hauptfenster {
         aehnlichModul.befehleSetzen(befehle, List.of("aehnlich.suchbild", "aehnlich.betrachter", "aehnlich.archiv",
                 "archiv.werkstatt"));
         karteModul.befehleSetzen(befehle, List.of("karte.umkreis.medium", "karte.betrachter", "karte.archiv",
+                "archiv.aehnlich"));
+        sucheModul.befehleSetzen(befehle, List.of("suche.oeffnen", "suche.archiv", "suche.karte", "archiv.karte",
                 "archiv.aehnlich"));
         bauen();
         verdrahten();
@@ -348,6 +365,7 @@ public final class Hauptfenster {
         werkstattBefehle();
         aehnlichBefehle();
         karteBefehle();
+        sucheBefehle();
         neu("hilfe.ueber", "Hilfe", "Über ORD_Studio", null, () -> new UeberDialog(frame).zeigen());
     }
 
@@ -368,25 +386,34 @@ public final class Hauptfenster {
                 dok.suchen();
                 return;
             }
+            if (sucheVorn()) {
+                sucheModul.insFeld();
+                return;
+            }
             modulOeffnen(ar.kennung());
             ar.suchen();
         }).hilfe("Kennung, Titel, Beschreibung, Datei, Format, Schlagworte, Sammlung, Ort; "
-                + "ist im Betrachter ein Dokument oder der Struktur-Inspektor vorn, sucht Strg+F darin");
-        // Alt+← und Alt+→ wirken in der Ähnlichkeit, wenn sie vorn ist (G1), sonst im Archiv
+                + "ist im Betrachter ein Dokument oder der Struktur-Inspektor vorn, sucht Strg+F darin; im ganzen Text "
+                + "aller Dokumente sucht Strg+Umschalt+S");
+        // Alt+← und Alt+→ wirken in der Ähnlichkeit (G1) und in der Suche (H2), wenn sie vorn sind, sonst im Archiv
         neu("archiv.zurueck", "Archiv", "Zurück", "alt LEFT", () -> {
             if (aehnlichVorn()) {
                 aehnlichModul.zurueck();
+            } else if (sucheVorn()) {
+                sucheModul.zurueck();
             } else {
                 ar.zurueck();
             }
-        }, () -> aehnlichVorn() ? aehnlichModul.kannZurueck() : offen.getAsBoolean() && ar.kannZurueck());
+        }, () -> aehnlichVorn() ? aehnlichModul.kannZurueck() : sucheVorn() ? sucheModul.kannZurueck() : offen.getAsBoolean() && ar.kannZurueck());
         neu("archiv.vor", "Archiv", "Vor", "alt RIGHT", () -> {
             if (aehnlichVorn()) {
                 aehnlichModul.vor();
+            } else if (sucheVorn()) {
+                sucheModul.vor();
             } else {
                 ar.vor();
             }
-        }, () -> aehnlichVorn() ? aehnlichModul.kannVor() : offen.getAsBoolean() && ar.kannVor());
+        }, () -> aehnlichVorn() ? aehnlichModul.kannVor() : sucheVorn() ? sucheModul.kannVor() : offen.getAsBoolean() && ar.kannVor());
         neu("archiv.galerie", "Archiv/Ansicht", "Galerie", null, () -> {
             modulOeffnen(ar.kennung());
             ar.ansichtWaehlen(Filterleiste.GALERIE);
@@ -616,11 +643,8 @@ public final class Hauptfenster {
         neu("karte.aufheben", "Karte", "Auswahl aufheben", null, k::aufheben,
                 () -> karteVorn() && (k.aufziehen() || k.auswahl() != KarteModul.Auswahl.KEINE)).hilfe("auch mit Esc");
         neu("karte.alles", "Karte", "Alle Medien zeigen", null, k::allesZeigen, vorn).hilfe("auch mit Strg+0");
-        neu("karte.betrachter", "Karte", "Im Betrachter öffnen", null, () -> {
-            com.dan.ordstudio.daten.Medium m = k.gewaehltesMedium();
-            modulOeffnen(betrachterModul.kennung());
-            betrachterModul.oeffnen(m);
-        }, wahl);
+        neu("karte.betrachter", "Karte", "Im Betrachter öffnen", null, () -> kartenmediumOeffnen(k
+                .gewaehltesMedium()), wahl);
         neu("karte.archiv", "Karte", "Im Archiv zeigen", null, () -> {
             com.dan.ordstudio.daten.Medium m = k.gewaehltesMedium();
             modulOeffnen(archivModul.kennung());
@@ -632,6 +656,64 @@ public final class Hauptfenster {
                 .schalter(kartengrund::an).hilfe("Kacheln vom Kartenserver; ohne sie bleiben Gitter, Medien und Spuren");
         neu("karte.einstellen", "Karte", "Kartengrund einstellen …", null, () -> Grunddialog.zeigen(frame, kartengrund))
                 .hilfe("Kachelserver, Quellenangabe und die Ablage auf der Platte");
+    }
+
+    /** Die Befehle der Volltextsuche (Stufe H2). */
+    private void sucheBefehle() {
+        SucheModul x = sucheModul;
+        BooleanSupplier wahl = () -> sucheVorn() && x.gewaehltesMedium() != null;
+        neu("suche.volltext", "Suche", "Im ganzen Archiv suchen", "ctrl shift S", () -> {
+            modulOeffnen(x.kennung());
+            x.insFeld();
+        }, () -> sitzung != null).hilfe("Volltext in Dokumenten, Titeln, Schlagworten und Metadaten (Stufe H2)");
+        neu("suche.oeffnen", "Suche", "Fundstelle im Betrachter öffnen", null, x::fundstelleOeffnen, wahl)
+                .hilfe("Springt zur gewählten Fundstelle und markiert alle; F3 geht weiter");
+        neu("suche.archiv", "Suche", "Im Archiv zeigen", null, () -> {
+            com.dan.ordstudio.daten.Medium m = x.gewaehltesMedium();
+            modulOeffnen(archivModul.kennung());
+            archivModul.springen(m);
+        }, wahl);
+        neu("suche.karte", "Suche", "Alle Treffer auf der Karte zeigen", null, this::trefferAufKarte,
+                () -> !x.treffer().isEmpty()).hilfe("Ein Kreis auf der Karte grenzt die Treffer ein");
+        neu("suche.leeren", "Suche", "Suche leeren", null, x::leeren, () -> x.ergebnis() != null);
+    }
+
+    private void trefferAufKarte() {
+        if (sucheModul.treffer().isEmpty()) {
+            return;
+        }
+        modulOeffnen(karteModul.kennung());
+        trefferAnKarte(true);
+    }
+
+    private String suchtext() {
+        return sucheModul.ergebnis() == null ? null : sucheModul.ergebnis().text();
+    }
+
+    /** Gibt der Karte die Treffer der Suche; ohne Suche hebt sie ihre Auswahl auf. */
+    private void trefferAnKarte(boolean einpassen) {
+        if (sucheModul.ergebnis() == null) {
+            karteModul.aufheben();
+            return;
+        }
+        karteModul.suchtreffer(suchtext(), sucheModul.treffer().stream().map(t -> new KarteModul.Suchpunkt(t.medium(), t
+                .fund().punkte() + " Punkte")).toList(), sucheModul.umkreis(), einpassen);
+    }
+
+    /** Doppelklick auf eine Kachel der Karte: bei Treffern der Volltextsuche an der Fundstelle. */
+    private void kartenmediumOeffnen(com.dan.ordstudio.daten.Medium m) {
+        if (karteModul.auswahl() == KarteModul.Auswahl.SUCHE) {
+            sucheModul.oeffnen(m);
+        } else {
+            modulOeffnen(betrachterModul.kennung());
+            betrachterModul.oeffnen(m);
+        }
+    }
+
+    /** Ist die Suche vorn in der Mitte? */
+    private boolean sucheVorn() {
+        Ansicht a = dock.vorne(Zone.MITTE);
+        return a != null && a.kennung().equals(sucheModul.kennung());
     }
 
     private void aufKarteZeigen(com.dan.ordstudio.daten.Medium m) {
@@ -653,7 +735,7 @@ public final class Hauptfenster {
 
     /**
      * Welches Medium „Ähnliche suchen“ und „Auf der Karte zeigen“ meinen: im Betrachter der vordere Reiter, in
-     * Ähnlichkeit und Karte das dort gewählte, sonst das im Archiv gewählte.
+     * Ähnlichkeit, Karte und Suche das dort gewählte, sonst das im Archiv gewählte.
      */
     private com.dan.ordstudio.daten.Medium suchwunsch() {
         if (betrachterVorn() && betrachterModul.vorn() != null) {
@@ -664,6 +746,9 @@ public final class Hauptfenster {
         }
         if (karteVorn() && karteModul.gewaehltesMedium() != null) {
             return karteModul.gewaehltesMedium();
+        }
+        if (sucheVorn() && sucheModul.gewaehltesMedium() != null) {
+            return sucheModul.gewaehltesMedium();
         }
         return archivModul.gewaehlt();
     }
@@ -1347,6 +1432,10 @@ public final class Hauptfenster {
 
     public AehnlichModul aehnlichModul() {
         return aehnlichModul;
+    }
+
+    public SucheModul sucheModul() {
+        return sucheModul;
     }
 
     public KarteModul karteModul() {

@@ -7,6 +7,7 @@ import com.dan.fstyle.FTheme;
 import com.dan.ordstudio.archiv.Anzeige;
 import com.dan.ordstudio.betrachter.bild.BildAnsicht;
 import com.dan.ordstudio.betrachter.dokument.DokumentAnsicht;
+import com.dan.ordstudio.betrachter.dokument.Fundziel;
 import com.dan.ordstudio.betrachter.film.FilmAnsicht;
 import com.dan.ordstudio.betrachter.struktur.StrukturAnsicht;
 import com.dan.ordstudio.betrachter.ton.TonAnsicht;
@@ -29,6 +30,7 @@ import java.util.function.Consumer;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 /**
  * Ein geöffnetes Medium im Betrachter: erst die Ladeanzeige, dann seine Ansicht. Seit Stufe C3
@@ -79,6 +81,8 @@ public class Reiter extends JPanel {
     private Runnable beiStrukturWunsch = () -> { };
     private Consumer<Ableitung> beiFassung = a -> { };
     private boolean still;
+    /** Wohin das Dokument springen soll, wenn es geladen ist, oder {@code null}. */
+    private Fundziel fund;
 
     Reiter(Medium m, Ableitung a) {
         super(new BorderLayout());
@@ -351,6 +355,30 @@ public class Reiter extends JPanel {
         laden.repaint();
     }
 
+    /** Zeigt eine Fundstelle der Volltextsuche (H2), sobald das Dokument da ist. */
+    void zeigeFund(Fundziel z) {
+        fund = z;
+        fundZeigen();
+    }
+
+    private void fundZeigen() {
+        if (fund == null || zustand == Zustand.LAEDT) {
+            return;
+        }
+        Fundziel z = fund;
+        fund = null;
+        if (dokument() != null) {
+            zeigeStruktur(false);
+            // erst auslegen: ohne Größe lässt sich nicht zur Stelle rollen
+            SwingUtilities.invokeLater(() -> {
+                if (dokument() != null) {
+                    validate();
+                    dokument().zeige(z);
+                }
+            });
+        }
+    }
+
     void zeigen(JComponent a, boolean fehler) {
         ansicht = a;
         mitte.add(a, KARTE_ANSICHT);
@@ -363,6 +391,7 @@ public class Reiter extends JPanel {
         knoepfe();
         revalidate();
         repaint();
+        fundZeigen();
     }
 
     /** Der Aufbau wird gelesen: Ladeanzeige, bis {@link #setzeStruktur} kommt. */

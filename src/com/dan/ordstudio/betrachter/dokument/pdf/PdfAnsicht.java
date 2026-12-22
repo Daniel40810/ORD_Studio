@@ -7,7 +7,8 @@ import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import com.dan.ordstudio.betrachter.Zoombar;
 import com.dan.ordstudio.betrachter.dokument.Durchsuchbar;
-import com.dan.ordstudio.betrachter.dokument.Treffer;
+import com.dan.ordstudio.betrachter.dokument.Rollen;
+import com.dan.ordstudio.betrachter.dokument.Suchmuster;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Pfeil;
 import java.awt.BorderLayout;
@@ -49,6 +50,8 @@ public class PdfAnsicht extends JPanel implements Durchsuchbar, Zoombar {
     public static final double DPI = 96.0 / 72.0;
     private static final double MIN = 0.125;
     private static final double MAX = 8;
+    /** Darunter ist der Text einer Seite nicht mehr zu lesen. */
+    private static final double LESBAR = 0.6;
     private static final int RAND = 24;
     private static final long CACHE_PIXEL = 16_000_000L;
 
@@ -74,6 +77,8 @@ public class PdfAnsicht extends JPanel implements Durchsuchbar, Zoombar {
     private int seite;
     private double zoom = 1;
     private Einpassen einpassen = Einpassen.SEITE;
+    /** Eine Fundstelle ist zu lesen: Eingepasst wird nur, solange die Schrift groß genug bleibt. */
+    private boolean lesbar;
     private int vorn = -1;
     private BufferedImage cache;
     private int cacheSeite = -1;
@@ -233,6 +238,7 @@ public class PdfAnsicht extends JPanel implements Durchsuchbar, Zoombar {
 
     @Override
     public void einpassen() {
+        lesbar = false;
         einpassen = Einpassen.SEITE;
         passen();
     }
@@ -240,6 +246,19 @@ public class PdfAnsicht extends JPanel implements Durchsuchbar, Zoombar {
     public void breite() {
         einpassen = Einpassen.BREITE;
         passen();
+    }
+
+    /** Für eine Fundstelle: Ist die eingepasste Seite zu klein zum Lesen, gilt die Breite. */
+    public void lesbar() {
+        lesbar = true;
+        if (einpassen == Einpassen.SEITE) {
+            passen();
+        }
+    }
+
+    /** Der sichtbare Teil der Fläche, in denselben Bildpunkten wie {@link #flaechen}. */
+    public Rectangle sichtbereich() {
+        return flaeche.getVisibleRect();
     }
 
     private void passen() {
@@ -251,6 +270,9 @@ public class PdfAnsicht extends JPanel implements Durchsuchbar, Zoombar {
         }
         double w = (v.getWidth() - 2.0 * RAND) / (s.breite() * DPI);
         double h = (v.getHeight() - 2.0 * RAND) / (s.hoehe() * DPI);
+        if (lesbar && einpassen == Einpassen.SEITE && Math.min(w, h) < LESBAR) {
+            einpassen = Einpassen.BREITE;
+        }
         double z = einpassen == Einpassen.BREITE ? w - 0.012 : Math.min(w, h);
         zoom = Math.max(MIN, Math.min(MAX, z));
         anzeigen();
@@ -288,13 +310,14 @@ public class PdfAnsicht extends JPanel implements Durchsuchbar, Zoombar {
     // ------------------------------------------------------------------ Suche
 
     @Override
-    public int suchen(String muster) {
+    public int suchen(Suchmuster muster) {
+        Rollen.lasse(flaeche);
         funde.clear();
-        if (muster != null && !muster.isEmpty()) {
+        if (!muster.leer()) {
             for (int s = 0; s < dok.seitenzahl(); s++) {
                 PdfSeite p = dok.seiten().get(s);
                 dok.seiteLesen(p);
-                for (int[] t : Treffer.finden(p.text().text(), muster)) {
+                for (int[] t : muster.finden(p.text().text())) {
                     funde.add(new Fund(s, t[0], t[1]));
                 }
             }
@@ -313,17 +336,31 @@ public class PdfAnsicht extends JPanel implements Durchsuchbar, Zoombar {
         Fund f = funde.get(vorn);
         zeigeSeite(f.seite());
         flaeche.repaint();
-        SwingUtilities.invokeLater(() -> {
-            List<Shape> l = flaechen(f);
+        Rollen.halte(flaeche, () -> {
+            List<Shape> l = f.seite() == seite ? flaechen(f) : List.of();
             if (!l.isEmpty()) {
                 Rectangle r = l.get(0).getBounds();
                 for (Shape s : l) {
                     r = r.union(s.getBounds());
                 }
-                r.grow(80, 80);
-                flaeche.scrollRectToVisible(r);
+                Rollen.zeige(flaeche, r);
             }
         });
+    }
+
+    /** Der Text aller Seiten hintereinander. */
+    @Override
+    public List<Stelle> stellen() {
+        StringBuilder b = new StringBuilder();
+        List<int[]> l = new ArrayList<>();
+        int i = 0;
+        for (int s = 0; s < dok.seitenzahl() && i < funde.size(); s++) {
+            for (; i < funde.size() && funde.get(i).seite() == s; i++) {
+                l.add(new int[] {b.length() + funde.get(i).anfang(), b.length() + funde.get(i).ende()});
+            }
+            b.append(dok.seiten().get(s).text().text()).append('\n');
+        }
+        return Durchsuchbar.stellen(b.toString(), l);
     }
 
     public List<Fund> funde() {

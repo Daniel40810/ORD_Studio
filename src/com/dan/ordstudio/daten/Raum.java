@@ -41,6 +41,8 @@ public final class Raum {
     static final String ENTLANG = "SELECT t.kennung, t.quelle, t.breite, t.laenge, t.abstand_m, t.strecke_m"
             + " FROM TABLE(ka_raum.entlang(?, ?)) t";
 
+    static final String MIT_POSITION = "SELECT p.medium_id FROM ka_position p ORDER BY p.medium_id";
+
     /** Positionen und Spuren des ganzen Archivs. */
     public record Bestand(String stand, Map<Long, Position> positionen, List<Spur> spuren) {
 
@@ -172,6 +174,11 @@ public final class Raum {
             }
         }
         return new Umkreis(l, orte);
+    }
+
+    /** Welche Medien eine Position in der Datei haben. */
+    public static java.util.Set<Long> mitPosition(Abfrage a) throws SQLException {
+        return java.util.Set.copyOf(a.liste(MIT_POSITION, rs -> new Zeile(rs).zahl(1)));
     }
 
     /** Die Medien neben den Spuren eines GPX-Dokuments, in der Folge der Spur ({@code ka_raum.entlang}). */

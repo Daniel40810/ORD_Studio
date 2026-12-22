@@ -44,6 +44,7 @@ public class XmlBaumflaeche extends JPanel implements Durchsuchbar {
     private final List<XmlDokument.Knoten> treffer = new ArrayList<>();
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
     private int vorn = -1;
+    private Suchmuster gesucht = Suchmuster.text("");
     private Consumer<XmlDokument.Knoten> beiSprung = k -> { };
 
     public XmlBaumflaeche(XmlDokument xml) {
@@ -143,11 +144,13 @@ public class XmlBaumflaeche extends JPanel implements Durchsuchbar {
     // ------------------------------------------------------------------ Suche
 
     @Override
-    public int suchen(String muster) {
+    public int suchen(Suchmuster muster) {
+        Rollen.lasse(baum);
         treffer.clear();
-        if (muster != null && !muster.isEmpty()) {
+        gesucht = muster;
+        if (!muster.leer()) {
             for (XmlDokument.Knoten k : xml.alle()) {
-                if (Treffer.enthaelt(k.suchtext(), muster)) {
+                if (muster.trifft(k.suchtext())) {
                     treffer.add(k);
                 }
             }
@@ -168,9 +171,36 @@ public class XmlBaumflaeche extends JPanel implements Durchsuchbar {
             TreePath p = new TreePath(n.getPath());
             baum.expandPath(p.getParentPath());
             baum.setSelectionPath(p);
-            baum.scrollPathToVisible(p);
+            Rollen.halte(baum, () -> baum.scrollPathToVisible(p));
         }
         baum.repaint();
+    }
+
+    /** Der Text aller Elemente in der Folge des Dokuments: je Attribut und je Text eine Zeile. */
+    @Override
+    public List<Stelle> stellen() {
+        Map<XmlDokument.Knoten, Integer> nr = new IdentityHashMap<>();
+        for (int i = 0; i < treffer.size(); i++) {
+            nr.put(treffer.get(i), i);
+        }
+        StringBuilder b = new StringBuilder();
+        List<int[]> l = new ArrayList<>();
+        for (XmlDokument.Knoten k : xml.alle()) {
+            Integer i = nr.get(k);
+            List<String> zeilen = new ArrayList<>(k.attribute().values());
+            zeilen.add(k.text() == null ? "" : k.text());
+            for (String z : zeilen) {
+                String t = z.replaceAll("\\s+", " ").trim();
+                if (i != null) {
+                    gesucht.finden(t).forEach(x -> l.add(new int[] {i, b.length() + x[0], b.length() + x[1]}));
+                }
+                if (!t.isEmpty()) {
+                    b.append(t).append('\n');
+                }
+            }
+        }
+        String t = b.toString();
+        return l.stream().map(f -> Durchsuchbar.stelle(f[0], t, f[1], f[2])).toList();
     }
 
     /** Wählt ein Element und zeigt es. */

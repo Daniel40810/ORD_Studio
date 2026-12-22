@@ -66,7 +66,8 @@ import javax.swing.Timer;
  * Die Karte des Küstenarchivs (Stufe H1): alle Medien dort, wo sie aufgenommen wurden – gefüllt mit der Position aus
  * der Datei, hohl mit dem Fundort aus dem Archiv. Drei Auswahlen füllen die Kacheln rechts: ein Stapel (Klick), ein
  * Umkreis (mit der Maus gezogen, gesucht in der Datenbank mit {@code KA_RAUM}) und die Medien am Weg einer GPX-Spur
- * mit Höhenprofil (Entscheidungen H-3 bis H-7).
+ * mit Höhenprofil (Entscheidungen H-3 bis H-7). Seit H2 kommen die Treffer der Volltextsuche dazu; ein Kreis grenzt sie
+ * ein.
  */
 public final class KarteModul implements Modul {
 
@@ -91,7 +92,7 @@ public final class KarteModul implements Modul {
 
     /** Woher die Medien in den Kacheln kommen. */
     public enum Auswahl {
-        KEINE, STAPEL, UMKREIS, SPUR
+        KEINE, STAPEL, UMKREIS, SPUR, SUCHE
     }
 
     /**
@@ -104,6 +105,14 @@ public final class KarteModul implements Modul {
         public Medium medium() {
             return stelle.medium();
         }
+    }
+
+    /**
+     * Ein Treffer der Volltextsuche.
+     *
+     * @param zeile was unter der Kachel steht, etwa die Punkte
+     */
+    public record Suchpunkt(Medium medium, String zeile) {
     }
 
     private final Supplier<Archiv> archivQuelle;
@@ -160,6 +169,10 @@ public final class KarteModul implements Modul {
     private Raum.Umkreis gefunden;
     private Umkreis gefundenFuer;
     private List<Raum.Treffer> amWeg = List.of();
+    private String suchtext;
+    private List<Suchpunkt> suchpunkte = List.of();
+    private Map<Long, String> suchzeilen = Map.of();
+    private Consumer<Umkreis> beiSuchkreis = u -> { };
     private long suchMs;
     private long suchNr;
     private boolean sucht;
@@ -352,7 +365,13 @@ public final class KarteModul implements Modul {
         kreis.beiAenderung((u, fertig) -> {
             if (fertig) {
                 umkreisSchalter.setzeAn(Set.of());
-                umkreisSuchen(u);
+                if (auswahl == Auswahl.SUCHE) {
+                    // die Treffer der Volltextsuche eingrenzen: das macht die Suche selbst
+                    einstellungen.setzeZahl(E_RADIUS, u.meter());
+                    beiSuchkreis.accept(u);
+                } else {
+                    umkreisSuchen(u);
+                }
             } else {
                 radius.setze(u.text());
             }
@@ -388,6 +407,11 @@ public final class KarteModul implements Modul {
     /** Doppelklick auf eine Kachel. */
     public void beiBetrachten(Consumer<Medium> c) {
         beiBetrachten = c;
+    }
+
+    /** Ein Kreis, während die Treffer der Volltextsuche auf der Karte stehen. */
+    public void beiSuchkreis(Consumer<Umkreis> c) {
+        beiSuchkreis = c;
     }
 
     /** Die Befehle für das Kontextmenü von Nadeln und Kacheln. */
@@ -602,6 +626,10 @@ public final class KarteModul implements Modul {
             switch (auswahl) {
                 case STAPEL -> trefferAusStapel();
                 case UMKREIS -> umkreisSuchen(kreis.kreis());
+                case SUCHE -> {
+                    trefferBilden();
+                    suchtrefferEinpassen();
+                }
                 case SPUR -> {
                     if (s == null) {
                         aufheben(true);
@@ -819,6 +847,8 @@ public final class KarteModul implements Modul {
         gefunden = null;
         gefundenFuer = null;
         amWeg = List.of();
+        suchpunkte = List.of();
+        suchzeilen = Map.of();
         gewaehlt = null;
         meldung = null;
         kreis.setzen(null);
@@ -854,7 +884,7 @@ public final class KarteModul implements Modul {
         sucht = false;
         meldung = null;
         gewaehlt = null;
-        if (a != Auswahl.UMKREIS) {
+        if (a != Auswahl.UMKREIS && a != Auswahl.SUCHE) {
             kreis.setzen(null);
             gefunden = null;
             gefundenFuer = null;
@@ -870,6 +900,10 @@ public final class KarteModul implements Modul {
             profil.setVisible(false);
             amWeg = List.of();
         }
+        if (a != Auswahl.SUCHE) {
+            suchpunkte = List.of();
+            suchzeilen = Map.of();
+        }
         auswahl = a;
     }
 
@@ -878,8 +912,8 @@ public final class KarteModul implements Modul {
         if (s == null) {
             return;
         }
-        if (auswahl == Auswahl.UMKREIS || auswahl == Auswahl.SPUR) {
-            // im Kreis und an der Spur bleibt die Auswahl: das erste ihrer Medien an dieser Stelle rückt nach vorn
+        if (auswahl == Auswahl.UMKREIS || auswahl == Auswahl.SPUR || auswahl == Auswahl.SUCHE) {
+            // im Kreis, an der Spur und in der Suche bleibt die Auswahl: das erste ihrer Medien an dieser Stelle rückt nach vorn
             Treffer t = s.stellen().stream().map(f -> nachId.get(f.medium().id())).filter(x -> x != null).findFirst()
                     .orElse(null);
             if (t != null) {
@@ -967,7 +1001,11 @@ public final class KarteModul implements Modul {
         einstellungen.setzeZahl(E_RADIUS, m);
         Umkreis u = kreis.kreis();
         if (u != null && Math.abs(u.meter() - m) > 0.5) {
-            umkreisSuchen(u.mit(m));
+            if (auswahl == Auswahl.SUCHE) {
+                beiSuchkreis.accept(u.mit(m));
+            } else {
+                umkreisSuchen(u.mit(m));
+            }
         }
     }
 
@@ -1015,6 +1053,55 @@ public final class KarteModul implements Modul {
             trefferBilden();
             kacheln.leertext("Die Suche ist gescheitert");
             meldungZeigen(was + ": " + Protokoll.kurz(x));
+        }
+    }
+
+    // ------------------------------------------------------------------ Volltextsuche
+
+    /**
+     * Zeigt die Treffer der Volltextsuche (H2): ihre Nadeln treten hervor, die Kacheln stehen in der Folge der Suche.
+     * Ein neuer Kreis geht an {@link #beiSuchkreis} und kommt als eingegrenzte Trefferliste zurück.
+     *
+     * @param u          der Kreis, der die Suche eingrenzt, oder {@code null}
+     * @param einpassen  alle Treffer ins Bild holen
+     */
+    public void suchtreffer(String text, List<Suchpunkt> l, Umkreis u, boolean einpassen) {
+        Medium vorher = auswahl == Auswahl.SUCHE ? gewaehlt : null;
+        beginnen(Auswahl.SUCHE);
+        suchtext = text;
+        suchpunkte = List.copyOf(l);
+        Map<Long, String> z = new LinkedHashMap<>();
+        l.forEach(p -> z.put(p.medium().id(), p.zeile()));
+        suchzeilen = z;
+        kreis.setzen(u);
+        if (u != null) {
+            radius.setze(u.text());
+            radius.setzeUngueltig(false);
+        }
+        suchtrefferEinpassen = einpassen;
+        if (gelesen) {
+            trefferBilden();
+            suchtrefferEinpassen();
+        }
+        if (vorher != null && nachId.containsKey(vorher.id())) {
+            gewaehlt = vorher;
+            kacheln.markieren(vorher);
+        }
+    }
+
+    private boolean suchtrefferEinpassen;
+
+    private void suchtrefferEinpassen() {
+        if (suchtrefferEinpassen && !treffer.isEmpty()) {
+            suchtrefferEinpassen = false;
+            ansicht.validate();
+            if (kreis.kreis() != null) {
+                kreisEinpassen(kreis.kreis());
+            } else {
+                einpassen(treffer.stream().map(t -> new double[] {t.stelle().breite(), t.stelle().laenge()}).toList(),
+                        STUFE_ORT);
+                sichtMerken();
+            }
         }
     }
 
@@ -1153,6 +1240,14 @@ public final class KarteModul implements Modul {
                     aufnehmen(l, st, t);
                 }
             }
+            case SUCHE -> {
+                for (Suchpunkt p : suchpunkte) {
+                    Fundstelle f = stellen.get(p.medium().id());
+                    if (f != null) {
+                        l.add(new Treffer(f, null, null));
+                    }
+                }
+            }
             default -> { }
         }
         treffer = List.copyOf(l);
@@ -1177,12 +1272,12 @@ public final class KarteModul implements Modul {
         boolean da = auswahl != Auswahl.KEINE;
         List<Medium> l = treffer.stream().map(Treffer::medium).toList();
         kacheln.leertext(sucht ? "wird gesucht …" : auswahl == Auswahl.UMKREIS ? "Nichts in diesem Kreis" : auswahl == Auswahl.SPUR
-                ? "Nichts so nah am Weg" : "Keine Medien");
+                ? "Nichts so nah am Weg" : auswahl == Auswahl.SUCHE ? "Kein Treffer auf der Karte" : "Keine Medien");
         kacheln.setzeMedien(l, archivstand());
         kacheln.markieren(gewaehlt);
         seitentitel.setText(seitentext());
         seitentitel.setToolTipText(seitentitel.getText());
-        nadeln.treffer(auswahl == Auswahl.UMKREIS || auswahl == Auswahl.SPUR ? nachId.keySet() : null);
+        nadeln.treffer(auswahl == Auswahl.KEINE || auswahl == Auswahl.STAPEL ? null : nachId.keySet());
         if (auswahl == Auswahl.SPUR) {
             fahnenSetzen();
         }
@@ -1208,6 +1303,8 @@ public final class KarteModul implements Modul {
                 return z + " im Kreis";
             case SPUR:
                 return z + " am Weg";
+            case SUCHE:
+                return n + " Treffer";
             default:
                 return " ";
         }
@@ -1239,6 +1336,11 @@ public final class KarteModul implements Modul {
             t = p + " mit Position (KA_RAUM, " + suchMs + " ms)" + (fundorte() ? " und " + (treffer.size() - p)
                     + " am Fundort" : "") + " im Umkreis von " + gefundenFuer.text() + " um " + Kartenflaeche.koordinaten(
                             gefundenFuer.breite(), gefundenFuer.laenge());
+        } else if (auswahl == Auswahl.SUCHE) {
+            int fehlt = suchpunkte.size() - treffer.size();
+            t = treffer.size() + " Treffer der Volltextsuche nach „" + suchtext + "“" + (kreis.kreis() == null
+                    ? " – ein Kreis (mit Umschalt aufziehen) grenzt sie ein" : " im Umkreis von " + kreis.kreis().text())
+                    + (fehlt > 0 ? " · " + fehlt + " nicht auf der Karte (ohne Ort oder ausgeblendet)" : "");
         } else if (auswahl == Auswahl.SPUR && spuren.gewaehlt() != null) {
             Spur s = spuren.gewaehlt();
             t = (s.name() == null ? "Spur" : s.name()) + (s.typ() == null ? "" : " (" + s.typ() + ")") + " · "
@@ -1328,7 +1430,7 @@ public final class KarteModul implements Modul {
             } else {
                 g2.draw(p);
             }
-            String l = text(t);
+            String l = auswahl == Auswahl.SUCHE ? suchzeilen.getOrDefault(m.id(), "") : text(t);
             g2.setColor(Look.text());
             g2.drawString(l.isEmpty() ? t.stelle().quelle() : l, r.x + 14, y);
             if (!l.isEmpty()) {
@@ -1414,6 +1516,11 @@ public final class KarteModul implements Modul {
 
     public List<Treffer> treffer() {
         return treffer;
+    }
+
+    /** Der Text der Volltextsuche, deren Treffer auf der Karte stehen, sonst {@code null}. */
+    public String suchtext() {
+        return auswahl == Auswahl.SUCHE ? suchtext : null;
     }
 
     public Umkreis umkreis() {

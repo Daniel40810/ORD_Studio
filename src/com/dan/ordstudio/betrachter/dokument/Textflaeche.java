@@ -183,9 +183,10 @@ public class Textflaeche extends JTextArea implements Durchsuchbar {
     // ------------------------------------------------------------------ Suche
 
     @Override
-    public int suchen(String muster) {
+    public int suchen(Suchmuster muster) {
+        Rollen.lasse(this);
         treffer.clear();
-        treffer.addAll(Treffer.finden(getText(), muster));
+        treffer.addAll(muster.finden(getText()));
         vorn = treffer.isEmpty() ? -1 : 0;
         markenSetzen();
         return treffer.size();
@@ -201,6 +202,12 @@ public class Textflaeche extends JTextArea implements Durchsuchbar {
         int[] t = treffer.get(vorn);
         setCaretPosition(t[1]);
         sichtbar(t[0]);
+        Rollen.halte(this, t[0], t[1]);
+    }
+
+    @Override
+    public List<Stelle> stellen() {
+        return Durchsuchbar.stellen(getText(), treffer);
     }
 
     public List<int[]> treffer() {
