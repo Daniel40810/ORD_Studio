@@ -1,6 +1,6 @@
 ORD_Studio · Nachtrag 1.0.2 SmokeTest (Passwort merken, Detailblatt als PDF)
-Lauf 23.12.2026 07:00:17 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-102-12496078095298142490
+Lauf 23.12.2026 07:14:24 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-102-10225682828851845520
 
 == 1 Passwort: Bausteine
   ok      Schlüssel einer Verbindung: Benutzer groß, Ziel klein, ohne den Namen des Profils – pruefung:ORD_DEMO@localhost:1521/pdborcl
@@ -76,20 +76,22 @@ Lauf 23.12.2026 07:00:17 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
   ok      die Frage: Speichern, Zweck „detailblatt“, Filter PDF, Vorschlag B01_Detailblatt.pdf – [Anfrage[art=SPEICHERN, titel=Detailblatt von B01 als PDF speichern, zweck=detailblatt, vorschlag=B01_Detailblatt.pdf, filter=[PDF-Dokument (*.pdf)], vorschau=null]]
   ok      abgebrochen: nichts geschrieben
   ok      gleich nach der Wahl verlangt: Der Befehl geht schon, gefragt wird, sobald das Blatt gelesen ist – 2 Fragen, zuletzt B02_Detailblatt.pdf
-  ok      B01 (Bild): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 14 KB
+  ok      B01 (Bild): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 48 KB
   ok      B01: Vorschaubild auf Seite 1 wie im Blatt, jedes XML-Dokument des Blatts im Anhang – mit Bild, 1 XML-Dokumente im Blatt, 1 im Anhang
+  ok      B01: das Bild im Blatt ist der Inhalt selbst, höchstens 900 Pixel breit – nicht die Vorschau – Inhalt 1280 × 720, im PDF 900 × 506
   ok      A01 (Ton): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 13 KB
   ok      A01: Vorschaubild auf Seite 1 wie im Blatt, jedes XML-Dokument des Blatts im Anhang – mit Bild, 2 XML-Dokumente im Blatt, 2 im Anhang
   ok      V01 (Film): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 13 KB
   ok      V01: Vorschaubild auf Seite 1 wie im Blatt, jedes XML-Dokument des Blatts im Anhang – mit Bild, 2 XML-Dokumente im Blatt, 2 im Anhang
   ok      D01 (Dokument): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 11 KB
   ok      D01: Vorschaubild auf Seite 1 wie im Blatt, jedes XML-Dokument des Blatts im Anhang – mit Bild, 2 XML-Dokumente im Blatt, 2 im Anhang
-  ok      B40 (Bild): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 17 KB
+  ok      B40 (Bild): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 23 KB
   ok      B40: Vorschaubild auf Seite 1 wie im Blatt, jedes XML-Dokument des Blatts im Anhang – mit Bild, 1 XML-Dokumente im Blatt, 1 im Anhang
+  ok      B40: das Bild im Blatt ist der Inhalt selbst, höchstens 900 Pixel breit – nicht die Vorschau – Inhalt 320 × 240, im PDF 320 × 240
   ok      B40 ist Dublette: Statusmarke und Original stehen im Blatt
   ok      das Protokoll nennt jedes gespeicherte Blatt – [B01, A01, V01, D01, B40]
-  info    Musterblatt: nachtrag_102_detailblatt_B01.pdf (14 KB), Seite 1 als nachtrag_102_detailblatt.png
-  ok      B01 gemalt vom Betrachter des Studios: Band oben, Bild in der Karte, Papier – 3710 Farben in der Bildkarte
+  info    Musterblatt: nachtrag_102_detailblatt_B01.pdf (48 KB), Seite 1 als nachtrag_102_detailblatt.png
+  ok      B01 gemalt vom Betrachter des Studios: Band oben, Bild in der Karte, Papier – 2730 Farben in der Bildkarte
 
 == 6 Die Passwortabfrage
   ok      die Abfrage zeigt das Häkchen „Passwort merken“, gesetzt wie verlangt, und sagt, wo es bleibt – [Küstenarchiv  ·  localhost:1521/PDBORCL, Das gemerkte Passwort wurde abgelehnt (ORA-01017) – bitte neu eingeben, Passwort merken, verschlüsselt mit dem Windows-Konto (DPAPI), nie im Klartext]
@@ -98,4 +100,4 @@ Lauf 23.12.2026 07:00:17 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
   ok      keine Ausnahme auf dem EDT
   info    Version 1.0.2 · Stufe J2
 
-81 bestanden, 0 fehlgeschlagen, 4 Hinweise · 10371 ms
+83 bestanden, 0 fehlgeschlagen, 4 Hinweise · 10539 ms
