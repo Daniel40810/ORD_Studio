@@ -1,6 +1,6 @@
 # Nachtrag 1.0.2 – Passwort merken, Detailblatt als PDF
 
-Stand: 23.12.2026. Gebaut und unter Linux geprüft (OpenJDK 21): neu `Nachtrag102SmokeTest` 77/0; alle 27 SmokeTests gelaufen, 25 ohne Fehler, zwei mit je einer Abweichung, die es dort auch ohne diesen Nachtrag gibt (unten). Unter Windows noch nicht gelaufen – dort stehen die DPAPI und das Ant-Ziel `exe` aus. Eine Datenbank braucht der Nachtrag nicht; ORDX und ORD_DEMO bleiben 1.0.0.
+Stand: 23.12.2026, unter Windows gelaufen: `Nachtrag102SmokeTest` 78/0 (mit DPAPI), `E1SmokeTest` 149/0, `G2SmokeTest` 72/0, `exe` gebaut. Danach am ersten echten Blatt (V02 aus PDBORCL) drei Dinge am Satz nachgebessert (unten); mit ihnen unter Linux `Nachtrag102SmokeTest` 80/0, der Lauf unter Windows steht dafür noch aus. Eine Datenbank braucht der Nachtrag nicht; ORDX und ORD_DEMO bleiben 1.0.0.
 
 Zwei Wünsche: Passwörter speichern („z. B. über .properties“) und das Detailblatt als PDF, schön aufbereitet.
 
@@ -53,7 +53,7 @@ Das Musterblatt: [nachtrag_102_detailblatt_B01.pdf](nachtrag_102_detailblatt_B01
 | links | das Vorschaubild in einer Karte mit dem Streifen der Sammlung; darunter der Abschnitt Inhalt (Größe, MIME, Quelle, SHA-256, Ergebnis der Prüfsummenprüfung, wenn eine gelaufen ist) |
 | rechts | der Kopfsatz |
 | darunter | ORDSYS-Attribute, Ableitungen, Befunde, Dublette, relationale Spur über die ganze Breite – **zweispaltig**, wenn ein Abschnitt mindestens sechs Zeilen hat und kein Wert mehr als drei Zeilen braucht |
-| Anhang | die XML-Dokumente (`comments`, `KA_ROH.EIGENSCHAFTEN`) eingerückt und gefärbt wie in der XML-Ansicht; je Dokument höchstens 300 Zeilen, der Rest mit Hinweis |
+| Anhang | die XML-Dokumente (`comments`, `KA_ROH.EIGENSCHAFTEN`) eingerückt und gefärbt wie in der XML-Ansicht; je Dokument höchstens 300 Zeilen, der Rest mit Hinweis. Ein Dokument, das auf eine Seite passt, wird nicht geteilt; ein längeres trägt auf jeder Folgeseite seinen Namen mit „Fortsetzung“ |
 | jede Seite | unten Fassung des Studios, Verbindung, Zeitpunkt, „Seite n von N“; Folgeseiten oben mit Kennung und Titel |
 | im Dokument | Lesezeichen je Abschnitt und je XML-Dokument; Titel „Detailblatt B01 – …“, Sprache `de-DE` |
 
@@ -98,7 +98,7 @@ Zwei Entscheidungen dazu:
 
 | Klasse | Ergebnis |
 |---|---|
-| `Nachtrag102SmokeTest` (neu) | 77 bestanden, 0 fehlgeschlagen |
+| `Nachtrag102SmokeTest` (neu) | unter Linux 77 bestanden, 0 fehlgeschlagen (nach der Nachbesserung 80) |
 | … 1 Passwort, Bausteine | Schlüssel einer Verbindung; gemerkt von einem Prüflauf und bei einem Profil des Studios; anderer Benutzer, anderer Dienst, Profil ohne „merken“: kein Fund; ORA-01017 am Code, am Text, eingepackt; der Satz in den Verbindungsprofilen |
 | … 2 PDF-Schreiber | Breiten gegen die AFM-Werte, Kodierung, Ersatzzeichen, Umbruch einer Prüfsumme, Kürzen; ein Dokument mit Text, Foto, Grafik, Deckkraft und Lesezeichen – **gegengelesen mit dem Betrachter des Studios**: ohne Befund, A4, zwei Bilder, Text mit Umlauten zurück, Titel in den Angaben |
 | … 3 Das Blatt | ein erfundenes Blatt mit langem Titel, 14 kurzen und 60 langen Zeilen, 400 Zeilen XML: dasselbe Blatt ergibt Byte für Byte dasselbe PDF; 7 Seiten, jede mit Fußzeile; zweispaltig (Lage der Zeichen gemessen); XML nach 300 Zeilen gekürzt; überlange XML-Zeile geteilt; sieben Lesezeichen |
@@ -113,10 +113,29 @@ Zwei Entscheidungen dazu:
 
 Die zwei Abweichungen messen Breiten im Labor und in der Ähnlichkeit, die dieser Nachtrag nicht anfasst. Sie treten in dieser Linux-Umgebung genauso mit dem Stand von 1.0.1 auf (gegengeprüft am unveränderten Quelltext aus dem Repo, dieselben Zahlen). Die Ursache liegt vermutlich an den Schriften: Hier gibt es für das Studio nur DejaVu Sans, die breiter läuft; beim Nachtrag 1.0.1 liefen beide Klassen unter Linux ohne Fehler. Unter Windows bitte einmal `E1SmokeTest` und `G2SmokeTest` mitlaufen lassen.
 
-**Nicht geprüft, weil erst unter Windows möglich:** die DPAPI selbst mit dem neuen Schlüssel der Prüfklassen (der SmokeTest hat den Zweig, er läuft nur unter Windows), die Prüfklassen gegen PDBORCL mit gemerktem Passwort, das PDF in Acrobat oder Edge, der Ausdruck, das Ant-Ziel `exe`.
+## Unter Windows (23.12.2026)
 
-## Unter Windows
+| Klasse | Ergebnis |
+|---|---|
+| `Nachtrag102SmokeTest` | 78 bestanden, 0 fehlgeschlagen – mit dem Zweig für die DPAPI: unter dem Schlüssel der Verbindung gemerkt und geholt, die Datei ohne Klartext (612 Byte), vergessen |
+| `E1SmokeTest` | 149 bestanden, 0 fehlgeschlagen |
+| `G2SmokeTest` | 72 bestanden, 0 fehlgeschlagen |
+| Ant-Ziel `exe` | gebaut (`exe/ORD_Studio`) |
 
-1. `ORD_Studio` bauen, `Nachtrag102SmokeTest` laufen lassen (schreibt Protokoll, Musterblatt und die zwei Bilder nach `docs/pruefung/`).
-2. Im Studio verbinden, in der Abfrage „Passwort merken“ setzen. Danach `A1Check` starten: Er darf nicht mehr fragen und nennt in seiner Ausgabe das Profil, bei dem das Passwort gemerkt ist.
-3. Ein Medium wählen, Strg+P, das PDF öffnen.
+Damit sind die zwei Abweichungen aus dem Lauf unter Linux erledigt: Unter Windows gibt es sie nicht, sie lagen an den Schriften der Linux-Umgebung.
+
+## Nach dem ersten echten Blatt
+
+Das erste Blatt aus PDBORCL – V02 „Brandung am Westerheversand“, drei Seiten, 20 KB – war lesbar und vollständig: Band, Standbild, Kopfsatz mit Beschreibung über drei Zeilen, Attribute zweispaltig. Drei Dinge fielen auf und sind nachgebessert:
+
+| Befund | jetzt |
+|---|---|
+| `KA_ROH.EIGENSCHAFTEN` begann mit sechs Zeilen unten auf Seite 2 und lief auf Seite 3 weiter, dort ohne Namen | ein XML-Dokument, das auf eine Seite passt, steht ganz auf einer Seite; ein längeres beginnt nur, wo zwölf Zeilen Platz haben, lässt nicht weniger als vier Zeilen für die letzte Seite und trägt auf jeder Folgeseite Namen und „Fortsetzung“ |
+| `comments` hieß im Blatt „XML, 1886 Zeichen“, im Anhang „1.847 Zeichen“ – das eine zählt das Dokument, wie es gespeichert ist, das andere den eingerückten Text | der Anhang nennt nur noch die Zeilen |
+| „keine Befunde“ und „keine Dublette“ brauchten je einen ganzen Abschnitt | der Satz steht rechts in der Kopfzeile des Abschnitts |
+
+Geprüft mit drei neuen Prüfungen in `Nachtrag102SmokeTest` (unter Linux 80/0; unter Windows kommen wie oben die zwei der DPAPI dazu und die eine „ohne DPAPI“ entfällt: erwartet 81/0).
+
+Noch nicht geprüft: die Prüfklassen gegen PDBORCL mit gemerktem Passwort (`A1Check` nach dem Merken im Studio), der Ausdruck auf Papier.
+
+Offen, wenn gewünscht: Das Vorschaubild kommt aus der Vorschau des Studios (256 Pixel breit, im Blatt auf gut 7 cm gestreckt) und ist deshalb weich. Schärfer ginge es, wenn der Export für Bilder den Inhalt selbst holt und verkleinert.

@@ -236,18 +236,33 @@ public final class Detaildruck {
     // ------------------------------------------------------------------ Abschnitte
 
     private void abschnittskopf(String titel, String vermerk, double x, double w) {
+        abschnittskopf(titel, vermerk, x, w, false);
+    }
+
+    /**
+     * @param hinweis der Vermerk ist der ganze Inhalt des Abschnitts („keine Befunde“): schräg und etwas größer
+     */
+    private void abschnittskopf(String titel, String vermerk, double x, double w, boolean hinweis) {
         pdf.lesezeichen(titel, s, y);
         s.farbe(TUERKIS).rund(x, y + 1.2, 3, 9.6, 1.5);
         String t = titel.toUpperCase(Locale.GERMANY);
         s.farbe(NAVY).text(Druckschrift.FETT, 8.6, x + 9, y + 9.4, t, 0.9);
         if (!leer(vermerk)) {
             double platz = w - 9 - Druckschrift.FETT.breite(t, 8.6, 0.9) - 14;
-            s.farbe(LEISE).textRechts(Druckschrift.NORMAL, 7.6, x + w, y + 9.4, Druckschrift.NORMAL.kuerzen(vermerk, 7.6,
-                    Math.max(20, platz)));
+            Druckschrift vs = hinweis ? Druckschrift.SCHRAEG : Druckschrift.NORMAL;
+            double vg = hinweis ? 8.6 : 7.6;
+            s.farbe(LEISE).textRechts(vs, vg, x + w, y + 9.4, vs.kuerzen(vermerk, vg, Math.max(20, platz)));
         }
         y += 15;
         s.strich(LINIE, 0.8).linie(x, y, x + w, y);
         y += 3;
+    }
+
+    /** Besteht der Abschnitt nur aus einem leisen Satz ohne Namen, und ist die Kopfzeile rechts noch frei? */
+    private static boolean nurHinweis(Abschnitt a) {
+        return a.felder().size() == 1 && a.felder().get(0).name().isEmpty() && a.felder().get(0).ton() == Ton.LEISE
+                && a.felder().get(0).punkt() == null && a.vermerk().isEmpty() && !a.felder().get(0).wert().contains("\n")
+                && Druckschrift.SCHRAEG.breite(a.felder().get(0).wert(), 8.6) < 300;
     }
 
     /** Höhe eines Abschnitts mit Kopf und Abstand danach. */
@@ -271,6 +286,17 @@ public final class Detaildruck {
      */
     private void abschnitt(Abschnitt a, double x, double w, boolean breit) {
         List<Feld> felder = a.felder();
+        if (nurHinweis(a)) {
+            // „keine Befunde“, „keine Dublette“: der Satz steht rechts in der Kopfzeile, eine eigene Zeile braucht er nicht
+            if (y + 18 > UNTEN) {
+                umbruch();
+                x = RAND;
+                w = B - 2 * RAND;
+            }
+            abschnittskopf(a.titel(), felder.get(0).wert(), x, w, true);
+            y += 12;
+            return;
+        }
         double seite = UNTEN - OBEN_FOLGE;
         boolean zwei = breit && zweispaltigMoeglich(felder, w) && zweiHoehe(felder, w) + 18 <= seite;
         double h = abschnittHoehe(felder, w, zwei) - 15;
@@ -455,6 +481,10 @@ public final class Detaildruck {
     private record Xmlzeile(String text, Color[] farben, int einzug) {
     }
 
+    /** Ein XML-Dokument des Anhangs, schon in Zeilen gesetzt. */
+    private record Xmldokument(String name, int zeilenImText, List<Xmlzeile> zeilen) {
+    }
+
     private void xmlAnhang() {
         if (blatt.xml().isEmpty()) {
             return;
@@ -462,41 +492,49 @@ public final class Detaildruck {
         double w = B - 2 * RAND;
         double gr = 7.3;
         double zh = 9.4;
+        double seite = UNTEN - OBEN_FOLGE;
         int breite = (int) Math.floor((w - 20) / (0.6 * gr));
-        // der Anhang beginnt auf einer neuen Seite – außer die letzte ist noch mehr als halb leer
-        if (s.nummer() == 1 || y > OBEN_FOLGE + (UNTEN - OBEN_FOLGE) * 0.45) {
-            umbruch();
-        } else {
-            y += 8;
-        }
-        int n = blatt.xml().size();
-        abschnittskopf("XML", n == 1 ? "1 Dokument" : n + " Dokumente", RAND, w);
-        y += 6;
+        List<Xmldokument> dokumente = new ArrayList<>();
         for (Map.Entry<String, String> e : blatt.xml().entrySet()) {
             String[] roh = e.getValue() == null ? new String[0] : e.getValue().replace("\r\n", "\n").replace('\r', '\n')
                     .stripTrailing().split("\n", -1);
             List<Xmlzeile> zeilen = new ArrayList<>();
-            int gedruckt = Math.min(roh.length, XML_ZEILEN_HOECHSTENS);
-            for (int i = 0; i < gedruckt; i++) {
+            for (int i = 0; i < Math.min(roh.length, XML_ZEILEN_HOECHSTENS); i++) {
                 umbrechenXml(roh[i], breite, zeilen);
             }
-            if (y + 22 + 3 * zh > UNTEN) {
+            dokumente.add(new Xmldokument(e.getKey(), roh.length, zeilen));
+        }
+        // der Anhang beginnt auf einer neuen Seite – außer die letzte ist noch mehr als halb leer und das erste
+        // Dokument passt darunter (oder ist ohnehin länger als eine Seite)
+        double erstes = 15 + dokumente.get(0).zeilen().size() * zh + 11;
+        boolean passt = y + 8 + 24 + Math.min(erstes, 15 + 12 * zh + 11) <= UNTEN && (erstes > seite || y + 8 + 24 + erstes
+                <= UNTEN);
+        if (s.nummer() == 1 || y > OBEN_FOLGE + seite * 0.45 || !passt) {
+            umbruch();
+        } else {
+            y += 8;
+        }
+        int n = dokumente.size();
+        abschnittskopf("XML", n == 1 ? "1 Dokument" : n + " Dokumente", RAND, w);
+        y += 6;
+        for (Xmldokument d : dokumente) {
+            List<Xmlzeile> zeilen = d.zeilen();
+            // ein Dokument, das auf eine Seite passt, wird nicht geteilt; ein längeres beginnt nur, wo zwölf Zeilen Platz haben
+            double ganz = 15 + zeilen.size() * zh + 11;
+            if (y + ganz > UNTEN && (ganz <= seite || y + 15 + 12 * zh + 11 > UNTEN)) {
                 umbruch();
             }
-            pdf.lesezeichen("XML: " + e.getKey(), s, y);
-            s.farbe(NAVY).text(Druckschrift.MONO_FETT, 9, RAND, y + 9, e.getKey());
-            s.farbe(LEISE).textRechts(Druckschrift.NORMAL, 7.6, B - RAND, y + 9, roh.length + (roh.length == 1 ? " Zeile"
-                    : " Zeilen") + " · " + String.format(Locale.GERMANY, "%,d", e.getValue() == null ? 0 : e.getValue()
-                            .length()) + " Zeichen");
-            y += 15;
+            pdf.lesezeichen("XML: " + d.name(), s, y);
+            xmlkopf(d.name(), d.zeilenImText() + (d.zeilenImText() == 1 ? " Zeile" : " Zeilen"));
             int i = 0;
             while (i < zeilen.size()) {
-                int passt = (int) Math.floor((UNTEN - y - 12) / zh);
-                if (passt < 2) {
-                    umbruch();
-                    continue;
+                int platz = (int) Math.floor((UNTEN - y - 11) / zh);
+                int bis = Math.min(zeilen.size(), i + Math.max(1, platz));
+                // nicht nur zwei, drei Zeilen auf die nächste Seite schicken
+                int rest = zeilen.size() - bis;
+                if (rest > 0 && rest < 4 && bis - i > 8) {
+                    bis -= 4 - rest;
                 }
-                int bis = Math.min(zeilen.size(), i + passt);
                 double h = (bis - i) * zh + 11;
                 s.farbe(KARTE).rund(RAND, y, w, h, 4);
                 double zy = y + 6 + gr;
@@ -507,15 +545,23 @@ public final class Detaildruck {
                 y += h;
                 if (i < zeilen.size()) {
                     umbruch();
+                    xmlkopf(d.name(), "Fortsetzung");
                 }
             }
-            if (roh.length > gedruckt) {
+            if (d.zeilenImText() > XML_ZEILEN_HOECHSTENS) {
                 y += 11;
-                s.farbe(LEISE).text(Druckschrift.SCHRAEG, 8, RAND, y, "… " + (roh.length - gedruckt)
+                s.farbe(LEISE).text(Druckschrift.SCHRAEG, 8, RAND, y, "… " + (d.zeilenImText() - XML_ZEILEN_HOECHSTENS)
                         + " weitere Zeilen – vollständig im Studio (Detailblatt, Abschnitt XML)");
             }
             y += 18;
         }
+    }
+
+    /** Die Zeile über einem XML-Dokument: links sein Name, rechts ein Vermerk. */
+    private void xmlkopf(String name, String vermerk) {
+        s.farbe(NAVY).text(Druckschrift.MONO_FETT, 9, RAND, y + 9, name);
+        s.farbe(LEISE).textRechts(Druckschrift.NORMAL, 7.6, B - RAND, y + 9, vermerk);
+        y += 15;
     }
 
     /** Färbt eine Zeile XML und teilt sie, wenn sie zu lang ist; Fortsetzungen rücken ein. */

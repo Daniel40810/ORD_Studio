@@ -366,6 +366,37 @@ public final class Nachtrag102SmokeTest {
                         "100 weitere Zeilen") && alles.contains("400 Zeilen") && dicht.contains("2Dokumente"));
         p.pruefe("eine überlange XML-Zeile wird geteilt, nichts fehlt", dicht.contains("x".repeat(100)) && zaehle(dicht, "x")
                 >= 200 && alles.contains("KA_ROH.EIGENSCHAFTEN"));
+        int fortsetzungen = 0;
+        for (String z : seiten) {
+            fortsetzungen += z.contains("comments") && z.contains("Fortsetzung") ? 1 : 0;
+        }
+        p.pruefe("ein Dokument über mehrere Seiten: jede Folgeseite nennt es mit „Fortsetzung“", fortsetzungen >= 3,
+                fortsetzungen + " Folgeseiten");
+        p.pruefe("ein Abschnitt, der nur „keine Befunde“ sagt, braucht eine Zeile: der Satz steht in der Kopfzeile", java.util
+                .Arrays.stream(alles.split("\n")).anyMatch(z -> z.replaceAll("\\s+", "").equals("BEFUNDEkeineBefunde")));
+
+        // zwei Dokumente, die je auf eine Seite passen, aber nicht zusammen: keines wird geteilt (Befund am Blatt V02)
+        StringBuilder a50 = new StringBuilder("<a>\n");
+        StringBuilder b50 = new StringBuilder("<b>\n");
+        for (int i = 1; i <= 48; i++) {
+            a50.append("  <az nr=\"").append(i).append("\"/>\n");
+            b50.append("  <bz nr=\"").append(i).append("\"/>\n");
+        }
+        Map<String, String> zwei = new LinkedHashMap<>();
+        zwei.put("comments", a50.append("</a>").toString());
+        zwei.put("KA_ROH.EIGENSCHAFTEN", b50.append("</b>").toString());
+        PdfDokument dz = PdfDokument.lesen(Detaildruck.schreiben(new Druckblatt("X02", "Zwei Dokumente", "Film", "analysiert",
+                new Color(0x4CC38A), null, null, List.of(new Druckblatt.Abschnitt("Kopfsatz", "KA_MEDIUM", kopf)), zwei,
+                "ORD_DEMO@PDBORCL", "ORD_Studio " + Version.STUDIO, zeit)));
+        dz.alleSeitenLesen();
+        List<String> sz = new ArrayList<>();
+        for (PdfSeite s : dz.seiten()) {
+            sz.add(s.text().text());
+        }
+        p.pruefe("ein XML-Dokument, das auf eine Seite passt, wird nicht geteilt: das zweite steht ganz auf der nächsten",
+                sz.size() == 3 && sz.get(1).contains("<az nr=\"1\"/>") && sz.get(1).contains("</a>") && !sz.get(1).contains(
+                        "<bz") && sz.get(2).contains("<b>") && sz.get(2).contains("</b>") && !sz.get(2).contains("Fortsetzung"),
+                sz.size() + " Seiten");
         String roh = new String(pdf, StandardCharsets.ISO_8859_1);
         p.gleich("Lesezeichen: vier Abschnitte, XML und seine zwei Dokumente", 7, zaehle(roh, "/Parent ") - n);
         p.gleich("Titel des Dokuments", "Detailblatt X01 – " + b.titel(), d.info().get("Title"));
@@ -600,7 +631,7 @@ public final class Nachtrag102SmokeTest {
                             : " Seiten, ") + pdf.length / 1024 + " KB" : "fehlt " + fehlt + " " + d.befunde());
             int anhang = zaehle(new String(pdf, StandardCharsets.ISO_8859_1), "(XML: ");
             p.pruefe(k + ": Vorschaubild auf Seite 1 wie im Blatt, jedes XML-Dokument des Blatts im Anhang", d.seiten().get(0)
-                    .bilder() == (bild ? 1 : 0) && anhang == xml && (xml == 0 || alles.contains(" Zeichen")) && !alles.contains(
+                    .bilder() == (bild ? 1 : 0) && anhang == xml && (xml == 0 || alles.contains(" Zeilen")) && !alles.contains(
                             "(unten)"), (bild ? "mit Bild" : "ohne Bild") + ", " + xml + " XML-Dokumente im Blatt, " + anhang
                                     + " im Anhang");
             if (m.istDublette()) {

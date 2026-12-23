@@ -1,5 +1,5 @@
 ORD_Studio · A1 Check – Verbindung und Startübersicht gegen PDBORCL
-Lauf 23.12.2026 01:30:38 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
+Lauf 23.12.2026 06:54:56 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
   info    verbunden: ORD_DEMO@PDBORCL über jdbc:oracle:thin:@//localhost:1521/PDBORCL (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Verbindung über das Studio
@@ -15,8 +15,8 @@ Lauf 23.12.2026 01:30:38 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
 
 == 2 Startübersicht gegen eigene Abfragen
   ok      gelesen ohne Probleme – []
-  ok      auf dem Faden der Sitzung – ordstudio-db-A1_Check · 285 ms
-  info    langsamste Anweisung beim ersten Lesen: 80 ms · SELECT DISTINCT privilege FROM all_tab_privs WHERE table_name = ? AND grantee IN (USER, 'P
+  ok      auf dem Faden der Sitzung – ordstudio-db-A1_Check · 227 ms
+  info    langsamste Anweisung beim ersten Lesen: 42 ms · SELECT DISTINCT privilege FROM all_tab_privs WHERE table_name = ? AND grantee IN (USER, 'P
   ok      Medien – 92
   ok      analysiert – 82
   ok      davon mit Warnung – 8
@@ -55,14 +55,14 @@ Lauf 23.12.2026 01:30:38 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
   ok      18 Anweisungen protokolliert (A2: Katalog und Stempel, D1: Stand von KA_LADEN, J2: KA_INFO) – 18
   ok      alle ohne Fehler, mit Dauer und Zeilen
   ok      Bindewerte der Directories
-  info    Summe der Anweisungen 153 ms, Übersicht 176 ms
+  info    Summe der Anweisungen 154 ms, Übersicht 179 ms
   ok      SQL-Skript enthält die Anweisungen
   ok      Tagesdatei geschrieben – C:\Users\Dan40810\.ordstudio\protokoll\ordstudio-2026-12-23.log
 
 == 5 Abbrechen
-  ok      rechnender Block (10 s) nach 0,7 s mit ORA-01013 beendet – 793 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
-  ok      SLEEP(5): Abbruch kommt an (ORA-01013) – 5006 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
-  info    SLEEP(5) endet nach 5006 ms – die schlafende Sitzung bemerkt den Abbruch erst nach dem Aufwachen
+  ok      rechnender Block (10 s) nach 0,7 s mit ORA-01013 beendet – 789 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  ok      SLEEP(5): Abbruch kommt an (ORA-01013) – 5015 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  info    SLEEP(5) endet nach 5015 ms – die schlafende Sitzung bemerkt den Abbruch erst nach dem Aufwachen
   ok      Sitzung danach nutzbar – 1
 
 == 6 Nichts verändert
@@ -72,4 +72,4 @@ Lauf 23.12.2026 01:30:38 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
 == 7 Trennen
   ok      Sitzung und Verbindung zu
 
-51 bestanden, 0 fehlgeschlagen, 6 Hinweise · 14993 ms
+51 bestanden, 0 fehlgeschlagen, 6 Hinweise · 7823 ms
