@@ -62,6 +62,15 @@ public final class Uebersicht {
     /** Medien aus {@code ka_laden.hinzufuegen} (ab 4d; sie zählen nicht gegen das Manifest). */
     public long hinzugefuegt;
 
+    // ORD_DEMO (ab 1.0.0: KA_INFO)
+    /** Fassung von ORD_DEMO; {@code null}, wenn das Schema noch kein {@code KA_INFO} hat. */
+    public String ordDemoVersion;
+    public String ordDemoStufe;
+    /** Wie viele Pakete {@code KA_INFO} nennt. */
+    public int pakete;
+    /** Pakete, die nicht gültig sind. */
+    public final List<String> paketeUngueltig = new ArrayList<>();
+
     // Platz
     public long belegtBytes;
     public final Map<String, Long> jeTablespace = new LinkedHashMap<>();

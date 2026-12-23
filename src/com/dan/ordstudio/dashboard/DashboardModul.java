@@ -3,11 +3,15 @@ package com.dan.ordstudio.dashboard;
 import com.dan.ficons.FIcon;
 import com.dan.fstyle.FFontRole;
 import com.dan.ftabpane.FTabPane;
+import com.dan.ordstudio.Version;
 import com.dan.ordstudio.archiv.Gruppierung;
+import com.dan.ordstudio.daten.Archivpruefung;
 import com.dan.ordstudio.daten.Dashboard;
 import com.dan.ordstudio.daten.Filter;
 import com.dan.ordstudio.daten.Ladelauf;
 import com.dan.ordstudio.daten.Migration;
+import com.dan.ordstudio.daten.Zustand;
+import com.dan.ordstudio.migration.Trockenlauf;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
 import com.dan.ordstudio.oberflaeche.Feldliste;
@@ -18,21 +22,32 @@ import com.dan.ordstudio.verbindung.Sitzung;
 import java.awt.CardLayout;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.sql.SQLException;
+import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.swing.JComponent;
+import javax.swing.JFileChooser;
 import javax.swing.JPanel;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
- * Das Dashboard (Stufe J1): das Küstenarchiv im Ganzen. Vier Reiter – Übersicht, Bestand, Speicher, Läufe; Zustand
- * und Prüfung folgen mit J2. Es liest nur und ändert nichts.
+ * Das Dashboard (Stufen J1 und J2): das Küstenarchiv im Ganzen. Sechs Reiter – Übersicht, Bestand, Speicher, Läufe,
+ * Zustand, Prüfung – und der Bericht „Stand des Archivs“. Es liest nur und ändert nichts.
  *
  * <p>Gelesen wird jedes Mal, wenn das Modul nach vorn kommt, und mit F5 (Entscheidung J-11 A): Nach
- * {@code J0Check} brauchen alle Abfragen zusammen gut 0,1 s. Nur den Platz je Spur misst es einmal je Verbindung;
- * nach einem Ladelauf und auf Wunsch neu.</p>
+ * {@code J0Check} brauchen alle Abfragen zusammen gut 0,1 s. Nur den Platz je Spur und den Trockenlauf rechnet es
+ * einmal je Verbindung; nach einem Ladelauf und auf Wunsch neu. Bestand, Zustand und Prüfung sind drei Aufträge:
+ * Fehlt einer älteren Datenbank eine Sicht, bleiben die anderen stehen.</p>
  */
 public final class DashboardModul implements Modul {
 
@@ -45,9 +60,12 @@ public final class DashboardModul implements Modul {
     public static final String BESTAND = "Bestand";
     public static final String SPEICHER = "Speicher";
     public static final String LAEUFE = "Läufe";
-    public static final List<String> REITER = List.of(UEBERSICHT, BESTAND, SPEICHER, LAEUFE);
+    public static final String ZUSTAND = "Zustand";
+    public static final String PRUEFUNG = "Prüfung";
+    public static final List<String> REITER = List.of(UEBERSICHT, BESTAND, SPEICHER, LAEUFE, ZUSTAND, PRUEFUNG);
     private static final String STAND = "Stand";
     private static final String PLATZ = "Platz";
+    private static final String TROCKENLAUF = "Trockenlauf";
 
     /** Wohin das Dashboard führt; alle Aufrufe auf dem EDT. */
     public interface Ziele {
@@ -73,9 +91,16 @@ public final class DashboardModul implements Modul {
     private final BestandAnsicht bestand;
     private final SpeicherAnsicht speicher;
     private final LaeufeAnsicht laeufe;
+    private final ZustandAnsicht zustand;
+    private final PruefungAnsicht pruefung;
 
     private Sitzung sitzung;
     private Dashboard.Stand stand;
+    private Zustand.Stand zustandStand;
+    private Archivpruefung.Stand pruefungStand;
+    private List<Migration.Platz> platz;
+    private Trockenlauf trockenlauf;
+    private File letzterBericht;
     /** Was gerade gelesen wird: ein zweiter Auftrag für dasselbe wäre überflüssig. */
     private final Set<String> liest = new HashSet<>();
     private final Set<String> gelesen = new HashSet<>();
@@ -87,16 +112,20 @@ public final class DashboardModul implements Modul {
 
     public DashboardModul(Ziele ziele, Consumer<String> melden) {
         this.melden = melden;
-        uebersicht = new UebersichtAnsicht(this::reiterWaehlen, this::neuLesen);
+        uebersicht = new UebersichtAnsicht(this::reiterWaehlen, this::neuLesen, this::berichtSichernFragen);
         bestand = new BestandAnsicht(ziele, () -> reiterWaehlen(SPEICHER));
         speicher = new SpeicherAnsicht(ziele, this::platzNeu);
         laeufe = new LaeufeAnsicht(ziele);
         laeufe.beiLauf(this::langsamsteLesen);
+        zustand = new ZustandAnsicht(ziele);
+        pruefung = new PruefungAnsicht(ziele);
         reiter.setCloseable(false);
         reiter.addTab(UEBERSICHT, uebersicht);
         reiter.addTab(BESTAND, bestand);
         reiter.addTab(SPEICHER, speicher);
         reiter.addTab(LAEUFE, laeufe);
+        reiter.addTab(ZUSTAND, zustand);
+        reiter.addTab(PRUEFUNG, pruefung);
         ansicht.setOpaque(false);
         ansicht.add(leer, LEER);
         ansicht.add(reiter, INHALT);
@@ -148,6 +177,10 @@ public final class DashboardModul implements Modul {
         }
         sitzung = s;
         stand = null;
+        zustandStand = null;
+        pruefungStand = null;
+        platz = null;
+        trockenlauf = null;
         nochmal = false;
         gescheitert = false;
         liest.clear();
@@ -156,6 +189,8 @@ public final class DashboardModul implements Modul {
         bestand.leeren();
         speicher.leeren();
         laeufe.leeren();
+        zustand.leeren();
+        pruefung.leeren();
         leerZeigen(s == null ? GETRENNT : "Das Dashboard wird gelesen …");
         if (s != null && ansicht.isShowing()) {
             gezeigt();
@@ -208,6 +243,7 @@ public final class DashboardModul implements Modul {
             return;
         }
         uebersicht.liest(s.beschreibung());
+        zustandUndPruefungLesen();
         lesen(STAND, Dashboard::lesen, d -> {
             stand = d;
             lesungen++;
@@ -228,6 +264,9 @@ public final class DashboardModul implements Modul {
             if (!gelesen.contains(PLATZ)) {
                 platzLesen();
             }
+            if (!gelesen.contains(TROCKENLAUF)) {
+                trockenlaufLesen();
+            }
         }, t -> {
             nochmal = false;
             lesungen++;
@@ -240,8 +279,41 @@ public final class DashboardModul implements Modul {
         });
     }
 
+    /** Zustand und Prüfung: je ein Auftrag, damit eine fehlende Sicht den anderen nicht mitreißt. */
+    private void zustandUndPruefungLesen() {
+        lesen(ZUSTAND, Zustand::lesen, z -> {
+            zustandStand = z;
+            zustand.setzen(z);
+            uebersicht.zustandSetzen(z);
+        }, t -> Protokoll.warnung("Dashboard: " + t));
+        lesen(PRUEFUNG, Archivpruefung::lesen, p -> {
+            pruefungStand = p;
+            pruefung.setzen(p);
+            uebersicht.pruefungSetzen(p);
+            for (String x : p.probleme()) {
+                Protokoll.warnung("Dashboard, Prüfung nicht lesbar – " + x);
+            }
+        }, t -> Protokoll.warnung("Dashboard: " + t));
+    }
+
+    private void trockenlaufLesen() {
+        if (lesen(TROCKENLAUF, a -> new Trockenlauf(Migration.trockenlauf(a)), t -> {
+            trockenlauf = t;
+            pruefung.trockenlaufSetzen(t);
+            uebersicht.trockenlaufSetzen(t, null);
+        }, t -> {
+            pruefung.trockenLeeren("Nicht gerechnet: Der Trockenlauf braucht KA_VERGLEICH (ORD_DEMO ab 8b).");
+            uebersicht.trockenlaufSetzen(null, "Trockenlauf nicht gerechnet");
+        })) {
+            trockenlauf = null;
+            pruefung.trockenLeeren("Der Trockenlauf wird gerechnet …");
+            uebersicht.trockenlaufSetzen(null, "Trockenlauf wird gerechnet …");
+        }
+    }
+
     private void platzLesen() {
         if (lesen(PLATZ, Migration::platz, l -> {
+            platz = l;
             speicher.platzSetzen(l);
             uebersicht.platzSetzen(l, null);
         }, t -> {
@@ -250,6 +322,7 @@ public final class DashboardModul implements Modul {
                     t.indexOf(':') + 2));
             uebersicht.platzSetzen(null, "Platz je Spur nicht gemessen");
         })) {
+            platz = null;
             speicher.platzLeeren("Der Platz je Spur wird gemessen …");
             uebersicht.platzSetzen(null, "Platz je Spur wird gemessen …");
         }
@@ -335,9 +408,84 @@ public final class DashboardModul implements Modul {
         return lesungen;
     }
 
-    /** Alles gelesen, auch der Platz (oder er ließ sich nicht messen)? */
+    public ZustandAnsicht zustand() {
+        return zustand;
+    }
+
+    public PruefungAnsicht pruefung() {
+        return pruefung;
+    }
+
+    /** Der Trockenlauf dieser Verbindung oder {@code null}, solange er nicht gerechnet ist. */
+    public Trockenlauf trockenlauf() {
+        return trockenlauf;
+    }
+
+    /** Alles gelesen, auch Platz und Trockenlauf (oder sie ließen sich nicht rechnen)? */
     public boolean fertig() {
-        return stand != null && liest.isEmpty() && (gelesen.contains(PLATZ) || !speicher.platzText().endsWith("…"));
+        return stand != null && liest.isEmpty() && (gelesen.contains(PLATZ) || !speicher.platzText().endsWith("…"))
+                && (gelesen.contains(TROCKENLAUF) || !pruefung.trockenText().endsWith("…"));
+    }
+
+    // ------------------------------------------------------------------ Bericht
+
+    /** Gibt es einen Stand, über den sich berichten lässt? */
+    public boolean kannBericht() {
+        return stand != null && sitzung != null;
+    }
+
+    /** Der Bericht „Stand des Archivs“ als Markdown, aus dem, was gerade dasteht; {@code null} ohne Stand. */
+    public String bericht() {
+        return kannBericht() ? Bericht.text(sitzung.beschreibung(), Version.STUDIO, stand, platz, zustandStand,
+                pruefungStand, trockenlauf) : null;
+    }
+
+    /** „Bericht speichern …“ mit Dateiauswahl. */
+    public void berichtSichernFragen() {
+        if (!kannBericht() || GraphicsEnvironment.isHeadless()) {
+            return;
+        }
+        JFileChooser fc = new JFileChooser();
+        fc.setDialogTitle("Stand des Archivs als Markdown speichern");
+        fc.setFileFilter(new FileNameExtensionFilter("Markdown (*.md)", "md"));
+        fc.setSelectedFile(new File(letzterBericht == null ? null : letzterBericht.getParentFile(), "Stand_des_Archivs_"
+                + stand.gelesenUm().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + ".md"));
+        if (fc.showSaveDialog(ansicht) == JFileChooser.APPROVE_OPTION) {
+            File f = fc.getSelectedFile();
+            if (!f.getName().contains(".")) {
+                f = new File(f.getParentFile(), f.getName() + ".md");
+            }
+            berichtSichern(f);
+        }
+    }
+
+    /** Schreibt den Bericht; {@code true} bei Erfolg. */
+    public boolean berichtSichern(File f) {
+        String t = bericht();
+        if (t == null) {
+            return false;
+        }
+        try {
+            Files.writeString(f.toPath(), t, StandardCharsets.UTF_8);
+            letzterBericht = f;
+            melden.accept("Bericht gespeichert: " + f.getName());
+            Protokoll.info("Dashboard: Bericht „Stand des Archivs“ gespeichert: " + f);
+            return true;
+        } catch (IOException x) {
+            Protokoll.fehler("Dashboard: Bericht nicht gespeichert", x);
+            melden.accept("Bericht nicht gespeichert: " + Protokoll.kurz(x));
+            return false;
+        }
+    }
+
+    /** Legt den Bericht in die Zwischenablage. */
+    public void berichtKopieren() {
+        String t = bericht();
+        if (t == null || GraphicsEnvironment.isHeadless()) {
+            return;
+        }
+        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(t), null);
+        melden.accept("Bericht in der Zwischenablage (" + t.lines().count() + " Zeilen)");
     }
 
     /** Fläche, solange es nichts zu zeigen gibt; jede Zeile umbrochen und mittig. */

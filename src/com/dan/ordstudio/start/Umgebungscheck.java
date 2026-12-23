@@ -177,12 +177,37 @@ public final class Umgebungscheck {
             p.add(new Punkt("ORDSYS-Methoden", aus ? Ampel.OK : Ampel.WARNUNG,
                     aus ? "aus – ORDX übernimmt" : "melden „" + u.ordsysAktiv + "“ – Oracle Multimedia noch aktiv?"));
         }
+        p.add(ordDemo(u));
         p.add(verzeichnis(u, UebersichtLader.MEDIEN, true));
         p.add(verzeichnis(u, UebersichtLader.EXPORT, false));
         p.add(lauf(u, l));
         p.add(lader(u));
         p.add(platz(u));
         return p;
+    }
+
+    /** Die Fassung von ORD_DEMO und ob seine Pakete gültig sind (seit J2, aus {@code KA_INFO}). */
+    private static Punkt ordDemo(Uebersicht u) {
+        if (u.ordDemoVersion == null) {
+            String p = problem(u, "ORD_DEMO");
+            return new Punkt("ORD_DEMO (Datenbank)", p.isEmpty() ? Ampel.WARNUNG : Ampel.FEHLER, p.isEmpty()
+                    ? "nennt seine Fassung nicht (KA_INFO fehlt): vor " + Version.ORD_DEMO_ERWARTET + " – " + Einspielen
+                            .neu() : "KA_INFO nicht lesbar" + p);
+        }
+        StringBuilder t = new StringBuilder("Version " + u.ordDemoVersion + ", Stufe " + u.ordDemoStufe);
+        Ampel a = Ampel.OK;
+        if (!stand(u.ordDemoVersion).equals(stand(Version.ORD_DEMO_ERWARTET))) {
+            a = Ampel.WARNUNG;
+            t.append(" · erwartet ").append(Version.ORD_DEMO_ERWARTET);
+        }
+        if (u.paketeUngueltig.isEmpty()) {
+            t.append(" · ").append(u.pakete).append(" Pakete gültig");
+        } else {
+            a = Ampel.FEHLER;
+            t.append(" · ungültig: ").append(String.join(", ", u.paketeUngueltig)).append(" von ").append(u.pakete)
+                    .append(" Paketen");
+        }
+        return new Punkt("ORD_DEMO (Datenbank)", a, t.toString());
     }
 
     private static Punkt verzeichnis(Uebersicht u, String name, boolean lesen) {

@@ -121,6 +121,10 @@ public final class Querbalken extends JComponent {
         repaint();
     }
 
+    public String leertext() {
+        return leer;
+    }
+
     public void beiKlick(Consumer<Zeile> c) {
         beiKlick = c;
         setCursor(c == null ? null : Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));

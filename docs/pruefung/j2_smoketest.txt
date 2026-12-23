@@ -1,0 +1,138 @@
+ORD_Studio · J2 SmokeTest – Dashboard: Zustand, Prüfung, Bericht
+Lauf 23.12.2026 01:25:41 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-j2-8074192694966499566
+
+== 1 Bausteine
+  ok      Läufe zu Durchgängen: ein neuer, wenn der Teil nicht mehr steigt oder eine Stunde vergangen ist – [3, 2, 1, 1]
+  ok      ein Durchgang: Summe der Tests und der Zeit, Beginn des ersten Teils, in Ordnung nur ohne Fehler – Durchgang[nr=1, am=2026-12-20T10:00, teile=3, tests=60, ok=58, fehler=2, info=0, dauerMs=600, ordxVersion=1.0.0, inOrdnung=false]
+  ok      keine Läufe: keine Durchgänge – []
+  ok      ein Bereich: drei Zeilen, zwei aktuell, eine offen, zwei Versionen, zuletzt, Zeit – 2 von 3, 66 %
+  ok      der Anteil wird abgerundet: 999 von 1000 sind 99 %, nicht 100 – 99
+  ok      ein leerer Bereich ist aktuell, ein nicht lesbarer zählt nicht
+  ok      wie nachgeholt wird: der Befehl im Studio, sonst das Skript – [Werkstatt: „Alle veralteten Ableitungen erneuern“ – oder als ORD_DEMO @install/ableiten.sql, als ORD_DEMO @install/volltext.sql]
+  ok      Fassung – 1.0.0 J2
+
+== 2 Datenschicht gegen die Dashboardsimulation
+  ok      fünf Bereiche in fester Folge – [ABLEITUNGEN, MERKMALE, METADATEN, TEXT, MODERN]
+  ok      Zeilen je Bereich: je Bild zwei Ableitungen, je Film eine; Merkmale je Bild und Film; Metadaten je analysiertem Medium; Text je Dokument; Überführung je Medium – [97, 52, 82, 12, 92]
+  ok      alles aktuell, eine Version, nichts unlesbar – 335 von 335
+  ok      veraltet: zwei Ableitungen eines Bildes, ein Text, zwei Überführungen – fünf Zeilen in drei Bereichen – 5 offen
+  ok      was veraltet ist: die Ableitung mit Art und Namen, bei der Überführung der Grund – Eintrag[kennung=B01, aktuell=false, ordxVersion=0.9.0, dauerMs=24, am=2026-12-01T09:00, was=VORSCHAU Vorschau 256]
+  ok      fehlt eine Sicht, ist nur ihr Bereich nicht lesbar – mit der Meldung; die anderen stehen da – ORA-00942: Tabelle oder View nicht vorhanden
+  ok      Selbsttest: 18 Teile, alle gelaufen und in Ordnung, 4401 Tests, 15 Info, kein Fehler – 4401 Tests, 15 Info
+  ok      zwei Durchgänge zu je 18 Teilen; der zweite hat vier Tests mehr, und Teil 108 nennt sie als Wechsel – [Durchgang[nr=1, am=2026-12-20T18:10, teile=18, tests=4397, ok=4382, fehler=0, info=15, dauerMs=53700, ordxVersion=0.9.0, inOrdnung=true], Durchgang[nr=2, am=2026-12-21T18:10, teile=18, tests=4401, ok=4386, fehler=0, info=15, dauerMs=58200, ordxVersion=1.0.0, inOrdnung=true]]
+  ok      Matrix: 16 Quellen, 315 Methoden in 412 Fassungen, 282 werfen, alle ersetzt und geprüft – 315 / 412 / 282
+  ok      Abdeckung: zehn Pakete von ORDX, bei ORDX_STILL nennt ein Test 24 von 26
+  ok      Fassung aus KA_INFO und ORDX_INFO, elf Pakete, alle gültig, nichts unlesbar – Fassung[ordDemo=1.0.0, stufe=9, teilstufe=9b, ordx=1.0.0, engine=1.0.0]
+  ok      eine Datenbank vor 1.0.0: keine Fassung, keine Pakete, keine Matrix – der Selbsttest steht da, und die Probleme nennen, was fehlt – [Matrix: ORA-00942: Tabelle oder View nicht vorhanden, KA_INFO: ORA-00904: "KA_INFO"."VERSION": ungültiger Bezeichner]
+  ok      Trockenlauf wie in der Migration: Objekte, die fallen, und ihr Ersatz – 23 von 33, 2 ohne Ersatz
+  ok      elf Abfragen für Zustand und Prüfung, jede ein SELECT mit dem Kommentar des Dashboards, keine schreibt – 26 Anweisungen
+
+== 3 Hauptfenster: sechs Reiter, die Kacheln
+  ok      sechs Reiter – [Übersicht, Bestand, Speicher, Läufe, Zustand, Prüfung]
+  ok      Befehle: Zustand, Prüfung, Bericht speichern und kopieren – []
+  ok      ohne Verbindung: kein Bericht
+  ok      Kachel Zustand: der Anteil – 100 % aktuell
+  ok      Kachel Zustand: alle Zeilen, je Bereich aktuell/gesamt; der Streifen: aktuell und veraltet – [335 Zeilen in 5 Bereichen, nichts nachzuholen, Ableitungen 97/97 · Merkmale 52/52 · Metadaten 82/82, Text 12/12 · Überführung 92/92]
+  ok      Kachel Prüfung: die Tests – 4.401 Tests
+  ok      Kachel Prüfung: Selbsttest, Matrix, Trockenlauf; der Streifen: in Ordnung, Info, Fehler – [0 Fehler, 15 Info in 18 von 18 Teilen · 21.12.26 18:14, Matrix: 315 Methoden, alle ersetzt, alle geprüft, Trockenlauf: 23 von 33 Objekten fallen, 2 ohne Ersatz]
+  ok      in der Übersicht steht „Bericht speichern …“ neben „Neu lesen“
+  info    Bild: docs/pruefung/j2_uebersicht.png
+  ok      ein Klick auf die Kachel „Zustand“ öffnet den Reiter – Zustand
+  ok      ein Klick auf die Kachel „Prüfung“ öffnet den Reiter – Prüfung
+
+== 4 Zustand
+  ok      Kennzahlen – [100 %, 0, 1.0.0, 22.12.26]
+  ok      darunter – [335 von 335, nichts nachzuholen, damit ist alles gerechnet, um 17:42 zuletzt gerechnet]
+  ok      je Bereich: Ring voll, Zahlen mit Zeit, Version und Rechenzeit, kein Satz zum Nachholen – 97 von 97 aktuell · zuletzt 22.12.26 17:42 · ORDX 1.0.0 · gerechnet in 2,9 s
+  ok      nichts veraltet: keine Tabelle, der Satz sagt es – Alles, was das Archiv aus seinen Medien gerechnet hat, passt zu dem, was heute in ihnen steht.
+  ok      Verweise nur, wo das Studio nachholen kann: Werkstatt, Ähnlichkeit, Migration
+  info    Bild: docs/pruefung/j2_zustand.png
+  ok      veraltet: Kennzahlen – [98 %, 5, 2 Versionen]
+  ok      darunter – [330 von 335, in 3 Bereichen, 0.9.0, 1.0.0]
+  ok      der Ring der Überführung steht bei 97 % (90 von 92), der der Merkmale bleibt voll – 0.97
+  ok      Ableitungen: der Weg nennt den Befehl im Studio und das Skript – 2 Zeilen veraltet – Werkstatt: „Alle veralteten Ableitungen erneuern“ – oder als ORD_DEMO @install/ableiten.sql
+  ok      Text: nur das Skript – 1 Zeile veraltet – als ORD_DEMO @install/volltext.sql
+  ok      Tabelle „Nicht aktuell“: fünf Zeilen mit Bereich, Medium und was – 5 Zeilen passen nicht mehr zu ihren Medien:
+  ok      die Kachel zieht mit – [98 % aktuell, 5 von 335 Zeilen veraltet]
+  info    Bild: docs/pruefung/j2_zustand_veraltet.png
+  ok      „Werkstatt öffnen“ – werkstatt
+  ok      „Ähnlichkeit öffnen“ – aehnlich
+  ok      „Migration öffnen“: Reiter Stand – Stand
+  ok      Doppelklick auf eine veraltete Zeile: das Medium im Betrachter – betrachter
+  ok      nachgeholt hat das Dashboard nichts – 0
+
+== 5 Prüfung
+  ok      Kennzahlen – [4.401, 315, 23 fallen, 1.0.0]
+  ok      darunter – [0 Fehler · 15 Info · 18 von 18 Teilen, Methoden, alle ersetzt und geprüft, von 33, 2 ohne Ersatz, ORD_DEMO 9b · ORDX 1.0.0]
+  ok      Selbsttest: 18 Teile, jeder mit Status, Tests, Dauer und Zeit; Teil 108 mit Wechsel – Abschluss · 429 · 2,2 s · 21.12.26 18:14
+  ok      der Satz darüber – Zuletzt gelaufen am 21.12.26 18:14 · Wechsel in 1 Teil
+  ok      Durchgänge: zwei, der neueste oben; der Verlauf ist eine Linie mit zwei Punkten – 21.12.26 18:10 · 58,2 s
+  ok      Matrix: 16 Quellen, jede mit „ersetzt von Methoden“, darunter das Paket von ORDX – 36 Fassungen · 30 werfen, 0 ohne Wirkung, 3 laufen, 0 nicht gerufen · geprüft am 22.12.26 18:20
+  ok      der Satz zur Matrix – 315 Methoden in 412 Fassungen, 282 werfen auf 21c – ersetzt 315, von einem Test genannt 315
+  ok      Abdeckung: zehn Pakete, ORDX_STILL mit 24 von 26
+  ok      Trockenlauf: was aus den Objekten wird, zusammen alle; „ohne Ersatz“ steht auch mit 0 da – [bleibt 10, fällt, ersetzt 8, fällt, teils ersetzt 10, fällt, entfällt 3, fällt, ohne Ersatz 2]
+  ok      Pakete von ORD_DEMO: elf, alle gültig, jedes mit seinem Stand – ORD_DEMO 1.0.0 (Stufe 9, 9b), ORDX 1.0.0 mit Engine 1.0.0 · 11 Pakete, alle gültig
+  info    Bild: docs/pruefung/j2_pruefung.png
+  ok      „Selbsttest“ führt in den Prüfstand, Reiter Selbsttest – Selbsttest
+  ok      „Matrix“ führt in den Prüfstand, Reiter Matrix – Matrix
+  ok      „Trockenlauf“ führt in die Migration, Reiter Trockenlauf – Trockenlauf
+  ok      gestartet hat das Dashboard nichts – 0
+  ok      ein Teil mit Fehlern, einer nie gelaufen: die Kennzahl wird rot und nennt beides – Zuletzt gelaufen am 21.12.26 18:14 · nicht in Ordnung: 94 Bilder · 1 Teil noch nie · Wechsel in 2 Teilen
+  ok      in der Tabelle: Teil 94 FEHLER mit „2 neu mit Fehler“, Teil 101 NIE GELAUFEN ohne Zahlen – 2 neu mit Fehler
+  ok      der letzte Durchgang ist nicht in Ordnung, der davor schon
+  ok      ein ungültiges Paket: Fassung rot, die Tabelle nennt es – ORD_DEMO 1.0.0 (Stufe 9, 9b), ORDX 1.0.0 mit Engine 1.0.0 · 11 Pakete, 1 ungültig
+  ok      ohne Matrix: die Kennzahl sagt „noch nicht geschrieben“, die Fläche nennt das Skript – Die Matrix ist noch nicht geschrieben – als ORD_DEMO @install/matrix.sql
+  ok      die Kachel zieht mit: Fehler im Streifen, Matrix fehlt – [2 Fehler, 15 Info in 17 von 18 Teilen · 21.12.26 18:14, Matrix noch nicht geschrieben, Trockenlauf: 23 von 33 Objekten fallen, 2 ohne Ersatz]
+  info    Bild: docs/pruefung/j2_pruefung_fehler.png
+  ok      ein Durchgang: ein Satz statt einer Linie, kein Wechsel – Bisher ein ganzer Durchgang (53,7 s) – ein Verlauf entsteht mit dem zweiten.
+  ok      ein ganzer Durchgang und zwei mit einem einzelnen Teil: drei in der Tabelle, weiter der Satz – er nennt die einzelnen – Bisher ein ganzer Durchgang (53,7 s) – ein Verlauf entsteht mit dem zweiten. Dazu 2 mit einzelnen Teilen.
+  ok      zwei ganze und zwei einzelne: vier in der Tabelle, die Linie hat nur die zwei ganzen – [1 Teile, 1 Teile, 18 Teile, 18 Teile]
+  ok      noch nie gelaufen: 0 von 18 Teilen, „Noch kein Durchgang.“ – Noch kein Teil ist gelaufen · 18 Teile noch nie · kein Wechsel gegen den Lauf davor
+  ok      40 Durchgänge: die Tabelle hat alle, die Linie die letzten 30 – 30
+
+== 6 Wann gelesen wird
+  ok      F5 liest Zustand und Prüfung neu, den Trockenlauf nicht (einmal je Verbindung, Entscheidung J-11 A) – 2 Trockenläufe, davon 2 aus der Migration
+  ok      kommt das Dashboard wieder nach vorn, liest es neu – der Reiter bleibt – Prüfung
+  ok      alle Abfragen des Dashboards laufen auf dem Faden der Sitzung, keine auf dem EDT – [ordstudio-db-Küstenarchiv]
+
+== 7 Bericht „Stand des Archivs“
+  ok      mit einem Stand: Bericht speichern und kopieren gehen
+  ok      Markdown: ein Titel und fünf Abschnitte wie die Reiter – [# Stand des Archivs, ## Bestand, ## Speicher, ## Läufe, ## Zustand, ## Prüfung]
+  ok      Kopf: die Verbindung, wann gelesen, die Fassung des Studios; darunter ORD_DEMO und ORDX – ORD_DEMO@PDBORCL · 21.3.0.0.0 · gelesen am 23.12.2026 um 01:25:52 · ORD_Studio 1.0.0
+  ok      Bestand: der Satz und je Art eine Zeile mit Medien, Status und Inhalt – | Bilder | 51 | 45 | 6 | 14,6 MB |
+  ok      Speicher: belegt, je Spur benutzt und belegt, die größten Medien
+  ok      Läufe: der Lauf mit Status, Dauer, Quelle und seine Schritte
+  ok      Zustand: der Satz, je Bereich die Sicht mit aktuell und gesamt
+  ok      Prüfung: Selbsttest je Teil, Durchgänge, Matrix je Quelle, Abdeckung, Trockenlauf, Pakete
+  ok      jede Tabelle hat in jeder Zeile gleich viele Spalten – []
+  ok      eine Zelle: ohne Zeilenwechsel, der Strich maskiert, null leer – a b\|c||
+  ok      gespeichert: UTF-8 ohne BOM, Zeilenenden LF, derselbe Text; die Statuszeile nennt die Datei – Bericht gespeichert: Stand_des_Archivs.md · 6174 Byte, 185 Zeilen
+  ok      lässt sich die Datei nicht schreiben: die Statuszeile sagt es, nichts bricht – Bericht nicht gespeichert: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-j2-8074192694966499566\gibt\es\nicht\x.md
+  info    Muster: docs/pruefung/j2_bericht_muster.md (aus dem künstlichen Archiv)
+  ok      veraltet: der Bericht nennt die Zeile mit dem Weg; ein Fehler steht beim Teil – | Text | D01 | de | als ORD_DEMO @install/volltext.sql |
+
+== 8 Ältere Datenbank, Größen, Themen, Fassung 1.0.0
+  ok      Trennen: leer, kein Bericht – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
+  ok      der Bestand steht da; im Zustand ist ein Bereich nicht lesbar, die anderen sind es – nicht lesbar: ORA-00942: Tabelle oder View nicht vorhanden
+  ok      in der Prüfung: Fassung „KA_INFO fehlt“, keine Pakete, Matrix nicht geschrieben, Trockenlauf nicht gerechnet – der Selbsttest steht da – Nicht gerechnet: Der Trockenlauf braucht KA_VERGLEICH (ORD_DEMO ab 8b).
+  ok      die Kachel Prüfung sagt es auch – [Matrix noch nicht geschrieben, Trockenlauf nicht gerechnet]
+  ok      die Kennzahl Trockenlauf – – nicht gerechnet
+  ok      der Bericht nennt, was fehlt, statt es wegzulassen
+  ok      der Umgebungscheck der Startseite warnt: ORD_DEMO nennt seine Fassung nicht – [WARNUNG nennt seine Fassung nicht (KA_INFO fehlt): vor 1.0.0 – in ORD_DEMO neu installieren (ersetzt ORDX und ORD_DEMO): als SYS @install/install.sql, dann als ORD_DEMO @install/laden.sql]
+  info    Bild: docs/pruefung/j2_vor_1_0.png
+  ok      mit ORD_DEMO 1.0.0: der Umgebungscheck ist grün und nennt Version, Stufe und Pakete
+  ok      kein Kopf ragt in die Zeile darunter (drei Breiten) – []
+  ok      breit: Matrix und Abdeckung nebeneinander; schmal: untereinander – true true
+  ok      die lange Tabelle der Teile steht am Ende, unter Verlauf, Matrix und Trockenlauf
+  info    Bild: docs/pruefung/j2_1536_uebersicht.png
+  info    Bild: docs/pruefung/j2_1536_zustand.png
+  info    Bild: docs/pruefung/j2_1536_pruefung.png
+  info    Bild: docs/pruefung/j2_thema.png
+  ok      alle Themen durchlaufen; im Thema Labor stehen die Zahlen noch da – 92 von 92 aktuell · zuletzt 22.12.26 17:42 · ORDX 1.0.0 · gerechnet in 2,8 s · 4.401
+  ok      Studio 1.0.0, Stufe J2; kein Modul ist geplant, die Modulleiste nennt keines als „geplant“ – 12 Module
+  ok      ORD_DEMO wird in 1.0.x erwartet, ORDX in 1.0.x – 1.0.0 / 1.0.0
+  ok      nichts bestätigt, keine Abfrage des Dashboards schreibt – 0 []
+  ok      keine Ausnahme auf dem EDT
+
+106 bestanden, 0 fehlgeschlagen, 12 Hinweise · 20227 ms

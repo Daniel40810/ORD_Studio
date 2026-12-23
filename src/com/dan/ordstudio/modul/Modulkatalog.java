@@ -86,13 +86,14 @@ public final class Modulkatalog {
                             "Zehn Fragen an beide Archive: Antwort, Zeiten, Zugriffsweg, SQL",
                             "Platz je Spur, belegt und benutzt",
                             "Trockenlauf 26ai: was ohne Oracle Multimedia fällt und was es ersetzt")),
-            new Eintrag("dashboard", "Dashboard", Glyphe.DASHBOARD, "J1–J2", "9", "Bestand, Speicher, Läufe",
+            new Eintrag("dashboard", "Dashboard", Glyphe.DASHBOARD, "J1–J2", "9", "Bestand, Zustand, Prüfung",
                     "Mit ORD_DEMO 1.0: das Küstenarchiv im Ganzen.", List.of(
                             "Übersicht aus Kacheln, ein Klick öffnet die Ansicht",
                             "Bestand: Arten, Status, Sammlungen, Formate, Orte – ein Klick öffnet das Archiv mit dem Filter",
-                            "Speicher: Platz je Spur, Inhalte je Art, die größten Medien",
-                            "Läufe: Verlauf, Schritte und die langsamsten Medien",
-                            "Zustand der abgeleiteten Daten, Prüfung und Bericht (J2)"))));
+                            "Speicher und Läufe: Platz je Spur, Verlauf, Schritte, die langsamsten Medien",
+                            "Zustand der abgeleiteten Daten: was aktuell ist und wo nachgeholt wird",
+                            "Prüfung: Selbsttest mit Verlauf, Kompatibilitätsmatrix, Trockenlauf",
+                            "Bericht „Stand des Archivs“ als Markdown"))));
 
     private Modulkatalog() {
     }

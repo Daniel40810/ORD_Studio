@@ -1,0 +1,79 @@
+ORD_Studio · J2 Check – Zustand, Prüfung, Bericht gegen PDBORCL
+Lauf 23.12.2026 01:24:03 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
+  info    verbunden: ORD_DEMO@PDBORCL · 21.3.0.0.0 (Studio-Sitzung und Vergleichsverbindung)
+  info    vorher: Medien 92, Ableitungen 71, veraltet 0, Ladeläufe 1, Prüfläufe 37, Prüfzeilen 2653, Matrix 315 (zuletzt 22.12.2026 22:54:29)
+
+== 1 Gelesen
+  ok      das Dashboard ist gelesen: Stand, Zustand, Prüfung, Trockenlauf – ORD_DEMO@PDBORCL · 21.3.0.0.0 · gelesen um 01:24:17 in 100 ms · Ohne Oracle Multimedia fallen 55 von 108 Objekten; was aus ihnen wird:
+  ok      im Zustand ist jeder Bereich lesbar – []
+  info    Zustand gelesen in 251 ms
+
+== 2 Zustand gegen eigene Abfragen
+  ok      Ableitungen (KA_ABLEITUNGSBAUM): Zeilen, veraltet, aktuell, zuletzt, Rechenzeit, Versionen – 71 von 71 aktuell, zuletzt 2026-12-22T22:59:11, ORDX [1.0.0]
+  ok      Ableitungen: so steht es da, der Ring zeigt den Anteil – 71 von 71 aktuell · zuletzt 22.12.26 22:59 · ORDX 1.0.0 · gerechnet in 15,2 s
+  ok      Merkmale (KA_BILDMERKMALE): Zeilen, veraltet, aktuell, zuletzt, Rechenzeit, Versionen – 52 von 52 aktuell, zuletzt 2026-12-22T22:59:11, ORDX [1.0.0]
+  ok      Merkmale: so steht es da, der Ring zeigt den Anteil – 52 von 52 aktuell · zuletzt 22.12.26 22:59 · ORDX 1.0.0 · gerechnet in 14,3 s
+  ok      Metadaten (KA_METADATENSTAND): Zeilen, veraltet, aktuell, zuletzt, Rechenzeit, Versionen – 92 von 92 aktuell, zuletzt 2026-12-22T22:59:11, ORDX [1.0.0]
+  ok      Metadaten: so steht es da, der Ring zeigt den Anteil – 92 von 92 aktuell · zuletzt 22.12.26 22:59 · ORDX 1.0.0 · gerechnet in 1,2 s
+  ok      Text (KA_TEXTSTAND): Zeilen, veraltet, aktuell, zuletzt, Rechenzeit, Versionen – 13 von 13 aktuell, zuletzt 2026-12-22T22:59:09, ORDX [1.0.0]
+  ok      Text: so steht es da, der Ring zeigt den Anteil – 13 von 13 aktuell · zuletzt 22.12.26 22:59 · ORDX 1.0.0 · gerechnet in 11,0 s
+  ok      Überführung (KA_MODERNSTAND): Zeilen, veraltet, aktuell, zuletzt, Rechenzeit, Versionen – 92 von 92 aktuell, zuletzt 2026-12-22T22:59:11, ORDX [1.0.0]
+  ok      Überführung: so steht es da, der Ring zeigt den Anteil – 92 von 92 aktuell · zuletzt 22.12.26 22:59 · ORDX 1.0.0 · gerechnet in 1,5 s
+  ok      Ableitungen: so viele Zeilen wie die Tabelle KA_ABLEITUNG – 71
+  ok      Überführung: so viele Zeilen wie Medien – 92
+  ok      Kennzahlen: Anteil, aktuell von gesamt, veraltet – 100 % · 320 von 320 · 0 veraltet
+  ok      die Tabelle „Nicht aktuell“ hat genau die veralteten Zeilen – Alles, was das Archiv aus seinen Medien gerechnet hat, passt zu dem, was heute in ihnen steht.
+  info    Bild: docs/pruefung/j2_check_zustand.png
+  ok      in der Prüfung ist alles lesbar – []
+  info    Prüfung gelesen in 255 ms
+
+== 3 Selbsttest
+  ok      Teile wie KA_SELBSTTEST.teile – 18
+  ok      je Teil der letzte Lauf aus KA_PRUEFLAUF: Status, Tests, ok, Fehler, Info, Dauer, Zeit, ORDX – 18 Teile
+  ok      Summen: Tests, Fehler, Info, gelaufene Teile – 1314 Tests, 0 Fehler, 10 Info in 18 von 18 Teilen
+  ok      die Kennzahl nennt sie – 1.314 · 0 Fehler · 10 Info · 18 von 18 Teilen
+  ok      der Wechsel gegen den Lauf davor, je Teil aus KA_PRUEFVERGLEICH – Wechsel in 0 Teilen
+  ok      Durchgänge: zusammen alle Läufe von KA_PRUEFLAUF, alle Tests, alle Fehler, die ganze Zeit; der erste beginnt mit dem ersten Lauf – 3 Durchgänge aus 37 Läufen: [18 Teile, 18 Teile, 1 Teile]
+  ok      in keinem Durchgang läuft ein Teil zweimal; die Tabelle zeigt alle, die Linie die ganzen Durchgänge (höchstens 30) – 2 ganze Durchgänge: 2 Punkte
+
+== 4 Matrix und Abdeckung
+  ok      Matrix gegen KA_KOMPATIBILITAET: Methoden, Fassungen, werfen, ersetzt, geprüft – 315 Methoden in 412 Fassungen, 412 werfen, 315 ersetzt, 315 geprüft
+  ok      je Quelle: Methoden und ersetzte, 17 Quellen in 17 Zeilen – [] []
+  ok      die Kennzahl nennt die Methoden – 315 · Methoden, alle ersetzt und geprüft
+  ok      Abdeckung je Paket von ORDX gegen KA_MATRIX.abdeckung – 362 von 362 Unterprogrammen nennt ein Test
+
+== 5 Trockenlauf, Fassung, Pakete
+  ok      Trockenlauf: Objekte und wie viele fallen – 55 von 108
+  ok      was aus den Objekten wird, je Zeile gegen KA_TROCKENLAUF; zusammen alle – [bleibt 53, fällt, ersetzt 10, fällt, teils ersetzt 16, fällt, entfällt 27, fällt, ohne Ersatz 2]
+  ok      Fassung: ORD_DEMO aus KA_INFO, ORDX und seine Engine aus ORDX_INFO – ORD_DEMO 1.0.0 (Stufe 9, 9b), ORDX 1.0.0 mit Engine 1.0.0 · 11 Pakete, alle gültig
+  ok      ORD_DEMO und ORDX in der Fassung, für die das Studio gebaut ist – ORD_DEMO 1.0.0 / ORDX 1.0.0, Studio 1.0.0 J2
+  ok      Pakete von ORD_DEMO: jedes steht im Katalog, gültig wie dort – 11 Pakete, 0 ungültig: [KA_ABLEITEN 7b, KA_AEHNLICH 6b, KA_LADEN 9a, KA_MATRIX 9a, KA_META 7b, KA_MIGRATION 8a, KA_RAUM 7b, KA_SELBSTTEST 9a, KA_SUCHE 7c, KA_VERGLEICH 8b, KA_VOLLTEXT 7c]
+  info    Bild: docs/pruefung/j2_check_pruefung.png
+
+== 6 Die Sprünge
+  ok      „Selbsttest“ öffnet den Prüfstand, Reiter Selbsttest – pruefstand › Selbsttest
+  ok      „Matrix“ öffnet den Prüfstand, Reiter Matrix – pruefstand › Matrix
+  ok      „Trockenlauf“ öffnet die Migration, Reiter Trockenlauf – migration › Trockenlauf
+  ok      Zustand › „Migration › Stand öffnen“ – migration › Stand
+  ok      Zustand › „Werkstatt öffnen“ und „Ähnlichkeit öffnen“ – true aehnlich
+  ok      gestartet hat das Dashboard nichts: so viele Prüfläufe wie vorher – 37
+
+== 7 Übersicht und Umgebungscheck
+  ok      Kachel Zustand: der Anteil und die Zeilen wie im Reiter – 100 % aktuell · [320 Zeilen in 5 Bereichen, nichts nachzuholen, Ableitungen 71/71 · Merkmale 52/52 · Metadaten 92/92, Text 13/13 · Überführung 92/92]
+  ok      Kachel Prüfung: Tests, Fehler und Teile wie im Reiter – 1.314 Tests · [0 Fehler, 10 Info in 18 von 18 Teilen · 22.12.26 22:54, Matrix: 315 Methoden, alle ersetzt, alle geprüft, Trockenlauf: 55 von 108 Objekten fallen, 2 ohne Ersatz]
+  info    Bild: docs/pruefung/j2_check_uebersicht.png
+  ok      Umgebungscheck der Startseite: ORD_DEMO mit Version, Stufe und Paketen, grün – OK · Version 1.0.0, Stufe 9 (9b) · 11 Pakete gültig
+  ok      kein Punkt des Umgebungschecks ist rot – []
+  ok      Studio 1.0.0 J2: kein Modul ist mehr geplant
+
+== 8 Bericht „Stand des Archivs“
+  ok      der Bericht hat einen Titel und fünf Abschnitte – 210 Zeilen
+  ok      er nennt die Medien, die Methoden der Matrix und den Trockenlauf wie die Datenbank
+  ok      nichts fehlt: kein „Nicht gelesen“, kein „nicht lesbar“, kein „nicht gemessen“
+  ok      gespeichert als UTF-8, derselbe Text – docs/pruefung/j2_check_bericht.md · 8163 Byte
+
+== 9 Nichts verändert
+  ok      Zählung vorher = nachher – Medien 92, Ableitungen 71, veraltet 0, Ladeläufe 1, Prüfläufe 37, Prüfzeilen 2653, Matrix 315 (zuletzt 22.12.2026 22:54:29)
+  ok      keine offene Transaktion in der Studio-Sitzung
+
+50 bestanden, 0 fehlgeschlagen, 7 Hinweise · 26136 ms

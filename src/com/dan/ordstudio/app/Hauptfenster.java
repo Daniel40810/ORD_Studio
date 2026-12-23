@@ -270,7 +270,7 @@ public final class Hauptfenster {
             }
         });
         betrachterModul.modern().ueberfuehrer(migrationModul::ueberfuehren, migrationModul::kannUeberfuehren);
-        // Dashboard (J1): liest nur; ein Klick führt ins Archiv mit dem passenden Filter oder in ein anderes Modul
+        // Dashboard (J1, J2): liest nur; ein Klick führt ins Archiv mit dem passenden Filter oder in ein anderes Modul
         dashboardModul = new DashboardModul(new DashboardModul.Ziele() {
             @Override
             public void archiv(com.dan.ordstudio.daten.Filter f, Gruppierung g, String knoten) {
@@ -298,6 +298,8 @@ public final class Hauptfenster {
                 modulOeffnen(kennung);
                 if (reiter != null && kennung.equals(migrationModul.kennung())) {
                     migrationModul.reiterWaehlen(reiter);
+                } else if (reiter != null && kennung.equals(pruefstandModul.kennung())) {
+                    pruefstandModul.reiterWaehlen(reiter);
                 }
             }
 
@@ -766,7 +768,7 @@ public final class Hauptfenster {
                 .hilfe("Kachelserver, Quellenangabe und die Ablage auf der Platte");
     }
 
-    /** Die Befehle des Dashboards (Stufe J1). */
+    /** Die Befehle des Dashboards (Stufen J1 und J2). */
     private void dashboardBefehle() {
         DashboardModul x = dashboardModul;
         for (String r : DashboardModul.REITER) {
@@ -780,6 +782,10 @@ public final class Hauptfenster {
             x.neuLesen();
         }, x::kannLesen).hilfe("Bestand, Speicher und Läufe neu lesen – wie F5, wenn das Dashboard vorn ist");
         neu("dashboard.platz.neu", "Dashboard", "Platz je Spur neu messen", null, x::platzNeu, x::kannLesen);
+        neu("dashboard.bericht", "Dashboard", "Bericht speichern …", null, x::berichtSichernFragen, x::kannBericht)
+                .hilfe("„Stand des Archivs“ als Markdown: alles, was das Dashboard zeigt");
+        neu("dashboard.bericht.kopieren", "Dashboard", "Bericht kopieren", null, x::berichtKopieren, x::kannBericht)
+                .hilfe("Derselbe Bericht in die Zwischenablage");
     }
 
     /** Ein Reitername als Teil einer Befehlskennung: klein, Umlaute aufgelöst. */

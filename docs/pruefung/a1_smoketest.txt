@@ -1,9 +1,9 @@
 ORD_Studio · A1 SmokeTest – Hülle, Verbindung, Startübersicht ohne Datenbank
-Lauf 23.12.2026 00:30:33 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-a1-3316712718313796070
+Lauf 23.12.2026 01:28:15 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-a1-4403612669316865155
 
 == 1 Ablage und Einstellungen
-  ok      Ablage folgt ordstudio.home – C:\Users\Dan40810\AppData\Local\Temp\ordstudio-a1-3316712718313796070
+  ok      Ablage folgt ordstudio.home – C:\Users\Dan40810\AppData\Local\Temp\ordstudio-a1-4403612669316865155
   ok      Vorgabe für fehlenden Text – x
   ok      Vorgabe für fehlende Zahl – 7
   ok      einstellungen.properties geschrieben – einstellungen.properties
@@ -80,7 +80,7 @@ Lauf 23.12.2026 00:30:33 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      Fehler kommt auf dem EDT an – java.sql.SQLException: ORA-00942: Tabelle oder View nicht vorhanden (FakeJdbc kennt: SELECT * FROM gibtsnicht)
   ok      gescheiterte Anweisung im Protokoll
   ok      beschäftigt mit „Schlafen“
-  ok      Abbrechen beendet die Anweisung mit ORA-01013 – 206 ms · java.sql.SQLException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  ok      Abbrechen beendet die Anweisung mit ORA-01013 – 208 ms · java.sql.SQLException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
   ok      Protokoll: Abbruch angefordert
   ok      nichts mehr zum Abbrechen
   ok      Sitzung danach weiter nutzbar – 1
@@ -109,11 +109,13 @@ Lauf 23.12.2026 00:30:33 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      letzter Ladelauf – Ladelauf[id=1, status=FERTIG, gestartet=20.12.2026 16:31, dauerMs=2166, tiefe=STRUKTUR, filter=null, ordxVersion=0.5.2, manifestVersion=3c, anzahl=92, analysiert=82, mitWarnung=8, fehler=10, dubletten=4]
   ok      Platz und Kontingent – 132,8 MB
   ok      Directories mit Rechten – [Verzeichnis[name=ORD_DEMO_MEDIEN, pfad=C:\ORD_DEMO\media, lesen=true, schreiben=false], Verzeichnis[name=ORD_DEMO_EXPORT, pfad=C:\ORD_DEMO\export, lesen=true, schreiben=true]]
-  ok      15 Anweisungen (seit A2 mit Katalog und Stempel, seit D1 mit KA_LADEN-Stand) – 15
-  ok      alle im Protokoll – 15
+  ok      ORD_DEMO 1.0.0, Stufe 9 (9b), elf Pakete, alle gültig (seit J2 aus KA_INFO) – 1.0.0 · 9 (9b) · 11 · []
+  ok      18 Anweisungen (seit A2 mit Katalog und Stempel, seit D1 mit KA_LADEN-Stand, seit J2 mit KA_INFO) – 18
+  ok      alle im Protokoll – 18
   ok      Bindewerte der Directories im Protokoll
-  ok      elf Prüfpunkte (seit D1 mit dem Lader) – 11
-  ok      alle OK – Java OK; ORDX-Engine (JAR) OK; ORD_DEMO-Repo OK; Sitzung OK; ORDX (Datenbank) OK; ORDSYS-Methoden OK; ORD_DEMO_MEDIEN OK; ORD_DEMO_EXPORT OK; Letzter Ladelauf OK; Lader (KA_LADEN) OK; Belegter Platz OK
+  ok      zwölf Prüfpunkte (seit D1 mit dem Lader, seit J2 mit ORD_DEMO) – 12
+  ok      ORD_DEMO: Version, Stufe, Pakete – Version 1.0.0, Stufe 9 (9b) · 11 Pakete gültig
+  ok      alle OK – Java OK; ORDX-Engine (JAR) OK; ORD_DEMO-Repo OK; Sitzung OK; ORDX (Datenbank) OK; ORDSYS-Methoden OK; ORD_DEMO (Datenbank) OK; ORD_DEMO_MEDIEN OK; ORD_DEMO_EXPORT OK; Letzter Ladelauf OK; Lader (KA_LADEN) OK; Belegter Platz OK
   ok      ohne Datenbank: Datenbank offen – OFFEN
   ok      Java 17 – FEHLER
   ok      Engine-JAR fehlt – FEHLER
@@ -122,6 +124,10 @@ Lauf 23.12.2026 00:30:33 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      JAR ≠ Datenbank – WARNUNG
   ok      ohne ORDX: Rest trotzdem gelesen – [ORDX: ORA-00904: "ORDX"."ORDX_INFO": ungültiger Bezeichner]
   ok      ohne ORDX: Fehler – FEHLER
+  ok      ohne KA_INFO (ORD_DEMO vor 1.0.0): Warnung mit dem Weg, alles Übrige gelesen – nennt seine Fassung nicht (KA_INFO fehlt): vor 1.0.0 – in ORD_DEMO neu installieren (ersetzt ORDX und ORD_DEMO): als SYS @install/install.sql, dann als ORD_DEMO @install/laden.sql
+  ok      ein Paket ungültig: Fehler mit seinem Namen – Version 1.0.0, Stufe 9 (9b) · ungültig: KA_SUCHE von 11 Paketen
+  ok      andere Fassung: Warnung, nennt die erwartete – Version 1.1.0, Stufe 9 (9b) · erwartet 1.0.0 · 11 Pakete gültig
+  ok      die dritte Stelle zählt nicht – OK
   ok      Export nicht beschreibbar – FEHLER
   ok      ORDSYS-Methoden aktiv – WARNUNG
   ok      mit DBA-Rolle – WARNUNG
@@ -171,11 +177,11 @@ Lauf 23.12.2026 00:30:33 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      Sammlungen – 7
   ok      Belegt – 132,8 MB
   ok      Ladelauf – Lauf 1 · 20.12.2026 16:31 · FERTIG · STRUKTUR · 2,2 s | 92 Medien: 82 analysiert (8 mit Warnung), 10 Fehler, 4 Dubletten · ORDX 0.5.2 · Manifest 7c
-  ok      Umgebungscheck: Datenbankteil OK (seit D1 acht Punkte) – Sitzung OK; ORDX (Datenbank) OK; ORDSYS-Methoden OK; ORD_DEMO_MEDIEN OK; ORD_DEMO_EXPORT OK; Letzter Ladelauf OK; Lader (KA_LADEN) OK; Belegter Platz OK
+  ok      Umgebungscheck: Datenbankteil OK (seit D1 acht Punkte, seit J2 neun mit ORD_DEMO) – Sitzung OK; ORDX (Datenbank) OK; ORDSYS-Methoden OK; ORD_DEMO (Datenbank) OK; ORD_DEMO_MEDIEN OK; ORD_DEMO_EXPORT OK; Letzter Ladelauf OK; Lader (KA_LADEN) OK; Belegter Platz OK
   info    Umgebungscheck lokal: Java OK; ORDX-Engine (JAR) OK; ORD_DEMO-Repo OK; Vorschau-Ablage OK
   ok      Statuszeile: ORDX und JAR – ORDX 1.0.0 · JAR 1.0.0
   ok      verbunden: Trennen möglich
-  ok      alle Anweisungen auf dem Faden der Sitzung – {ordstudio-db-Küstenarchiv=18}
+  ok      alle Anweisungen auf dem Faden der Sitzung – {ordstudio-db-Küstenarchiv=21}
   ok      Protokollansicht zeigt Verbinden und Anweisungen
   ok      F5 liest neu
   ok      Hauptfenster gezeichnet – 1536×816
@@ -183,7 +189,7 @@ Lauf 23.12.2026 00:30:33 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      Schalter „Labor“ an
   ok      getrennt: Verbindung zu, ROLLBACK, kein COMMIT – 1 Rollbacks
   ok      getrennt: Karten leer, Statuszeile ohne Sitzung
-  ok      Über: Version und Stufe – 0.19.0 · Stufe J1
+  ok      Über: Version und Stufe – 1.0.0 · Stufe J2
   ok      gemerkte Module – archiv,labor,karte
   ok      gemerktes Thema – labor
   ok      nach Neustart: Module wieder offen – [start, archiv, labor, karte]
@@ -199,4 +205,4 @@ Lauf 23.12.2026 00:30:33 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      packaging/ORD_Studio.ico liegt bereit – 47566 Byte
   ok      build.xml hat das Ziel exe
 
-179 bestanden, 0 fehlgeschlagen, 3 Hinweise · 9213 ms
+185 bestanden, 0 fehlgeschlagen, 3 Hinweise · 9331 ms

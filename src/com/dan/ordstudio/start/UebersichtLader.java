@@ -35,6 +35,7 @@ public final class UebersichtLader {
         teil(u, "ORDX", () -> ordx(a, u));
         teil(u, "Archiv", () -> archiv(a, u));
         teil(u, "Lader", () -> lader(a, u));
+        teil(u, "ORD_DEMO", () -> ordDemo(a, u));
         teil(u, "Ladelauf", () -> lauf(a, u));
         teil(u, "Platz", () -> platz(a, u));
         teil(u, "Directories", () -> verzeichnisse(a, u));
@@ -87,6 +88,22 @@ public final class UebersichtLader {
         u.ladenStand = Laeufe.stand(a);
         if (Laeufe.ab4d(u.ladenStand)) {
             u.hinzugefuegt = a.zahl("SELECT COUNT(*) FROM ka_medium WHERE herkunft = 'HINZUGEFUEGT'");
+        }
+    }
+
+    /** Fassung und Pakete von ORD_DEMO (seit J2). Ohne {@code KA_INFO} – ORD_DEMO vor 1.0.0 – bleibt die Fassung leer. */
+    private static void ordDemo(Abfrage a, Uebersicht u) throws SQLException {
+        if (a.zahl("SELECT COUNT(*) FROM user_objects WHERE object_name = 'KA_INFO' AND object_type = 'PACKAGE'") == 0) {
+            return;
+        }
+        Object[] z = a.zeilen("SELECT ka_info.version, ka_info.stufe, ka_info.teilstufe FROM dual").get(0);
+        u.ordDemoVersion = text(z[0]);
+        u.ordDemoStufe = text(z[1]) + " (" + text(z[2]) + ")";
+        for (Object[] p : a.zeilen("SELECT p.paket, p.stand, p.status FROM TABLE(ka_info.pakete) p ORDER BY p.paket")) {
+            u.pakete++;
+            if (!"VALID".equals(text(p[2]))) {
+                u.paketeUngueltig.add(text(p[0]));
+            }
         }
     }
 

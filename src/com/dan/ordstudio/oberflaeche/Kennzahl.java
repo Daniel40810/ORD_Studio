@@ -77,6 +77,11 @@ public class Kennzahl extends JComponent {
         repaint();
     }
 
+    /** Die gesetzte Akzentfarbe oder {@code null} (für Prüfklassen). */
+    public Color akzent() {
+        return akzent;
+    }
+
     /**
      * Kompakt: 64 statt 96 Pixel hoch, kleinere Zahl und Glyphe (seit D2 im Lade-Leitstand, wo die
      * Höhe für Zeitleiste und Schritte gebraucht wird).

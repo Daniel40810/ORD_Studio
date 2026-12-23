@@ -186,6 +186,18 @@ public final class A1Check {
         }
         p.gleich("ORDX-Version", version, u.ordxVersion);
         p.gleich("ORDSYS-Methoden aus", "NEIN", u.ordsysAktiv);
+        // seit J2: die Fassung von ORD_DEMO und seine Pakete aus KA_INFO
+        String demo;
+        try (CallableStatement cs = ref.prepareCall("BEGIN :1 := ka_info.version; END;")) {
+            cs.registerOutParameter(1, Types.VARCHAR);
+            cs.execute();
+            demo = cs.getString(1);
+        }
+        long pakete = zahl("SELECT COUNT(*) FROM TABLE(ka_info.pakete)");
+        long ungueltig = zahl("SELECT COUNT(*) FROM TABLE(ka_info.pakete) WHERE status <> 'VALID'");
+        p.pruefe("ORD_DEMO-Version und Pakete wie KA_INFO", demo != null && demo.equals(u.ordDemoVersion) && pakete
+                == u.pakete && ungueltig == u.paketeUngueltig.size(), u.ordDemoVersion + ", Stufe " + u.ordDemoStufe + ", "
+                        + u.pakete + " Pakete, " + u.paketeUngueltig.size() + " ungültig");
 
         long letzter = zahl("SELECT NVL(MAX(lauf_id), 0) FROM ka_ladelauf");
         p.pruefe("letzter Ladelauf", u.lauf != null && u.lauf.id() == letzter, String.valueOf(u.lauf));
@@ -221,7 +233,7 @@ public final class A1Check {
             return;
         }
         List<Punkt> punkte = Umgebungscheck.pruefen(Umgebungscheck.lokal(), u);
-        p.gleich("zwölf Prüfpunkte (A2: Vorschau-Ablage, D1: Lader)", 12, punkte.size());
+        p.gleich("dreizehn Prüfpunkte (A2: Vorschau-Ablage, D1: Lader, J2: ORD_DEMO)", 13, punkte.size());
         for (Punkt q : punkte) {
             p.pruefe(q.name() + ": " + q.ampel().text(), q.ampel() == Ampel.OK, q.hinweis());
         }
@@ -234,7 +246,7 @@ public final class A1Check {
         Uebersicht zweit = s.jetzt("Startübersicht", a -> UebersichtLader.laden(a, s));
         List<Protokoll.Eintrag> l = Protokoll.eintraege();
         long sql = l.stream().filter(Protokoll.Eintrag::istSql).count();
-        p.gleich("15 Anweisungen protokolliert (A2: Katalog und Stempel, D1: Stand von KA_LADEN)", 15L, sql);
+        p.gleich("18 Anweisungen protokolliert (A2: Katalog und Stempel, D1: Stand von KA_LADEN, J2: KA_INFO)", 18L, sql);
         p.pruefe("alle ohne Fehler, mit Dauer und Zeilen", l.stream().filter(Protokoll.Eintrag::istSql)
                 .allMatch(e -> e.fehler == null && e.dauerMs >= 0 && e.zeilen >= 0), null);
         p.pruefe("Bindewerte der Directories", l.stream().anyMatch(e -> e.istSql()

@@ -1,5 +1,5 @@
 ORD_Studio · A1 Check – Verbindung und Startübersicht gegen PDBORCL
-Lauf 23.12.2026 00:32:52 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
+Lauf 23.12.2026 01:30:38 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
   info    verbunden: ORD_DEMO@PDBORCL über jdbc:oracle:thin:@//localhost:1521/PDBORCL (Studio-Sitzung und Vergleichsverbindung)
 
 == 1 Verbindung über das Studio
@@ -15,8 +15,8 @@ Lauf 23.12.2026 00:32:52 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
 
 == 2 Startübersicht gegen eigene Abfragen
   ok      gelesen ohne Probleme – []
-  ok      auf dem Faden der Sitzung – ordstudio-db-A1_Check · 202 ms
-  info    langsamste Anweisung beim ersten Lesen: 40 ms · SELECT DISTINCT privilege FROM all_tab_privs WHERE table_name = ? AND grantee IN (USER, 'P
+  ok      auf dem Faden der Sitzung – ordstudio-db-A1_Check · 285 ms
+  info    langsamste Anweisung beim ersten Lesen: 80 ms · SELECT DISTINCT privilege FROM all_tab_privs WHERE table_name = ? AND grantee IN (USER, 'P
   ok      Medien – 92
   ok      analysiert – 82
   ok      davon mit Warnung – 8
@@ -28,6 +28,7 @@ Lauf 23.12.2026 00:32:52 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      belegter Platz – 299237376
   ok      ORDX-Version – 1.0.0
   ok      ORDSYS-Methoden aus – NEIN
+  ok      ORD_DEMO-Version und Pakete wie KA_INFO – 1.0.0, Stufe 9 (9b), 11 Pakete, 0 ungültig
   ok      letzter Ladelauf – Ladelauf[id=1, status=FERTIG, gestartet=22.12.2026 22:45, dauerMs=64429, tiefe=STRUKTUR, filter=null, ordxVersion=1.0.0, manifestVersion=7c, anzahl=92, analysiert=82, mitWarnung=8, fehler=10, dubletten=4]
   ok      Ladelauf passt zum Bestand – 92/82/8/10/4
   ok      ORD_DEMO_MEDIEN lesbar, manifest.json darin – C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
@@ -35,7 +36,7 @@ Lauf 23.12.2026 00:32:52 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   info    Platz: 285,4 MB [ORD_DEMO_DATA], Kontingent {ORD_DEMO_DATA=-1}
 
 == 3 Umgebungscheck
-  ok      zwölf Prüfpunkte (A2: Vorschau-Ablage, D1: Lader) – 12
+  ok      dreizehn Prüfpunkte (A2: Vorschau-Ablage, D1: Lader, J2: ORD_DEMO) – 13
   ok      Java: OK – 21.0.8 (Oracle Corporation)
   ok      ORDX-Engine (JAR): OK – Version 1.0.0 wie erwartet
   ok      ORD_DEMO-Repo: OK – Manifest 7c, 92 Medien fürs Archiv · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO
@@ -43,6 +44,7 @@ Lauf 23.12.2026 00:32:52 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      Sitzung: OK – ORD_DEMO@PDBORCL
   ok      ORDX (Datenbank): OK – Version 1.0.0, Stufe 9 (9b) · OJVM Java 1.8.0_301
   ok      ORDSYS-Methoden: OK – aus – ORDX übernimmt
+  ok      ORD_DEMO (Datenbank): OK – Version 1.0.0, Stufe 9 (9b) · 11 Pakete gültig
   ok      ORD_DEMO_MEDIEN: OK – lesbar · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
   ok      ORD_DEMO_EXPORT: OK – beschreibbar · C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\export
   ok      Letzter Ladelauf: OK – Lauf 1 vom 22.12.2026 22:45: FERTIG
@@ -50,17 +52,17 @@ Lauf 23.12.2026 00:32:52 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      Belegter Platz: OK – 285,4 MB · ORD_DEMO_DATA 285,4 MB (unbegrenzt)
 
 == 4 Protokoll
-  ok      15 Anweisungen protokolliert (A2: Katalog und Stempel, D1: Stand von KA_LADEN) – 15
+  ok      18 Anweisungen protokolliert (A2: Katalog und Stempel, D1: Stand von KA_LADEN, J2: KA_INFO) – 18
   ok      alle ohne Fehler, mit Dauer und Zeilen
   ok      Bindewerte der Directories
-  info    Summe der Anweisungen 137 ms, Übersicht 158 ms
+  info    Summe der Anweisungen 153 ms, Übersicht 176 ms
   ok      SQL-Skript enthält die Anweisungen
   ok      Tagesdatei geschrieben – C:\Users\Dan40810\.ordstudio\protokoll\ordstudio-2026-12-23.log
 
 == 5 Abbrechen
-  ok      rechnender Block (10 s) nach 0,7 s mit ORA-01013 beendet – 817 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
-  ok      SLEEP(5): Abbruch kommt an (ORA-01013) – 5007 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
-  info    SLEEP(5) endet nach 5007 ms – die schlafende Sitzung bemerkt den Abbruch erst nach dem Aufwachen
+  ok      rechnender Block (10 s) nach 0,7 s mit ORA-01013 beendet – 793 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  ok      SLEEP(5): Abbruch kommt an (ORA-01013) – 5006 ms · java.sql.SQLTimeoutException: ORA-01013: Benutzer hat Abbruch des aktuellen Vorgangs angefordert
+  info    SLEEP(5) endet nach 5006 ms – die schlafende Sitzung bemerkt den Abbruch erst nach dem Aufwachen
   ok      Sitzung danach nutzbar – 1
 
 == 6 Nichts verändert
@@ -70,4 +72,4 @@ Lauf 23.12.2026 00:32:52 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
 == 7 Trennen
   ok      Sitzung und Verbindung zu
 
-49 bestanden, 0 fehlgeschlagen, 6 Hinweise · 14615 ms
+51 bestanden, 0 fehlgeschlagen, 6 Hinweise · 14993 ms

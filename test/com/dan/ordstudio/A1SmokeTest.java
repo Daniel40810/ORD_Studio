@@ -507,7 +507,11 @@ public final class A1SmokeTest {
                 && u.verzeichnisse.get(UebersichtLader.EXPORT).schreiben(), u.verzeichnisse.values().toString());
         List<FakeJdbc.Anweisung> anw = fake.ausgefuehrt();
         long imProtokoll = Protokoll.eintraege().stream().filter(Protokoll.Eintrag::istSql).count();
-        p.gleich("15 Anweisungen (seit A2 mit Katalog und Stempel, seit D1 mit KA_LADEN-Stand)", 15, anw.size());
+        p.pruefe("ORD_DEMO 1.0.0, Stufe 9 (9b), elf Pakete, alle gültig (seit J2 aus KA_INFO)", "1.0.0".equals(
+                u.ordDemoVersion) && "9 (9b)".equals(u.ordDemoStufe) && u.pakete == 11 && u.paketeUngueltig.isEmpty(),
+                u.ordDemoVersion + " · " + u.ordDemoStufe + " · " + u.pakete + " · " + u.paketeUngueltig);
+        p.gleich("18 Anweisungen (seit A2 mit Katalog und Stempel, seit D1 mit KA_LADEN-Stand, seit J2 mit KA_INFO)", 18,
+                anw.size());
         p.gleich("alle im Protokoll", (long) anw.size(), imProtokoll);
         p.pruefe("Bindewerte der Directories im Protokoll", Protokoll.eintraege().stream()
                 .anyMatch(e -> e.istSql() && e.bindewerte.contains("'ORD_DEMO_EXPORT'")), null);
@@ -515,7 +519,9 @@ public final class A1SmokeTest {
         Umgebungscheck.Lokal gut = new Umgebungscheck.Lokal(21, "21.0.8 (Oracle)", Version.ORDX_ERWARTET, null,
                 new File("ORD_DEMO/media"), "3c", 92, null);
         List<Punkt> punkte = Umgebungscheck.pruefen(gut, u);
-        p.gleich("elf Prüfpunkte (seit D1 mit dem Lader)", 11, punkte.size());
+        p.gleich("zwölf Prüfpunkte (seit D1 mit dem Lader, seit J2 mit ORD_DEMO)", 12, punkte.size());
+        p.pruefe("ORD_DEMO: Version, Stufe, Pakete", hinweis(punkte, "ORD_DEMO (Datenbank)").equals("Version 1.0.0, Stufe"
+                + " 9 (9b) · 11 Pakete gültig"), hinweis(punkte, "ORD_DEMO (Datenbank)"));
         p.pruefe("alle OK", punkte.stream().allMatch(q -> q.ampel() == Ampel.OK), text(punkte));
 
         // Störfälle
@@ -536,6 +542,32 @@ public final class A1SmokeTest {
         p.pruefe("ohne ORDX: Rest trotzdem gelesen", !ohne.ordxDa() && ohne.anzahl == 92
                 && ohne.probleme.size() == 1 && ohne.probleme.get(0).startsWith("ORDX: ORA-00904"), ohne.probleme.toString());
         p.gleich("ohne ORDX: Fehler", Ampel.FEHLER, punkt(Umgebungscheck.pruefen(gut, ohne), "ORDX (Datenbank)"));
+
+        // ORD_DEMO (seit J2): ohne KA_INFO, mit einem ungültigen Paket, in einer anderen Fassung
+        fake.archiv("3c");
+        fake.dashboard.ordDemo = null;
+        Uebersicht vorEins = s.jetzt("ohne KA_INFO", a -> UebersichtLader.laden(a, s));
+        List<Punkt> alt = Umgebungscheck.pruefen(gut, vorEins);
+        p.pruefe("ohne KA_INFO (ORD_DEMO vor 1.0.0): Warnung mit dem Weg, alles Übrige gelesen", vorEins.probleme.isEmpty()
+                && vorEins.anzahl == 92 && punkt(alt, "ORD_DEMO (Datenbank)") == Ampel.WARNUNG && hinweis(alt,
+                        "ORD_DEMO (Datenbank)").contains("KA_INFO fehlt") && hinweis(alt, "ORD_DEMO (Datenbank)").contains(
+                                "@install/install.sql"), hinweis(alt, "ORD_DEMO (Datenbank)"));
+        fake.dashboard.ordDemo = "1.0.0";
+        fake.dashboard.ungueltig = "KA_SUCHE";
+        List<Punkt> kaputt = Umgebungscheck.pruefen(gut, s.jetzt("ungültig", a -> UebersichtLader.laden(a, s)));
+        p.pruefe("ein Paket ungültig: Fehler mit seinem Namen", punkt(kaputt, "ORD_DEMO (Datenbank)") == Ampel.FEHLER
+                && hinweis(kaputt, "ORD_DEMO (Datenbank)").contains("ungültig: KA_SUCHE von 11 Paketen"), hinweis(kaputt,
+                        "ORD_DEMO (Datenbank)"));
+        fake.dashboard.ungueltig = null;
+        fake.dashboard.ordDemo = "1.1.0";
+        List<Punkt> neuer = Umgebungscheck.pruefen(gut, s.jetzt("neuer", a -> UebersichtLader.laden(a, s)));
+        p.pruefe("andere Fassung: Warnung, nennt die erwartete", punkt(neuer, "ORD_DEMO (Datenbank)") == Ampel.WARNUNG
+                && hinweis(neuer, "ORD_DEMO (Datenbank)").contains("erwartet " + Version.ORD_DEMO_ERWARTET), hinweis(neuer,
+                        "ORD_DEMO (Datenbank)"));
+        fake.dashboard.ordDemo = "1.0.2";
+        p.gleich("die dritte Stelle zählt nicht", Ampel.OK, punkt(Umgebungscheck.pruefen(gut, s.jetzt("dritte", a ->
+                UebersichtLader.laden(a, s))), "ORD_DEMO (Datenbank)"));
+        fake.dashboard.ordDemo = "1.0.0";
 
         fake.archiv("3c").antwort("FROM all_tab_privs", (q, b) -> FakeJdbc.zeilen(new Object[] {"READ"}));
         Uebersicht nurLesen = s.jetzt("nur lesen", a -> UebersichtLader.laden(a, s));
@@ -726,7 +758,7 @@ public final class A1SmokeTest {
             ab++;
         }
         List<Punkt> db = alle.subList(ab, alle.size());
-        p.pruefe("Umgebungscheck: Datenbankteil OK (seit D1 acht Punkte)", db.size() == 8
+        p.pruefe("Umgebungscheck: Datenbankteil OK (seit D1 acht Punkte, seit J2 neun mit ORD_DEMO)", db.size() == 9
                 && db.stream().allMatch(q -> q.ampel() == Ampel.OK),
                 text(db));
         p.info("Umgebungscheck lokal: " + text(alle.subList(0, ab)));

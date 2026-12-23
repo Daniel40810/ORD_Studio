@@ -239,6 +239,15 @@ public class Tafel<T> extends JPanel {
         return true;
     }
 
+    /** Wählt und öffnet wie ein Doppelklick (mit Meldung an {@link #beiDoppelklick}; für Prüfklassen). */
+    public boolean doppelklicke(Predicate<T> p) {
+        if (!waehle(p)) {
+            return false;
+        }
+        beiDoppelklick.accept(gewaehlt());
+        return true;
+    }
+
     private void waehleModell(int i) {
         int v = i < 0 ? -1 : tabelle.convertRowIndexToView(i);
         if (v < 0) {

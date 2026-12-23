@@ -309,8 +309,9 @@ public final class J1SmokeTest {
         p.pruefe("gelesen: die Übersicht steht da, mit Zeit und Verbindung im Kopf", edt(x::fertig) && edt(x::leertext)
                 == null && DashboardModul.UEBERSICHT.equals(edt(x::vorderer)) && edt(u::kopfText).contains("gelesen um")
                 && edt(u::kopfText).startsWith("ORD_DEMO@"), edt(u::kopfText));
-        p.gleich("fünf Kacheln: drei Ansichten, zwei folgen mit J2", "[Bestand, Speicher, Läufe, Zustand J2, Prüfung J2]",
-                edt(() -> u.kacheln().stream().map(k -> k.titel() + (k.folgt() ? " " + k.zahl() : "")).toList().toString()));
+        p.gleich("fünf Kacheln, keine folgt mehr (Zustand und Prüfung seit J2)", "[Bestand, Speicher, Läufe, Zustand,"
+                + " Prüfung]", edt(() -> u.kacheln().stream().map(k -> k.titel() + (k.folgt() ? " folgt" : "")).toList()
+                        .toString()));
         Themenkachel kb = u.kachel(DashboardModul.BESTAND);
         p.gleich("Bestand: die Zahl", "92 Medien", edt(kb::zahl));
         p.gleich("Bestand: drei Zeilen", "[51 Bilder · 20 Töne · 8 Filme · 13 Dokumente, 82 analysiert, 8 mit Warnung · 10"
@@ -336,9 +337,8 @@ public final class J1SmokeTest {
                         + " analysiert (8 mit Warnung), 10 Fehler<br>1 über das Manifest<br><i>Klick: Reiter „Läufe“ öffnen</i>"
                         + "</html>"), edt(() -> kl.getToolTipText(null)));
         bild("j1_uebersicht.png");
-        edt(() -> u.kachel("Zustand").klicken());
-        p.gleich("eine Kachel, die erst mit J2 kommt, öffnet nichts", DashboardModul.UEBERSICHT, edt(x::vorderer));
-        for (String r : List.of(DashboardModul.SPEICHER, DashboardModul.LAEUFE, DashboardModul.BESTAND)) {
+        for (String r : List.of(DashboardModul.SPEICHER, DashboardModul.LAEUFE, DashboardModul.ZUSTAND,
+                DashboardModul.PRUEFUNG, DashboardModul.BESTAND)) {
             edt(() -> x.reiterWaehlen(DashboardModul.UEBERSICHT));
             edt(() -> u.kachel(r).klicken());
             p.gleich("ein Klick auf die Kachel „" + r + "“ öffnet den Reiter", r, edt(x::vorderer));
@@ -729,7 +729,8 @@ public final class J1SmokeTest {
 
         // 1536 × 816, Themen
         edt(() -> h.frame().setSize(1536, 816));
-        for (String r : DashboardModul.REITER) {
+        for (String r : List.of(DashboardModul.UEBERSICHT, DashboardModul.BESTAND, DashboardModul.SPEICHER,
+                DashboardModul.LAEUFE)) {
             edt(() -> x.reiterWaehlen(r));
             Thread.sleep(250);
             bild("j1_1536_" + Hauptfenster_befehlsname(r) + ".png");
@@ -766,6 +767,7 @@ public final class J1SmokeTest {
                 DashboardModul.SPEICHER).zeilen().get(1)));
         bild("j1_ohne_platz.png");
         fake.migration.anmelden(fake);
+        fake.dashboard.anmelden(fake);    // seine Antworten gehen wieder vor (die zuletzt angemeldete gilt)
         edt(() -> x.speicher().neuMessen().klicken());
         warte(() -> x.speicher().platzDa(), 5000);
         p.pruefe("ist KA_VERGLEICH da, genügt „Neu messen“", edt(() -> x.speicher().platzDa()) && edt(() -> x.speicher()

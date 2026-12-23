@@ -1,6 +1,6 @@
 ORD_Studio · J1 SmokeTest – Dashboard
-Lauf 23.12.2026 00:28:53 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-j1-8847777566062867723
+Lauf 23.12.2026 01:26:47 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-j1-15316305433241969787
 
 == 1 Bausteine
   ok      runde Achse in vier Schritten: 64,4 → 80, 3,1 → 4, 100 → 100, 1314 → 1600, 0 → 4 – 80.0 4.0 100.0 1600.0 4.0
@@ -34,8 +34,8 @@ Lauf 23.12.2026 00:28:53 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      Dashboard gebaut, nicht mehr geplant; kein Modul ist mehr geplant – J1–J2
   ok      Befehle: vier Reiter, neu lesen, Platz neu messen – []
   ok      ohne Verbindung: „Nicht verbunden“, nichts zu lesen – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
-  ok      gelesen: die Übersicht steht da, mit Zeit und Verbindung im Kopf – ORD_DEMO@PDBORCL · 21.3.0.0.0 · gelesen um 00:28:55 in 11 ms
-  ok      fünf Kacheln: drei Ansichten, zwei folgen mit J2 – [Bestand, Speicher, Läufe, Zustand J2, Prüfung J2]
+  ok      gelesen: die Übersicht steht da, mit Zeit und Verbindung im Kopf – ORD_DEMO@PDBORCL · 21.3.0.0.0 · gelesen um 01:26:49 in 9 ms
+  ok      fünf Kacheln, keine folgt mehr (Zustand und Prüfung seit J2) – [Bestand, Speicher, Läufe, Zustand, Prüfung]
   ok      Bestand: die Zahl – 92 Medien
   ok      Bestand: drei Zeilen – [51 Bilder · 20 Töne · 8 Filme · 13 Dokumente, 82 analysiert, 8 mit Warnung · 10 Fehler, 7 Sammlungen · 12 Orte · 4 Dubletten]
   ok      Bestand: der Streifen zeigt die Arten – [51, 20, 8, 13]
@@ -45,9 +45,10 @@ Lauf 23.12.2026 00:28:53 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      Läufe: der letzte Lauf, seine Medien, die Quelle; der Streifen: in Ordnung, Warnung, Fehler – [Letzter: Lauf 1 · 20.12.26 16:31 · FERTIG · 2,2 s, 92 Medien: 82 analysiert (8 mit Warnung), 10 Fehler, 1 über das Manifest]
   ok      was eine schmale Kachel kürzt, steht ganz im Tooltip, darunter, was der Klick tut – <html>Letzter: Lauf 1 · 20.12.26 16:31 · FERTIG · 2,2 s<br>92 Medien: 82 analysiert (8 mit Warnung), 10 Fehler<br>1 über das Manifest<br><i>Klick: Reiter „Läufe“ öffnen</i></html>
   info    Bild: docs/pruefung/j1_uebersicht.png
-  ok      eine Kachel, die erst mit J2 kommt, öffnet nichts – Übersicht
   ok      ein Klick auf die Kachel „Speicher“ öffnet den Reiter – Speicher
   ok      ein Klick auf die Kachel „Läufe“ öffnet den Reiter – Läufe
+  ok      ein Klick auf die Kachel „Zustand“ öffnet den Reiter – Zustand
+  ok      ein Klick auf die Kachel „Prüfung“ öffnet den Reiter – Prüfung
   ok      ein Klick auf die Kachel „Bestand“ öffnet den Reiter – Bestand
 
 == 4 Bestand und der Sprung ins Archiv
@@ -132,4 +133,4 @@ Lauf 23.12.2026 00:28:53 · Java 21.0.8 · ORD_Studio 0.19.0 (J1)
   ok      nichts bestätigt, keine Abfrage des Dashboards schreibt – 0 []
   ok      keine Ausnahme auf dem EDT
 
-103 bestanden, 0 fehlgeschlagen, 12 Hinweise · 34257 ms
+104 bestanden, 0 fehlgeschlagen, 12 Hinweise · 38418 ms
