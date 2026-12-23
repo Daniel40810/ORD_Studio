@@ -65,7 +65,8 @@ class Detailkopf extends JComponent implements Breitenhoehe {
         return Look.schrift(FFontRole.TITLE).deriveFont(Font.BOLD, 17f);
     }
 
-    private String kenndaten() {
+    /** Die Zeile unter dem Titel: Art, Format, Größe, Maße oder Dauer. */
+    String kenndaten() {
         StringBuilder sb = new StringBuilder(m.art().text());
         if (m.format() != null) {
             sb.append(" · ").append(m.format());

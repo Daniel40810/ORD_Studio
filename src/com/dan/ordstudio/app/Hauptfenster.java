@@ -43,6 +43,7 @@ import com.dan.ordstudio.start.StartModul;
 import com.dan.ordstudio.suche.SucheModul;
 import com.dan.ordstudio.start.Uebersicht;
 import com.dan.ordstudio.verbindung.PasswortAbfrage;
+import com.dan.ordstudio.verbindung.Passwortspeicher;
 import com.dan.ordstudio.verbindung.Profil;
 import com.dan.ordstudio.verbindung.ProfilAblage;
 import com.dan.ordstudio.verbindung.ProfilWahl;
@@ -73,6 +74,7 @@ import java.awt.event.WindowFocusListener;
 import java.util.function.Predicate;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -577,6 +579,9 @@ public final class Hauptfenster {
                 ar::gewaehltIstDublette);
         neu("archiv.speichern", "Archiv", "Inhalt speichern unter …", null, ar::inhaltSpeichern, ar::kannSpeichern)
                 .hilfe("Schreibt den Inhalt in eine lokale Datei; die Datenbank bleibt unverändert");
+        neu("archiv.pdf", "Archiv", "Detailblatt als PDF exportieren …", "ctrl P", ar::detailblattExportieren,
+                ar::kannDetailblattExportieren)
+                .hilfe("Das Detailblatt des gewählten Mediums für Papier: Kopf, Vorschau, alle Abschnitte, XML im Anhang");
         neu("archiv.pruefsumme", "Archiv", "Prüfsumme prüfen", null, ar::pruefsummePruefen, ar::kannPruefen)
                 .hilfe("Liest den Inhalt als Strom und vergleicht die SHA-256 mit PRUEFSUMME");
         neu("archiv.neuladen", "Archiv", "Neu laden …", null, () -> {
@@ -1321,22 +1326,43 @@ public final class Hauptfenster {
         }
     }
 
-    /** Verbindet mit einem Profil; das Passwort kommt aus dem Tresor oder wird erfragt. */
+    /**
+     * Verbindet mit einem Profil; das Passwort kommt aus dem Tresor oder wird erfragt. Die Abfrage bietet an, es zu
+     * merken (seit 1.0.2); gemerkt wird erst, wenn die Anmeldung geglückt ist.
+     */
     public void verbindenMit(Profil p) {
+        anmelden(p, null);
+    }
+
+    /**
+     * @param hinweis ein Satz für die Passwortabfrage – dann wird gefragt, auch wenn ein Passwort gemerkt ist
+     */
+    private void anmelden(Profil p, String hinweis) {
         char[] pw = null;
-        if (p.passwortMerken()) {
+        if (hinweis == null && p.passwortMerken()) {
             try {
                 pw = tresor.holen(p.kennung());
             } catch (Exception x) {
                 Protokoll.warnung("Passwort nicht aus dem Tresor gelesen: " + Protokoll.kurz(x));
             }
         }
+        boolean ausTresor = pw != null;
+        char[] merken = null;
         if (pw == null) {
-            pw = PasswortAbfrage.fragen(frame, p);
+            PasswortAbfrage.Antwort a = PasswortAbfrage.fragen(frame, p, new PasswortAbfrage.Frage(true,
+                    p.passwortMerken(), tresor.dauerhaft(), hinweis));
+            if (a == null || a.passwort() == null) {
+                return;
+            }
+            pw = a.passwort();
+            if (a.merken()) {
+                // oeffnenImHintergrund überschreibt das Passwort nach dem Versuch – der Tresor braucht eine eigene Kopie
+                merken = pw.clone();
+            } else if (p.passwortMerken()) {
+                nichtMehrMerken(p);
+            }
         }
-        if (pw == null) {
-            return;
-        }
+        char[] zumMerken = merken;
         einstellungen.setze(ZULETZT, p.kennung());
         status.setzeMeldung("Verbinde mit " + p.kurz() + " …");
         status.setzeBeschaeftigt(true, "Verbinden");
@@ -1344,18 +1370,69 @@ public final class Hauptfenster {
             @Override
             public void geoeffnet(Sitzung s) {
                 status.setzeBeschaeftigt(s.beschaeftigt(), s.laufenderAuftrag());
+                if (zumMerken != null) {
+                    passwortMerken(p, zumMerken);
+                }
             }
 
             @Override
             public void gescheitert(Profil q, Exception x) {
+                if (zumMerken != null) {
+                    Arrays.fill(zumMerken, '\0');
+                }
                 status.setzeBeschaeftigt(false, null);
                 status.setzeMeldung("Verbindung gescheitert: " + Protokoll.kurz(x));
+                if (ausTresor && Passwortspeicher.abgelehnt(x)) {
+                    // das gemerkte Passwort gilt nicht mehr (geändert, abgelaufen): gleich neu fragen statt nur melden
+                    Protokoll.warnung("Das gemerkte Passwort für " + q.kurz() + " wurde abgelehnt");
+                    anmelden(p, "Das gemerkte Passwort wurde abgelehnt (ORA-01017) – bitte neu eingeben");
+                    return;
+                }
                 if (!GraphicsEnvironment.isHeadless()) {
                     FOptionPane.showConfirmDialog(frame, "Verbindung zu " + q.kurz() + " gescheitert:\n"
                             + Protokoll.kurz(x), "Verbinden", JOptionPane.DEFAULT_OPTION);
                 }
             }
         });
+    }
+
+    /**
+     * Legt das Passwort nach geglückter Anmeldung in den Tresor und setzt am Profil „Passwort merken“. Abseits des
+     * EDT, weil die DPAPI über PowerShell läuft; das Passwort wird danach überschrieben.
+     */
+    private void passwortMerken(Profil p, char[] pw) {
+        Thread t = new Thread(() -> {
+            try {
+                tresor.ablegen(p.kennung(), pw);
+                Profil q = ablage.finde(p.kennung());
+                if (q != null && !q.passwortMerken()) {
+                    ablage.speichern(q.passwortMerken(true));
+                }
+                Protokoll.ok("Passwort für " + p.kurz() + " gemerkt (" + (tresor.dauerhaft() ? "Windows-DPAPI"
+                        : "nur für diesen Programmlauf") + ")");
+            } catch (Exception x) {
+                Protokoll.warnung("Passwort nicht im Tresor abgelegt: " + Protokoll.kurz(x));
+            } finally {
+                Arrays.fill(pw, '\0');
+            }
+        }, "ordstudio-tresor");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Das Häkchen in der Passwortabfrage wurde entfernt: Profil und Tresor vergessen das Passwort. */
+    private void nichtMehrMerken(Profil p) {
+        try {
+            Profil q = ablage.finde(p.kennung());
+            if (q != null) {
+                ablage.speichern(q.passwortMerken(false));
+            }
+            p.passwortMerken(false);
+            tresor.entfernen(p.kennung());
+            Protokoll.info("Passwort für " + p.kurz() + " wird nicht mehr gemerkt");
+        } catch (Exception x) {
+            Protokoll.warnung("Gemerktes Passwort nicht entfernt: " + Protokoll.kurz(x));
+        }
     }
 
     public void trennen() {

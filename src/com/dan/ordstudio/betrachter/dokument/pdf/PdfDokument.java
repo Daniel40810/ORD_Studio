@@ -320,6 +320,26 @@ public final class PdfDokument {
         return Glyphen.breite(Glyphen.standard(schrift), glyph);
     }
 
+    /**
+     * Die Breiten einer Standard-14-Schrift für die 256 Codes einer Kodierung (etwa {@code WinAnsiEncoding}), in
+     * 1000 Einheiten je Geviert; 0, wo die Kodierung keinen Glyphen hat. Damit misst der PDF-Schreiber des Studios
+     * ({@code druck}, seit 1.0.2) seinen Text mit denselben Tabellen, mit denen der Betrachter ihn setzt.
+     *
+     * @return {@code null}, wenn Schrift oder Kodierung unbekannt sind
+     */
+    public static int[] standardbreiten(String schrift, String kodierung) {
+        String s = Glyphen.standard(schrift);
+        String[] k = Glyphen.kodierung(kodierung);
+        if (s == null || k == null) {
+            return null;
+        }
+        int[] b = new int[256];
+        for (int i = 0; i < 256; i++) {
+            b[i] = k[i] == null ? 0 : Math.max(0, Glyphen.breite(s, k[i]));
+        }
+        return b;
+    }
+
     public String version() {
         return version;
     }

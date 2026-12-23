@@ -58,6 +58,7 @@ public final class ProfilWahl {
         });
         status.setFont(FTheme.getInstance().getFont(FFontRole.CAPTION));
         status.setForeground(FTheme.getInstance().getTextMuted());
+        liste.addListSelectionListener(e -> zeigeStatus());
 
         FButton verbinden = knopf("Verbinden", FButtonVariant.PRIMARY);
         FButton neu = knopf("Neu …", FButtonVariant.GHOST);
@@ -134,8 +135,31 @@ public final class ProfilWahl {
         if (!alle.isEmpty()) {
             liste.setSelectedIndex(wahl);
         }
-        status.setText(alle.isEmpty() ? "Noch kein Profil – „Neu …“ legt eines an"
-                : alle.size() + (alle.size() == 1 ? " Profil" : " Profile") + " · " + ablage.datei());
+        zeigeStatus();
+    }
+
+    /** Unter der Liste: zum gewählten Profil die Verbindung und ob sein Passwort gemerkt ist (seit 1.0.2). */
+    private void zeigeStatus() {
+        status.setForeground(FTheme.getInstance().getTextMuted());
+        status.setText(statusText(liste.getSelectedValue(), modell.size(), tresor.dauerhaft()));
+    }
+
+    /** Der Satz unter der Liste (für Prüfklassen). */
+    public String statusText() {
+        return status.getText();
+    }
+
+    /** Der Satz zu einem gewählten Profil. */
+    public static String statusText(Profil p, int anzahl, boolean dauerhaft) {
+        if (anzahl == 0) {
+            return "Noch kein Profil – „Neu …“ legt eines an";
+        }
+        if (p == null) {
+            return anzahl + (anzahl == 1 ? " Profil" : " Profile");
+        }
+        return p.kurz() + " · " + p.host() + ":" + p.port() + " · " + (!p.passwortMerken()
+                ? "das Passwort wird beim Verbinden erfragt" : dauerhaft ? "Passwort gemerkt (Windows-DPAPI)"
+                        : "Passwort für diesen Programmlauf gemerkt");
     }
 
     private void verbinden() {

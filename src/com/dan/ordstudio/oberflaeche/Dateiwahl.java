@@ -68,6 +68,8 @@ public final class Dateiwahl {
     public static final FFileFilter BINAER = FFileFilter.of("Binärdatei", "bin");
     public static final FFileFilter JPEG = FFileFilter.of("JPEG-Bild", "jpg", "jpeg");
     public static final FFileFilter BITMAP = FFileFilter.of("Bitmap", "bmp");
+    /** Das Detailblatt als PDF (seit 1.0.2). */
+    public static final FFileFilter PDF = FFileFilter.of("PDF-Dokument", "pdf");
     /** Bilddateien – mit kurzem Namen, damit er in die Auswahl der Filter passt; ob ORDX eine liest, zeigt sich danach. */
     public static final FFileFilter BILDER = new FFileFilter("Bilder (*.jpg, *.png …)", "jpg", "jpeg", "png", "gif", "bmp",
             "tif", "tiff");

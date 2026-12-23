@@ -1,16 +1,16 @@
 ORD_Studio · G2 SmokeTest – Ähnlichkeit: Datei, Farbe, Übersicht
-Lauf 21.12.2026 21:26:05 · Java 21.0.8 · ORD_Studio 0.13.0 (G2)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-g2-16109065777121118924
+Lauf 23.12.2026 06:42:09 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-g2-16661870717902592106
   info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
 
 == 1 Bausteine
-  info    ORD_Studio 0.13.0 · G2
+  info    ORD_Studio 1.0.2 · J2
   ok      nächste Farbe: bei Gleichstand die erste, mit Abstand – ≈ Blau 0,2264 · Rot 0
   ok      Farbe lesen: Hex mit und ohne #, Name ohne Groß/klein, sonst nichts
   ok      Farbe im Mittel: nur die Durchschnittsfarbe zählt; ab Anteil: nur das Histogramm – 6484B1|||   |6484B1:20||
   ok      Datei: Merkmale, Bild bis 512 Pixel, Format und Maße als Titel – JFIF · 1280 × 720
   ok      kein Bild: lesbare Meldung – brief.txt ist kein Bild, das ORDX lesen kann: Inhalt ist DOKUMENT (TXT), erwartet wird BILD
-  ok      52 Medien, 1326 Paare: jeder Score wie einzeln gerechnet, in beiden Richtungen gleich – 248 ms
+  ok      52 Medien, 1326 Paare: jeder Score wie einzeln gerechnet, in beiden Richtungen gleich – 275 ms
   ok      Fast-Dubletten im Archiv, das Original oder die kleinere Kennung vorn – [B04=B45, V02=V07, B08≈V01, B37≈B41, B24≈B28]
   ok      Regel für Fast-Dubletten: jede verkleinerte oder komprimierte Fassung gehört zu ihrem Original, und es steht vorn – 32 von 32 Fassungen, 0 fremde dabei []
   ok      Karte: zweimal gerechnet dieselbe; die fünf ähnlichsten liegen meist auch am nächsten – 80 % (zufällig gelegt 10 %), 21 ms
@@ -35,16 +35,16 @@ Lauf 21.12.2026 21:26:05 · Java 21.0.8 · ORD_Studio 0.13.0 (G2)
   ok      eigene Datei: eine kleine Fassung von B17 findet B17 zuerst, unter 52 Treffern – B17,B38,B05 · Score 0,4039
   ok      oben steht sie mit Bild, Name und Maßen, daneben B17 – urlaub_2019.jpg · JFIF · 400 × 225 · eigene Datei, nichts wird gespeichert
   info    Bild: docs/pruefung/g2_datei.png
-  ok      Abgleich zur Datei: die Datenbank rechnet Merkmale und Scores selbst – Datenbank gleich: 52 Treffer, Reihenfolge und Scores (27 ms)
+  ok      Abgleich zur Datei: die Datenbank rechnet Merkmale und Scores selbst – Datenbank gleich: 52 Treffer, Reihenfolge und Scores (26 ms)
   ok      sie bekam den Inhalt als BLOB, gespeichert wurde nichts
   ok      keine Bilddatei: Meldung in der Fußzeile, die Suche bleibt – notiz.txt ist kein Bild, das ORDX lesen kann: Inhalt ist DOKUMENT (TXT), erwartet wird BILD
   ok      Datei auf das Modul gezogen: neue Suche, B04 mit Score 0 vorn – B04,B45,B37
   ok      „Farbe suchen“ beginnt mit der Durchschnittsfarbe von B01, im Mittel; B01 steht mit 0 vorn – Farbe #8D9598 ≈ LightSlateGray · im Mittel des ganzen Bilds
   ok      in der Mitte Farbe und Anteil statt der Regler, die Vorgaben sind weg
-  ok      Abgleich zur Farbe im Mittel (zu_farbe) – Datenbank gleich: 52 Treffer, Reihenfolge und Scores (14 ms)
+  ok      Abgleich zur Farbe im Mittel (zu_farbe) – Datenbank gleich: 52 Treffer, Reihenfolge und Scores (12 ms)
   ok      Farbname getippt und Anteil gezogen: SteelBlue, mindestens 15 % – Farbe #4682B4 SteelBlue · mindestens 15 % des Bilds
   info    Bild: docs/pruefung/g2_farbe.png
-  ok      Abgleich mit Mindestanteil – Datenbank gleich: 52 Treffer, Reihenfolge und Scores (5 ms)
+  ok      Abgleich mit Mindestanteil – Datenbank gleich: 52 Treffer, Reihenfolge und Scores (6 ms)
   ok      unlesbare Farbe: Feld rot, die Suche bleibt
   ok      Hex mit #: neue Suche – B14,B11,B28
   ok      Palette aufgeklappt: die 140 Farben von CSS_Named
@@ -56,13 +56,13 @@ Lauf 21.12.2026 21:26:05 · Java 21.0.8 · ORD_Studio 0.13.0 (G2)
   ok      nach F5 steht die Farbsuche noch da – Farbe #2E8B57 SeaGreen · mindestens 15 % des Bilds
   ok      Farben: Zeilen mit Anteil und Namen aus CSS_Named, die fünf Paletten nach Score – ≈ SteelBlue · [Urban_Classes 5,9, Nordsee 11,0, CSS_Named 13,8, Grau 14,9, Heatmap_Classic 42,0]
   info    Bild: docs/pruefung/g2_farben.png
-  ok      Abgleich der Farben und Paletten – Datenbank gleich: 23 Farben mit Namen (aus allen benannten) und 5 Paletten (8 ms)
+  ok      Abgleich der Farben und Paletten – Datenbank gleich: 23 Farben mit Namen (aus allen benannten) und 5 Paletten (9 ms)
   ok      Namen aus allen benannten Farben: jetzt auch Arbeitsnamen und andere Paletten – [Test_3, Hallo_7, Dach, Platz, SlateGray, Tan, Wasser, Gray]
   ok      Doppelklick auf die dritte Farbe: Suche danach mit ihrem Anteil, B01 erfüllt sie – Farbe #7C7C52 ≈ DimGray · mindestens 15 % des Bilds
   ok      Doppelklick auf das Farbfeld oben: Suche nach der Durchschnittsfarbe – Farbe #8D9598 ≈ LightSlateGray · im Mittel des ganzen Bilds
   ok      Tooltip mit Farbname – <html>Durchschnittsfarbe 8D9598 (141/149/152) ≈ LightSlateGray<br>Doppelklick sucht nach dieser Farbe</html>
   ok      Übersicht: 52 Medien, 1326 Paare, fünf Fast-Dubletten; die mit gleichem Inhalt und gleichen Merkmalen zuerst – [B04=B45, V02=V07, B08≈V01, B37≈B41, B24≈B28] INHALT
-  ok      Fußzeile nennt Paare, Zeit und wie treu die Karte ist – 52 Bilder und Filme, 1.326 Paare in 38 ms · von den fünf ähnlichsten liegen 80 % auch auf der Karte am nächsten
+  ok      Fußzeile nennt Paare, Zeit und wie treu die Karte ist – 52 Bilder und Filme, 1.326 Paare in 35 ms · von den fünf ähnlichsten liegen 80 % auch auf der Karte am nächsten
   ok      jedes Bild hat seine Stelle, alle innerhalb der Karte – 52 Bilder
   ok      Klick auf B07: gewählt, das Detailblatt folgt
   info    Bild: docs/pruefung/g2_uebersicht.png
@@ -98,4 +98,4 @@ ORA-06512: in Zeile 98
   info    Bild: docs/pruefung/g2_ohne_color_admin.png
   ok      keine Ausnahme auf dem EDT
 
-72 bestanden, 0 fehlgeschlagen, 18 Hinweise · 23940 ms
+72 bestanden, 0 fehlgeschlagen, 18 Hinweise · 24165 ms

@@ -202,7 +202,7 @@ public final class J2SmokeTest {
         p.gleich("wie nachgeholt wird: der Befehl im Studio, sonst das Skript", "[Werkstatt: „Alle veralteten Ableitungen"
                 + " erneuern“ – oder als ORD_DEMO @install/ableiten.sql, als ORD_DEMO @install/volltext.sql]", List.of(
                         Bereich.ABLEITUNGEN.weg(), Bereich.TEXT.weg()).toString());
-        p.gleich("Fassung", "1.0.1 J2", Version.STUDIO + " " + Version.STUFE);
+        p.gleich("Fassung", "1.0.2 J2", Version.STUDIO + " " + Version.STUFE);
     }
 
     // ================================================================ 2 Datenschicht
@@ -660,7 +660,7 @@ public final class J2SmokeTest {
                 + " ## Läufe, ## Zustand, ## Prüfung]", koepfe.toString());
         String kopf = t.lines().skip(2).findFirst().orElse("");
         p.pruefe("Kopf: die Verbindung, wann gelesen, die Fassung des Studios; darunter ORD_DEMO und ORDX", kopf.startsWith(
-                "ORD_DEMO@") && kopf.contains(" · gelesen am ") && kopf.endsWith(" · ORD_Studio 1.0.1") && t.contains(
+                "ORD_DEMO@") && kopf.contains(" · gelesen am ") && kopf.endsWith(" · ORD_Studio 1.0.2") && t.contains(
                         "ORD_DEMO 1.0.0 (Stufe 9, 9b), ORDX 1.0.0 mit Engine 1.0.0."), kopf);
         Dashboard.Stand st = edt(x::stand);
         p.pruefe("Bestand: der Satz und je Art eine Zeile mit Medien, Status und Inhalt", t.contains("92 Medien: 82"
@@ -866,9 +866,9 @@ public final class J2SmokeTest {
                         () -> z.zahlen(Bereich.MODERN)) + " · " + edt(() -> a.kennzahl("Selbsttest").angezeigt()));
         edt(Thema.NAUTIK::anwenden);
 
-        // seit 1.0.0 ist nichts mehr geplant; der Nachtrag 1.0.1 ändert daran nichts
+        // seit 1.0.0 ist nichts mehr geplant; die Nachträge 1.0.1 und 1.0.2 ändern daran nichts
         List<Modul> module = edt(() -> new ArrayList<>(h.module()));
-        p.pruefe("Studio 1.0.1, Stufe J2; kein Modul ist geplant, die Modulleiste nennt keines als „geplant“", "1.0.1"
+        p.pruefe("Studio 1.0.2, Stufe J2; kein Modul ist geplant, die Modulleiste nennt keines als „geplant“", "1.0.2"
                 .equals(Version.STUDIO) && "J2".equals(Version.STUFE) && module.stream().noneMatch(Modul::geplant), module
                         .size() + " Module");
         p.pruefe("ORD_DEMO wird in 1.0.x erwartet, ORDX in 1.0.x", Version.ORD_DEMO_ERWARTET.startsWith("1.0.")

@@ -179,6 +179,7 @@ public final class ArchivModul implements Modul {
                 aehnliche.accept(m);
             }
         });
+        detail.beiMeldung(melden);
         galerieRollen = new FScrollPane(galerie);
         neben = List.of(new Nebenansicht(BAUM, "Archiv · Baum", navigator, Glyphe.BAUM, Zone.LINKS),
                 new Nebenansicht(DETAIL, "Detailblatt", detail, Glyphe.DETAIL, Zone.RECHTS));
@@ -848,6 +849,18 @@ public final class ArchivModul implements Modul {
         return Inhaltsdatei.schreiben(m.kennung(), () -> a.holen(m, Teil.HAUPT), ziel, melden);
     }
 
+    /** „Detailblatt als PDF exportieren …“ (seit 1.0.2): sobald das Detailblatt das gewählte Medium zeigt. */
+    public boolean kannDetailblattExportieren() {
+        return hatWahl() && detail.medium() != null && detail.medium().id() == gewaehlt.id() && detail
+                .kannExportieren();
+    }
+
+    public void detailblattExportieren() {
+        if (kannDetailblattExportieren()) {
+            detail.pdfExportieren();
+        }
+    }
+
     public boolean kannPruefen() {
         return kannSpeichern() && !detail.prueftGerade();
     }
@@ -860,7 +873,8 @@ public final class ArchivModul implements Modul {
     static final List<String> KONTEXT = java.util.Arrays.asList("archiv.betrachter", "archiv.struktur",
             "archiv.metadaten", "archiv.labor", "archiv.werkstatt", "archiv.aehnlich", "archiv.karte", null,
             "archiv.kopieren.kennung", "archiv.kopieren.sha", "archiv.kopieren.datei", null, "archiv.original",
-            "archiv.speichern", "archiv.pruefsumme", null, "archiv.neuladen", "archiv.exportieren", "archiv.entfernen");
+            "archiv.speichern", "archiv.pdf", "archiv.pruefsumme", null, "archiv.neuladen", "archiv.exportieren",
+            "archiv.entfernen");
 
     /** Baut das Kontextmenü aus den Befehlen (Entscheidung B-9 A). */
     public JPopupMenu kontextmenue() {

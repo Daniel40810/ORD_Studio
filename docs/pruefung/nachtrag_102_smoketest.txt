@@ -1,0 +1,98 @@
+ORD_Studio · Nachtrag 1.0.2 SmokeTest (Passwort merken, Detailblatt als PDF)
+Lauf 23.12.2026 06:39:39 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-102-9594951102349844594
+
+== 1 Passwort: Bausteine
+  ok      Schlüssel einer Verbindung: Benutzer groß, Ziel klein, ohne den Namen des Profils – pruefung:ORD_DEMO@localhost:1521/pdborcl
+  ok      Schlüssel mit SID – pruefung:SCOTT@db:1522:orcl
+  ok      nichts gemerkt: kein Fund
+  ok      von einem Prüflauf gemerkt: gefunden unter dem Schlüssel, gleich wie das Profil heißt – VERBINDUNG
+  ok      vergessen: kein Fund mehr
+  ok      im Studio gemerkt: Die Prüfklassen finden es beim Profil mit derselben Verbindung – PROFIL Küstenarchiv
+  ok      anderer Benutzer oder anderer Dienst: kein Fund
+  ok      Profil ohne „merken“: sein Eintrag im Tresor gilt nicht
+  ok      „vergessen“ rührt die Profile des Studios nicht an
+  ok      ORA-01017 erkannt: am Fehlercode, am Text, auch eingepackt
+  ok      andere Fehler sind keine Ablehnung (Listener, Zeitlimit)
+  ok      Verbindungsprofile: der Satz zu einem Profil ohne gemerktes Passwort – ORD_DEMO@PDBORCL · localhost:1521 · das Passwort wird beim Verbinden erfragt
+  ok      … mit gemerktem Passwort – ORD_DEMO@PDBORCL · localhost:1521 · Passwort gemerkt (Windows-DPAPI)
+  ok      … ohne DPAPI – ORD_DEMO@PDBORCL · localhost:1521 · Passwort für diesen Programmlauf gemerkt
+  ok      Stellvertreter für die Abfrage; die alte Form fragt ohne Häkchen – [Frage[merkenAnbieten=false, merkenVorgabe=false, dauerhaft=false, hinweis=null]]
+  ok      DPAPI: gemerkt und geholt, dauerhaft, die Datei ohne Klartext – 612 Byte
+  ok      DPAPI: vergessen
+
+== 2 Der PDF-Schreiber
+  ok      Breiten aus den AFM-Tabellen des Betrachters: „Hallo“ in Helvetica 10 pt, Courier, gesperrt – 22.78 17.439999999999998
+  ok      Kodierung Windows-1252: ä „ … € · – – [e4, 84, 85, 80, b7, 96]
+  ok      was Windows-1252 fehlt, wird ersetzt: Pfeil, Winkelminuten, schmales Leerzeichen – A › B | 54° 5' 30" | x y
+  ok      sonst ein Fragezeichen – es fällt auf, statt zu fehlen – [4b, 3f, 6c]
+  ok      Umbruch: eine Prüfsumme wird hart geteilt, jede Zeile passt, nichts geht verloren – [9f86d081884c7d659a2f, eaa0c55ad015a3bf4f1b, 2b0b822cd15d6c15b0f0, 0a08]
+  ok      Umbruch: an Leerzeichen, Absätze bleiben – [Leuchtturm, Westerhever im, Abendlicht, zweiter Absatz]
+  ok      Kürzen: passt und endet auf „…“ – Leuchtturm Wester…
+  ok      PDF 1.4 mit Querverweistabelle, Ende mit %%EOF – 30380 Byte
+  ok      das Foto als JPEG, die Grafik verlustfrei mit Flate – 1 JPEG, 2 Flate
+  ok      Lesezeichen und Deckkraft stehen im Dokument
+  ok      der Betrachter des Studios liest es ohne Befund: 1 Seite A4, 2 Bilder – [] 595.276×841.89, 2 Bilder
+  ok      der Text kommt zurück, mit Umlauten, Anführungszeichen und Gedankenstrich – Küste – „Probe“ · 1 von 1|SHA 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+  ok      Titel in den Angaben (UTF-16, weil nicht ASCII) – Größe prüfen – Probe
+  ok      Schriften der Seite: Helvetica-Bold und Courier, nicht eingebettet – [Helvetica-Bold (Type1, Standard-14), Courier (Type1, Standard-14)]
+  ok      gemalt: oben das dunkle Band, darunter Papier – ff0b2a42
+
+== 3 Das Blatt für Papier
+  ok      dasselbe Blatt ergibt Byte für Byte dasselbe PDF – 22505 Byte
+  ok      mehrere Seiten, ohne Befund gelesen – 7 Seiten []
+  ok      jede Seite trägt Herkunft, Zeitpunkt und „Seite n von N“ – Seite 1: Zeile 11 Ein längerer Wert, der die Seite füllt, damit das Blatt umbricht (11) | Zeile 12 Ein längerer Wert, der die Seite füllt, damit das Blatt umbricht (12) | ORD_Studio 1.0.2  ·  ORD_DEMO@PDBORCL exportiert am 23.12.2026 06:00 Seite 1 von 7
+  ok      Seite 1: Band mit Titel (zwei Zeilen, gekürzt), Kennung, Kenndaten, Statusmarke
+  ok      ohne Vorschaubild steht es da
+  ok      Folgeseiten: schmaler Kopf mit Kennung und Titel – X01 Leuchtturm Westerhever im Abendlicht, von der Salzwiese 
+  ok      alle Abschnitte mit Titel und Vermerk
+  ok      kurze Werte stehen zweispaltig: ATTRIBUT_9 auf der Höhe von ATTRIBUT_2, rechts daneben – 40/470 und 310/470
+  ok      alle 60 langen Zeilen sind da, die Prüfsumme ungeteilt
+  ok      XML als Anhang, nach 300 Zeilen gekürzt mit Hinweis
+  ok      eine überlange XML-Zeile wird geteilt, nichts fehlt
+  ok      Lesezeichen: vier Abschnitte, XML und seine zwei Dokumente – 7
+  ok      Titel des Dokuments – Detailblatt X01 – Leuchtturm Westerhever im Abendlicht, von der Salzwiese aus gesehen, mit Schafen und einem sehr langen Titel
+
+== 4 Anmelden im Hauptfenster
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 7c)
+  ok      Profil ohne gemerktes Passwort: Die Abfrage bietet „merken“ an, das Häkchen ist nicht gesetzt – [Frage[merkenAnbieten=true, merkenVorgabe=false, dauerhaft=false, hinweis=null]]
+  ok      abgebrochen: keine Verbindung, nichts gemerkt
+  ok      mit „merken“ verbunden: Passwort im Tresor, das Profil merkt es jetzt – im Tresor
+  ok      in der Profildatei steht kein Passwort
+  ok      das Protokoll nennt das Merken, nicht das Passwort
+  ok      beim nächsten Verbinden wird nicht mehr gefragt
+  ok      gemerktes Passwort abgelehnt (ORA-01017): Das Studio fragt gleich neu, mit Hinweis und gesetztem Häkchen – Das gemerkte Passwort wurde abgelehnt (ORA-01017) – bitte neu eingeben
+  ok      mit dem neuen verbunden, der Tresor kennt jetzt das neue
+  ok      Häkchen entfernt: verbunden, aber Tresor und Profil merken nichts mehr
+
+== 5 Detailblatt als PDF im Archiv
+  ok      Befehl „Detailblatt als PDF exportieren …“ mit Strg+P im Menü Archiv
+  ok      ohne Wahl ruhen Befehl und Knopf
+  ok      B01 gewählt: Befehl geht, der Knopf steht unter dem Kopf – Als PDF exportieren …
+  ok      Kontextmenü: „Detailblatt als PDF exportieren …“ nach „Inhalt speichern unter …“ – [Im Betrachter öffnen, Im Struktur-Inspektor öffnen, Metadaten bearbeiten, Im Labor öffnen, In der Werkstatt öffnen, Ähnliche suchen, Auf der Karte zeigen, Kennung kopieren, SHA-256 kopieren, Dateiname kopieren, Zum Original springen, Inhalt speichern unter …, Detailblatt als PDF exportieren …, Prüfsumme prüfen, Neu laden …, Nach ORD_DEMO_EXPORT exportieren …, Entfernen …]
+  ok      die Frage: Speichern, Zweck „detailblatt“, Filter PDF, Vorschlag B01_Detailblatt.pdf – [Anfrage[art=SPEICHERN, titel=Detailblatt von B01 als PDF speichern, zweck=detailblatt, vorschlag=B01_Detailblatt.pdf, filter=[PDF-Dokument (*.pdf)], vorschau=null]]
+  ok      abgebrochen: nichts geschrieben
+  ok      gleich nach der Wahl verlangt: Der Befehl geht schon, gefragt wird, sobald das Blatt gelesen ist – 2 Fragen, zuletzt B02_Detailblatt.pdf
+  ok      B01 (Bild): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 14 KB
+  ok      B01: Vorschaubild auf Seite 1 wie im Blatt, jedes XML-Dokument des Blatts im Anhang – mit Bild, 1 XML-Dokumente im Blatt, 1 im Anhang
+  ok      A01 (Ton): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 13 KB
+  ok      A01: Vorschaubild auf Seite 1 wie im Blatt, jedes XML-Dokument des Blatts im Anhang – mit Bild, 2 XML-Dokumente im Blatt, 2 im Anhang
+  ok      V01 (Film): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 13 KB
+  ok      V01: Vorschaubild auf Seite 1 wie im Blatt, jedes XML-Dokument des Blatts im Anhang – mit Bild, 2 XML-Dokumente im Blatt, 2 im Anhang
+  ok      D01 (Dokument): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 11 KB
+  ok      D01: Vorschaubild auf Seite 1 wie im Blatt, jedes XML-Dokument des Blatts im Anhang – mit Bild, 2 XML-Dokumente im Blatt, 2 im Anhang
+  ok      B40 (Bild): gelesen ohne Befund, alle Abschnitte, Kennung, Datei, Prüfsumme, Fußzeile – 2 Seiten, 17 KB
+  ok      B40: Vorschaubild auf Seite 1 wie im Blatt, jedes XML-Dokument des Blatts im Anhang – mit Bild, 1 XML-Dokumente im Blatt, 1 im Anhang
+  ok      B40 ist Dublette: Statusmarke und Original stehen im Blatt
+  ok      das Protokoll nennt jedes gespeicherte Blatt – [B01, A01, V01, D01, B40]
+  info    Musterblatt: nachtrag_102_detailblatt_B01.pdf (14 KB), Seite 1 als nachtrag_102_detailblatt.png
+  ok      B01 gemalt vom Betrachter des Studios: Band oben, Bild in der Karte, Papier – 3710 Farben in der Bildkarte
+
+== 6 Die Passwortabfrage
+  ok      die Abfrage zeigt das Häkchen „Passwort merken“, gesetzt wie verlangt, und sagt, wo es bleibt – [Küstenarchiv  ·  localhost:1521/PDBORCL, Das gemerkte Passwort wurde abgelehnt (ORA-01017) – bitte neu eingeben, Passwort merken, verschlüsselt mit dem Windows-Konto (DPAPI), nie im Klartext]
+  ok      der Hinweis auf das abgelehnte Passwort steht über dem Feld
+  ok      geschlossen ohne Eingabe heißt abgebrochen
+  ok      keine Ausnahme auf dem EDT
+  info    Version 1.0.2 · Stufe J2
+
+78 bestanden, 0 fehlgeschlagen, 4 Hinweise · 10514 ms

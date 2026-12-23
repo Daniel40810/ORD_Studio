@@ -7,13 +7,9 @@ import com.dan.ordstudio.protokoll.Protokoll;
 import com.dan.ordstudio.start.Uebersicht;
 import com.dan.ordstudio.start.UebersichtLader;
 import com.dan.ordstudio.start.Umgebungscheck;
-import com.dan.ordstudio.verbindung.PasswortAbfrage;
 import com.dan.ordstudio.verbindung.Profil;
 import com.dan.ordstudio.verbindung.Sitzung;
 import com.dan.ordstudio.verbindung.Verbindungen;
-import com.dan.steuerhaus.thema.Thema;
-import java.awt.GraphicsEnvironment;
-import java.io.Console;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -33,7 +29,6 @@ import java.util.Properties;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.swing.SwingUtilities;
 
 /**
  * Stufe A1 – Verbindung und Startübersicht gegen PDBORCL, mit dem Code des Studios.
@@ -355,35 +350,35 @@ public final class A1Check {
         if (problem != null) {
             throw new IllegalStateException(problem);
         }
-        char[] pw;
-        if (!GraphicsEnvironment.isHeadless()) {
-            char[][] aus = new char[1][];
-            SwingUtilities.invokeAndWait(() -> {
-                Thema.NAUTIK.anwenden();
-                aus[0] = PasswortAbfrage.fragen(null, profil);
-            });
-            pw = aus[0];
-        } else {
-            Console konsole = System.console();
-            if (konsole == null) {
-                throw new IllegalStateException("weder Bildschirm noch Konsole für die Passwortabfrage");
+        // seit 1.0.2 wie die übrigen Prüfklassen: aus dem Tresor, sonst fragen und auf Wunsch merken
+        String hinweis = null;
+        while (s == null) {
+            Pruefverbindung.Passwort pw = Pruefverbindung.passwort(profil, hinweis);
+            if (pw == null) {
+                return false;
             }
-            pw = konsole.readPassword("Passwort für %s an %s: ", benutzer, url);
-        }
-        if (pw == null) {
-            return false;
-        }
-        try {
-            Properties props = new Properties();
-            props.setProperty("user", benutzer);
-            props.setProperty("password", new String(pw));
-            ref = DriverManager.getConnection(profil.url(), props);
-            props.remove("password");
-            ref.setAutoCommit(false);
-            verbindungen = new Verbindungen();
-            s = verbindungen.oeffnen(profil, pw);
-        } finally {
-            Arrays.fill(pw, '\0');
+            try {
+                Properties props = new Properties();
+                props.setProperty("user", benutzer);
+                props.setProperty("password", new String(pw.wert));
+                try {
+                    ref = DriverManager.getConnection(profil.url(), props);
+                } finally {
+                    props.remove("password");
+                }
+                ref.setAutoCommit(false);
+                verbindungen = new Verbindungen();
+                s = verbindungen.oeffnen(profil, pw.wert);
+                Pruefverbindung.angenommen(pw);
+            } catch (java.sql.SQLException x) {
+                if (!pw.gemerkt || !com.dan.ordstudio.verbindung.Passwortspeicher.abgelehnt(x)) {
+                    throw x;
+                }
+                Pruefverbindung.abgelehnt(pw);
+                hinweis = "Das gemerkte Passwort wurde abgelehnt (ORA-01017) – bitte neu eingeben";
+            } finally {
+                Arrays.fill(pw.wert, '\0');
+            }
         }
         p.info("verbunden: " + profil.kurz() + " über " + profil.url() + " (Studio-Sitzung und Vergleichsverbindung)");
         return true;

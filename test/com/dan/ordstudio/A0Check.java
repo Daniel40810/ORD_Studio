@@ -73,7 +73,8 @@ import javax.swing.JTextField;
  *
  * <p>Start in NetBeans: Rechtsklick → Run File (Umschalt+F6). Ein Dialog fragt
  * Verbindung, Benutzer und Passwort; Verbindung und Benutzer merkt er sich in
- * {@code ~/.ordstudio/pruefung.properties}, das Passwort nie. Vorgaben lassen sich
+ * {@code ~/.ordstudio/pruefung.properties}, das Passwort dort nie – auf Wunsch aber im Tresor des Studios
+ * (seit 1.0.2, DPAPI). Vorgaben lassen sich
  * mit {@code -Dord.url=…} und {@code -Dord.benutzer=…} setzen.
  * Protokoll: {@code docs/pruefung/a0_check.txt}.</p>
  */
@@ -624,12 +625,42 @@ public final class A0Check {
         }
         String url = System.getProperty("ord.url", gemerkt.getProperty("url", URL_VORGABE));
         String benutzer = System.getProperty("ord.benutzer", gemerkt.getProperty("benutzer", "ORD_DEMO"));
-        char[] passwort;
+        char[] passwort = null;
+        boolean merken = false;
+
+        // seit 1.0.2: Ist das Passwort im Tresor des Studios gemerkt, verbindet der Check ohne Dialog
+        com.dan.ordstudio.verbindung.Passwortspeicher speicher = com.dan.ordstudio.verbindung.Passwortspeicher
+                .desAnwenders();
+        if (speicher != null && !"ja".equalsIgnoreCase(System.getProperty("ord.passwort.fragen"))) {
+            try {
+                com.dan.ordstudio.verbindung.Passwortspeicher.Fund f = speicher.holen(profilZu(url, benutzer));
+                if (f != null) {
+                    Properties props = new Properties();
+                    props.setProperty("user", benutzer);
+                    props.setProperty("password", new String(f.passwort()));
+                    Arrays.fill(f.passwort(), '\0');
+                    try {
+                        Connection verbindung = DriverManager.getConnection(url, props);
+                        p.info("verbunden: " + benutzer + " @ " + url + " (Passwort aus dem Tresor; -Dord.passwort.fragen=ja"
+                                + " fragt trotzdem)");
+                        return verbindung;
+                    } catch (SQLException x) {
+                        p.info("das gemerkte Passwort hat nicht verbunden (" + x.getMessage().trim() + ") – es wird erfragt");
+                    } finally {
+                        props.remove("password");
+                    }
+                }
+            } catch (Exception x) {
+                p.info("Tresor nicht lesbar, das Passwort wird erfragt: " + x.getMessage());
+            }
+        }
 
         if (!GraphicsEnvironment.isHeadless()) {
             JTextField feldUrl = new JTextField(url, 34);
             JTextField feldBenutzer = new JTextField(benutzer, 34);
             JPasswordField feldPasswort = new JPasswordField(34);
+            javax.swing.JCheckBox feldMerken = new javax.swing.JCheckBox(
+                    "Passwort merken (verschlüsselt mit dem Windows-Konto, DPAPI)");
             JPanel panel = new JPanel(new GridBagLayout());
             GridBagConstraints g = new GridBagConstraints();
             g.insets = new Insets(4, 4, 4, 4);
@@ -642,6 +673,11 @@ public final class A0Check {
                 panel.add(new JLabel(namen[i]), g);
                 g.gridx = 1;
                 panel.add(felder[i], g);
+            }
+            if (speicher != null) {
+                g.gridx = 1;
+                g.gridy = 3;
+                panel.add(feldMerken, g);
             }
             feldPasswort.addAncestorListener(new javax.swing.event.AncestorListener() {
                 @Override
@@ -665,6 +701,7 @@ public final class A0Check {
             url = feldUrl.getText().trim();
             benutzer = feldBenutzer.getText().trim();
             passwort = feldPasswort.getPassword();
+            merken = speicher != null && feldMerken.isSelected();
         } else {
             Console konsole = System.console();
             if (konsole == null) {
@@ -682,9 +719,22 @@ public final class A0Check {
         Properties props = new Properties();
         props.setProperty("user", benutzer);
         props.setProperty("password", new String(passwort));
-        Arrays.fill(passwort, '\0');
-        Connection verbindung = DriverManager.getConnection(url, props);
-        props.remove("password");
+        Connection verbindung;
+        try {
+            verbindung = DriverManager.getConnection(url, props);
+            if (merken) {
+                // erst nach geglückter Anmeldung, damit kein falsches Passwort im Tresor landet
+                try {
+                    speicher.merken(profilZu(url, benutzer), passwort);
+                    p.info("Passwort gemerkt (Windows-DPAPI) – die Prüfklassen fragen nicht mehr");
+                } catch (Exception x) {
+                    p.info("Passwort nicht gemerkt: " + x.getMessage());
+                }
+            }
+        } finally {
+            props.remove("password");
+            Arrays.fill(passwort, '\0');
+        }
 
         if (ablage.isDirectory() || ablage.mkdirs()) {
             gemerkt.setProperty("url", url);
@@ -695,5 +745,14 @@ public final class A0Check {
         }
         p.info("verbunden: " + benutzer + " @ " + url);
         return verbindung;
+    }
+
+    /** Die Verbindung als Profil – der Schlüssel, unter dem der Tresor ihr Passwort führt (seit 1.0.2). */
+    private static com.dan.ordstudio.verbindung.Profil profilZu(String url, String benutzer) throws IOException {
+        com.dan.ordstudio.verbindung.Profil profil = com.dan.ordstudio.verbindung.Profil.vorschlag().benutzer(benutzer);
+        if (!profil.ausUrl(url)) {
+            throw new IOException("URL nicht lesbar: " + url);
+        }
+        return profil;
     }
 }

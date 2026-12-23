@@ -1,24 +1,34 @@
 ORD_Studio · E1 SmokeTest – ORDX-Labor
-Lauf 21.12.2026 04:31:01 · Java 21.0.8 · ORD_Studio 0.8.0 (E1)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-e1-7823604835834684268
-  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 3c)
+Lauf 23.12.2026 06:40:56 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-e1-727771830111317313
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 7c)
 
 == 1 Bausteine
-  ok      Version 0.8.0 · E1 – 0.8.0 · E1
-  ok      Katalog: 312 ORDX-Fassungen aus den Paketspezifikationen – 312
-  ok      acht Pakete – [ORDX_INFO, ORDX_FEHLER, ORDX_SOURCE, ORDX_FORMAT, ORDX_IMAGE, ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC]
-  ok      ORDX_IMAGE: 38 Namen, 49 Fassungen – 38/49
-  ok      jede Fassung in genau einer Gruppe – 312
+  info    Version 1.0.2 · J2 (E1 kam mit 0.8.0)
+  ok      Katalog: 495 ORDX-Fassungen aus den Paketspezifikationen – 495
+  ok      zehn Pakete, ORDX_SI und ORDX_MODERN dabei – [ORDX_INFO, ORDX_FEHLER, ORDX_SOURCE, ORDX_FORMAT, ORDX_MODERN, ORDX_IMAGE, ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC, ORDX_SI]
+  ok      ein Paket, das das Studio nicht kennt, steht am Ende statt zu fehlen – [ORDX_FORMAT, ORDX_IMAGE, ORDX_SI, ORDX_AUDIO, ORDX_VIDEO, ORDX_DOC, ORDX_SOURCE, ORDX_MODERN, ORDX_INFO, ORDX_FEHLER, ORDX_NEUES]
+  ok      ORDX_SI: SQL/MM statt „neu in ORDX“, mit dem Namen des Originals – SQL/MM – ersetzt ORDSYS.SI_GetSizedThmbnl; das Original nimmt nur SI_StillImage – daneben läuft es bei der Fassung mit SI_StillImage
+  ok      process(p_bild) und die Thumbnails von ORDX_SI unter „Bearbeiten“
+  ok      die übrigen ORDX_SI-Methoden in der eigenen Gruppe (SQL/MM), seit G2 alle aufrufbar – 83 Fassungen
+  ok      Schreibweise von Oracle – [ORA_SI_MkStillImage, SI_MkRGBClr, SI_ScoreByFtrList, merkmalstext]
+  ok      ordx_si.vergleichen: neu in ORDX, kein Name von SQL/MM – vergleichen ist neu in ORDX (alle vier Scores zweier Bilder auf einmal)
+  ok      ORDX_IMAGE: 53 Namen, 100 Fassungen – 53/100
+  ok      jede Fassung in genau einer Gruppe – 495
+  ok      Metadaten und Text: fünf Namen, je drei Fassungen (Objekt, BLOB, BFILE), alle aufrufbar – [metadaten, xmp_schreiben, textauszug, get_metadata, put_metadata]
   ok      ORDX_FORMAT.ANALYSIEREN: sechs Fassungen – 6
-  ok      gesperrt sind genau die export-Fassungen (schreiben eine Datei) – 14 gesperrt, 14 export
+  ok      ORDX_MODERN in eigener Gruppe, zehn Fassungen mit dem Typ JSON, alle aufrufbar – 12 Fassungen, 10 mit JSON
+  ok      gesperrt sind export (schreibt eine Datei) und die zwei Listen von ORDX_INFO – 16 gesperrt, 14 export
+  ok      offen sind alle 93 Fassungen von ORDX_SI
+  ok      ORDX_FORMAT.MERKMALE: BLOB, BFILE und ORDSource, nicht gesperrt – 3
   ok      Bild-Pakete: format, image, doc, source, info, fehler – ohne audio und video
   ok      Namen: set_properties → setProperties – setProperties
   ok      set_properties(p_bild) → ORDImage.setProperties, Methode des Typs – ORDIMAGE.SETPROPERTIES · Methode des Typs
   ok      aus_blob → Konstruktor ORDImage – Konstruktor
   ok      ordx_format.analysieren: neu in ORDX – ORDX_FORMAT ist neu: die Formaterkennung ohne Objekt – bei Oracle steckte sie in setProperties
   ok      ordx_image.pruefen: neu in ORDX – pruefen ist neu in ORDX (die volle Prüfung als JSON)
-  info    41 von 312 Fassungen mit ORDSYS-Gegenstück im Stellvertreter-Ausschnitt von ORDSYS
-  ok      mindestens 30 Gegenstücke im Ausschnitt – 41
+  info    131 von 495 Fassungen mit ORDSYS-Gegenstück im Stellvertreter-Ausschnitt von ORDSYS
+  ok      mindestens 30 Gegenstücke im Ausschnitt – 131
   ok      Vorgaben set_properties: das Objekt ist das Medium – {P_BILD=medium}
   ok      ORDX-Block: Marke, Kopie aus der Tabelle, benannter Aufruf, acht OUT-Plätze – /* ORD_Studio Labor ORDX ORDX_IMAGE.SET_PROPERTIES#1 */
 DECLARE
@@ -34,6 +44,12 @@ DECLARE
   ok      Rückgabe als RETURN
   ok      Eingabe „zwölf“ für eine Zahl: deutsche Meldung – p_nr: „zwölf“ ist keine Zahl
   ok      Eingabe „3,5“ für eine Zahl – 3.5
+  ok      get_metadata(p_bild) → ORDImage.getMetadata, Typ zugeordnet – getMetadata(metadatatype IN VARCHAR2 := …) → XMLSequenceType
+  ok      Block get_metadata: XMLSequenceType, je Dokument ein Stück im CLOB, Vorgabe ALL bleibt weg
+  ok      Block put_metadata: XMLTYPE('' || ?) mit der Vorlage als Bindewert, Ziel ein leerer BLOB
+  ok      Metadaten-Blöcke: nur ASCII, nichts Schreibendes
+  ok      Eingabe mit kaputtem XML: lesbare Meldung statt Blockfehler – p_xml_data: kein lesbares XML – kein lesbares XML: Elementtyp "offen" muss mit dem entsprechenden Endtag "</offen>" beendet werden.
+  ok      textauszug: neu in ORDX, mit eigenem Grund – ordx_format.textauszug gibt es in Oracle Multimedia nicht: der sichtbare Text eines Dokuments
   ok      Vergleich gleich: alle Schlüssel gleich (befunde[0].code flach) – 5
   ok      Vergleich anders: breite anders, art nur in der Datenbank
   ok      Prüfsummen ohne Groß/klein
@@ -48,7 +64,7 @@ DECLARE
 
 == 2 Datenschicht gegen die Laborsimulation
   ok      verbunden
-  ok      Katalog über die Sitzung: 312 ORDX, ORDSYS-Ausschnitt – 312 / 30
+  ok      Katalog über die Sitzung: alle ORDX-Fassungen, ORDSYS-Ausschnitt – 495 / 121
   ok      ORDX analysieren(p_quelle): läuft, JSON als Rückgabe
   ok      Objekt vorher: ORDSource mit srcName, ohne Änderung – source.srcType=FILE
 source.srcLocation=ORD_DEMO_MEDIEN
@@ -67,17 +83,17 @@ source.localData=68876 Byte
   ok      jeder Block zurückgerollt, kein Commit – 5 Rollbacks, 0 Commits
 
 == 3 Hauptfenster
-  ok      Labor gebaut, nicht mehr geplant; sechs Module noch geplant
+  ok      Labor gebaut, nicht mehr geplant (wie viele noch fehlen, zählt A1SmokeTest)
   ok      Befehle: Strg+Enter „Ausführen“, Vergleichslauf, Anhalten, Laborbuch als Skript, „Im Labor öffnen“
   ok      Tasten ohne Fehler und eindeutig – []
   ok      ohne Verbindung: Hinweis „Nicht verbunden“, nichts ausführbar – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
   ok      links: Methodenbaum des Labors – [labor.methoden]
   ok      Labor geschlossen: Methodenbaum mit
-  ok      Kontextmenü des Archivs: „Im Labor öffnen“ nach dem Struktur-Inspektor
+  ok      Kontextmenü des Archivs: „Im Labor öffnen“ nach Struktur-Inspektor und Metadaten
   ok      „Im Labor öffnen“: Labor vorn – labor
   ok      Katalog gelesen, Medium B01 – B01
   ok      links vorn der Methodenbaum, daneben der Baum des Archivs; rechts das Detailblatt von B01 – [archiv.baum, labor.methoden]
-  ok      Methodenbaum für ein Bild: ohne Audio und Video – [ordx_format, ordx_image, ordx_doc, ordx_source, ordx_info, ordx_fehler]
+  ok      Methodenbaum für ein Bild: ohne Audio und Video – [ordx_format, ordx_image, ordx_si, ordx_doc, ordx_source, ordx_modern, ordx_info, ordx_fehler]
   ok      ohne Methode: Ausführen gesperrt
   ok      ordx_format.analysieren gewählt – ORDX_FORMAT.ANALYSIEREN#3
   ok      Fassungen: sechs, die Pille zeigt sich – 6
@@ -85,7 +101,11 @@ source.localData=68876 Byte
   ok      Formular: Medium und tiefe=struktur – {P_QUELLE=medium, P_OPTIONEN=tiefe=struktur}
   ok      Ausführen: ORDX läuft, JSON im Baum
   ok      ORDSYS-Seite: kein Gegenstück – neu in ORDX – ORDX_FORMAT ist neu: die Formaterkennung ohne Objekt – bei Oracle steckte sie in setProperties
-  ok      Vergleich: Datenbank = lokal – Datenbank = lokal: gleich (16 Schlüssel) · OJVM 9,9 ms, lokal 0 ms · tiefe=struktur
+  ok      mit JSON: „Klartext“ steht neben „Ergebnis“ – [Ergebnis, Klartext, Objekt, Aufruf, Vergleich]
+  ok      ohne JSON auf der Seite ORDSYS: kein „Klartext“ – [Ergebnis, Objekt, Aufruf]
+  ok      „Klartext“: dasselbe JSON eingerückt, an derselben Stelle – Klartext
+  ok      zurück auf „Ergebnis“: der Baum, die Fläche gehört ihm ganz – 16 Werte
+  ok      Vergleich: Datenbank = lokal – Datenbank = lokal: gleich (16 Schlüssel) · OJVM 8,7 ms, lokal 0 ms · tiefe=struktur
   ok      Reiter Aufruf: das Skript mit ROLLBACK
   ok      Laborbuch: ein Aufruf – 1
   info    Bild: docs/pruefung/e1_labor.png
@@ -97,13 +117,29 @@ source.localData=68876 Byte
   info    Bild: docs/pruefung/e1_ordsys.png
   ok      set_properties mit p_ergebnis: JSON aus dem OUT-Parameter, Vergleich gleich – gleich
   ok      get_content: BLOB als Bild oder Hex – bild
+  ok      get_metadata(B01): je Dokument eine Quelle in der XML-Ansicht, ORDSYS wirft – 3 Dokumente: ordImageAttributes, xmpMetadata, exifMetadata
+  info    Bild: docs/pruefung/e1_metadaten.png
+  ok      Metadatentyp XMP: ein Dokument – [xmpMetadata]
+  ok      put_metadata(BLOB): die neue Datei als Bild, das XMP aus der Vorlage steht darin – OK
+  ok      kaputtes XML im Formular: Meldung mit dem Parameter – p_xml_data: kein lesbares XML – kein lesbares XML: XML-Dokumentstrukturen müssen innerhalb derselben Entity beginnen und enden.
+  ok      ordx_si.si_get_thmbnl: die Fassungen unterscheidet der Typ – [1 · (p_image BLOB), 2 · (p_image BFILE), 3 · (p_image ORDImage), 4 · (p_image SI_StillImage)]
+  ok      Gegenstück: SQL/MM, nicht „neu in ORDX“ – SQL/MM – ersetzt ORDSYS.SI_GetThmbnl; das Original nimmt nur SI_StillImage – daneben läuft es bei der Fassung mit SI_StillImage
+  ok      der Text steht neben der Fassung, auch wenn er gekürzt wird
+  ok      Thumbnail als BLOB: höchstens 80 × 80, im Detail als Bild – 80 × 45
+  ok      si_get_sized_thmbnl(ORDImage): Höhe und Breite 80 vorbelegt – {P_IMAGE=medium, P_HEIGHT=80, P_WIDTH=80}
+  ok      Ergebnis ORDImage 100 × 60 – height=60
+width=100
+contentLength=1534
+…
+  ok      process über die Nummer der Fassung, auch wenn sie in der anderen Gruppe steht – ORDX_IMAGE.PROCESS#2
+  ok      SI_ScoreByAvgClr: nicht mehr gesperrt, daneben ORDSYS.SI_ScoreByAvgClr – ORDSYS-Gegenstück: ORDSYS.SI_ScoreByAvgClr · SQL/MM-Funktion
   ok      export gesperrt: Hinweis auf D2, Ausführen geht nicht – gesperrt: export schreibt eine Datei – das Labor ändert nichts. Exportieren geht im Archiv mit „Nach ORD_DEMO_EXPORT exportieren …“ (Stufe D2)
   ok      Fehlerfall: ORDX wirft ORA-20704, Text im Detail – wirft ORA-20704: process_source_command: Format-Plugins gibt es in ORDX nicht · nach 3,5 ms
   ok      ordx_fehler.aufruf: ORA-20707 „ORDX: Probe aus dem Labor“ – ORA-20707: ORDX: Probe aus dem Labor
   ok      analysieren(BLOB, Name, tiefe=voll; pruefsumme=ja): gleich – gleich
-  ok      Laborbuch wächst je Aufruf – 7
+  ok      Laborbuch wächst je Aufruf – 12
   ok      Optionen „tiefe=tief“: ORDX wirft nicht, sondern liefert Status FEHLER mit ORDX-0905 – lokal dasselbe (wie PDBORCL) – JSON · FEHLER · gleich
-  ok      Abweichung: Vergleich anders, Reiter „Vergleich“ vorn, nur Unterschiede: eine Zeile – Datenbank ≠ lokal: 1 von 17 Schlüsseln anders · OJVM 31 ms, lokal 6 ms · tiefe=voll; pruefsumme=ja
+  ok      Abweichung: Vergleich anders, Reiter „Vergleich“ vorn, nur Unterschiede: eine Zeile – Datenbank ≠ lokal: 1 von 17 Schlüsseln anders · OJVM 26 ms, lokal 6 ms · tiefe=voll; pruefsumme=ja
   info    Bild: docs/pruefung/e1_vergleich.png
   ok      Befund: ORDSYS läuft – Laborbuch „läuft (!)“, Warnung im Protokoll – läuft (!)
   ok      A01: das Labor folgt der Wahl im Archiv, Methode bleibt – A01
@@ -112,12 +148,15 @@ source.localData=68876 Byte
   ok      V01: analysieren läuft, Datenbank = lokal – gleich
   ok      D01: das Labor folgt der Wahl im Archiv, Methode bleibt – D01
   ok      D01: analysieren läuft, Datenbank = lokal – gleich
+  ok      textauszug(D01): der Text vorn, die Analyse einen Klick daneben – 271 Wörter
+  ok      „Analyse“: das JSON als Baum
+  info    Bild: docs/pruefung/e1_textauszug.png
   ok      A01 → Baum mit ordx_audio, ohne ordx_image
   ok      ordx_audio.get_sampling_rate: Rückgabe 22050, ORDSYS getSamplingRate wirft – 22050 / wirft SQLCODE 1
-  ok      Laborbuch: Wahl zeigt den Aufruf wieder (ohne neu auszuführen) – ordx.ordx_format.analysieren (Laborbuch 04:31:04)
-  ok      Skript: je Block ein ROLLBACK – 19
+  ok      Laborbuch: Wahl zeigt den Aufruf wieder (ohne neu auszuführen) – ordx.ordx_format.analysieren (Laborbuch 06:41)
+  ok      Skript: je Block ein ROLLBACK – 28
   ok      Skript: nichts Schreibendes
-  ok      Laborbuch als SQL-Skript gesichert – 108592
+  ok      Laborbuch als SQL-Skript gesichert – 164757
   ok      Doppelklick: derselbe Aufruf noch einmal (B01, analysieren) – B01 ORDX_FORMAT.ANALYSIEREN#3
   ok      nach „erneut“ folgt das Labor B01 (Archiv bleibt)
   ok      Vergleichslauf: Befehl geht
@@ -125,19 +164,19 @@ source.localData=68876 Byte
   ok      Reiter „Vergleichslauf“ vorn
   ok      Wahl einer Zeile: Schlüssel darunter
   info    Bild: docs/pruefung/e1_vergleichslauf.png
-  ok      Vergleichslauf Treffer („B0“, voll, Prüfsumme) mit Abweichung: alle anders – 10 / 10 · 10 Medien · tiefe=voll; pruefsumme=ja · 0 gleich, 10 anders · OJVM 95 ms, lokal 71 ms
-  ok      Anhalten: der Lauf endet nach dem laufenden Medium – 4 · Angehalten nach 4 von 91 · tiefe=voll; pruefsumme=ja · alle gleich · OJVM 38 ms, lokal 33 ms
-  ok      je Labor-Block ein ROLLBACK, kein Commit – 20 Blöcke, 20 Rollbacks, 0 Commits
-  ok      Protokoll: Labor-Anweisungen ohne UPDATE, INSERT, DELETE, COMMIT – 132 Anweisungen
-  ok      1536×816 mit Archiv, Detailblatt und Protokoll: Formular, beide Seiten, JSON-Baum mit Zeilen – 284 | 392 × 136
+  ok      Vergleichslauf Treffer („B0“, voll, Prüfsumme) mit Abweichung: alle anders – 10 / 10 · 10 Medien · tiefe=voll; pruefsumme=ja · 0 gleich, 10 anders · OJVM 95 ms, lokal 65 ms
+  ok      Anhalten: der Lauf endet nach dem laufenden Medium – 4 · Angehalten nach 4 von 91 · tiefe=voll; pruefsumme=ja · alle gleich · OJVM 38 ms, lokal 30 ms
+  ok      je Labor-Block ein ROLLBACK, kein Commit – 29 Blöcke, 29 Rollbacks, 0 Commits
+  ok      Protokoll: Labor-Anweisungen ohne UPDATE, INSERT, DELETE, COMMIT – 141 Anweisungen
+  ok      1536×816 mit Archiv, Detailblatt und Protokoll: Formular, beide Seiten, JSON-Baum mit drei Zeilen – 284 | 392 × 136, JSON-Baum 78 hoch
   info    1536×816: Seiten 284 | 392 × 136, Laborbuch 90
   ok      1536×816: Laborbuch zeigt mindestens eine Zeile – 64
   info    Bild: docs/pruefung/e1_labor_1536.png
-  ok      Leitstand 1536×816: Legende der Zeitleiste vollständig (2 Zeile(n)), Achse wächst mit – 2 Zeilen, Achse 52
+  ok      Leitstand 1536×816: Legende der Zeitleiste vollständig (3 Zeile(n)), Achse wächst mit – 3 Zeilen, Achse 66
   ok      Schritte: Schritt als Auswahlliste, Tafel mit Platz für Zeilen – Tafel 86 hoch, Ansicht 158
   ok      Schritt-Filter über die Auswahlliste
   info    Bild: docs/pruefung/e1_leitstand_1536.png
   ok      getrennt: Labor leer, Laborbuch geleert mit der Sitzung? – bleibt bis Programmende – Nicht verbunden – Verbinden … (Strg+Umschalt+C)
   ok      keine Ausnahme auf dem EDT
 
-116 bestanden, 0 fehlgeschlagen, 10 Hinweise · 13001 ms
+149 bestanden, 0 fehlgeschlagen, 13 Hinweise · 14824 ms

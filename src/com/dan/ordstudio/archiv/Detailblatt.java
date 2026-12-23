@@ -22,9 +22,12 @@ import com.dan.ordstudio.daten.Status;
 import com.dan.ordstudio.daten.Teil;
 import com.dan.ordstudio.db.ordsys.OrdImage;
 import com.dan.ordstudio.db.ordsys.OrdMedium;
+import com.dan.ordstudio.druck.Detaildruck;
+import com.dan.ordstudio.druck.Druckblatt;
 import com.dan.ordstudio.karte.Kartenflaeche;
 import com.dan.ordstudio.oberflaeche.Abschnitt;
 import com.dan.ordstudio.oberflaeche.Breitenhoehe;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.oberflaeche.Feldliste;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Stapel;
@@ -35,7 +38,10 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Insets;
+import java.io.File;
+import java.nio.file.Files;
 import java.sql.Timestamp;
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -43,7 +49,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -56,6 +64,9 @@ import javax.swing.SwingUtilities;
  * Abschnitte – Kopfsatz, ORDSYS-Attribute, Inhalt mit „Prüfsumme prüfen“, bei Bildern und Filmen
  * die Ableitungen (F2), Befunde, Dublette, relationale Spur kurz und das XML. Kopfsatz, Befunde der Meldung und Dubletten
  * kommen sofort aus dem Archivstand, der Rest mit einem Auftrag ({@link Detailsatz}).
+ *
+ * <p>Seit 1.0.2 geht das Blatt als PDF hinaus ({@link #pdfExportieren()}): Was hier steht, steht auch dort – gesetzt
+ * für Papier von {@link Detaildruck}.</p>
  */
 public class Detailblatt extends JPanel {
 
@@ -104,6 +115,13 @@ public class Detailblatt extends JPanel {
     private final XmlAnsicht xml = new XmlAnsicht();
     private final FButton pruefen = new FButton("Prüfsumme prüfen");
     private final FButton abbrechen = new FButton("Abbrechen");
+    private final FButton alsPdf = new FButton("Als PDF exportieren …");
+    private final JPanel werkzeuge = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+    private Consumer<String> melden = t -> {
+    };
+    private volatile boolean exportiertGerade;
+    /** Der Export wurde verlangt, bevor das Blatt ganz gelesen war: die {@link #ladeNr}, für die er gilt, sonst -1. */
+    private long exportWunsch = -1;
     private final Map<Long, String> pruefungen = new ConcurrentHashMap<>();
     private final List<Abschnitt> abschnitte = new ArrayList<>();
     private final FTheme.ThemeListener themenBeobachter = t -> faerben();
@@ -141,7 +159,15 @@ public class Detailblatt extends JPanel {
         abbrechen.setVariant(FButtonVariant.GHOST);
         abbrechen.addActionListener(e -> pruefungAbbrechen());
         abbrechen.setVisible(false);
+        alsPdf.setVariant(FButtonVariant.GHOST);
+        alsPdf.setToolTipText("Das Blatt, wie es hier steht, als PDF für Papier (Strg+P)");
+        alsPdf.addActionListener(e -> pdfExportieren());
+        alsPdf.setEnabled(false);
+        werkzeuge.setOpaque(false);
+        werkzeuge.add(alsPdf);
+        werkzeuge.setVisible(false);
         stapel.add(kopf);
+        stapel.add(werkzeuge);
         aKopfsatz = abschnitt("Kopfsatz", kopfsatz);
         aAttribute = abschnitt("ORDSYS-Attribute", attribute);
         aInhalt = abschnitt("Inhalt", new InhaltBlock());
@@ -222,6 +248,9 @@ public class Detailblatt extends JPanel {
         satz = null;
         ladeNr++;
         kopf.setzeLeer(text);
+        werkzeuge.setVisible(false);
+        alsPdf.setEnabled(false);
+        exportWunsch = -1;
         for (Abschnitt a : abschnitte) {
             a.setVisible(false);
         }
@@ -251,6 +280,9 @@ public class Detailblatt extends JPanel {
         }
         long nr = ++ladeNr;
         satz = null;
+        exportWunsch = -1;
+        werkzeuge.setVisible(true);
+        alsPdf.setEnabled(!exportiertGerade && archiv.get() != null);
         for (Abschnitt a : abschnitte) {
             a.setVisible(a != aAbleitungen || Detailsatz.mitAbleitungen(m));
         }
@@ -288,6 +320,10 @@ public class Detailblatt extends JPanel {
                                     Look.fehler(), null, false)));
                             spur.setzen(List.of());
                             ableitungen.setzen(List.of());
+                            if (exportWunsch == nr) {
+                                exportWunsch = -1;
+                                melden.accept("Detailblatt von " + m.kennung() + " nicht gelesen – kein PDF");
+                            }
                         }
                         Protokoll.fehler("Detailblatt " + m.kennung() + " nicht gelesen", x);
                     });
@@ -440,6 +476,12 @@ public class Detailblatt extends JPanel {
         xml.setzen(q);
         int n = (d.kommentar() == null ? 0 : 1) + (d.eigenschaften() == null ? 0 : 1);
         aXml.setzeVermerk(n == 0 ? "kein XML" : n == 1 ? "1 Dokument" : "2 Dokumente");
+        alsPdf.setEnabled(!exportiertGerade);
+        if (exportWunsch == ladeNr) {
+            // der Export war schon verlangt, als das Blatt noch gelesen wurde
+            exportWunsch = -1;
+            pdfExportieren();
+        }
         stapel.revalidate();
         stapel.repaint();
     }
@@ -684,6 +726,162 @@ public class Detailblatt extends JPanel {
         if (prueftGerade && a != null) {
             a.sitzung().abbrechen();
         }
+    }
+
+    // ------------------------------------------------------------------ Als PDF (seit 1.0.2)
+
+    /** Wohin Meldungen für die Statuszeile gehen (auf dem EDT). */
+    public void beiMeldung(Consumer<String> m) {
+        melden = m == null ? t -> {
+        } : m;
+    }
+
+    /**
+     * Geht der Export? Sobald ein Medium gezeigt wird und kein Export läuft – auch wenn das Blatt noch gelesen wird
+     * (etwa gleich nach einem Rechtsklick): Dann fragt {@link #pdfExportieren()}, sobald es ganz da ist.
+     */
+    public boolean kannExportieren() {
+        return medium != null && !exportiertGerade && (satz != null || archiv.get() != null);
+    }
+
+    /**
+     * „Als PDF exportieren …“: fragt nach der Datei und schreibt das Blatt, wie es hier steht. Nur lokal, die
+     * Datenbank bleibt, wie sie ist.
+     */
+    public void pdfExportieren() {
+        if (!kannExportieren()) {
+            return;
+        }
+        if (satz == null) {
+            exportWunsch = ladeNr;
+            melden.accept("Detailblatt von " + medium.kennung() + " wird noch gelesen …");
+            return;
+        }
+        Druckblatt b = druckblatt();
+        File ziel = Dateiwahl.speichern(this, "Detailblatt von " + b.kennung() + " als PDF speichern", "detailblatt",
+                b.kennung() + "_Detailblatt.pdf", Dateiwahl.PDF);
+        if (ziel != null) {
+            pdfSchreiben(b, ziel);
+        }
+    }
+
+    /** Setzt das Blatt auf einem eigenen Faden und schreibt die Datei. */
+    public CompletableFuture<File> pdfSchreiben(Druckblatt b, File ziel) {
+        CompletableFuture<File> f = new CompletableFuture<>();
+        exportiertGerade = true;
+        alsPdf.setEnabled(false);
+        Thread t = new Thread(() -> {
+            try {
+                long t0 = System.nanoTime();
+                byte[] pdf = Detaildruck.schreiben(b);
+                Files.write(ziel.toPath(), pdf);
+                Protokoll.ok("Detailblatt von " + b.kennung() + " als PDF gespeichert: " + ziel.getAbsolutePath() + " ("
+                        + Anzeige.groesse((long) pdf.length) + ", " + (System.nanoTime() - t0) / 1_000_000L + " ms)");
+                SwingUtilities.invokeLater(() -> melden.accept("Detailblatt von " + b.kennung() + " gespeichert: " + ziel
+                        .getName()));
+                f.complete(ziel);
+            } catch (Exception | LinkageError x) {
+                Protokoll.fehler("Detailblatt von " + b.kennung() + " nicht als PDF gespeichert", x);
+                SwingUtilities.invokeLater(() -> melden.accept("Detailblatt von " + b.kennung() + " nicht gespeichert: "
+                        + Protokoll.kurz(x)));
+                f.completeExceptionally(x);
+            } finally {
+                exportiertGerade = false;
+                SwingUtilities.invokeLater(() -> alsPdf.setEnabled(kannExportieren()));
+            }
+        }, "ordstudio-detailblatt-pdf");
+        t.setDaemon(true);
+        t.start();
+        return f;
+    }
+
+    /**
+     * Was das Blatt gerade zeigt, für den Druck: Kopf, Vorschaubild, die sichtbaren Abschnitte und das XML. Zeilen,
+     * die nur auf dem Bildschirm etwas tun („Ähnliche suchen“, „In der Werkstatt öffnen“), bleiben weg; Hinweise ohne
+     * Namen stehen nur, wo sie der ganze Inhalt eines Abschnitts sind („keine Befunde“).
+     *
+     * @return {@code null}, wenn kein Medium gezeigt wird
+     */
+    public Druckblatt druckblatt() {
+        Medium m = medium;
+        if (m == null) {
+            return null;
+        }
+        Map<Abschnitt, Feldliste> listen = new LinkedHashMap<>();
+        listen.put(aKopfsatz, kopfsatz);
+        listen.put(aAttribute, attribute);
+        listen.put(aInhalt, inhalt);
+        listen.put(aAbleitungen, ableitungen);
+        listen.put(aBefunde, befunde);
+        listen.put(aDublette, dublette);
+        listen.put(aSpur, spur);
+        List<Druckblatt.Abschnitt> l = new ArrayList<>();
+        for (Map.Entry<Abschnitt, Feldliste> e : listen.entrySet()) {
+            if (!e.getKey().isVisible()) {
+                continue;
+            }
+            List<Feldliste.Feld> zeilen = new ArrayList<>(e.getValue().felder());
+            zeilen.removeIf(x -> x.name().isEmpty() && x.link() != null);
+            if (zeilen.stream().anyMatch(x -> !x.name().isEmpty())) {
+                zeilen.removeIf(x -> x.name().isEmpty());
+            }
+            List<Druckblatt.Feld> felder = new ArrayList<>();
+            for (Feldliste.Feld x : zeilen) {
+                // „(unten)“ meint den Abschnitt XML auf dem Bildschirm; auf dem Papier ist das der Anhang
+                String wert = x.wert() != null && x.wert().endsWith("Zeichen (unten)") ? x.wert().replace("(unten)",
+                        "(im Anhang)") : x.wert();
+                felder.add(new Druckblatt.Feld(x.name(), wert, x.punkt(), ton(x.farbe()), x.mono()));
+            }
+            String vermerk = e.getKey().vermerk();
+            if (e.getKey() == aAbleitungen && vermerk.matches("\\d+.*")) {
+                // auf dem Bildschirm steht nur die Zahl; auf dem Papier fehlt ihr sonst das Wort
+                vermerk = vermerk.replaceFirst("^(\\d+)", vermerk.matches("1(\\D.*)?") ? "$1 Ableitung" : "$1 Ableitungen");
+            }
+            // der Inhalt ist kurz: Er steht auf dem Papier links unter dem Bild, neben dem Kopfsatz
+            l.add(new Druckblatt.Abschnitt(e.getKey().titel(), vermerk, felder, e.getKey() == aInhalt));
+        }
+        Map<String, String> dokumente = new LinkedHashMap<>();
+        Detailsatz d = satz;
+        if (d != null) {
+            Map<String, com.dan.ordstudio.daten.XmlBaum> gelesen = xml.gelesen();
+            Map<String, String> roh = new LinkedHashMap<>();
+            roh.put("comments", d.kommentar());
+            roh.put("KA_ROH.EIGENSCHAFTEN", d.eigenschaften());
+            for (Map.Entry<String, String> e : roh.entrySet()) {
+                if (e.getValue() != null && !e.getValue().isBlank()) {
+                    com.dan.ordstudio.daten.XmlBaum baum = gelesen.get(e.getKey());
+                    dokumente.put(e.getKey(), baum == null ? e.getValue() : baum.klartext());
+                }
+            }
+        }
+        Archiv a = archiv.get();
+        Sammlung sa = stand == null ? null : stand.sammlung(m.sammlungId());
+        return new Druckblatt(m.kennung(), m.titel(), kopf.kenndaten(), Anzeige.status(m) + (m.istDublette()
+                ? " · Dublette" : ""), Anzeige.statusFarbe(m), sa == null ? null : Anzeige.farbe(sa), kopf.bild(), l,
+                dokumente, a == null ? "nicht verbunden" : a.sitzung().profil().kurz(), "ORD_Studio "
+                        + com.dan.ordstudio.Version.STUDIO, OffsetDateTime.now());
+    }
+
+    /** Die Farbe eines Werts auf dem Bildschirm als Ton für den Druck. */
+    private static Druckblatt.Ton ton(Color c) {
+        if (c == null) {
+            return Druckblatt.Ton.TEXT;
+        }
+        if (c.equals(Look.fehler())) {
+            return Druckblatt.Ton.FEHLER;
+        }
+        if (c.equals(Look.warnung())) {
+            return Druckblatt.Ton.WARNUNG;
+        }
+        if (c.equals(Look.ok())) {
+            return Druckblatt.Ton.OK;
+        }
+        return c.equals(Look.leise()) ? Druckblatt.Ton.LEISE : Druckblatt.Ton.TEXT;
+    }
+
+    /** Der Knopf „Als PDF exportieren …“ (Prüfklassen). */
+    public FButton pdfKnopf() {
+        return alsPdf;
     }
 
     // ------------------------------------------------------------------ Zugriff (Prüfklassen)

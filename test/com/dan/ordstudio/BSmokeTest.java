@@ -551,10 +551,10 @@ public final class BSmokeTest {
                 p.pruefe("Befehl " + k, false, "fehlt");
             }
         }
-        p.pruefe("27 Befehle im Menü „Archiv“ (C3: Struktur-Inspektor, D1: Neu laden, D2: Exportieren, Treffer "
+        p.pruefe("28 Befehle im Menü „Archiv“ (C3: Struktur-Inspektor, D1: Neu laden, D2: Exportieren, Treffer "
                 + "exportieren, Entfernen, E1: Im Labor öffnen, F1: In der Werkstatt öffnen, G1: Ähnliche suchen, H1: Auf der Karte zeigen, "
-                + "H3: Metadaten bearbeiten)", h.befehle()
-                .alle().stream().filter(b -> b.gruppe.startsWith("Archiv")).count() == 27
+                + "H3: Metadaten bearbeiten, 1.0.2: Detailblatt als PDF exportieren)", h.befehle()
+                .alle().stream().filter(b -> b.gruppe.startsWith("Archiv")).count() == 28
                 && h.befehle().gruppen().contains("Archiv"),
                 null);
         p.pruefe("Tasten Strg+F, Alt+←, Alt+→", "ctrl F".equals(h.befehle().finde("archiv.suchen").taste)
@@ -580,7 +580,8 @@ public final class BSmokeTest {
         p.gleich("Kontextmenü", List.of("Im Betrachter öffnen", "Im Struktur-Inspektor öffnen", "Metadaten bearbeiten", "Im Labor öffnen",
                 "In der Werkstatt öffnen", "Ähnliche suchen", "Auf der Karte zeigen", "Kennung kopieren",
                 "SHA-256 kopieren",
-                "Dateiname kopieren", "Zum Original springen", "Inhalt speichern unter …", "Prüfsumme prüfen",
+                "Dateiname kopieren", "Zum Original springen", "Inhalt speichern unter …",
+                "Detailblatt als PDF exportieren …", "Prüfsumme prüfen",
                 "Neu laden …", "Nach ORD_DEMO_EXPORT exportieren …", "Entfernen …"), eintraege);
         p.gleich("blass: nur Original (B01 ist keine Dublette; Betrachter seit C1)",
                 List.of("Zum Original springen", "Entfernen …"), aus);

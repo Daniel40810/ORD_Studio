@@ -44,7 +44,7 @@ import javax.swing.SwingUtilities;
  *
  * <ol>
  *   <li>Bausteine: die Filter, die Frage, der Stellvertreter für Prüfklassen.</li>
- *   <li>Die Stellen: kein {@code JFileChooser} mehr im Quelltext; jede der zehn Stellen fragt über {@code Dateiwahl}
+ *   <li>Die Stellen: kein {@code JFileChooser} mehr im Quelltext; jede der elf Stellen fragt über {@code Dateiwahl}
  *       mit ihrem eigenen Zweck; Protokoll und Inhalt gegen den Stellvertreter.</li>
  *   <li>Der Dialog (nur mit Bildschirm): gebaut aus einer Frage, im Thema des Studios, mit Speicher in der Ablage –
  *       Ordner je Zweck, über ein neues Einrichten hinweg; die Endung des Filters hängt an.</li>
@@ -56,12 +56,27 @@ import javax.swing.SwingUtilities;
  */
 public final class DateiwahlSmokeTest {
 
-    /** Zweck je Quelldatei: die zehn Stellen, die bis 1.0.0 einen {@code JFileChooser} öffneten. */
-    private static final Map<String, String> STELLEN = new TreeMap<>(Map.of("aehnlich/AehnlichModul.java", "aehnlich",
-            "archiv/Inhaltsdatei.java", "inhalt", "betrachter/film/FilmAnsicht.java", "einzelbild",
-            "betrachter/struktur/StrukturAnsicht.java", "bytes", "dashboard/DashboardModul.java", "bericht",
-            "labor/LaborModul.java", "laborbuch", "laden/Zugangswahl.java", "laden", "protokoll/ProtokollAnsicht.java",
-            "protokoll", "pruefstand/MatrixAnsicht.java", "matrix", "pruefstand/SelbsttestAnsicht.java", "selbsttest"));
+    /**
+     * Zweck je Quelldatei: die zehn Stellen, die bis 1.0.0 einen {@code JFileChooser} öffneten, und seit 1.0.2 das
+     * Detailblatt als PDF.
+     */
+    private static final Map<String, String> STELLEN = zwecke();
+
+    private static Map<String, String> zwecke() {
+        Map<String, String> m = new TreeMap<>();
+        m.put("aehnlich/AehnlichModul.java", "aehnlich");
+        m.put("archiv/Detailblatt.java", "detailblatt");
+        m.put("archiv/Inhaltsdatei.java", "inhalt");
+        m.put("betrachter/film/FilmAnsicht.java", "einzelbild");
+        m.put("betrachter/struktur/StrukturAnsicht.java", "bytes");
+        m.put("dashboard/DashboardModul.java", "bericht");
+        m.put("labor/LaborModul.java", "laborbuch");
+        m.put("laden/Zugangswahl.java", "laden");
+        m.put("protokoll/ProtokollAnsicht.java", "protokoll");
+        m.put("pruefstand/MatrixAnsicht.java", "matrix");
+        m.put("pruefstand/SelbsttestAnsicht.java", "selbsttest");
+        return m;
+    }
 
     private final Pruefer p = new Pruefer("ORD_Studio · Nachtrag 1.0.1 SmokeTest (Dateiauswahl)");
     private final File heim;
@@ -164,7 +179,8 @@ public final class DateiwahlSmokeTest {
             p.pruefe("kein JFileChooser mehr im Studio", alt.isEmpty(), alt.toString());
             Map<String, String> ist = new TreeMap<>();
             zwecke.forEach((k, v) -> ist.put(k, String.join("+", v)));
-            p.gleich("zehn Stellen fragen über Dateiwahl, jede mit ihrem eigenen Zweck", STELLEN.toString(), ist.toString());
+            p.gleich("elf Stellen fragen über Dateiwahl, jede mit ihrem eigenen Zweck (seit 1.0.2 mit dem Detailblatt als PDF)",
+                    STELLEN.toString(), ist.toString());
         }
 
         // Protokoll als SQL-Skript: die Stelle aus dem Bildschirmfoto, das den Nachtrag ausgelöst hat

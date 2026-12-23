@@ -13,7 +13,8 @@ import java.io.File;
  *   <caption>Dateien</caption>
  *   <tr><td>{@code einstellungen.properties}</td><td>Fenster, Dock, Thema, offene Module</td></tr>
  *   <tr><td>{@code verbindungen.properties}</td><td>Verbindungsprofile ohne Passwörter</td></tr>
- *   <tr><td>{@code tresor.properties}</td><td>gemerkte Passwörter, DPAPI-geschützt</td></tr>
+ *   <tr><td>{@code tresor.properties}</td><td>gemerkte Passwörter, DPAPI-geschützt: je Profil und, seit 1.0.2, je
+ *       Verbindung der Prüfklassen ({@code pruefung:BENUTZER@host:port/dienst})</td></tr>
  *   <tr><td>{@code protokoll/}</td><td>Protokoll je Tag</td></tr>
  *   <tr><td>{@code pruefung.properties}</td><td>Verbindung der Prüfklassen (seit A0)</td></tr>
  *   <tr><td>{@code dateiwahl.properties}</td><td>Ordner je Zweck, Größe und Schalter der Dateiauswahl (seit 1.0.1)</td></tr>
