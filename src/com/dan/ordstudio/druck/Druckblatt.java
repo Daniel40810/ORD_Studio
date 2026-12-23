@@ -67,6 +67,12 @@ public record Druckblatt(String kennung, String titel, String kenndaten, String 
         }
     }
 
+    /** Dasselbe Blatt mit einem anderen Bild – etwa dem Inhalt selbst statt der kleinen Vorschau. */
+    public Druckblatt mitBild(BufferedImage neu) {
+        return new Druckblatt(kennung, titel, kenndaten, status, statusFarbe, sammlungsFarbe, neu, abschnitte, xml,
+                verbindung, studio, zeit);
+    }
+
     public Druckblatt {
         abschnitte = List.copyOf(abschnitte);
         xml = xml == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(xml));

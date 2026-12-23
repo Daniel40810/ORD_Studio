@@ -634,6 +634,21 @@ public final class Nachtrag102SmokeTest {
                     .bilder() == (bild ? 1 : 0) && anhang == xml && (xml == 0 || alles.contains(" Zeilen")) && !alles.contains(
                             "(unten)"), (bild ? "mit Bild" : "ohne Bild") + ", " + xml + " XML-Dokumente im Blatt, " + anhang
                                     + " im Anhang");
+            if (m.art() == Art.BILD && bild) {
+                // der Export holt den Inhalt selbst: bis 900 Pixel unverkleinert, darüber auf 900 – nicht die Vorschau (256)
+                File inhalt = new File(arbeit, k + "_inhalt.bin");
+                ar.speichernNach(m, inhalt).get(8, java.util.concurrent.TimeUnit.SECONDS);
+                BufferedImage echt = ImageIO.read(inhalt);
+                java.util.regex.Matcher w = java.util.regex.Pattern.compile("/Width (\\d+) /Height (\\d+)").matcher(
+                        new String(pdf, StandardCharsets.ISO_8859_1));
+                boolean da = w.find();
+                long soll = echt == null ? -1 : Math.round(echt.getWidth() * Math.min(1.0, Detailblatt.DRUCKBILD / (double) Math
+                        .max(echt.getWidth(), echt.getHeight())));
+                p.pruefe(k + ": das Bild im Blatt ist der Inhalt selbst, höchstens " + Detailblatt.DRUCKBILD + " Pixel breit –"
+                        + " nicht die Vorschau", da && Long.parseLong(w.group(1)) == soll, (echt == null ? "Inhalt nicht lesbar"
+                                : "Inhalt " + echt.getWidth() + " × " + echt.getHeight()) + ", im PDF " + (da ? w.group(1) + " × "
+                                        + w.group(2) : "kein Bild"));
+            }
             if (m.istDublette()) {
                 p.pruefe(k + " ist Dublette: Statusmarke und Original stehen im Blatt", dicht.contains("DUBLETTE") && alles
                         .contains("Original") && alles.contains("ist Dublette"));

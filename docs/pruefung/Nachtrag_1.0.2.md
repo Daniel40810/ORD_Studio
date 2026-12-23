@@ -1,6 +1,6 @@
 # Nachtrag 1.0.2 – Passwort merken, Detailblatt als PDF
 
-Stand: 23.12.2026, unter Windows gelaufen: `Nachtrag102SmokeTest` 78/0 (mit DPAPI), `E1SmokeTest` 149/0, `G2SmokeTest` 72/0, `exe` gebaut. Danach am ersten echten Blatt (V02 aus PDBORCL) drei Dinge am Satz nachgebessert (unten); mit ihnen unter Linux `Nachtrag102SmokeTest` 80/0, der Lauf unter Windows steht dafür noch aus. Eine Datenbank braucht der Nachtrag nicht; ORDX und ORD_DEMO bleiben 1.0.0.
+Stand: 23.12.2026, unter Windows gelaufen: `Nachtrag102SmokeTest` 78/0 (mit DPAPI), `E1SmokeTest` 149/0, `G2SmokeTest` 72/0, `exe` gebaut. Danach am ersten echten Blatt (V02 aus PDBORCL) drei Dinge am Satz nachgebessert (unten); mit ihnen `Nachtrag102SmokeTest` unter Linux 80/0 und unter Windows 81/0. Eine Datenbank braucht der Nachtrag nicht; ORDX und ORD_DEMO bleiben 1.0.0.
 
 Zwei Wünsche: Passwörter speichern („z. B. über .properties“) und das Detailblatt als PDF, schön aufbereitet.
 
@@ -121,6 +121,7 @@ Die zwei Abweichungen messen Breiten im Labor und in der Ähnlichkeit, die diese
 | `E1SmokeTest` | 149 bestanden, 0 fehlgeschlagen |
 | `G2SmokeTest` | 72 bestanden, 0 fehlgeschlagen |
 | Ant-Ziel `exe` | gebaut (`exe/ORD_Studio`) |
+| `A1Check` gegen PDBORCL | 51 bestanden, 0 fehlgeschlagen (7,8 s) – mit der neuen Anmeldung der Prüfklassen. Ob er dabei aus dem Tresor las oder fragte, steht nicht im Protokoll, nur in der Ausgabe („Passwort für … aus dem Tresor“) |
 
 Damit sind die zwei Abweichungen aus dem Lauf unter Linux erledigt: Unter Windows gibt es sie nicht, sie lagen an den Schriften der Linux-Umgebung.
 
@@ -136,6 +137,22 @@ Das erste Blatt aus PDBORCL – V02 „Brandung am Westerheversand“, drei Seit
 
 Geprüft mit drei neuen Prüfungen in `Nachtrag102SmokeTest` (unter Linux 80/0; unter Windows kommen wie oben die zwei der DPAPI dazu und die eine „ohne DPAPI“ entfällt: erwartet 81/0).
 
-Noch nicht geprüft: die Prüfklassen gegen PDBORCL mit gemerktem Passwort (`A1Check` nach dem Merken im Studio), der Ausdruck auf Papier.
+Das zweite echte Blatt nach der Nachbesserung – B31 „Gewitter über Helgoland“, zwei Seiten, 15 KB – zeigt sie: „keine Befunde“ und „keine Dublette“ in der Kopfzeile, das XML ungeteilt mit „9 Zeilen“.
 
-Offen, wenn gewünscht: Das Vorschaubild kommt aus der Vorschau des Studios (256 Pixel breit, im Blatt auf gut 7 cm gestreckt) und ist deshalb weich. Schärfer ginge es, wenn der Export für Bilder den Inhalt selbst holt und verkleinert.
+Unter Windows mit der Nachbesserung: `Nachtrag102SmokeTest` 81 bestanden, 0 fehlgeschlagen (23.12.2026).
+
+Noch nicht geprüft: der Ausdruck auf Papier.
+
+### Das Bild im Blatt
+
+Beide echten Blätter zeigten das Bild weich: Es kam aus der Vorschau des Studios (256 Pixel breit, im Blatt auf gut 7 cm gestreckt – bei B31 mit 1280 × 720 deutlich zu sehen). Jetzt holt der Export das Bild selbst:
+
+| Art | Bild im Blatt |
+|---|---|
+| Bild | der Inhalt, dekodiert wie für die Vorschau (ImageIO, sonst ORDX) und auf höchstens 900 Pixel lange Kante verkleinert – gut 300 Punkte je Zoll in der Bildkarte; kleinere Bilder bleiben, wie sie sind |
+| Film | das Standbild aus `KA_VIDEO.STANDBILD` |
+| Ton, Dokument | wie bisher die Karte des Studios |
+
+Lässt sich der Inhalt nicht holen oder nicht lesen (beschädigte Datei, mehr als 80 MB, keine Verbindung mehr), bleibt die Vorschau; das Protokoll sagt es. Gelesen wird beim Export auf dem Faden des Exports, die Oberfläche wartet nicht. Der Preis ist die Dateigröße: Das Musterblatt B01 hat jetzt 48 KB statt 14 KB.
+
+Geprüft in `Nachtrag102SmokeTest` mit zwei weiteren Prüfungen (B01: Inhalt 1280 × 720, im PDF 900 × 506; B40: Inhalt 320 × 240, im PDF unverändert) – unter Linux 82/0, unter Windows erwartet 83/0. Noch nicht unter Windows gelaufen und noch an keinem echten Blatt gesehen. Das Standbild eines Films ist nicht geprüft: Der Stellvertreter der Prüfklassen liefert keines, dort blieb es bei V01 bei der Vorschau.

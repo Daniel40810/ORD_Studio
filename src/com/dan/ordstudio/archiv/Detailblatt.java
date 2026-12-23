@@ -761,28 +761,68 @@ public class Detailblatt extends JPanel {
         File ziel = Dateiwahl.speichern(this, "Detailblatt von " + b.kennung() + " als PDF speichern", "detailblatt",
                 b.kennung() + "_Detailblatt.pdf", Dateiwahl.PDF);
         if (ziel != null) {
-            pdfSchreiben(b, ziel);
+            pdfSchreiben(b, ziel, medium);
         }
     }
 
-    /** Setzt das Blatt auf einem eigenen Faden und schreibt die Datei. */
+    /** Längste Seite des Bilds im Blatt, in Pixel: gut 300 Punkte je Zoll auf den 7,6 cm der Bildkarte. */
+    public static final int DRUCKBILD = 900;
+    /** Größere Inhalte holt der Export nicht eigens für das Bild; dann bleibt die Vorschau. */
+    private static final long DRUCKBILD_HOECHSTENS = 80L * 1024 * 1024;
+
+    /** Setzt das Blatt auf einem eigenen Faden und schreibt die Datei – mit dem Bild, das im Blatt steht. */
     public CompletableFuture<File> pdfSchreiben(Druckblatt b, File ziel) {
+        return pdfSchreiben(b, ziel, null);
+    }
+
+    /**
+     * Das Bild für das Papier: bei Bildern der Inhalt selbst, bei Filmen das Standbild, verkleinert auf
+     * {@link #DRUCKBILD} – die Vorschau des Studios hat nur 256 Pixel und wird im Blatt weich. Lässt sich der Inhalt
+     * nicht holen oder nicht lesen, bleibt die Vorschau. Blockiert, nicht auf dem EDT.
+     *
+     * @return {@code null}, wenn es bei der Vorschau bleibt
+     */
+    private java.awt.image.BufferedImage druckbild(Medium m) {
+        Archiv a = archiv.get();
+        Teil teil = m.art() == Art.BILD ? Teil.HAUPT : m.art() == Art.VIDEO ? Teil.STANDBILD : null;
+        if (a == null || teil == null || a.sitzung().geschlossen() || teil == Teil.HAUPT && (!m.hatInhalt() || m
+                .groesseBytes() != null && m.groesseBytes() > DRUCKBILD_HOECHSTENS)) {
+            return null;
+        }
+        try {
+            Inhalt i = a.holen(m, teil);
+            com.dan.ordstudio.vorschau.Dekoder.Dekodiert d = i == null || i.daten() == null ? null
+                    : com.dan.ordstudio.vorschau.Dekoder.bild(i.daten(), m.dateiname());
+            return d == null ? null : com.dan.ordstudio.vorschau.Vorschau.verkleinern(d.bild(), DRUCKBILD);
+        } catch (Exception | LinkageError x) {
+            Protokoll.info("Detailblatt von " + m.kennung() + ": Bild für das PDF nicht gelesen, es bleibt die Vorschau – "
+                    + Protokoll.kurz(x));
+            return null;
+        }
+    }
+
+    /**
+     * @param m das Medium, dessen Bild für das Papier eigens geholt wird, oder {@code null}
+     */
+    private CompletableFuture<File> pdfSchreiben(Druckblatt blatt, File ziel, Medium m) {
         CompletableFuture<File> f = new CompletableFuture<>();
         exportiertGerade = true;
         alsPdf.setEnabled(false);
         Thread t = new Thread(() -> {
             try {
                 long t0 = System.nanoTime();
+                java.awt.image.BufferedImage scharf = m == null ? null : druckbild(m);
+                Druckblatt b = scharf == null ? blatt : blatt.mitBild(scharf);
                 byte[] pdf = Detaildruck.schreiben(b);
                 Files.write(ziel.toPath(), pdf);
-                Protokoll.ok("Detailblatt von " + b.kennung() + " als PDF gespeichert: " + ziel.getAbsolutePath() + " ("
+                Protokoll.ok("Detailblatt von " + blatt.kennung() + " als PDF gespeichert: " + ziel.getAbsolutePath() + " ("
                         + Anzeige.groesse((long) pdf.length) + ", " + (System.nanoTime() - t0) / 1_000_000L + " ms)");
-                SwingUtilities.invokeLater(() -> melden.accept("Detailblatt von " + b.kennung() + " gespeichert: " + ziel
+                SwingUtilities.invokeLater(() -> melden.accept("Detailblatt von " + blatt.kennung() + " gespeichert: " + ziel
                         .getName()));
                 f.complete(ziel);
             } catch (Exception | LinkageError x) {
-                Protokoll.fehler("Detailblatt von " + b.kennung() + " nicht als PDF gespeichert", x);
-                SwingUtilities.invokeLater(() -> melden.accept("Detailblatt von " + b.kennung() + " nicht gespeichert: "
+                Protokoll.fehler("Detailblatt von " + blatt.kennung() + " nicht als PDF gespeichert", x);
+                SwingUtilities.invokeLater(() -> melden.accept("Detailblatt von " + blatt.kennung() + " nicht gespeichert: "
                         + Protokoll.kurz(x)));
                 f.completeExceptionally(x);
             } finally {

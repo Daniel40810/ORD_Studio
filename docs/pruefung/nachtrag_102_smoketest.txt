@@ -1,6 +1,6 @@
 ORD_Studio · Nachtrag 1.0.2 SmokeTest (Passwort merken, Detailblatt als PDF)
-Lauf 23.12.2026 06:39:39 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-102-9594951102349844594
+Lauf 23.12.2026 07:00:17 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-102-12496078095298142490
 
 == 1 Passwort: Bausteine
   ok      Schlüssel einer Verbindung: Benutzer groß, Ziel klein, ohne den Namen des Profils – pruefung:ORD_DEMO@localhost:1521/pdborcl
@@ -39,7 +39,7 @@ Lauf 23.12.2026 06:39:39 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
   ok      gemalt: oben das dunkle Band, darunter Papier – ff0b2a42
 
 == 3 Das Blatt für Papier
-  ok      dasselbe Blatt ergibt Byte für Byte dasselbe PDF – 22505 Byte
+  ok      dasselbe Blatt ergibt Byte für Byte dasselbe PDF – 22620 Byte
   ok      mehrere Seiten, ohne Befund gelesen – 7 Seiten []
   ok      jede Seite trägt Herkunft, Zeitpunkt und „Seite n von N“ – Seite 1: Zeile 11 Ein längerer Wert, der die Seite füllt, damit das Blatt umbricht (11) | Zeile 12 Ein längerer Wert, der die Seite füllt, damit das Blatt umbricht (12) | ORD_Studio 1.0.2  ·  ORD_DEMO@PDBORCL exportiert am 23.12.2026 06:00 Seite 1 von 7
   ok      Seite 1: Band mit Titel (zwei Zeilen, gekürzt), Kennung, Kenndaten, Statusmarke
@@ -50,6 +50,9 @@ Lauf 23.12.2026 06:39:39 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
   ok      alle 60 langen Zeilen sind da, die Prüfsumme ungeteilt
   ok      XML als Anhang, nach 300 Zeilen gekürzt mit Hinweis
   ok      eine überlange XML-Zeile wird geteilt, nichts fehlt
+  ok      ein Dokument über mehrere Seiten: jede Folgeseite nennt es mit „Fortsetzung“ – 4 Folgeseiten
+  ok      ein Abschnitt, der nur „keine Befunde“ sagt, braucht eine Zeile: der Satz steht in der Kopfzeile
+  ok      ein XML-Dokument, das auf eine Seite passt, wird nicht geteilt: das zweite steht ganz auf der nächsten – 3 Seiten
   ok      Lesezeichen: vier Abschnitte, XML und seine zwei Dokumente – 7
   ok      Titel des Dokuments – Detailblatt X01 – Leuchtturm Westerhever im Abendlicht, von der Salzwiese aus gesehen, mit Schafen und einem sehr langen Titel
 
@@ -95,4 +98,4 @@ Lauf 23.12.2026 06:39:39 · Java 21.0.8 · ORD_Studio 1.0.2 (J2)
   ok      keine Ausnahme auf dem EDT
   info    Version 1.0.2 · Stufe J2
 
-78 bestanden, 0 fehlgeschlagen, 4 Hinweise · 10514 ms
+81 bestanden, 0 fehlgeschlagen, 4 Hinweise · 10371 ms
