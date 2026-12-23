@@ -1,0 +1,12 @@
+[
+ ["s00", "In diesem Video bearbeiten wir ein Bild und pflegen seine Angaben. Das Original bleibt dabei unangetastet.", "In diesem Video bearbeiten wir ein Bild und pflegen seine Angaben. Das Original bleibt dabei unangetastet."],
+ ["s10", "In der Werkstatt lässt sich jeder Befehl per Schalter wählen.", "In der Werkstatt lässt sich jeder Befehl per Schalter wählen."],
+ ["s11", "Oben steht der fertige Befehl, und das Bild rechnet sofort mit.", "Oben steht der fertige Befehl, und das Bild rechnet sofort mit."],
+ ["s20", "Der Schieber zeigt links das Original und rechts das Ergebnis.", "Der Schieber zeigt links das Original und rechts das Ergebnis."],
+ ["s21", "Beide Bilder lassen sich auch direkt nebeneinander stellen.", "Beide Bilder lassen sich auch direkt nebeneinander stellen."],
+ ["s30", "Ein Klick auf Ableiten rechnet in der Datenbank. Das Ergebnis hängt danach links im Baum unter dem Original.", "Ein Klick auf „Ableiten“ rechnet in der Datenbank. Das Ergebnis hängt danach links im Baum unter dem Original."],
+ ["s40", "Die Metadaten öffnen sich im Betrachter mit Steuerung und M.", "Die Metadaten öffnen sich im Betrachter mit Strg+M."],
+ ["s41", "Links das Formular, rechts das XML dazu. Was geändert wird, ist sofort markiert.", "Links das Formular, rechts das XML dazu. Was geändert wird, ist sofort markiert."],
+ ["s42", "Gespeichert wird eine Fassung neben dem Original. Auf Wunsch kommt sie auch in eine Kopie der Datei.", "Gespeichert wird eine Fassung neben dem Original. Auf Wunsch kommt sie auch in eine Kopie der Datei."],
+ ["s90", "So bleibt jedes Original erhalten. Im nächsten Video sehen wir dem Studio unter die Haube.", "So bleibt jedes Original erhalten. Im nächsten Video sehen wir dem Studio unter die Haube."]
+]

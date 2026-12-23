@@ -1,0 +1,67 @@
+KENNUNG: E06
+TITEL: Ähnliche Bilder
+REIHE: ORD_Studio - Erklärvideos
+STAFFEL: 2 - Arbeiten
+DATEI: e06_studio_aehnliche_bilder.mp4
+DATEI_OHNE_STIMME: e06_studio_aehnliche_bilder_ohne_stimme.mp4
+DAUER: 1:05
+DAUER_S: 65.1
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: ORD_Studio 1.0.2, ORD_DEMO 1.0.0
+ERSTELLT: 2026-12-23
+SCHLAGWORTE: Ähnlichkeit, Still Image, Merkmale, Farbe, Histogramm, Textur, Gewichte, Farbsuche, Dubletten, Bilderkarte
+
+== KURZBESCHREIBUNG ==
+Das Video zeigt die Suche nach ähnlichen Bildern: ein Suchbild wählen, die Merkmale gewichten, nach einer
+Farbe suchen, Fast-Dubletten finden und das Archiv als Bilderkarte ansehen.
+
+== KAPITEL ==
+0:00  Vorspann
+0:06  Das Suchbild
+0:16  Was zählt
+0:33  Weitersuchen
+0:39  Nach Farbe suchen
+0:44  Das ganze Archiv
+0:55  Kurz gemerkt
+
+== SCHRITTE ==
+1. Im Archiv ein Bild wählen und Strg+Umschalt+F drücken.
+2. Die Treffer lesen: Der ähnlichste steht vorn; 0 heißt gleich, 100 völlig verschieden.
+3. Oben Suchbild und gewählten Treffer mit ihren Merkmalen vergleichen.
+4. Die vier Regler ziehen: Farbe, Histogramm, Position und Textur zählen so viel, wie der Regler steht.
+5. Oder eine Vorgabe wählen: Gleich, Farbe, Aufbau oder Struktur.
+6. Einen Treffer doppelt anklicken: Er wird zum neuen Suchbild; der Pfeil oben führt zurück.
+7. Mit „Farbe …“ nach einer Farbe suchen, als Name oder Hexzahl, und den Mindestanteil einstellen.
+8. Unter „Übersicht“ links die Fast-Dubletten, rechts die Bilderkarte des ganzen Archivs ansehen; das Mausrad zoomt.
+
+== TASTEN ==
+Strg+Umschalt+F           ähnliche Bilder zu dem suchen, was vorn ist
+Doppelklick               Treffer wird zum Suchbild
+Alt+Pfeil links / rechts  durch die Suchbilder zurück und vor
+Strg+Enter                mit der Datenbank abgleichen
+Alt+8                     Ähnlichkeit öffnen
+
+== GESPROCHENER TEXT ==
+0:01  In diesem Video finden wir Bilder, die sich ähneln, ganz ohne Suchwort.
+0:06  Im Archiv ein Bild wählen. Die Suche startet mit Strg+Umschalt+F.
+0:11  Das ähnlichste Bild steht vorn. Je kleiner die Zahl, desto ähnlicher.
+0:16  Oben stehen Suchbild und Treffer nebeneinander, mit ihren vier Merkmalen: Farbe, Histogramm, Position und Textur.
+0:23  Die Regler bestimmen, was zählt. Schon beim Ziehen ordnen sich die Treffer neu.
+0:28  Schneller geht es mit den Vorgaben, zum Beispiel nur nach der Farbe.
+0:33  Ein Doppelklick macht einen Treffer zum neuen Suchbild. Mit dem Pfeil geht es zurück.
+0:39  Gesucht werden kann auch eine Farbe, und wie viel davon im Bild sein soll.
+0:45  Die Übersicht stellt Bilder gegenüber, die fast gleich sind. So fallen Dubletten auf.
+0:50  Daneben liegt das ganze Archiv als Bilderkarte. Was sich ähnelt, liegt beieinander.
+0:57  So findet man Bilder mit den Augen. Im nächsten Video laden wir neue Medien.
+
+== SIEHE AUCH ==
+E05 Suche und Karte
+E08 Werkstatt und Metadaten
+
+== NACHWEISE ==
+Bilder: ORD_Studio mit den Medien des Küstenarchivs, aufgenommen ohne Datenbank gegen den Stellvertreter der
+Prüfklassen; die Ähnlichkeit rechnet die Engine des Studios mit den echten Bildern.
+Musik: G. F. Händel, Feuerwerksmusik HWV 351, La Réjouissance. Noten: Mutopia Project (Satz Cyprien Lecourt),
+CC0 1.0; für diese Videos neu besetzt und mit FluidSynth und MuseScore_General eingespielt.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.

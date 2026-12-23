@@ -47,6 +47,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 import javax.imageio.ImageIO;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
@@ -923,6 +924,10 @@ public final class E2SmokeTest {
         ko.warten(10000);
         p.pruefe("„weitere …“ zweimal: 1200, Schluss", edt(() -> ko.tabelle().getRowCount() == 1200
                 && !ko.weitereSichtbar()), edt(ko::statusText));
+        // eine schmale Spalte lässt den Tabellenkopf frei, der lange Text bringt dem Editor beide Rollbalken
+        edt(() -> ko.setzeText(("-- " + "lang ".repeat(80) + "\n").repeat(40)));
+        Thread.sleep(200);
+        p.gleich("Konsole im Thema: Tabellenkopf und Rollbalken ohne helle Flächen", 0, edt(() -> helleStellen(ko)));
         int vorher = fake.ausgefuehrt().size();
         edt(() -> {
             ko.setzeText("DELETE FROM ka_medium WHERE kennung = 'B01'");
@@ -997,6 +1002,26 @@ public final class E2SmokeTest {
         } catch (Exception x) {
             p.info("Bild " + datei + " nicht geschrieben: " + x);
         }
+    }
+
+    /** Zählt helle Felder von 5 × 5 gleichen Bildpunkten; Schrift und Symbole sind dafür zu fein. */
+    private static int helleStellen(JComponent c) {
+        BufferedImage b = new BufferedImage(c.getWidth(), c.getHeight(), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = b.createGraphics();
+        c.paint(g);
+        g.dispose();
+        int n = 0;
+        for (int y = 0; y + 5 <= b.getHeight(); y += 5) {
+            for (int x = 0; x + 5 <= b.getWidth(); x += 5) {
+                int f = b.getRGB(x, y);
+                boolean hell = (f >> 16 & 255) > 180 && (f >> 8 & 255) > 180 && (f & 255) > 180;
+                for (int i = 1; i < 25 && hell; i++) {
+                    hell = b.getRGB(x + i % 5, y + i / 5) == f;
+                }
+                n += hell ? 1 : 0;
+            }
+        }
+        return n;
     }
 
     private static void edt(Runnable r) throws Exception {

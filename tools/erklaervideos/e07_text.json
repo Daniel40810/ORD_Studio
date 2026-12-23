@@ -1,0 +1,14 @@
+[
+ ["s00", "In diesem Video laden wir Medien in die Datenbank und holen sie wieder heraus.", "In diesem Video laden wir Medien in die Datenbank und holen sie wieder heraus."],
+ ["s10", "Der Leitstand zeigt jeden Ladelauf: links die Läufe, rechts die Zeitleiste und alle Schritte.", "Der Leitstand zeigt jeden Ladelauf: links die Läufe, rechts die Zeitleiste und alle Schritte."],
+ ["s11", "Was dabei auffiel, steht unter Warnungen und Fehler. Doppelte Medien zeigt der Reiter Dubletten.", "Was dabei auffiel, steht unter „Warnungen und Fehler“. Doppelte Medien zeigt der Reiter „Dubletten“."],
+ ["s20", "Für einen neuen Lauf genügt ein Muster. B und das Prozent-Zeichen laden alle Bilder.", "Für einen neuen Lauf genügt ein Muster. „B%“ lädt alle Bilder."],
+ ["s21", "Vor dem Start steht da, wie viele Medien es sind.", "Vor dem Start steht da, wie viele Medien es sind."],
+ ["s22", "Der Lauf ist live zu sehen und lässt sich jederzeit abbrechen.", "Der Lauf ist live zu sehen und lässt sich jederzeit abbrechen."],
+ ["s30", "Eigene Dateien kommen mit Hinzufügen ins Archiv.", "Eigene Dateien kommen mit „Hinzufügen …“ ins Archiv."],
+ ["s31", "Das Studio prüft jede Datei sofort. Dazu noch Sammlung und Ort wählen, dann hinzufügen.", "Das Studio prüft jede Datei sofort. Dazu noch Sammlung und Ort wählen, dann hinzufügen."],
+ ["s32", "Beide Bilder stehen jetzt im Archiv, mit eigener Kennung.", "Beide Bilder stehen jetzt im Archiv, mit eigener Kennung."],
+ ["s40", "Heraus geht es über das Menü Archiv. Der Export schreibt die Datei in den Export-Ordner der Datenbank.", "Heraus geht es über das Menü „Archiv“. Der Export schreibt die Datei in den Exportordner der Datenbank."],
+ ["s41", "Der Inhalt bleibt dabei völlig unverändert.", "Der Inhalt bleibt dabei völlig unverändert."],
+ ["s90", "So kommen Medien hinein und wieder heraus. Im nächsten Video bearbeiten wir ein Bild.", "So kommen Medien hinein und wieder heraus. Im nächsten Video bearbeiten wir ein Bild."]
+]

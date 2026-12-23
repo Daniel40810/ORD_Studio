@@ -4,20 +4,31 @@ import com.dan.fstyle.FColors;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import com.dan.steuerhaus.thema.Thema;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Path2D;
+import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import javax.swing.AbstractButton;
+import javax.swing.Icon;
+import javax.swing.UIManager;
+import javax.swing.plaf.BorderUIResource;
+import javax.swing.plaf.ColorUIResource;
+import javax.swing.plaf.FontUIResource;
+import javax.swing.plaf.UIResource;
 
 /**
  * Kurzwege zu den Farben und Schriften des aktuellen Themas. Die Flächen des
@@ -32,6 +43,44 @@ public final class Look {
 
     /** Eine Schrift auf einem Bildschirm mit dieser Skalierung. */
     private record Messart(Font schrift, double sx, double sy) {
+    }
+
+    /** Kästchen mit Häkchen für Einträge zum Ankreuzen; das von Swing ist hell. Auf der gewählten Zeile dunkel. */
+    private static final class Kaestchen implements Icon, UIResource {
+
+        @Override
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            AbstractButton b = (AbstractButton) c;
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.translate(x, y);
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+            boolean gewaehlt = b.getModel().isArmed();
+            int deckung = b.isEnabled() ? 255 : 110;
+            g2.setColor(FColors.withAlpha(gewaehlt ? grund() : leise(), deckung));
+            g2.setStroke(new BasicStroke(1f));
+            g2.draw(new RoundRectangle2D.Double(0.5, 0.5, 11, 11, 4, 4));
+            if (b.isSelected()) {
+                Path2D.Double haken = new Path2D.Double();
+                haken.moveTo(3, 6.2);
+                haken.lineTo(5.2, 8.5);
+                haken.lineTo(9.2, 3.6);
+                g2.setColor(FColors.withAlpha(gewaehlt ? grund() : primaer(), deckung));
+                g2.setStroke(new BasicStroke(1.7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.draw(haken);
+            }
+            g2.dispose();
+        }
+
+        @Override
+        public int getIconWidth() {
+            return 12;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return 12;
+        }
     }
 
     private static final Map<Messart, FontMetrics> MASSE = Collections.synchronizedMap(new LinkedHashMap<>(64, 0.75f,
@@ -110,6 +159,27 @@ public final class Look {
 
     public static Font schrift(FFontRole rolle) {
         return t().getFont(rolle);
+    }
+
+    /**
+     * Aufklappende Listen und Kontextmenüs in den Farben des Themas; ohne das malt Swing sie hell, denn der
+     * {@code Faerber} erreicht sie nicht. Gilt für jedes Menü, das danach entsteht – also nach jedem Themenwechsel neu
+     * rufen. Die Farbe der gewählten Zeile setzt die Menüleiste.
+     */
+    public static void menues() {
+        ColorUIResource grund = new ColorUIResource(flaeche());
+        ColorUIResource zu = new ColorUIResource(FColors.blend(flaeche(), leise(), 0.6f));
+        for (String art : List.of("MenuItem", "CheckBoxMenuItem")) {
+            UIManager.put(art + ".background", grund);
+            UIManager.put(art + ".foreground", new ColorUIResource(text()));
+            UIManager.put(art + ".disabledForeground", zu);
+            UIManager.put(art + ".font", new FontUIResource(schrift(FFontRole.BODY).deriveFont(12.5f)));
+            UIManager.put(art + ".border", new BorderUIResource.EmptyBorderUIResource(3, 6, 3, 12));
+        }
+        UIManager.put("CheckBoxMenuItem.checkIcon", new Kaestchen());
+        UIManager.put("PopupMenu.background", grund);
+        UIManager.put("Separator.foreground", new ColorUIResource(FColors.blend(flaeche(), rand(), 0.25f)));
+        UIManager.put("Separator.background", grund);
     }
 
     /** Dicktengleiche Schrift für Protokoll und Hex-Ansicht. */

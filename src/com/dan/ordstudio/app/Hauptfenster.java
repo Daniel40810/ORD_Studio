@@ -36,6 +36,8 @@ import com.dan.ordstudio.modul.Nebenansicht;
 import com.dan.ordstudio.oberflaeche.Ampel;
 import com.dan.ordstudio.oberflaeche.Befehlsleiste;
 import com.dan.ordstudio.oberflaeche.Glyphe;
+import com.dan.ordstudio.oberflaeche.Look;
+import com.dan.ordstudio.oberflaeche.Rueckfrage;
 import com.dan.ordstudio.oberflaeche.Statuszeile;
 import com.dan.ordstudio.protokoll.Protokoll;
 import com.dan.ordstudio.protokoll.ProtokollAnsicht;
@@ -1389,8 +1391,8 @@ public final class Hauptfenster {
                     return;
                 }
                 if (!GraphicsEnvironment.isHeadless()) {
-                    FOptionPane.showConfirmDialog(frame, "Verbindung zu " + q.kurz() + " gescheitert:\n"
-                            + Protokoll.kurz(x), "Verbinden", JOptionPane.DEFAULT_OPTION);
+                    FOptionPane.showConfirmDialog(frame, Rueckfrage.feld("Verbindung zu " + q.kurz() + " gescheitert:\n"
+                            + Protokoll.kurz(x)), "Verbinden", JOptionPane.DEFAULT_OPTION);
                 }
             }
         });
@@ -1482,8 +1484,7 @@ public final class Hauptfenster {
         if (GraphicsEnvironment.isHeadless()) {
             return false;
         }
-        return FOptionPane.showConfirmDialog(frame, text, "ORD_Studio", JOptionPane.YES_NO_OPTION)
-                == JOptionPane.YES_OPTION;
+        return Rueckfrage.ja(frame, text, "ORD_Studio");
     }
 
     /** Setzt die Rückfrage (Prüfklassen: eine feste Antwort oder ein Zähler). */
@@ -1581,6 +1582,7 @@ public final class Hauptfenster {
         }
         Thema t = Thema.aktuell();
         Faerber.fenster(frame, t);
+        Look.menues();
         if (menue != null) {
             menue.bauen();
         }

@@ -14,6 +14,8 @@ import com.dan.ordstudio.modul.Modulkatalog;
 import com.dan.ordstudio.oberflaeche.Ampel;
 import com.dan.ordstudio.oberflaeche.Ampelliste.Punkt;
 import com.dan.ordstudio.oberflaeche.Kachel;
+import com.dan.ordstudio.oberflaeche.Look;
+import com.dan.ordstudio.oberflaeche.Rueckfrage;
 import com.dan.ordstudio.protokoll.Protokoll;
 import com.dan.ordstudio.start.StartModul;
 import com.dan.ordstudio.start.Uebersicht;
@@ -29,8 +31,12 @@ import com.dan.ordstudio.verbindung.SpeicherTresor;
 import com.dan.ordstudio.verbindung.Verbindungen;
 import com.dan.steuerhaus.Befehl;
 import com.dan.steuerhaus.thema.Thema;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
+import java.awt.Window;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
@@ -53,8 +59,16 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import javax.imageio.ImageIO;
+import javax.swing.AbstractButton;
+import javax.swing.JCheckBoxMenuItem;
+import javax.swing.JDialog;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
 
 /**
@@ -797,6 +811,25 @@ public final class A1SmokeTest {
                 && Thema.LABOR.name.equals(h.statuszeile().thema()), h.statuszeile().thema());
         p.pruefe("Schalter „Labor“ an", h.befehle().finde("thema.labor").an() && !h.befehle().finde("thema.nautik").an(),
                 null);
+        SwingUtilities.invokeAndWait(() -> {
+            JPopupMenu m = new JPopupMenu();
+            JMenuItem i = m.add("Eintrag");
+            JCheckBoxMenuItem k = new JCheckBoxMenuItem("Spalte");
+            m.add(k);
+            p.pruefe("Aufklappende Listen in den Farben des Themas", farbe(m.getBackground(), Look.flaeche())
+                    && farbe(i.getBackground(), Look.flaeche()) && farbe(i.getForeground(), Look.text())
+                    && farbe(k.getBackground(), Look.flaeche()) && farbe(k.getForeground(), Look.text()),
+                    String.valueOf(m.getBackground()));
+        });
+
+        // Rückfragen: der ganze Text, nicht nur, was in 420 × 210 passt
+        String frage = "3 Medien nach KA_MODERN überführen?\n\n" + "Vorhandene Zeilen und ihre Bilder werden ersetzt. ".repeat(12)
+                + "\n\nFortfahren?";
+        String ja = rueckfrage(h, frage, "Ja");
+        p.gleich("Rückfrage: langer Text umgebrochen und ganz zu sehen, „Ja“ heißt ja", "ganz true", ja);
+        p.gleich("Rückfrage: „Nein“ heißt nein", "ganz false", rueckfrage(h, "Das Rezept „Leuchtturm“ löschen?", "Nein"));
+        p.gleich("Rückfrage: was höher wäre als der halbe Bildschirm, rollt", "rollt false",
+                rueckfrage(h, frage.repeat(12), "Nein"));
 
         // Trennen
         FakeJdbc.Verbindung c = fake.letzte();
@@ -935,6 +968,53 @@ public final class A1SmokeTest {
     private static String vorn(Hauptfenster h) {
         Ansicht a = h.dock().vorne(Zone.MITTE);
         return a == null ? "" : a.kennung();
+    }
+
+    /** Stellt die Frage im Dialog, drückt {@code knopf} und sagt, wie der Text zu sehen war und was zurückkam. */
+    private static String rueckfrage(Hauptfenster h, String text, String knopf) throws Exception {
+        AtomicReference<Boolean> antwort = new AtomicReference<>();
+        SwingUtilities.invokeLater(() -> antwort.set(Rueckfrage.ja(h.frame(), text, "Rückfrage")));
+        AtomicReference<JDialog> dialog = new AtomicReference<>();
+        warte(() -> {
+            for (Window w : Window.getWindows()) {
+                if (w instanceof JDialog d && d.isShowing() && "Rückfrage".equals(d.getTitle())) {
+                    dialog.set(d);
+                }
+            }
+            return dialog.get() != null;
+        }, 5000);
+        if (dialog.get() == null) {
+            return "kein Dialog";
+        }
+        String[] wie = {"abgeschnitten"};
+        SwingUtilities.invokeAndWait(() -> {
+            JTextArea t = finde(dialog.get(), JTextArea.class, x -> text.equals(x.getText()));
+            if (t != null && SwingUtilities.getAncestorOfClass(JViewport.class, t) != null) {
+                wie[0] = "rollt";
+            } else if (t != null && t.getVisibleRect().height >= t.getPreferredSize().height) {
+                wie[0] = "ganz";
+            }
+        });
+        SwingUtilities.invokeLater(() -> finde(dialog.get(), AbstractButton.class, x -> knopf.equals(x.getText())).doClick());
+        warte(() -> antwort.get() != null, 5000);
+        return wie[0] + " " + antwort.get();
+    }
+
+    private static <T extends Component> T finde(Container c, Class<T> art, Predicate<T> p) {
+        for (Component k : c.getComponents()) {
+            if (art.isInstance(k) && p.test(art.cast(k))) {
+                return art.cast(k);
+            }
+            T t = k instanceof Container u ? finde(u, art, p) : null;
+            if (t != null) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    private static boolean farbe(Color ist, Color soll) {
+        return ist != null && ist.getRGB() == soll.getRGB();
     }
 
     private static boolean nichtLeer(BufferedImage b) {

@@ -6,11 +6,11 @@ import com.dan.fbutton.FButtonVariant;
 import com.dan.ficons.FIconType;
 import com.dan.flabel.FLabel;
 import com.dan.flistbox.FListBox;
-import com.dan.foptionpane.FOptionPane;
 import com.dan.fscrollpane.FScrollPane;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
 import com.dan.ordstudio.oberflaeche.Look;
+import com.dan.ordstudio.oberflaeche.Rueckfrage;
 import com.dan.ordstudio.protokoll.Protokoll;
 import com.dan.steuerhaus.thema.Faerber;
 import java.awt.BorderLayout;
@@ -204,9 +204,7 @@ public final class ProfilWahl {
         if (p == null) {
             return;
         }
-        int a = FOptionPane.showConfirmDialog(dialog, "Profil „" + p.name() + "“ löschen? Ein gemerktes Passwort geht mit.",
-                "Profil löschen", FOptionPane.YES_NO_OPTION);
-        if (a != FOptionPane.YES_OPTION) {
+        if (!Rueckfrage.ja(dialog, "Profil „" + p.name() + "“ löschen? Ein gemerktes Passwort geht mit.", "Profil löschen")) {
             return;
         }
         try {

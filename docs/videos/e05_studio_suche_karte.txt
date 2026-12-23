@@ -1,0 +1,71 @@
+KENNUNG: E05
+TITEL: Suche und Karte
+REIHE: ORD_Studio - Erklärvideos
+STAFFEL: 2 - Arbeiten
+DATEI: e05_studio_suche_karte.mp4
+DATEI_OHNE_STIMME: e05_studio_suche_karte_ohne_stimme.mp4
+DAUER: 1:13
+DAUER_S: 73.0
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: ORD_Studio 1.0.2, ORD_DEMO 1.0.0
+ERSTELLT: 2026-12-23
+SCHLAGWORTE: Suche, Volltext, Oracle Text, Fundstelle, unscharfe Suche, Karte, Umkreis, Oracle Spatial, GPX, Höhenprofil
+
+== KURZBESCHREIBUNG ==
+Das Video zeigt die Volltextsuche über Dokumente und Angaben, den Sprung zur Fundstelle und die Karte:
+Treffer verorten, Medien im Umkreis suchen und eine Wanderung mit Höhenprofil ansehen.
+
+== KAPITEL ==
+0:00  Vorspann
+0:07  Suchen
+0:19  Fundstellen
+0:29  Tippfehler
+0:35  Treffer auf der Karte
+0:45  Umkreis
+0:52  Eine Spur
+1:03  Kurz gemerkt
+
+== SCHRITTE ==
+1. Mit Strg+Umschalt+S die Suche öffnen, ein Wort eintippen und Enter drücken.
+2. Einen Treffer anklicken: Rechts stehen alle Fundstellen in diesem Medium.
+3. Eine Fundstelle doppelt anklicken: Der Betrachter öffnet das Dokument genau dort; F3 geht zur nächsten Stelle.
+4. Findet sich nichts genau Passendes, sucht das Studio unscharf und sagt es unten in der Fußzeile.
+5. Mit „Auf der Karte“ die Treffer auf der Karte zeigen.
+6. Auf der Karte mit gedrückter Umschalttaste einen Kreis aufziehen: Rechts stehen die Medien darin, die nächsten zuerst.
+7. Unter „Spur“ eine GPX-Datei wählen: Die Karte zeigt den Weg, das Höhenprofil und die Medien am Weg.
+
+== TASTEN ==
+Strg+Umschalt+S   im ganzen Archiv suchen
+Strg+F            ins Suchfeld, wenn die Suche vorn ist
+F3 / Umschalt+F3  nächste und vorige Fundstelle im Betrachter
+Umschalt+Ziehen   Umkreis auf der Karte aufziehen
+Strg+Umschalt+K   das Medium, das vorn ist, auf der Karte zeigen
+Alt+9             Karte öffnen
+
+== GESPROCHENER TEXT ==
+0:01  In diesem Video suchen wir im ganzen Archiv und sehen auf der Karte, woher die Medien stammen.
+0:07  Strg+Umschalt+S öffnet die Suche. Ein Wort eintippen und mit Enter suchen.
+0:13  Gefunden wird in den Dokumenten und in den Angaben zu jedem Medium. Die gefundenen Worte sind markiert.
+0:20  Ein Klick auf einen Treffer zeigt rechts alle Fundstellen.
+0:23  Ein Doppelklick darauf öffnet das Dokument genau dort. Mit F3 geht es zur nächsten Stelle.
+0:30  Auch Tippfehler sind kein Problem. Wenn nichts genau passt, sucht das Studio unscharf.
+0:36  Der Knopf „Auf der Karte“ zeigt, wo die Treffer liegen.
+0:39  Ohne Suche zeigt die Karte das ganze Archiv. Mehrere Medien an einem Ort bilden einen Stapel.
+0:46  Mit gedrückter Umschalttaste lässt sich ein Kreis aufziehen. Die Datenbank sucht alles, was darin liegt.
+0:54  Auch eine Wanderung lässt sich zeigen, mit Höhenprofil und den Medien am Weg.
+0:58  Fährt die Maus über das Profil, wandert der Punkt auf der Karte mit.
+1:04  So findet man jedes Medium wieder. Im nächsten Video suchen wir Bilder, die sich ähneln.
+
+== SIEHE AUCH ==
+E03 Im Archiv stöbern
+E04 Medien ansehen
+E06 Ähnliche Bilder
+
+== NACHWEISE ==
+Bilder: ORD_Studio mit den Medien des Küstenarchivs, aufgenommen ohne Datenbank gegen den Stellvertreter der
+Prüfklassen; Treffer, Rangfolge und Zeiten sind Beispielwerte.
+Kartengrund im Video: Küstenlinie von Natural Earth (gemeinfrei). Das Studio selbst zeigt OpenStreetMap.
+Musik: G. F. Händel, Feuerwerksmusik HWV 351, La Réjouissance. Noten: Mutopia Project (Satz Cyprien Lecourt),
+CC0 1.0; für diese Videos neu besetzt und mit FluidSynth und MuseScore_General eingespielt.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.

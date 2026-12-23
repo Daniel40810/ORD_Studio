@@ -1,0 +1,81 @@
+KENNUNG: E01
+TITEL: Rundgang
+REIHE: ORD_Studio - Erklärvideos
+STAFFEL: 1 - Einstieg
+DATEI: e01_studio_rundgang.mp4
+DATEI_OHNE_STIMME: e01_studio_rundgang_ohne_stimme.mp4
+DAUER: 1:10
+DAUER_S: 70.0
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: ORD_Studio 1.0.2, ORD_DEMO 1.0.0
+ERSTELLT: 2026-12-23
+SCHLAGWORTE: Rundgang, Überblick, Module, Archiv, Betrachter, Laden, Labor, Prüfstand, Werkstatt, Ähnlichkeit, Karte, Suche, Migration, Dashboard
+
+== KURZBESCHREIBUNG ==
+Das Video führt einmal durch das ganze Studio und zeigt jedes Modul der Modulleiste mit dem, wofür es da ist.
+Die anderen Videos vertiefen die einzelnen Module.
+
+== KAPITEL ==
+0:00  Vorspann
+0:14  Ansehen
+0:23  Laden und prüfen
+0:36  Bearbeiten und vergleichen
+0:44  Finden
+0:53  Das Ganze im Blick
+1:01  Kurz gemerkt
+
+== SCHRITTE ==
+1. Startseite: Kennzahlen des Archivs, letzter Ladelauf und Umgebungscheck.
+2. Archiv: in den Medien stöbern, filtern und suchen; rechts steht das Detailblatt.
+3. Betrachter: jedes Medium in seiner Art ansehen, hier einen Film mit Tonspur.
+4. Laden: Medien in die Datenbank laden und jeden Schritt auf der Zeitleiste verfolgen.
+5. ORDX-Labor: eine Methode ausführen, daneben steht das Original von Oracle; in 21c wirft es eine Ausnahme.
+6. Prüfstand: Formate, Selbsttest und die Matrix der Methoden prüfen.
+7. Werkstatt: ein Bild bearbeiten und mit dem Schieber vorher und nachher vergleichen.
+8. Ähnlichkeit: zu einem Bild die ähnlichsten im Archiv finden.
+9. Karte: sehen, wo die Medien entstanden sind.
+10. Suche: Wörter in Dokumenten und in den Angaben zu den Medien finden.
+11. Migration: das klassische Archiv (ORDSYS, XML) und das moderne (BLOB, JSON) nebeneinander befragen.
+12. Dashboard: Bestand, Speicher, Läufe, Zustand und Prüfung auf einen Blick.
+
+== TASTEN ==
+Alt+1 bis 9  Module direkt öffnen, in der Reihenfolge der Modulleiste
+Strg+F       Suchfeld im Archiv
+Doppelklick  Medium im Betrachter öffnen
+Strg+T       Thema wechseln
+
+== GESPROCHENER TEXT ==
+0:01  Willkommen im ORD_Studio, dem Studio für Oracle Multimedia.
+0:06  Es verwaltet Bilder, Töne, Filme und Dokumente, die direkt in der Datenbank liegen. Hier ist es das Küstenarchiv.
+0:14  Im Archiv lässt sich stöbern, filtern und suchen.
+0:18  Der Betrachter zeigt jedes Medium in seiner Art, hier einen Film mit Tonspur.
+0:23  Der Leitstand lädt neue Medien und zeigt jeden Schritt.
+0:27  Im Labor läuft jede Methode einzeln, neben dem Original von Oracle.
+0:32  Der Prüfstand testet, ob alles stimmt.
+0:36  Die Werkstatt bearbeitet Bilder, mit einem Schieber für vorher und nachher.
+0:41  Die Ähnlichkeit findet Bilder, die sich gleichen.
+0:44  Die Karte zeigt, wo die Medien entstanden sind.
+0:48  Die Suche findet Wörter in Dokumenten und in den Angaben zu jedem Medium.
+0:53  Die Migration stellt das klassische Archiv neben das moderne.
+0:57  Und das Dashboard fasst alles zusammen.
+1:02  Das war der Rundgang. Im nächsten Video verbinden wir uns mit der Datenbank.
+
+== SIEHE AUCH ==
+E02 Verbinden und zurechtfinden
+E03 Im Archiv stöbern
+E04 Medien ansehen
+E05 Suche und Karte
+E06 Ähnliche Bilder
+E07 Laden und Exportieren
+E08 Werkstatt und Metadaten
+E09 Labor, Prüfstand, Struktur
+E10 Migration und Dashboard
+
+== NACHWEISE ==
+Bilder: ORD_Studio mit den Medien des Küstenarchivs, aufgenommen ohne Datenbank gegen den Stellvertreter der
+Prüfklassen; Zeiten, Zählungen und Ergebnisse in Laden, Prüfstand, Migration und Dashboard sind Beispielwerte.
+Kartengrund im Video: Küstenlinie von Natural Earth (gemeinfrei).
+Musik: G. F. Händel, Feuerwerksmusik HWV 351, La Réjouissance. Noten: Mutopia Project (Satz Cyprien Lecourt),
+CC0 1.0; für diese Videos neu besetzt und mit FluidSynth und MuseScore_General eingespielt.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.

@@ -1,0 +1,14 @@
+[
+ ["s00", "In diesem Video suchen wir im ganzen Archiv und sehen auf der Karte, woher die Medien stammen.", "In diesem Video suchen wir im ganzen Archiv und sehen auf der Karte, woher die Medien stammen."],
+ ["s10", "Steuerung, Umschalt und S öffnen die Suche. Ein Wort eintippen und mit Enter suchen.", "Strg+Umschalt+S öffnet die Suche. Ein Wort eintippen und mit Enter suchen."],
+ ["s11", "Gefunden wird in den Dokumenten und in den Angaben zu jedem Medium. Die gefundenen Worte sind markiert.", "Gefunden wird in den Dokumenten und in den Angaben zu jedem Medium. Die gefundenen Worte sind markiert."],
+ ["s20", "Ein Klick auf einen Treffer zeigt rechts alle Fundstellen.", "Ein Klick auf einen Treffer zeigt rechts alle Fundstellen."],
+ ["s21", "Ein Doppelklick darauf öffnet das Dokument genau dort. Mit F drei geht es zur nächsten Stelle.", "Ein Doppelklick darauf öffnet das Dokument genau dort. Mit F3 geht es zur nächsten Stelle."],
+ ["s30", "Auch Tippfehler sind kein Problem. Wenn nichts genau passt, sucht das Studio unscharf.", "Auch Tippfehler sind kein Problem. Wenn nichts genau passt, sucht das Studio unscharf."],
+ ["s40", "Der Knopf „Auf der Karte“ zeigt, wo die Treffer liegen.", "Der Knopf „Auf der Karte“ zeigt, wo die Treffer liegen."],
+ ["s50", "Ohne Suche zeigt die Karte das ganze Archiv. Mehrere Medien an einem Ort bilden einen Stapel.", "Ohne Suche zeigt die Karte das ganze Archiv. Mehrere Medien an einem Ort bilden einen Stapel."],
+ ["s51", "Mit gedrückter Umschalttaste lässt sich ein Kreis aufziehen. Die Datenbank sucht alles, was darin liegt.", "Mit gedrückter Umschalttaste lässt sich ein Kreis aufziehen. Die Datenbank sucht alles, was darin liegt."],
+ ["s60", "Auch eine Wanderung lässt sich zeigen, mit Höhenprofil und den Medien am Weg.", "Auch eine Wanderung lässt sich zeigen, mit Höhenprofil und den Medien am Weg."],
+ ["s61", "Fährt die Maus über das Profil, wandert der Punkt auf der Karte mit.", "Fährt die Maus über das Profil, wandert der Punkt auf der Karte mit."],
+ ["s90", "So findet man jedes Medium wieder. Im nächsten Video suchen wir Bilder, die sich ähneln.", "So findet man jedes Medium wieder. Im nächsten Video suchen wir Bilder, die sich ähneln."]
+]

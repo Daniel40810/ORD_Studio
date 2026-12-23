@@ -1,0 +1,71 @@
+KENNUNG: E09
+TITEL: Labor, Prüfstand, Struktur
+REIHE: ORD_Studio - Erklärvideos
+STAFFEL: 3 - Vertiefen
+DATEI: e09_studio_labor_pruefstand.mp4
+DATEI_OHNE_STIMME: e09_studio_labor_pruefstand_ohne_stimme.mp4
+DAUER: 1:28
+DAUER_S: 87.7
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: ORD_Studio 1.0.2, ORD_DEMO 1.0.0
+ERSTELLT: 2026-12-23
+SCHLAGWORTE: Labor, ORDX, ORDSYS, Oracle Multimedia, Prüfstand, Selbsttest, Kompatibilitätsmatrix, Konsole, Struktur-Inspektor, Hex
+
+== KURZBESCHREIBUNG ==
+Das Video zeigt, wie man eine einzelne Methode ausprobiert, die ganze Installation prüft, eigene Abfragen
+stellt und eine Datei bis auf ihre einzelnen Bytes ansieht.
+
+== KAPITEL ==
+0:00  Vorspann
+0:08  Labor
+0:35  Prüfstand
+0:44  Matrix
+0:51  Konsole
+0:59  Struktur
+1:11  Beschädigte Datei
+1:17  Kurz gemerkt
+
+== SCHRITTE ==
+1. Im Archiv ein Medium wählen und in der Modulleiste auf „ORDX-Labor“ klicken.
+2. Links einen Teil des Methodennamens eintippen, die Methode anklicken und oben ihre Fassung wählen.
+3. „Ausführen“ klicken: Links steht, was die Methode von Oracle tut, rechts der Ersatz aus ORDX.
+4. Der Reiter „Aufruf“ zeigt das Skript dazu; es arbeitet auf einer Kopie und endet mit ROLLBACK.
+5. Im Prüfstand unter „Selbsttest“ die Teile wählen („nur lesende“ ändert nichts) und den Test starten.
+6. Unter „Matrix“ auf „Prüfen“ klicken; eine Zeile anklicken zeigt die Einzelheiten.
+7. Unter „Konsole“ eine Abfrage schreiben oder über „Vorlagen …“ einsetzen und mit Strg+Enter ausführen.
+8. Im Betrachter auf „Struktur“ klicken: links die Bausteine der Datei, rechts ihre Bytes.
+9. Lässt sich eine Datei nicht anzeigen, öffnet sich die Struktur von selbst; unten steht der Befund mit seiner Stelle.
+
+== TASTEN ==
+Alt+5       Labor öffnen
+Alt+6       Prüfstand öffnen
+Strg+Enter  Methode oder Abfrage ausführen
+Strg+I      Struktur im Betrachter zeigen und verlassen
+Strg+G      im Struktur-Inspektor zu einer Stelle gehen
+
+== GESPROCHENER TEXT ==
+0:01  In diesem Video sehen wir dem Studio unter die Haube, mit Labor, Prüfstand und Struktur-Inspektor.
+0:08  Im Labor lässt sich jede Methode einzeln ausprobieren. Das Medium dafür kommt aus dem Archiv.
+0:14  Ein Teil des Namens genügt. Dann lässt sich die Methode wählen, und dazu die passende Fassung.
+0:19  Ein Klick auf „Ausführen“ startet beide: links die alte Methode von Oracle, rechts die neue. Die alte bricht ab, die neue liefert ein Ergebnis.
+0:27  Unter „Aufruf“ steht das fertige Skript. Am Ende wird alles zurückgerollt, das Archiv bleibt also unverändert.
+0:35  Der Prüfstand nimmt sich alles auf einmal vor. Der Selbsttest läuft Teil für Teil in der Datenbank.
+0:44  Die Matrix ruft jede alte Methode auf, und dazu den Ersatz. Grün heißt: Sie läuft.
+0:51  Für eigene Abfragen gibt es die Konsole, auf Wunsch mit Vorlagen. Sie liest nur, ändern kann sie nichts.
+0:59  Im Betrachter öffnet ein Klick auf „Struktur“ den Struktur-Inspektor. Links stehen die Bausteine der Datei, rechts der Inhalt dazu.
+1:07  Ein Klick auf einen Baustein zeigt sofort die passende Stelle.
+1:11  Bei einer beschädigten Datei steht der Fehler gleich dabei, mit der genauen Position.
+1:18  So lässt sich jedem Fehler auf den Grund gehen. Im letzten Video geht es um Migration und Dashboard.
+
+== SIEHE AUCH ==
+E04 Medien ansehen
+E08 Werkstatt und Metadaten
+E10 Migration und Dashboard
+
+== NACHWEISE ==
+Bilder: ORD_Studio mit den Medien des Küstenarchivs, aufgenommen ohne Datenbank gegen den Stellvertreter der
+Prüfklassen; Ergebnisse des Selbsttests und Zeiten sind Beispielwerte.
+Musik: G. F. Händel, Feuerwerksmusik HWV 351, La Réjouissance. Noten: Mutopia Project (Satz Cyprien Lecourt),
+CC0 1.0; für diese Videos neu besetzt und mit FluidSynth und MuseScore_General eingespielt.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.

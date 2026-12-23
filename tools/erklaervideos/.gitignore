@@ -1,0 +1,10 @@
+platten/
+*.mp4
+*.pdf
+pdf-*.png
+__pycache__/
+/e??/*.wav
+/e??/*.mid
+/e??/teile.txt
+/e??/aufnahme.json
+modelle/

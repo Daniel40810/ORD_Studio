@@ -1,0 +1,13 @@
+[
+ ["s00", "Der Betrachter zeigt jedes Medium in seiner Art: Bilder, Dokumente, Töne und Filme.", "Der Betrachter zeigt jedes Medium in seiner Art: Bilder, Dokumente, Töne und Filme."],
+ ["s10", "Ein Doppelklick im Archiv öffnet das Medium. Jedes bekommt seinen eigenen Reiter.", "Ein Doppelklick im Archiv öffnet das Medium. Jedes bekommt seinen eigenen Reiter."],
+ ["s20", "Das Mausrad vergrößert die Stelle unter dem Zeiger. Mit gedrückter Maustaste lässt sich der Ausschnitt verschieben.", "Das Mausrad vergrößert die Stelle unter dem Zeiger. Mit gedrückter Maustaste lässt sich der Ausschnitt verschieben."],
+ ["s21", "Unten steht der Farbwert unter dem Zeiger, rechts das Histogramm. Darunter folgen die Aufnahmedaten mit der Position.", "Unten steht der Farbwert unter dem Zeiger, rechts das Histogramm. Darunter folgen die Aufnahmedaten mit der Position."],
+ ["s30", "Ein P-D-F erscheint Seite für Seite, auch ohne ein anderes Programm.", "Ein PDF erscheint Seite für Seite, auch ohne ein anderes Programm."],
+ ["s31", "Eine C-S-V-Datei wird zur Tabelle, unten stehen die Summen der Spalten.", "Eine CSV-Datei wird zur Tabelle, unten stehen die Summen der Spalten."],
+ ["s32", "Und eine G-P-X-Spur liegt auf der Karte, mit Höhenprofil.", "Und eine GPX-Spur liegt auf der Karte, mit Höhenprofil."],
+ ["s40", "Töne zeigen Wellenform und Spektrogramm. Die Leertaste spielt ab.", "Töne zeigen Wellenform und Spektrogramm. Die Leertaste spielt ab."],
+ ["s50", "Filme spielt der Betrachter mit ihrer Tonspur ab.", "Filme spielt der Betrachter mit ihrer Tonspur ab."],
+ ["s51", "Angehalten geht es mit den Pfeil-Tasten Bild für Bild weiter.", "Angehalten geht es mit den Pfeiltasten Bild für Bild weiter."],
+ ["s90", "So sieht man jedes Medium genau. Im nächsten Video suchen wir im ganzen Archiv.", "So sieht man jedes Medium genau. Im nächsten Video suchen wir im ganzen Archiv."]
+]

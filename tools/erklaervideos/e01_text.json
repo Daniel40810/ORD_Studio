@@ -1,0 +1,16 @@
+[
+ ["s00","Willkommen im O-R-D-Studio, dem Studio für Orrakel Multimedia.","Willkommen im ORD_Studio, dem Studio für Oracle Multimedia."],
+ ["s10","Es verwaltet Bilder, Töne, Filme und Dokumente, die direkt in der Datenbank liegen. Hier ist es das Küsten-Archiv.","Es verwaltet Bilder, Töne, Filme und Dokumente, die direkt in der Datenbank liegen. Hier ist es das Küstenarchiv."],
+ ["s20","Im Archiv lässt sich stöbern, filtern und suchen.","Im Archiv lässt sich stöbern, filtern und suchen."],
+ ["s21","Der Betrachter zeigt jedes Medium in seiner Art, hier einen Film mit Tonspur.","Der Betrachter zeigt jedes Medium in seiner Art, hier einen Film mit Tonspur."],
+ ["s30","Der Leitstand lädt neue Medien und zeigt jeden Schritt.","Der Leitstand lädt neue Medien und zeigt jeden Schritt."],
+ ["s31","Im Labor läuft jede Methode einzeln, neben dem Original von Orrakel.","Im Labor läuft jede Methode einzeln, neben dem Original von Oracle."],
+ ["s32","Der Prüfstand testet, ob alles stimmt.","Der Prüfstand testet, ob alles stimmt."],
+ ["s40","Die Werkstatt bearbeitet Bilder, mit einem Schieber für vorher und nachher.","Die Werkstatt bearbeitet Bilder, mit einem Schieber für vorher und nachher."],
+ ["s41","Die Ähnlichkeit findet Bilder, die sich gleichen.","Die Ähnlichkeit findet Bilder, die sich gleichen."],
+ ["s50","Die Karte zeigt, wo die Medien entstanden sind.","Die Karte zeigt, wo die Medien entstanden sind."],
+ ["s51","Die Suche findet Wörter in Dokumenten und in den Angaben zu jedem Medium.","Die Suche findet Wörter in Dokumenten und in den Angaben zu jedem Medium."],
+ ["s60","Die Migration stellt das klassische Archiv neben das moderne.","Die Migration stellt das klassische Archiv neben das moderne."],
+ ["s61","Und das Dashboard fasst alles zusammen.","Und das Dashboard fasst alles zusammen."],
+ ["s90","Das war der Rundgang. Im nächsten Video verbinden wir uns mit der Datenbank.","Das war der Rundgang. Im nächsten Video verbinden wir uns mit der Datenbank."]
+]

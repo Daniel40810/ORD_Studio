@@ -10,6 +10,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.Shape;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
@@ -324,12 +325,13 @@ public class Bildflaeche extends JComponent implements com.dan.ordstudio.betrach
             BufferedImage q = stufenbild(k);
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, zoom >= 1
                     ? RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR : RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            g2.setClip(sicht);
+            Shape alt = g2.getClip();
+            g2.clip(sicht);
             g2.drawImage(q, r.x, r.y, r.width, r.height, null);
             if (zoom >= RASTER) {
                 raster(g2, r, sicht);
             }
-            g2.setClip(null);
+            g2.setClip(alt);
             g2.setColor(Look.haarlinie());
             g2.drawRect(r.x - 1, r.y - 1, r.width + 1, r.height + 1);
         } finally {

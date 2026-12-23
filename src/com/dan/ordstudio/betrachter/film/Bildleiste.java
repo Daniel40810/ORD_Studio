@@ -107,6 +107,7 @@ public final class Bildleiste extends JComponent {
             Shape rahmen = new RoundRectangle2D.Double(RAND, 6, w, h, 8, 8);
             g2.setColor(Look.flaeche());
             g2.fill(rahmen);
+            Shape alt = g2.getClip();
             g2.clip(rahmen);
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             int k = daten.vorschau().size();
@@ -125,7 +126,7 @@ public final class Bildleiste extends JComponent {
                 g2.setColor(Look.alpha(Look.grund(), 160));
                 g2.fillRect(x1 - 1, 6, 1, h);
             }
-            g2.setClip(null);
+            g2.setClip(alt);
             g2.setColor(Look.rand());
             g2.draw(rahmen);
             int x = xVon(bild);

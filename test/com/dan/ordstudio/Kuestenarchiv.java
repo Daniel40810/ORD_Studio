@@ -31,7 +31,7 @@ import javax.sql.rowset.serial.SerialBlob;
  * erzeugten Inhalt. Medium {@link #LANGSAM} hat 1 MB, damit sich ein Strom
  * abbrechen lässt.</p>
  */
-final class Kuestenarchiv {
+class Kuestenarchiv {
 
     /** Ein Medium des künstlichen Archivs. */
     static final class Eintrag {
@@ -54,6 +54,8 @@ final class Kuestenarchiv {
         volatile String beschreibung;
         /** Der Titel aus dem bearbeiteten XMP (H3) oder {@code null}. */
         volatile String xmpTitel;
+        /** Ort, Gemeinde, Region für den Volltext (Erklärvideos) oder {@code null}: „Ort 3“ und so weiter. */
+        volatile String ortsangabe;
         /** Ein anderes Format als das übliche der Art (H3) oder {@code null}. */
         volatile String format;
 
@@ -92,6 +94,10 @@ final class Kuestenarchiv {
     final Map<Long, Eintrag> nachId = new java.util.concurrent.ConcurrentHashMap<>();
     /** Die Attribute der ORDSYS-Objekte rechnet die Engine aus dem Inhalt (I2), statt überall dieselben zu nennen. */
     volatile boolean echteAttribute;
+
+    /** Ein leeres Archiv, das eine Unterklasse füllt (die Erklärvideos: {@link Filmarchiv}). */
+    Kuestenarchiv() {
+    }
 
     Kuestenarchiv(File medienOrdner) {
         Map<String, List<File>> dateien = new LinkedHashMap<>();

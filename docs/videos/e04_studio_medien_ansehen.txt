@@ -1,0 +1,73 @@
+KENNUNG: E04
+TITEL: Medien ansehen
+REIHE: ORD_Studio - Erklärvideos
+STAFFEL: 1 - Einstieg
+DATEI: e04_studio_medien_ansehen.mp4
+DATEI_OHNE_STIMME: e04_studio_medien_ansehen_ohne_stimme.mp4
+DAUER: 1:13
+DAUER_S: 72.9
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: ORD_Studio 1.0.2, ORD_DEMO 1.0.0
+ERSTELLT: 2026-12-23
+SCHLAGWORTE: Betrachter, Bild, Zoom, Histogramm, EXIF, GPS, PDF, CSV, GPX, Ton, Spektrogramm, Film, Einzelbild
+
+== KURZBESCHREIBUNG ==
+Das Video zeigt den Betrachter: Bilder zoomen und auslesen, PDF, Tabellen und Spuren ansehen, Töne mit
+Wellenform und Spektrogramm hören und Filme mit Tonspur abspielen, auch Bild für Bild.
+
+== KAPITEL ==
+0:00  Vorspann
+0:07  Öffnen
+0:14  Ein Bild
+0:27  Dokumente
+0:42  Ein Ton
+0:51  Ein Film
+1:03  Kurz gemerkt
+
+== SCHRITTE ==
+1. Im Archiv ein Medium doppelt anklicken: Es öffnet sich im Betrachter, jedes in einem eigenen Reiter.
+2. Im Bild mit dem Mausrad zoomen; gezoomt wird dorthin, wo der Zeiger steht.
+3. Mit gedrückter Maustaste den Ausschnitt verschieben.
+4. Den Zeiger über das Bild führen: Unten stehen Bildpunkt und Farbwert.
+5. Rechts das Histogramm ansehen und weiter hinunterrollen: Aufnahmedaten (EXIF) und Position (GPS).
+6. Ein PDF öffnen; „Breite“ passt die Seite in der Breite ein.
+7. Eine CSV-Datei öffnen: Sie erscheint als Tabelle, unten stehen die Summen der Spalten.
+8. Eine GPX-Datei öffnen: Die Spur liegt auf der Karte, darunter steht das Höhenprofil.
+9. Einen Ton öffnen, in die Wellenform klicken und mit der Leertaste abspielen und anhalten.
+10. Einen Film öffnen, ins Bild klicken und mit der Leertaste abspielen; angehalten geht es mit den Pfeiltasten Bild für Bild.
+
+== TASTEN ==
+Doppelklick   Medium aus dem Archiv im Betrachter öffnen
+Mausrad       zoomen (Bild, Ton, Film)
+Leertaste     Ton oder Film abspielen und anhalten
+Pfeil links   Film: ein Bild zurück; Ton: eine Sekunde zurück
+Pfeil rechts  Film: ein Bild vor; Ton: eine Sekunde vor
+Pos1 / Ende   an den Anfang oder ans Ende springen
+
+== GESPROCHENER TEXT ==
+0:01  Der Betrachter zeigt jedes Medium in seiner Art: Bilder, Dokumente, Töne und Filme.
+0:07  Ein Doppelklick im Archiv öffnet das Medium. Jedes bekommt seinen eigenen Reiter.
+0:14  Das Mausrad vergrößert die Stelle unter dem Zeiger. Mit gedrückter Maustaste lässt sich der Ausschnitt verschieben.
+0:20  Unten steht der Farbwert unter dem Zeiger, rechts das Histogramm. Darunter folgen die Aufnahmedaten mit der Position.
+0:28  Ein PDF erscheint Seite für Seite, auch ohne ein anderes Programm.
+0:32  Eine CSV-Datei wird zur Tabelle, unten stehen die Summen der Spalten.
+0:37  Und eine GPX-Spur liegt auf der Karte, mit Höhenprofil.
+0:42  Töne zeigen Wellenform und Spektrogramm. Die Leertaste spielt ab.
+0:51  Filme spielt der Betrachter mit ihrer Tonspur ab.
+0:59  Angehalten geht es mit den Pfeiltasten Bild für Bild weiter.
+1:05  So sieht man jedes Medium genau. Im nächsten Video suchen wir im ganzen Archiv.
+
+== SIEHE AUCH ==
+E03 Im Archiv stöbern
+E05 Suche und Karte
+E08 Werkstatt und Metadaten
+E09 Labor, Prüfstand, Struktur
+
+== NACHWEISE ==
+Bilder: ORD_Studio mit den Medien des Küstenarchivs, aufgenommen ohne Datenbank gegen den Stellvertreter der
+Prüfklassen. Kartengrund im Video: Küstenlinie von Natural Earth (gemeinfrei).
+Klang der Medien: Möwenrufe (A06) und Leuchtfeuer (V01) aus dem Küstenarchiv, synthetisch erzeugt.
+Musik: G. F. Händel, Feuerwerksmusik HWV 351, La Réjouissance. Noten: Mutopia Project (Satz Cyprien Lecourt),
+CC0 1.0; für diese Videos neu besetzt und mit FluidSynth und MuseScore_General eingespielt.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.

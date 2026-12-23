@@ -81,7 +81,7 @@ final class Suchsimulation {
     static String angaben(Kuestenarchiv.Eintrag e) {
         return "kennung: " + e.kennung + " | titel: " + e.titel() + " | schlagworte: " + (e.schlagworte != null
                 ? e.schlagworte : "Küste, " + e.kennung + ", Probe") + " | beschreibung: " + (e.beschreibung != null
-                        ? e.beschreibung : "Beschreibung " + e.kennung) + (e.nr % 5 == 0 ? "" : " | ort: Ort " + e.ort
+                        ? e.beschreibung : "Beschreibung " + e.kennung) + (e.ortsangabe != null ? e.ortsangabe : e.nr % 5 == 0 ? "" : " | ort: Ort " + e.ort
                                 + " | gemeinde: Gemeinde " + e.ort + " | region: " + (e.ort <= 6 ? "Nordsee" : "Ostsee"))
                 + " | datei: " + e.datei + " | title: " + (e.xmpTitel != null ? e.xmpTitel : e.titel()) + " | creator: Küstenarchiv ORD_DEMO";
     }

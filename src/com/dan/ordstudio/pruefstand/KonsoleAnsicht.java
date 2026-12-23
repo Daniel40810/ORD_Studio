@@ -4,6 +4,7 @@ import com.dan.fbutton.FButton;
 import com.dan.fbutton.FButtonVariant;
 import com.dan.fcodeeditor.FCodeEditor;
 import com.dan.fcodeeditor.FCodeLanguage;
+import com.dan.fscrollpane.FScrollBarUI;
 import com.dan.fscrollpane.FScrollPane;
 import com.dan.fsplitpane.FSplitPane;
 import com.dan.fstyle.FColors;
@@ -44,8 +45,11 @@ import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JScrollBar;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.JViewport;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
@@ -198,6 +202,7 @@ public final class KonsoleAnsicht extends Flaeche {
             }
         });
         tabellenRollen = new FScrollPane(tabelle);
+        rollbalken();
 
         detailWahl.beobachten(() -> {
             String w = detailWahl.gewaehlt();
@@ -288,7 +293,27 @@ public final class KonsoleAnsicht extends Flaeche {
         tabelle.setIntercellSpacing(new Dimension(0, 0));
         tabelle.getTableHeader().setBackground(Look.flaeche());
         tabellenRollen.getViewport().setBackground(bg);
+        // neben und ohne Spalten scheint durch den Kopf, was dahinter liegt; der Rahmen dafür entsteht erst beim Anzeigen
+        JViewport kopf = tabellenRollen.getColumnHeader();
+        if (kopf != null) {
+            kopf.setBackground(Look.flaeche());
+        }
         zeilenhoehe();
+    }
+
+    /** Gibt dem Editor die Rollbalken des Studios; er bringt die hellen von Swing mit und bietet keinen Weg, sie zu färben. */
+    private void rollbalken() {
+        for (Component c : editor.getComponents()) {
+            if (c instanceof JScrollPane r) {
+                for (JScrollBar b : List.of(r.getVerticalScrollBar(), r.getHorizontalScrollBar())) {
+                    b.setUI(new FScrollBarUI(tabellenRollen.getAccentColor()));
+                    b.setOpaque(false);
+                }
+                r.getVerticalScrollBar().setPreferredSize(new Dimension(12, 0));
+                r.getHorizontalScrollBar().setPreferredSize(new Dimension(0, 12));
+                r.getVerticalScrollBar().setUnitIncrement(18);
+            }
+        }
     }
 
     /** Die Ziele der Verweise „Im Betrachter öffnen“ und „Im Labor öffnen“ (MEDIUM_ID). */

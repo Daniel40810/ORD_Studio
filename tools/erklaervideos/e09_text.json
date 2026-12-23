@@ -1,0 +1,14 @@
+[
+ ["s00", "In diesem Video sehen wir dem Studio unter die Haube, mit Labor, Prüfstand und Strukturinspektor.", "In diesem Video sehen wir dem Studio unter die Haube, mit Labor, Prüfstand und Struktur-Inspektor."],
+ ["s10", "Im Labor lässt sich jede Methode einzeln ausprobieren. Das Medium dafür kommt aus dem Archiv.", "Im Labor lässt sich jede Methode einzeln ausprobieren. Das Medium dafür kommt aus dem Archiv."],
+ ["s11", "Ein Teil des Namens genügt. Dann lässt sich die Methode wählen, und dazu die passende Fassung.", "Ein Teil des Namens genügt. Dann lässt sich die Methode wählen, und dazu die passende Fassung."],
+ ["s12", "Ein Klick auf Ausführen startet beide: links die alte Methode von Orrakel, rechts die neue. Die alte bricht ab, die neue liefert ein Ergebnis.", "Ein Klick auf „Ausführen“ startet beide: links die alte Methode von Oracle, rechts die neue. Die alte bricht ab, die neue liefert ein Ergebnis."],
+ ["s13", "Unter Aufruf steht das fertige Skript. Am Ende wird alles zurückgerollt, das Archiv bleibt also unverändert.", "Unter „Aufruf“ steht das fertige Skript. Am Ende wird alles zurückgerollt, das Archiv bleibt also unverändert."],
+ ["s20", "Der Prüfstand nimmt sich alles auf einmal vor. Der Selbsttest läuft Teil für Teil in der Datenbank.", "Der Prüfstand nimmt sich alles auf einmal vor. Der Selbsttest läuft Teil für Teil in der Datenbank."],
+ ["s21", "Die Matrix ruft jede alte Methode auf, und dazu den Ersatz. Grün heißt: Sie läuft.", "Die Matrix ruft jede alte Methode auf, und dazu den Ersatz. Grün heißt: Sie läuft."],
+ ["s22", "Für eigene Abfragen gibt es die Konsole, auf Wunsch mit Vorlagen. Sie liest nur, ändern kann sie nichts.", "Für eigene Abfragen gibt es die Konsole, auf Wunsch mit Vorlagen. Sie liest nur, ändern kann sie nichts."],
+ ["s30", "Im Betrachter öffnet ein Klick auf Struktur den Strukturinspektor. Links stehen die Bausteine der Datei, rechts der Inhalt dazu.", "Im Betrachter öffnet ein Klick auf „Struktur“ den Struktur-Inspektor. Links stehen die Bausteine der Datei, rechts der Inhalt dazu."],
+ ["s31", "Ein Klick auf einen Baustein zeigt sofort die passende Stelle.", "Ein Klick auf einen Baustein zeigt sofort die passende Stelle."],
+ ["s32", "Bei einer beschädigten Datei steht der Fehler gleich dabei, mit der genauen Position.", "Bei einer beschädigten Datei steht der Fehler gleich dabei, mit der genauen Position."],
+ ["s90", "So lässt sich jedem Fehler auf den Grund gehen. Im letzten Video geht es um Migration und Dashboard.", "So lässt sich jedem Fehler auf den Grund gehen. Im letzten Video geht es um Migration und Dashboard."]
+]

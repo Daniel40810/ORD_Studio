@@ -1,0 +1,13 @@
+[
+ ["s00","In diesem Video verbinden wir das Studio mit der Datenbank und sehen uns um.","In diesem Video verbinden wir das Studio mit der Datenbank und sehen uns um."],
+ ["s10","Das Studio startet auch ohne Datenbank. Ein Klick auf Verbinden zeigt die Profile.","Das Studio startet auch ohne Datenbank. Ein Klick auf „Verbinden“ zeigt die Profile."],
+ ["s11","In einem Profil stehen Rechner, Port, Dienst und Benutzer.","In einem Profil stehen Rechner, Port, Dienst und Benutzer."],
+ ["s12","Beim Verbinden fragt das Studio nach dem Passwort. Auf Wunsch merkt es sich das, verschlüsselt mit dem Windows-Konto.","Beim Verbinden fragt das Studio nach dem Passwort. Auf Wunsch merkt es sich das, verschlüsselt mit dem Windows-Konto."],
+ ["s20","Die Startseite zeigt nun, was im Archiv liegt.","Die Startseite zeigt nun, was im Archiv liegt."],
+ ["s21","Weiter unten prüft der Umgebungs-Check, ob Studio und Datenbank zusammenpassen.","Weiter unten prüft der Umgebungscheck, ob Studio und Datenbank zusammenpassen."],
+ ["s30","Links stehen die Module. Mit Alt und einer Ziffer geht es direkt: Alt zwei öffnet das Archiv.","Links stehen die Module. Mit Alt und einer Ziffer geht es direkt: Alt+2 öffnet das Archiv."],
+ ["s40","Alle Ansichten sind angedockt. Am Reiter greifen, in eine andere Zone ziehen, loslassen.","Alle Ansichten sind angedockt. Am Reiter greifen, in eine andere Zone ziehen, loslassen."],
+ ["s50","Im Protokoll steht jede Anweisung an die Datenbank, mit Dauer und Zeilenzahl.","Im Protokoll steht jede Anweisung an die Datenbank, mit Dauer und Zeilenzahl."],
+ ["s60","Steuerung T wechselt das Thema, von Nautik zu Labor und zurück.","Strg+T wechselt das Thema, von Nautik zu Labor und zurück."],
+ ["s90","Jetzt sind wir verbunden. Im nächsten Video stöbern wir im Archiv.","Jetzt sind wir verbunden. Im nächsten Video stöbern wir im Archiv."]
+]

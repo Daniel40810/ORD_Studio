@@ -74,8 +74,8 @@ final class FakeJdbc {
 
     private static final AtomicInteger SITZUNGEN = new AtomicInteger();
     /** Die Verbindung und der Abbruch der Anweisung, die gerade auf diesem Faden ausgeführt wird. */
-    private static final ThreadLocal<Verbindung> AKTUELL = new ThreadLocal<>();
-    private static final ThreadLocal<CountDownLatch> ABBRUCH = new ThreadLocal<>();
+    static final ThreadLocal<Verbindung> AKTUELL = new ThreadLocal<>();
+    static final ThreadLocal<CountDownLatch> ABBRUCH = new ThreadLocal<>();
 
     /** Zustand einer Verbindung. */
     static final class Verbindung {
@@ -129,12 +129,17 @@ final class FakeJdbc {
     volatile int langsamLabor;
 
     FakeJdbc() {
-        this(null);
+        this((java.io.File) null);
     }
 
     /** @param medienOrdner ORD_DEMO/media für echte Inhalte, sonst {@code null} */
     FakeJdbc(java.io.File medienOrdner) {
-        archiv = new Kuestenarchiv(medienOrdner);
+        this(new Kuestenarchiv(medienOrdner));
+    }
+
+    /** @param kuestenarchiv das Archiv hinter den Antworten (die Erklärvideos: {@link Filmarchiv}) */
+    FakeJdbc(Kuestenarchiv kuestenarchiv) {
+        archiv = kuestenarchiv;
         lader = new Ladesimulation(archiv);
         lader.leben(this::lebt);
         labor = new Laborsimulation(archiv);

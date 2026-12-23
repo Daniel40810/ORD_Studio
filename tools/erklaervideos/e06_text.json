@@ -1,0 +1,13 @@
+[
+ ["s00", "In diesem Video finden wir Bilder, die sich ähneln, ganz ohne Suchwort.", "In diesem Video finden wir Bilder, die sich ähneln, ganz ohne Suchwort."],
+ ["s10", "Im Archiv ein Bild wählen. Die Suche startet mit Steuerung, Umschalt und F.", "Im Archiv ein Bild wählen. Die Suche startet mit Strg+Umschalt+F."],
+ ["s11", "Das ähnlichste Bild steht vorn. Je kleiner die Zahl, desto ähnlicher.", "Das ähnlichste Bild steht vorn. Je kleiner die Zahl, desto ähnlicher."],
+ ["s20", "Oben stehen Suchbild und Treffer nebeneinander, mit ihren vier Merkmalen: Farbe, Histogramm, Position und Textur.", "Oben stehen Suchbild und Treffer nebeneinander, mit ihren vier Merkmalen: Farbe, Histogramm, Position und Textur."],
+ ["s21", "Die Regler bestimmen, was zählt. Schon beim Ziehen ordnen sich die Treffer neu.", "Die Regler bestimmen, was zählt. Schon beim Ziehen ordnen sich die Treffer neu."],
+ ["s22", "Schneller geht es mit den Vorgaben, zum Beispiel nur nach der Farbe.", "Schneller geht es mit den Vorgaben, zum Beispiel nur nach der Farbe."],
+ ["s30", "Ein Doppelklick macht einen Treffer zum neuen Suchbild. Mit dem Pfeil geht es zurück.", "Ein Doppelklick macht einen Treffer zum neuen Suchbild. Mit dem Pfeil geht es zurück."],
+ ["s40", "Gesucht werden kann auch eine Farbe, und wie viel davon im Bild sein soll.", "Gesucht werden kann auch eine Farbe, und wie viel davon im Bild sein soll."],
+ ["s50", "Die Übersicht stellt Bilder gegenüber, die fast gleich sind. So fallen Dubletten auf.", "Die Übersicht stellt Bilder gegenüber, die fast gleich sind. So fallen Dubletten auf."],
+ ["s51", "Daneben liegt das ganze Archiv als Bilderkarte. Was sich ähnelt, liegt beieinander.", "Daneben liegt das ganze Archiv als Bilderkarte. Was sich ähnelt, liegt beieinander."],
+ ["s90", "So findet man Bilder mit den Augen. Im nächsten Video laden wir neue Medien.", "So findet man Bilder mit den Augen. Im nächsten Video laden wir neue Medien."]
+]

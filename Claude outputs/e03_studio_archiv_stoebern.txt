@@ -1,0 +1,71 @@
+KENNUNG: E03
+TITEL: Im Archiv stöbern
+REIHE: ORD_Studio - Erklärvideos
+STAFFEL: 1 - Einstieg
+DATEI: e03_studio_archiv_stoebern.mp4
+DAUER: 1:25
+DAUER_S: 85.4
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: ORD_Studio 1.0.2, ORD_DEMO 1.0.0
+ERSTELLT: 2026-12-23
+SCHLAGWORTE: Archiv, Baum, Galerie, Liste, Filter, Suche, Detailblatt, PDF, Tastenkürzel
+
+== KURZBESCHREIBUNG ==
+Das Video zeigt, wie man im Küstenarchiv Medien findet und ansieht: mit dem Baum, den Schaltern und
+der Suche eingrenzen, zwischen Galerie und Liste wechseln, das Detailblatt lesen und als PDF weitergeben.
+
+== KAPITEL ==
+0:00  Vorspann
+0:06  Archiv öffnen
+0:17  Der Baum
+0:27  Die Schalter
+0:36  Die Suche
+0:46  Die Liste
+0:52  Das Detailblatt
+1:05  Als PDF weitergeben
+1:16  Kurz gemerkt
+
+== SCHRITTE ==
+1. In der Modulleiste links auf „Archiv“ klicken.
+2. Über dem Baum die Ordnung wählen: Sammlung, Ort, Art oder Status.
+3. Einen Eintrag im Baum anklicken, zum Beispiel „Robben“: Die Galerie zeigt nur noch diese Medien.
+4. Mit den Schaltern über der Galerie weiter eingrenzen, zum Beispiel auf „Töne“.
+5. In die Galerie klicken und Esc drücken: Alle Filter sind zurückgesetzt.
+6. Mit Strg+F ins Suchfeld springen und tippen; die Auswahl folgt sofort.
+7. Rechts oben auf „Liste“ umschalten; ein Klick auf einen Spaltenkopf sortiert, ein zweiter kehrt die Richtung um.
+8. Zurück auf „Galerie“ und ein Medium anklicken: Rechts steht sein Detailblatt.
+9. Mit Strg+P das Detailblatt als PDF speichern.
+
+== TASTEN ==
+Strg+F       Suchfeld im Archiv
+Esc          Filter zurücksetzen; gilt, wenn Suchfeld, Galerie oder Liste den Fokus hat
+Strg+P       Detailblatt als PDF exportieren
+Doppelklick  Medium im Betrachter öffnen
+
+== GESPROCHENER TEXT ==
+0:01  Willkommen im ORD_Studio. In diesem Video stöbern wir im Archiv.
+0:06  Ein Klick auf „Archiv“ öffnet das Küstenarchiv: 92 Bilder, Töne, Filme und Dokumente.
+0:12  Links steht der Baum, in der Mitte die Galerie und rechts das Detailblatt.
+0:17  Der Baum sortiert die Medien nach Sammlung, Ort, Art oder Status.
+0:23  Ein Klick auf „Robben“, und die Galerie zeigt nur noch die Robben.
+0:27  Die Schalter darüber grenzen weiter ein. Jetzt bleiben nur die Töne übrig.
+0:31  Ein Klick in die Galerie, dann die Esc-Taste, und alles ist wieder da.
+0:36  Strg+F springt ins Suchfeld. Schon beim Tippen schrumpft die Auswahl.
+0:40  Gesucht wird unter anderem in Titel, Dateiname, Schlagworten und Ort.
+0:46  Die Liste zeigt dieselben Medien als Tabelle. Jede Spalte lässt sich sortieren, zum Beispiel nach der Größe.
+0:52  Wieder in der Galerie: Ein Klick auf ein Bild füllt rechts das Detailblatt, mit Vorschau, Titel, Ort und Schlagworten.
+0:59  Weiter unten folgen die Attribute der Datenbank, die Prüfsumme und die Ableitungen.
+1:05  Wer das Blatt weitergeben möchte, drückt Strg+P. Daraus wird ein PDF.
+1:10  Mit Titelband, mit Vorschaubild und allen Angaben, fertig zum Drucken.
+1:17  Das war das Archiv. Im nächsten Video sehen wir uns die Medien selbst an.
+
+== SIEHE AUCH ==
+E04 Medien ansehen
+
+== NACHWEISE ==
+Bilder: ORD_Studio mit den Medien des Küstenarchivs, aufgenommen ohne Datenbank gegen den Stellvertreter der
+Prüfklassen; Zeiten und Belegung auf der Startseite sind Beispielwerte.
+Musik: G. F. Händel, Feuerwerksmusik HWV 351, La Réjouissance. Noten: Mutopia Project (Satz Cyprien Lecourt),
+CC0 1.0; für diese Videos neu besetzt und mit FluidSynth und MuseScore_General eingespielt.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.

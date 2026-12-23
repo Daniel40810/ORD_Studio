@@ -1,0 +1,67 @@
+KENNUNG: E07
+TITEL: Laden und Exportieren
+REIHE: ORD_Studio - Erklärvideos
+STAFFEL: 2 - Arbeiten
+DATEI: e07_studio_laden_exportieren.mp4
+DATEI_OHNE_STIMME: e07_studio_laden_exportieren_ohne_stimme.mp4
+DAUER: 1:11
+DAUER_S: 71.0
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: ORD_Studio 1.0.2, ORD_DEMO 1.0.0
+ERSTELLT: 2026-12-23
+SCHLAGWORTE: Laden, Leitstand, Ladelauf, Zeitleiste, Protokoll, Dubletten, Hinzufügen, Export, ORD_DEMO_EXPORT
+
+== KURZBESCHREIBUNG ==
+Das Video zeigt den Weg der Medien in die Datenbank und wieder heraus: Ladeläufe ansehen, einen neuen Lauf
+starten und verfolgen, eigene Dateien hinzufügen und ein Medium exportieren.
+
+== KAPITEL ==
+0:00  Vorspann
+0:07  Der Leitstand
+0:20  Ein neuer Lauf
+0:34  Eigene Medien
+0:51  Exportieren
+1:01  Kurz gemerkt
+
+== SCHRITTE ==
+1. In der Modulleiste auf „Laden“ klicken: Links stehen die Läufe, rechts Zeitleiste und Schritte.
+2. Unter „Warnungen und Fehler“ nachsehen, was auffiel; „Dubletten“ stellt doppelte Medien dem Original gegenüber.
+3. Mit „Neuer Lauf …“ ein Muster für die Kennung eingeben: B% nimmt alle Kennungen mit B, also die Bilder ohne die Fehlerfälle; leer heißt alle Medien.
+4. Vor dem Start lesen, wie viele Medien der Lauf ersetzt, dann „Lauf starten“.
+5. Den Lauf live verfolgen; „Lauf abbrechen“ hält ihn an.
+6. Mit „Hinzufügen …“ eigene Dateien wählen; das Studio prüft jede sofort.
+7. Sammlung und Ort wählen, auf Wunsch Titel, Datum, Schlagworte und Beschreibung ergänzen, dann hinzufügen.
+8. Die neuen Medien stehen im Archiv und tragen eine Kennung mit M.
+9. Zum Exportieren ein Medium wählen und im Menü „Archiv“ den Punkt „Nach ORD_DEMO_EXPORT exportieren …“ aufrufen.
+
+== TASTEN ==
+Strg+L           neuer Lauf
+Strg+Umschalt+A  eigene Medien hinzufügen
+Alt+4            Leitstand öffnen
+
+== GESPROCHENER TEXT ==
+0:01  In diesem Video laden wir Medien in die Datenbank und holen sie wieder heraus.
+0:07  Der Leitstand zeigt jeden Ladelauf: links die Läufe, rechts die Zeitleiste und alle Schritte.
+0:13  Was dabei auffiel, steht unter „Warnungen und Fehler“. Doppelte Medien zeigt der Reiter „Dubletten“.
+0:20  Für einen neuen Lauf genügt ein Muster. „B%“ lädt alle Bilder.
+0:24  Vor dem Start steht da, wie viele Medien es sind.
+0:29  Der Lauf ist live zu sehen und lässt sich jederzeit abbrechen.
+0:35  Eigene Dateien kommen mit „Hinzufügen …“ ins Archiv.
+0:39  Das Studio prüft jede Datei sofort. Dazu noch Sammlung und Ort wählen, dann hinzufügen.
+0:47  Beide Bilder stehen jetzt im Archiv, mit eigener Kennung.
+0:51  Heraus geht es über das Menü „Archiv“. Der Export schreibt die Datei in den Exportordner der Datenbank.
+0:57  Der Inhalt bleibt dabei völlig unverändert.
+1:02  So kommen Medien hinein und wieder heraus. Im nächsten Video bearbeiten wir ein Bild.
+
+== SIEHE AUCH ==
+E03 Im Archiv stöbern
+E08 Werkstatt und Metadaten
+
+== NACHWEISE ==
+Bilder: ORD_Studio mit den Medien des Küstenarchivs, aufgenommen ohne Datenbank gegen den Stellvertreter der
+Prüfklassen; Läufe, Zeiten und Pfade sind Beispielwerte. Der Lauf ist im Video schneller zu sehen als aufgenommen.
+Die beiden „eigenen“ Bilder sind gespiegelte Bilder aus dem Küstenarchiv (B17 und B37).
+Musik: G. F. Händel, Feuerwerksmusik HWV 351, La Réjouissance. Noten: Mutopia Project (Satz Cyprien Lecourt),
+CC0 1.0; für diese Videos neu besetzt und mit FluidSynth und MuseScore_General eingespielt.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.

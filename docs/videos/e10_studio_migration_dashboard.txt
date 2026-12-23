@@ -1,0 +1,66 @@
+KENNUNG: E10
+TITEL: Migration und Dashboard
+REIHE: ORD_Studio - Erklärvideos
+STAFFEL: 3 - Vertiefen
+DATEI: e10_studio_migration_dashboard.mp4
+DATEI_OHNE_STIMME: e10_studio_migration_dashboard_ohne_stimme.mp4
+DAUER: 1:10
+DAUER_S: 70.3
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: ORD_Studio 1.0.2, ORD_DEMO 1.0.0
+ERSTELLT: 2026-12-23
+SCHLAGWORTE: Migration, KA_MODERN, BLOB und JSON, Vergleich, Platz, Trockenlauf, Oracle 26ai, Dashboard, Kennzahlen, Bericht
+
+== KURZBESCHREIBUNG ==
+Das Video zeigt, wie das moderne Archiv neben dem klassischen entsteht und sich beide vergleichen lassen,
+und wie das Dashboard Bestand, Speicher, Läufe, Zustand und Prüfung zusammenfasst.
+
+== KAPITEL ==
+0:00  Vorspann
+0:08  Migration
+0:23  Fragen
+0:33  Platz und Trockenlauf
+0:43  Dashboard
+0:55  Bericht
+1:01  Kurz gemerkt
+
+== SCHRITTE ==
+1. In der Modulleiste auf „Migration“ klicken; der Reiter „Stand“ zeigt, was schon überführt ist.
+2. Mit „nicht aktuell“ filtern: übrig bleibt, was im modernen Archiv fehlt oder veraltet ist.
+3. „Alle nachholen …“ wählen und die Rückfrage mit „Ja“ bestätigen; das klassische Archiv bleibt, wie es ist.
+4. Im Reiter „Fragen“ auf „Vergleichen“ klicken: Beide Archive beantworten dieselben zehn Fragen.
+5. Eine Frage anklicken; „SQL“, „Antwort“ und „Zugriffsweg“ zeigen beide Seiten nebeneinander.
+6. Der Reiter „Platz“ vergleicht den Speicher, der Reiter „Trockenlauf“ rechnet aus, was ohne Oracle Multimedia ausfällt.
+7. Im Trockenlauf eine Zeile anklicken: Unten steht, worüber das Objekt an Oracle Multimedia hängt.
+8. In der Modulleiste auf „Dashboard“ klicken; ein Klick auf eine Kachel öffnet das Blatt dazu.
+9. Mit „Bericht speichern …“ den Stand des Archivs als Markdown-Datei ablegen.
+
+== TASTEN ==
+Strg+K      Befehlspalette: jedes Modul und jeden Befehl suchen
+Strg+Enter  im Reiter „Fragen“ vergleichen
+F5          Dashboard neu lesen
+
+== GESPROCHENER TEXT ==
+0:01  Zum Abschluss der Reihe geht es um den Umstieg und um den Überblick, mit Migration und Dashboard.
+0:08  Oracle Multimedia wird nicht mehr unterstützt. Die Migration baut deshalb ein modernes Archiv daneben auf.
+0:14  Drei Medien sind dort noch nicht auf dem neuesten Stand. „Alle nachholen“ fragt kurz nach und überträgt sie dann.
+0:23  Unter „Fragen“ bekommen beide Archive dieselben zehn Fragen gestellt. Zehnmal kommt die gleiche Antwort.
+0:33  Unter „Platz“ steht, wie viel Speicher beide brauchen.
+0:36  Und der Trockenlauf zeigt, was ohne Oracle Multimedia ausfallen würde, und warum.
+0:43  Das Dashboard fasst das ganze Archiv zusammen. Ein Klick auf eine Kachel zeigt die Einzelheiten.
+0:48  Bestand, Speicher, Läufe, Zustand und Prüfung: Jedes Thema hat sein eigenes Blatt.
+0:55  Der Bericht lässt sich speichern. Dann steht alles in einer Datei, zum Ablegen oder Weitergeben.
+1:02  Damit ist die Reihe komplett. Viel Freude mit dem ORD_Studio!
+
+== SIEHE AUCH ==
+E08 Werkstatt und Metadaten
+E09 Labor, Prüfstand, Struktur
+E01 Rundgang
+
+== NACHWEISE ==
+Bilder: ORD_Studio mit den Medien des Küstenarchivs, aufgenommen ohne Datenbank gegen den Stellvertreter der
+Prüfklassen; Zeiten, Platz und Zahlen der Läufe sind Beispielwerte.
+Musik: G. F. Händel, Feuerwerksmusik HWV 351, La Réjouissance. Noten: Mutopia Project (Satz Cyprien Lecourt),
+CC0 1.0; für diese Videos neu besetzt und mit FluidSynth und MuseScore_General eingespielt.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.

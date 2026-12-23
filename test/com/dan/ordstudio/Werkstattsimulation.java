@@ -450,7 +450,7 @@ final class Werkstattsimulation {
     }
 
     /** Die aktuellen Vorschaubilder zu den gebundenen Nummern, jede einmal. */
-    private synchronized List<Object[]> vorschauen(List<Object> binde) {
+    synchronized List<Object[]> vorschauen(List<Object> binde) {
         fuellen();
         schuebe++;
         java.util.Set<Long> ids = new java.util.LinkedHashSet<>();

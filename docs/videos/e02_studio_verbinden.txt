@@ -1,0 +1,70 @@
+KENNUNG: E02
+TITEL: Verbinden und zurechtfinden
+REIHE: ORD_Studio - Erklärvideos
+STAFFEL: 1 - Einstieg
+DATEI: e02_studio_verbinden.mp4
+DATEI_OHNE_STIMME: e02_studio_verbinden_ohne_stimme.mp4
+DAUER: 1:09
+DAUER_S: 68.7
+FORMAT: MP4, H.264 und AAC, 1920 x 1080, 30 Bilder/s
+SPRACHE: de
+STAND: ORD_Studio 1.0.2, ORD_DEMO 1.0.0
+ERSTELLT: 2026-12-23
+SCHLAGWORTE: Verbinden, Verbindungsprofil, Passwort, Startseite, Umgebungscheck, Module, Dock, Protokoll, Thema, Tastenkürzel
+
+== KURZBESCHREIBUNG ==
+Das Video zeigt den Einstieg: das Studio mit der Datenbank verbinden, die Startseite und den Umgebungscheck
+lesen, Module öffnen, Ansichten umordnen, das Protokoll verfolgen und das Thema wechseln.
+
+== KAPITEL ==
+0:00  Vorspann
+0:07  Verbinden
+0:25  Die Startseite
+0:34  Die Module
+0:40  Ansichten umordnen
+0:49  Das Protokoll
+0:54  Das Thema
+1:00  Kurz gemerkt
+
+== SCHRITTE ==
+1. In der Werkzeugleiste auf „Verbinden“ klicken: Die Verbindungsprofile erscheinen.
+2. Mit „Bearbeiten …“ ein Profil ansehen oder ändern: Name, Rechner, Port, Dienst oder SID, Benutzer.
+3. Das Profil wählen und auf „Verbinden“ klicken.
+4. Das Passwort eingeben; mit „Passwort merken“ fragt das Studio künftig nicht mehr danach.
+5. Auf der Startseite die Kennzahlen des Archivs lesen und den letzten Ladelauf ansehen.
+6. Weiter hinunterrollen: Der Umgebungscheck zeigt, ob Java, Engine, Datenbank und Verzeichnisse zusammenpassen.
+7. Links in der Modulleiste ein Modul anklicken oder Alt und eine Ziffer drücken, zum Beispiel Alt+2 für das Archiv.
+8. Eine Ansicht am Reiter greifen, in eine andere Zone ziehen und loslassen; die Zielzone leuchtet dabei auf.
+9. Unten im Protokoll nachlesen, welche Anweisungen das Studio ausgeführt hat.
+10. Mit Strg+T zwischen den Themen Nautik und Labor wechseln.
+
+== TASTEN ==
+Strg+Umschalt+C  Verbinden
+Alt+1 bis 9      Modul öffnen, in der Reihenfolge der Modulleiste
+Alt+0            Protokoll zeigen
+Strg+T           Thema wechseln
+F5               Aktualisieren
+
+== GESPROCHENER TEXT ==
+0:01  In diesem Video verbinden wir das Studio mit der Datenbank und sehen uns um.
+0:07  Das Studio startet auch ohne Datenbank. Ein Klick auf „Verbinden“ zeigt die Profile.
+0:11  In einem Profil stehen Rechner, Port, Dienst und Benutzer.
+0:17  Beim Verbinden fragt das Studio nach dem Passwort. Auf Wunsch merkt es sich das, verschlüsselt mit dem Windows-Konto.
+0:25  Die Startseite zeigt nun, was im Archiv liegt.
+0:29  Weiter unten prüft der Umgebungscheck, ob Studio und Datenbank zusammenpassen.
+0:34  Links stehen die Module. Mit Alt und einer Ziffer geht es direkt: Alt+2 öffnet das Archiv.
+0:41  Alle Ansichten sind angedockt. Am Reiter greifen, in eine andere Zone ziehen, loslassen.
+0:49  Im Protokoll steht jede Anweisung an die Datenbank, mit Dauer und Zeilenzahl.
+0:55  Strg+T wechselt das Thema, von Nautik zu Labor und zurück.
+1:01  Jetzt sind wir verbunden. Im nächsten Video stöbern wir im Archiv.
+
+== SIEHE AUCH ==
+E01 Rundgang
+E03 Im Archiv stöbern
+
+== NACHWEISE ==
+Bilder: ORD_Studio mit den Medien des Küstenarchivs, aufgenommen ohne Datenbank gegen den Stellvertreter der
+Prüfklassen; Verbindungsdaten, Zeiten, Belegung und Pfade sind Beispielwerte.
+Musik: G. F. Händel, Feuerwerksmusik HWV 351, La Réjouissance. Noten: Mutopia Project (Satz Cyprien Lecourt),
+CC0 1.0; für diese Videos neu besetzt und mit FluidSynth und MuseScore_General eingespielt.
+Stimme: Piper, deutsche Stimme „Thorsten“ (CC0). Computerstimme.

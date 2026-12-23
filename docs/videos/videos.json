@@ -1,0 +1,754 @@
+{
+  "reihe": "ORD_Studio - Erklärvideos",
+  "version": 1,
+  "hinweis": "Je Video eine MP4 und eine Textdatei gleichen Namens (UTF-8 ohne BOM, LF).",
+  "videos": [
+    {
+      "id": "E01",
+      "titel": "Rundgang",
+      "staffel": "1 - Einstieg",
+      "dauer_ms": 69967,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "ORD_Studio 1.0.2, ORD_DEMO 1.0.0",
+      "erstellt": "2026-12-23",
+      "schlagworte": [
+        "Rundgang",
+        "Überblick",
+        "Module",
+        "Archiv",
+        "Betrachter",
+        "Laden",
+        "Labor",
+        "Prüfstand",
+        "Werkstatt",
+        "Ähnlichkeit",
+        "Karte",
+        "Suche",
+        "Migration",
+        "Dashboard"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 14428,
+          "titel": "Ansehen"
+        },
+        {
+          "ab_ms": 23264,
+          "titel": "Laden und prüfen"
+        },
+        {
+          "ab_ms": 36036,
+          "titel": "Bearbeiten und vergleichen"
+        },
+        {
+          "ab_ms": 44664,
+          "titel": "Finden"
+        },
+        {
+          "ab_ms": 53299,
+          "titel": "Das Ganze im Blick"
+        },
+        {
+          "ab_ms": 61205,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e01_studio_rundgang.mp4",
+        "mime": "video/mp4",
+        "bytes": 24017783,
+        "sha256": "b4b447bcb3a577d2590c032afb66510b6593ee7837a4604875ff7ec35cfaada3"
+      },
+      "beschreibung": {
+        "datei": "e01_studio_rundgang.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3832,
+        "sha256": "5beba0834f6292ce1569a089602d5a1da77cccb44bf550c2d1f7b37a51f4eda5"
+      },
+      "ohne_stimme": {
+        "datei": "e01_studio_rundgang_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 23937289,
+        "sha256": "edeb23ab01c7669e92c426ccc533507efefcb617e594c85024995027e3a1565c"
+      }
+    },
+    {
+      "id": "E02",
+      "titel": "Verbinden und zurechtfinden",
+      "staffel": "1 - Einstieg",
+      "dauer_ms": 68667,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "ORD_Studio 1.0.2, ORD_DEMO 1.0.0",
+      "erstellt": "2026-12-23",
+      "schlagworte": [
+        "Verbinden",
+        "Verbindungsprofil",
+        "Passwort",
+        "Startseite",
+        "Umgebungscheck",
+        "Module",
+        "Dock",
+        "Protokoll",
+        "Thema",
+        "Tastenkürzel"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 7118,
+          "titel": "Verbinden"
+        },
+        {
+          "ab_ms": 25920,
+          "titel": "Die Startseite"
+        },
+        {
+          "ab_ms": 34590,
+          "titel": "Die Module"
+        },
+        {
+          "ab_ms": 40969,
+          "titel": "Ansichten umordnen"
+        },
+        {
+          "ab_ms": 49457,
+          "titel": "Das Protokoll"
+        },
+        {
+          "ab_ms": 54818,
+          "titel": "Das Thema"
+        },
+        {
+          "ab_ms": 60223,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e02_studio_verbinden.mp4",
+        "mime": "video/mp4",
+        "bytes": 17507097,
+        "sha256": "13062a8a86f995606f558ddbff5b68b8361ea5ab6fad605383c79081f4c51a53"
+      },
+      "beschreibung": {
+        "datei": "e02_studio_verbinden.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3486,
+        "sha256": "8d219d7636d9d42d9efae6560272b28889559a0fbb58a330846ff3351dd03063"
+      },
+      "ohne_stimme": {
+        "datei": "e02_studio_verbinden_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 17436550,
+        "sha256": "a4c4e63c446e6f0f594585aa1c17a2d72031613d3b7a80bb12eca218e9419a3d"
+      }
+    },
+    {
+      "id": "E03",
+      "titel": "Im Archiv stöbern",
+      "staffel": "1 - Einstieg",
+      "dauer_ms": 85367,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "ORD_Studio 1.0.2, ORD_DEMO 1.0.0",
+      "erstellt": "2026-12-23",
+      "schlagworte": [
+        "Archiv",
+        "Baum",
+        "Galerie",
+        "Liste",
+        "Filter",
+        "Suche",
+        "Detailblatt",
+        "PDF",
+        "Tastenkürzel"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 6878,
+          "titel": "Archiv öffnen"
+        },
+        {
+          "ab_ms": 17719,
+          "titel": "Der Baum"
+        },
+        {
+          "ab_ms": 27250,
+          "titel": "Die Schalter"
+        },
+        {
+          "ab_ms": 36244,
+          "titel": "Die Suche"
+        },
+        {
+          "ab_ms": 46018,
+          "titel": "Die Liste"
+        },
+        {
+          "ab_ms": 52766,
+          "titel": "Das Detailblatt"
+        },
+        {
+          "ab_ms": 65179,
+          "titel": "Als PDF weitergeben"
+        },
+        {
+          "ab_ms": 76213,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e03_studio_archiv_stoebern.mp4",
+        "mime": "video/mp4",
+        "bytes": 25163990,
+        "sha256": "2d1a2464c9aa81c0fff546ab8401d96e1dd74f90070fb27d6c0975aa5afcfd54"
+      },
+      "beschreibung": {
+        "datei": "e03_studio_archiv_stoebern.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3666,
+        "sha256": "30bfe7c7e3f2b0a6790e16a0853d9d434d0695619dc72a989ecfe6b3955f2e9c"
+      },
+      "ohne_stimme": {
+        "datei": "e03_studio_archiv_stoebern_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 25043461,
+        "sha256": "15a56e21e945699d93c3e55a49c86df9725e3e0d232c7b715f7e8dd0a7702738"
+      }
+    },
+    {
+      "id": "E04",
+      "titel": "Medien ansehen",
+      "staffel": "1 - Einstieg",
+      "dauer_ms": 72867,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "ORD_Studio 1.0.2, ORD_DEMO 1.0.0",
+      "erstellt": "2026-12-23",
+      "schlagworte": [
+        "Betrachter",
+        "Bild",
+        "Zoom",
+        "Histogramm",
+        "EXIF",
+        "GPS",
+        "PDF",
+        "CSV",
+        "GPX",
+        "Ton",
+        "Spektrogramm",
+        "Film",
+        "Einzelbild"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 7912,
+          "titel": "Öffnen"
+        },
+        {
+          "ab_ms": 14061,
+          "titel": "Ein Bild"
+        },
+        {
+          "ab_ms": 27698,
+          "titel": "Dokumente"
+        },
+        {
+          "ab_ms": 42504,
+          "titel": "Ein Ton"
+        },
+        {
+          "ab_ms": 51328,
+          "titel": "Ein Film"
+        },
+        {
+          "ab_ms": 63607,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e04_studio_medien_ansehen.mp4",
+        "mime": "video/mp4",
+        "bytes": 16328418,
+        "sha256": "12bf4b262baccd4747a3b82e12cb1ac1a99c011d84dff2d9d7871e618f7bec2f"
+      },
+      "beschreibung": {
+        "datei": "e04_studio_medien_ansehen.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3685,
+        "sha256": "bc6c26568a13e550778fa3ac619ae0faa0eee40293fe9c1b2cce074cba4f4fc8"
+      },
+      "ohne_stimme": {
+        "datei": "e04_studio_medien_ansehen_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 16242083,
+        "sha256": "c5c62dd2778c3f67762dfb2dcc687a6753aaac9e5994147c413a64196ec38e7a"
+      }
+    },
+    {
+      "id": "E05",
+      "titel": "Suche und Karte",
+      "staffel": "2 - Arbeiten",
+      "dauer_ms": 73033,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "ORD_Studio 1.0.2, ORD_DEMO 1.0.0",
+      "erstellt": "2026-12-23",
+      "schlagworte": [
+        "Suche",
+        "Volltext",
+        "Oracle Text",
+        "Fundstelle",
+        "unscharfe Suche",
+        "Karte",
+        "Umkreis",
+        "Oracle Spatial",
+        "GPX",
+        "Höhenprofil"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 7850,
+          "titel": "Suchen"
+        },
+        {
+          "ab_ms": 19835,
+          "titel": "Fundstellen"
+        },
+        {
+          "ab_ms": 29808,
+          "titel": "Tippfehler"
+        },
+        {
+          "ab_ms": 35808,
+          "titel": "Treffer auf der Karte"
+        },
+        {
+          "ab_ms": 45807,
+          "titel": "Umkreis"
+        },
+        {
+          "ab_ms": 52509,
+          "titel": "Eine Spur"
+        },
+        {
+          "ab_ms": 63183,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e05_studio_suche_karte.mp4",
+        "mime": "video/mp4",
+        "bytes": 17410122,
+        "sha256": "e105d3370c9c62ccc37cf9953461b59c6e9f0e43100f5539ccc7edcd235c8ce3"
+      },
+      "beschreibung": {
+        "datei": "e05_studio_suche_karte.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3602,
+        "sha256": "333a6163edf1f7d9247a997a9d6315f48fa7c32e356b528ec2af9b2ffeec0cfd"
+      },
+      "ohne_stimme": {
+        "datei": "e05_studio_suche_karte_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 17311655,
+        "sha256": "3d571281e8b5f47c93e6a08df6bb6a5cb2c04ce06b143042cad4909f6715fa8e"
+      }
+    },
+    {
+      "id": "E06",
+      "titel": "Ähnliche Bilder",
+      "staffel": "2 - Arbeiten",
+      "dauer_ms": 65067,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "ORD_Studio 1.0.2, ORD_DEMO 1.0.0",
+      "erstellt": "2026-12-23",
+      "schlagworte": [
+        "Ähnlichkeit",
+        "Still Image",
+        "Merkmale",
+        "Farbe",
+        "Histogramm",
+        "Textur",
+        "Gewichte",
+        "Farbsuche",
+        "Dubletten",
+        "Bilderkarte"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 6666,
+          "titel": "Das Suchbild"
+        },
+        {
+          "ab_ms": 16097,
+          "titel": "Was zählt"
+        },
+        {
+          "ab_ms": 33637,
+          "titel": "Weitersuchen"
+        },
+        {
+          "ab_ms": 39336,
+          "titel": "Nach Farbe suchen"
+        },
+        {
+          "ab_ms": 44936,
+          "titel": "Das ganze Archiv"
+        },
+        {
+          "ab_ms": 55943,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e06_studio_aehnliche_bilder.mp4",
+        "mime": "video/mp4",
+        "bytes": 16741699,
+        "sha256": "0b2ff76263e4623f42feef0e2f95b57110ec6a602e5b65fadff1021cb4461b34"
+      },
+      "beschreibung": {
+        "datei": "e06_studio_aehnliche_bilder.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3397,
+        "sha256": "cf7406a241d8e16a4f9f9574170b69f7426e8e866769c2d37cd99e6a4df3cd32"
+      },
+      "ohne_stimme": {
+        "datei": "e06_studio_aehnliche_bilder_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 16664080,
+        "sha256": "1782bd63ddf2b11d95586c1d4cfaa9574ed8aea72e41adb44df6598c013298a6"
+      }
+    },
+    {
+      "id": "E07",
+      "titel": "Laden und Exportieren",
+      "staffel": "2 - Arbeiten",
+      "dauer_ms": 70967,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "ORD_Studio 1.0.2, ORD_DEMO 1.0.0",
+      "erstellt": "2026-12-23",
+      "schlagworte": [
+        "Laden",
+        "Leitstand",
+        "Ladelauf",
+        "Zeitleiste",
+        "Protokoll",
+        "Dubletten",
+        "Hinzufügen",
+        "Export",
+        "ORD_DEMO_EXPORT"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 7477,
+          "titel": "Der Leitstand"
+        },
+        {
+          "ab_ms": 20029,
+          "titel": "Ein neuer Lauf"
+        },
+        {
+          "ab_ms": 34801,
+          "titel": "Eigene Medien"
+        },
+        {
+          "ab_ms": 51671,
+          "titel": "Exportieren"
+        },
+        {
+          "ab_ms": 61324,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e07_studio_laden_exportieren.mp4",
+        "mime": "video/mp4",
+        "bytes": 17564374,
+        "sha256": "ba3aed9696179e319d79d97f9fb321de7f099a63cf01eaadceda24090677cdca"
+      },
+      "beschreibung": {
+        "datei": "e07_studio_laden_exportieren.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3563,
+        "sha256": "a6e9c582a2925383958431c0cc6240da5ec79d8a269972ddb4418b81383629b6"
+      },
+      "ohne_stimme": {
+        "datei": "e07_studio_laden_exportieren_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 17474405,
+        "sha256": "cb0044772c07488a534a3206525217789defc330438a4ca9b39c7aee5566362b"
+      }
+    },
+    {
+      "id": "E08",
+      "titel": "Werkstatt und Metadaten",
+      "staffel": "2 - Arbeiten",
+      "dauer_ms": 62367,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "ORD_Studio 1.0.2, ORD_DEMO 1.0.0",
+      "erstellt": "2026-12-23",
+      "schlagworte": [
+        "Werkstatt",
+        "process",
+        "Gamma",
+        "Vorher/Nachher",
+        "Differenz",
+        "Ableitung",
+        "Metadaten",
+        "XMP",
+        "EXIF",
+        "Fassung"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 8686,
+          "titel": "Bearbeiten"
+        },
+        {
+          "ab_ms": 19170,
+          "titel": "Vergleichen"
+        },
+        {
+          "ab_ms": 28369,
+          "titel": "Ableiten"
+        },
+        {
+          "ab_ms": 35595,
+          "titel": "Metadaten"
+        },
+        {
+          "ab_ms": 52481,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e08_studio_werkstatt_metadaten.mp4",
+        "mime": "video/mp4",
+        "bytes": 13539631,
+        "sha256": "9371a7b0899e530261cbee8a70cb2d0bc807495af0729d637b061491496f40e9"
+      },
+      "beschreibung": {
+        "datei": "e08_studio_werkstatt_metadaten.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3291,
+        "sha256": "f04e1e2eedafdc5409647649eb1114fd914b5e7a03c39e3f0cc4acbb7359f458"
+      },
+      "ohne_stimme": {
+        "datei": "e08_studio_werkstatt_metadaten_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 13456067,
+        "sha256": "c4b99d93cf7c462bba174762015b855ce03716200d1ea590c102aa86764ab8a0"
+      }
+    },
+    {
+      "id": "E09",
+      "titel": "Labor, Prüfstand, Struktur",
+      "staffel": "3 - Vertiefen",
+      "dauer_ms": 87733,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "ORD_Studio 1.0.2, ORD_DEMO 1.0.0",
+      "erstellt": "2026-12-23",
+      "schlagworte": [
+        "Labor",
+        "ORDX",
+        "ORDSYS",
+        "Oracle Multimedia",
+        "Prüfstand",
+        "Selbsttest",
+        "Kompatibilitätsmatrix",
+        "Konsole",
+        "Struktur-Inspektor",
+        "Hex"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 8493,
+          "titel": "Labor"
+        },
+        {
+          "ab_ms": 35212,
+          "titel": "Prüfstand"
+        },
+        {
+          "ab_ms": 44062,
+          "titel": "Matrix"
+        },
+        {
+          "ab_ms": 51912,
+          "titel": "Konsole"
+        },
+        {
+          "ab_ms": 59566,
+          "titel": "Struktur"
+        },
+        {
+          "ab_ms": 71513,
+          "titel": "Beschädigte Datei"
+        },
+        {
+          "ab_ms": 77451,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e09_studio_labor_pruefstand.mp4",
+        "mime": "video/mp4",
+        "bytes": 22562425,
+        "sha256": "200d6aa6c1f566ca1ce3148dd1ed1dfed309c14c7d43b7c86ab66bdaba7b0540"
+      },
+      "beschreibung": {
+        "datei": "e09_studio_labor_pruefstand.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3915,
+        "sha256": "22200cee37c434aa95e111d4be628c8abf465e80ea5a78e28b5aca1b86d0f555"
+      },
+      "ohne_stimme": {
+        "datei": "e09_studio_labor_pruefstand_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 22443082,
+        "sha256": "4fdeedbbcdd6fd3a30f4fd0f1ea95d253e00def511b6bd69238850ad8727a5e7"
+      }
+    },
+    {
+      "id": "E10",
+      "titel": "Migration und Dashboard",
+      "staffel": "3 - Vertiefen",
+      "dauer_ms": 70267,
+      "breite": 1920,
+      "hoehe": 1080,
+      "bildrate": 30,
+      "sprache": "de",
+      "stand": "ORD_Studio 1.0.2, ORD_DEMO 1.0.0",
+      "erstellt": "2026-12-23",
+      "schlagworte": [
+        "Migration",
+        "KA_MODERN",
+        "BLOB und JSON",
+        "Vergleich",
+        "Platz",
+        "Trockenlauf",
+        "Oracle 26ai",
+        "Dashboard",
+        "Kennzahlen",
+        "Bericht"
+      ],
+      "kapitel": [
+        {
+          "ab_ms": 0,
+          "titel": "Vorspann"
+        },
+        {
+          "ab_ms": 8326,
+          "titel": "Migration"
+        },
+        {
+          "ab_ms": 23649,
+          "titel": "Fragen"
+        },
+        {
+          "ab_ms": 33624,
+          "titel": "Platz und Trockenlauf"
+        },
+        {
+          "ab_ms": 43357,
+          "titel": "Dashboard"
+        },
+        {
+          "ab_ms": 55049,
+          "titel": "Bericht"
+        },
+        {
+          "ab_ms": 61207,
+          "titel": "Kurz gemerkt"
+        }
+      ],
+      "video": {
+        "datei": "e10_studio_migration_dashboard.mp4",
+        "mime": "video/mp4",
+        "bytes": 15786097,
+        "sha256": "3206a3a76eccf4a76e547d075008fa1dc072ab75ef06699527ed79a1a6d1cded"
+      },
+      "beschreibung": {
+        "datei": "e10_studio_migration_dashboard.txt",
+        "mime": "text/plain",
+        "zeichensatz": "UTF-8",
+        "bytes": 3539,
+        "sha256": "2aa8d5f083e363de69ac283c385158b4768c0a7db7528f250b8360accdf5e276"
+      },
+      "ohne_stimme": {
+        "datei": "e10_studio_migration_dashboard_ohne_stimme.mp4",
+        "mime": "video/mp4",
+        "bytes": 15698816,
+        "sha256": "a2b0534def731b6a41f8acb8b19b7887437ab013099e3f5398840c6ef3387a78"
+      }
+    }
+  ]
+}
