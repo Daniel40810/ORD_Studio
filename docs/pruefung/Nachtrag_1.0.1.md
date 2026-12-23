@@ -1,6 +1,6 @@
 # Nachtrag 1.0.1 – Dateiauswahl im F-Style
 
-Stand: 23.12.2026, gebaut. Alle 26 SmokeTests ohne Fehler (2396 Prüfungen). Eine Datenbank braucht der Nachtrag nicht; ORDX und ORD_DEMO bleiben 1.0.0.
+Stand: 23.12.2026, abgeschlossen. Unter Linux alle 26 SmokeTests ohne Fehler (2396 Prüfungen); unter Windows `DateiwahlSmokeTest` und die drei geänderten SmokeTests ohne Fehler, `exe` gebaut. Eine Datenbank braucht der Nachtrag nicht; ORDX und ORD_DEMO bleiben 1.0.0.
 
 Bis 1.0.0 öffnete das Studio an zehn Stellen den `JFileChooser` von Swing – hell, im Metal-Look, mitten im dunklen Studio; aufgefallen ist es bei „Protokoll als SQL-Skript speichern“. FStyle hatte seit Juli einen `FFileChooser`, den das Studio nie benutzt hat. Er ist jetzt ausgebaut (FStyle, `ffilechooser.md`) und im Studio die einzige Dateiauswahl.
 
@@ -75,3 +75,21 @@ War der letzte Durchgang vollständig, bleibt der Satz, wie er war; die Zahl der
 Gelaufen unter Linux mit OpenJDK 21. Den Dialog selbst – Navigation, Sortieren, Tasten, Rückfrage vor dem Überschreiben, Vorschau – prüft `FFileChooserSmokeTest` in FStyle (125 Prüfungen, auch unter Windows bestanden).
 
 Nicht geprüft, weil erst unter Windows zu sehen: die Orte und Laufwerke mit ihren Namen, der Dokumente-Ordner (auch mit OneDrive), die Darstellung bei 125 % Skalierung.
+
+## Unter Windows (23.12.2026)
+
+Mit der neuen `lib/FStyle.jar` (gebaut aus FStyle am 23.12.2026), ohne Änderung an den Prüfklassen:
+
+| Klasse | Ergebnis |
+|---|---|
+| `J2SmokeTest` | 110 bestanden, 0 fehlgeschlagen |
+| `F2SmokeTest` | 64 bestanden, 0 fehlgeschlagen |
+| `I2SmokeTest` | 73 bestanden, 0 fehlgeschlagen |
+| Ant-Ziel `exe` | gebaut (`exe/ORD_Studio`) |
+| `DateiwahlSmokeTest` | 25 bestanden, 0 fehlgeschlagen (Java 21.0.8) |
+
+Die beiden Bilder oben stammen aus diesem Lauf unter Windows. Sie zeigen, was unter Linux nicht zu prüfen war: die Orte (Benutzerordner, Desktop, Dokumente, Downloads, Bilder, Musik, Videos), die Laufwerke mit ihren Namen und den langen Temp-Pfad mit „…“ davor.
+
+Ein Befund daraus: In den Orten ist „Lokaler Datenträger (C:)“ zu „Lokaler Datentr…“ gekürzt – der Buchstabe fehlt. In FStyle steht das Laufwerk dort jetzt mit dem Buchstaben voran („C: Lokaler Datenträger“); es kommt mit der nächsten `FStyle.jar`.
+
+Kein Befund: die Lücke vor „.sql“ im Namensfeld und der abgeschnittene Tooltip. Der Bildschirm läuft mit 125 %, das Bild ist mit 100 % gemalt; die Breiten stammen vom Bildschirm (bekannt seit J2).
