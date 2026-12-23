@@ -21,6 +21,7 @@ import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.daten.Ort;
 import com.dan.ordstudio.engine.Engine;
 import com.dan.ordstudio.oberflaeche.Abschnitt;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.oberflaeche.Feldliste;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Pfeil;
@@ -61,7 +62,6 @@ import java.util.regex.Pattern;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
@@ -777,12 +777,11 @@ public class FilmAnsicht extends JPanel implements Abspielbar {
         if (gezeigt == null) {
             return;
         }
-        JFileChooser wahl = new JFileChooser();
-        wahl.setDialogTitle("Einzelbild " + (bild + 1) + " von " + medium.kennung() + " speichern");
-        wahl.setSelectedFile(new File(einzelbildName()));
-        if (wahl.showSaveDialog(SwingUtilities.getWindowAncestor(this)) == JFileChooser.APPROVE_OPTION) {
+        File ziel = Dateiwahl.speichern(this, "Einzelbild " + (bild + 1) + " von " + medium.kennung() + " speichern",
+                "einzelbild", einzelbildName(), "JPEG".equals(gezeigt.art()) ? Dateiwahl.JPEG : Dateiwahl.BITMAP);
+        if (ziel != null) {
             try {
-                einzelbildSpeichern(wahl.getSelectedFile());
+                einzelbildSpeichern(ziel);
             } catch (IOException x) {
                 Protokoll.fehler("Einzelbild nicht gespeichert", x);
             }

@@ -1,16 +1,16 @@
 ORD_Studio · F2 SmokeTest – Vorschau aus der Datenbank, Ableitungen
-Lauf 21.12.2026 16:52:55 · Java 21.0.8 · ORD_Studio 0.11.0 (F2)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-f2-4160890504353137729
+Lauf 23.12.2026 04:00:38 · Java 21.0.8 · ORD_Studio 1.0.1 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-f2-15449617017566145729
   info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media
 
 == 1 Bausteine
-  info    ORD_Studio 0.11.0 · F2 (Ableitungen in Archiv und Betrachter seit 0.11.0)
+  info    ORD_Studio 1.0.1 · J2 (Ableitungen in Archiv und Betrachter seit 0.11.0)
   ok      Dateiname: Umlaute, Trenner, nichts am Rand – groesse_fuer_kuestenseite|a-b|
   ok      Datei einer Ableitung: Medium, Bezeichnung, Endung ihres Formats – probe1_webfassung_2026.jpg
-  ok      Speichern: neue Datei ohne Frage, vorhandene nur mit Ja – [„f2-12001790239295254412.jpg“ gibt es in diesem Ordner schon.  Überschreiben?]
-  ok      60 kleine Bilder angefordert: ein Schub für alle, kein Inhalt eines Bilds mit Vorschau gelesen – [60], 2 Inhalte, 171 ms
+  ok      Speichern: fragt die Dateiauswahl mit Titel, Vorschlag und Zweck „inhalt“; abgebrochen: nichts – [Anfrage[art=SPEICHERN, titel=Inhalt von B01 speichern, zweck=inhalt, vorschlag=probe1.jpg, filter=[], vorschau=null], Anfrage[art=SPEICHERN, titel=Inhalt von B01 speichern, zweck=inhalt, vorschlag=probe1.jpg, filter=[], vorschau=null]]
+  ok      60 kleine Bilder angefordert: ein Schub für alle, kein Inhalt eines Bilds mit Vorschau gelesen – [60], 2 Inhalte, 158 ms
   ok      58 aus der Datenbank mit 160 Pixeln, zwei rechnet das Studio (256)
-  ok      Statistik zählt die Datenbank mit – Statistik[angefordert=60, ausSpeicher=0, ausAblage=0, erzeugt=2, karten=0, fehler=0, msErzeugen=52, ausDatenbank=58]
+  ok      Statistik zählt die Datenbank mit – Statistik[angefordert=60, ausSpeicher=0, ausAblage=0, erzeugt=2, karten=0, fehler=0, msErzeugen=54, ausDatenbank=58]
   ok      noch einmal klein: sofort aus dem Speicher
   ok      groß: erst das kleine, dann das eigene mit 256
   ok      ist das eigene da, kommt nur dieses
@@ -38,7 +38,7 @@ Lauf 21.12.2026 16:52:55 · Java 21.0.8 · ORD_Studio 0.11.0 (F2)
   ok      mittlere Kachel: das eigene Bild mit 256 Pixeln löst sie ab – 2
   ok      zurück zur kleinsten: es bleibt beim großen
   ok      Abschnitt „Ableitungen“ von B01 – [Vorschau, R01, R02, R03, R04, R05, ]
-  ok      R01 mit Format und Größe, R02 nennt seine Eltern – Webfassung mit Schriftzug · JFIF 640×360 · 16,5 KB · aus „Webfassung“
+  ok      R01 mit Format und Größe, R02 nennt seine Eltern – Webfassung mit Schriftzug · JFIF 640×360 · 18,7 KB · aus „Webfassung“
   ok      Vermerk: sechs – 6
   info    Bild: docs/pruefung/f2_detailblatt.png
   ok      Ton: der Abschnitt fehlt
@@ -55,10 +55,10 @@ Lauf 21.12.2026 16:52:55 · Java 21.0.8 · ORD_Studio 0.11.0 (F2)
   info    Bild: docs/pruefung/f2_betrachter.png
   ok      Struktur-Inspektor liest die Ableitung, nicht das Original
   ok      Speichern geht: Befehl und Knopf – b01_leuchtturm_westerhever_morgen_webfassung.jpg
-  ok      Datei = Ableitung (SHA-256) – 15119 Byte
+  ok      Datei = Ableitung (SHA-256) – 17370 Byte
   ok      und das Original genauso
   ok      „In der Werkstatt öffnen“ im Detailblatt
-  ok      Ableiten: Detailblatt und Auswahl im Betrachter kennen die neue – Gespiegelt · JFIF 300×169 · 4,8 KB
+  ok      Ableiten: Detailblatt und Auswahl im Betrachter kennen die neue – Gespiegelt · JFIF 300×169 · 7,0 KB
   ok      Erneuern mit anderem Ergebnis: der offene Reiter zeigt das neue Bild
   ok      Kontextmenü der Werkstatt: im Betrachter öffnen, speichern
   ok      aus der Werkstatt geöffnet: Graustufen – B01 „Graustufen“
@@ -79,4 +79,4 @@ Lauf 21.12.2026 16:52:55 · Java 21.0.8 · ORD_Studio 0.11.0 (F2)
   ok      und der Betrachter zeigt keine Auswahl
   ok      keine Ausnahme auf dem EDT
 
-64 bestanden, 0 fehlgeschlagen, 8 Hinweise · 13626 ms
+64 bestanden, 0 fehlgeschlagen, 8 Hinweise · 13045 ms

@@ -16,6 +16,7 @@ import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
 import com.dan.ordstudio.modul.Nebenansicht;
 import com.dan.ordstudio.oberflaeche.Auswahlpille;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.oberflaeche.Glyphe;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Schalterleiste;
@@ -43,10 +44,8 @@ import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
  * Das ORDX-Labor (Stufe E1): eine ORDX-Methode wählen, auf ein Medium anwenden und daneben sehen,
@@ -883,16 +882,10 @@ public final class LaborModul implements Modul {
         if (!kannSkript() || GraphicsEnvironment.isHeadless()) {
             return;
         }
-        JFileChooser fc = new JFileChooser();
-        fc.setDialogTitle("Laborbuch als SQL-Skript sichern");
-        fc.setFileFilter(new FileNameExtensionFilter("SQL-Skript (*.sql)", "sql"));
-        fc.setSelectedFile(new File("laborbuch_" + LocalDateTime.now().format(
-                java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd_HHmm")) + ".sql"));
-        if (fc.showSaveDialog(ansicht) == JFileChooser.APPROVE_OPTION) {
-            File f = fc.getSelectedFile();
-            if (!f.getName().contains(".")) {
-                f = new File(f.getParentFile(), f.getName() + ".sql");
-            }
+        File f = Dateiwahl.speichern(ansicht, "Laborbuch als SQL-Skript sichern", "laborbuch", "laborbuch_"
+                + LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd_HHmm")) + ".sql",
+                Dateiwahl.SQL);
+        if (f != null) {
             skriptSichern(f);
         }
     }

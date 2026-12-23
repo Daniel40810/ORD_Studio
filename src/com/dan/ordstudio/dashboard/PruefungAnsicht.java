@@ -243,8 +243,8 @@ public final class PruefungAnsicht extends Blatt {
             matrix.setzeUntertitel(alle ? "Methoden, alle ersetzt und geprüft" : "Methoden · " + d.ersetzt() + " ersetzt · "
                     + d.geprueft() + " geprüft");
             matrix.setzeAkzent(alle ? Look.ok() : Look.warnung());
-            matrixSatz.setText(d.methoden() + " Methoden in " + d.fassungen() + " Fassungen, " + d.wirft()
-                    + " werfen auf 21c – ersetzt " + d.ersetzt() + ", von einem Test genannt " + d.geprueft());
+            matrixSatz.setText(d.methoden() + " Methoden in " + d.fassungen() + " Fassungen, " + Bericht.werfen(d.wirft(), d
+                    .fassungen()) + " auf 21c – ersetzt " + d.ersetzt() + ", von einem Test genannt " + d.geprueft());
         }
         List<Querbalken.Zeile> q = new ArrayList<>();
         for (Matrixzeile z : d.matrix()) {

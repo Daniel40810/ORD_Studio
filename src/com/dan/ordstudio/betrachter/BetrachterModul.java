@@ -522,8 +522,7 @@ public final class BetrachterModul implements Modul {
 
     /** Fragt nach der Datei und schreibt den Inhalt des Mediums oder einer Ableitung dorthin. */
     public void speichernFragen(Medium m, Ableitung a) {
-        File ziel = Inhaltsdatei.fragen(mitte, Reiter.bezeichnung(m, a) + " speichern", Reiter.dateiname(m, a),
-                rueckfrage);
+        File ziel = Inhaltsdatei.fragen(mitte, Reiter.bezeichnung(m, a) + " speichern", Reiter.dateiname(m, a));
         if (ziel != null) {
             speichernNach(m, a, ziel);
         }

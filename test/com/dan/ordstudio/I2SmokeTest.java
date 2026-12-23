@@ -145,7 +145,7 @@ public final class I2SmokeTest {
     // ================================================================ 1 Bausteine
 
     private void bausteine() throws Exception {
-        p.gleich("Version", "1.0.0 J2", Version.STUDIO + " " + Version.STUFE);
+        p.gleich("Version", "1.0.1 J2", Version.STUDIO + " " + Version.STUFE);
         String j = "{\"b\":{\"y\":2.50,\"x\":1},\"a\":[\"eins\",{\"k\":null}],\"leer\":{},\"t\":\"Zeile 1\\nZeile 2\\t\\u0001\\\"\"}";
         p.gleich("flach: Pfad und Wert", "[b.y=2.5, b.x=1, a[0]=eins, a[1].k=null, leer={}]", JsonText.flach(j).entrySet()
                 .stream().filter(e -> !e.getKey().equals("t")).map(Object::toString).toList().toString());

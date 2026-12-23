@@ -82,7 +82,7 @@ public final class Archivpruefung {
      * mehr steigt oder mehr als eine Stunde vergangen ist.
      */
     public record Durchgang(int nr, LocalDateTime am, int teile, long tests, long ok, long fehler, long info,
-            long dauerMs, String ordxVersion, boolean inOrdnung) {
+            long dauerMs, String ordxVersion, boolean inOrdnung, int ersterTeil) {
     }
 
     /** Eine Quelle der Matrix: ein Typ oder Paket von Oracle Multimedia mit seinen Methoden. */
@@ -227,7 +227,7 @@ public final class Archivpruefung {
             gut &= "OK".equals(p.status());
         }
         return new Durchgang(nr, l.get(0).am(), l.size(), tests, ok, fehler, info, dauer, l.get(l.size() - 1)
-                .ordxVersion(), gut);
+                .ordxVersion(), gut, l.get(0).teil());
     }
 
     private interface Teil<T> {

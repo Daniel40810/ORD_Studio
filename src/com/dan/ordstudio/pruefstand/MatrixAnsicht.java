@@ -9,6 +9,7 @@ import com.dan.ordstudio.labor.Methode;
 import com.dan.ordstudio.labor.Methodenkatalog;
 import com.dan.ordstudio.laden.Tafel;
 import com.dan.ordstudio.oberflaeche.Auswahlpille;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Schalterleiste;
 import com.dan.ordstudio.oberflaeche.Umbruchleiste;
@@ -30,11 +31,9 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.BorderFactory;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
-import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
  * Reiter „Matrix“ (Entscheidungen E-7 und E-8 A): oben die Auswahl je ORDSYS-Typ und -Paket mit der Summe
@@ -457,15 +456,9 @@ public final class MatrixAnsicht extends Flaeche {
         if (matrix == null || GraphicsEnvironment.isHeadless()) {
             return;
         }
-        JFileChooser fc = new JFileChooser();
-        fc.setDialogTitle("Matrix als Markdown speichern");
-        fc.setFileFilter(new FileNameExtensionFilter("Markdown (*.md)", "md"));
-        fc.setSelectedFile(new File("KOMPATIBILITAET_live.md"));
-        if (fc.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
-            File f = fc.getSelectedFile();
-            if (!f.getName().contains(".")) {
-                f = new File(f.getParentFile(), f.getName() + ".md");
-            }
+        File f = Dateiwahl.speichern(this, "Matrix als Markdown speichern", "matrix", "KOMPATIBILITAET_live.md",
+                Dateiwahl.MARKDOWN);
+        if (f != null) {
             markdownSichern(f);
         }
     }

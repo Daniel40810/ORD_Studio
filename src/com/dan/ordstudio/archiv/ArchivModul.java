@@ -833,7 +833,7 @@ public final class ArchivModul implements Modul {
             return;
         }
         Medium m = gewaehlt;
-        File ziel = Inhaltsdatei.fragen(mitte, "Inhalt von " + m.kennung() + " speichern", m.name(), rueckfrage);
+        File ziel = Inhaltsdatei.fragen(mitte, "Inhalt von " + m.kennung() + " speichern", m.name());
         if (ziel != null) {
             speichernNach(m, ziel);
         }

@@ -25,6 +25,7 @@ import com.dan.ordstudio.daten.Objekte;
 import com.dan.ordstudio.daten.Teil;
 import com.dan.ordstudio.dock.Zone;
 import com.dan.ordstudio.engine.Manifest;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.verbindung.ProfilAblage;
 import com.dan.ordstudio.verbindung.Sitzung;
 import com.dan.ordstudio.verbindung.SpeicherTresor;
@@ -195,11 +196,20 @@ public final class F2SmokeTest {
         p.gleich("Datei einer Ableitung: Medium, Bezeichnung, Endung ihres Formats", "probe1_webfassung_2026.jpg",
                 a.dateiname(m, Rechner.endung(a.format())));
         File da = File.createTempFile("f2-", ".jpg", heim);
-        fragen.clear();
-        p.pruefe("Speichern: neue Datei ohne Frage, vorhandene nur mit Ja", Inhaltsdatei.darf(new File(heim, "neu.jpg"),
-                t -> fragen.add(t)) && fragen.isEmpty() && !Inhaltsdatei.darf(da, t -> !fragen.add(t))
-                && Inhaltsdatei.darf(da, t -> true) && fragen.size() == 1 && fragen.get(0).contains("Überschreiben?"),
-                fragen.toString().replace('\n', ' '));
+        // seit 1.0.1 fragt die Dateiauswahl selbst, bevor sie eine vorhandene Datei hergibt (FFileChooser)
+        List<Dateiwahl.Anfrage> anfragen = new ArrayList<>();
+        Dateiwahl.waehlerSetzen((besitzer, q) -> {
+            anfragen.add(q);
+            return anfragen.size() == 1 ? List.of(da) : List.of();
+        });
+        File gewaehlt = Inhaltsdatei.fragen(null, "Inhalt von B01 speichern", "probe1.jpg");
+        File abgebrochen = Inhaltsdatei.fragen(null, "Inhalt von B01 speichern", "probe1.jpg");
+        Dateiwahl.waehlerSetzen(null);
+        p.pruefe("Speichern: fragt die Dateiauswahl mit Titel, Vorschlag und Zweck „inhalt“; abgebrochen: nichts",
+                da.equals(gewaehlt) && abgebrochen == null && anfragen.size() == 2 && anfragen.get(0).art()
+                        == Dateiwahl.Art.SPEICHERN && "inhalt".equals(anfragen.get(0).zweck()) && "probe1.jpg".equals(
+                                anfragen.get(0).vorschlag()) && anfragen.get(0).titel().equals("Inhalt von B01 speichern")
+                        && anfragen.get(0).filter().isEmpty(), anfragen.toString());
 
         // Vorschaudienst: 60 Bilder, die Datenbank hat für 58 eine Vorschau
         Dateiquelle q = new Dateiquelle();

@@ -215,18 +215,15 @@ public final class Bericht {
                                         Locale.GERMANY, "%.1f s", x.sekunden())).append(" | ").append(z(x.wechsel()))
                         .append(" |\n");
             }
-            List<Archivpruefung.Durchgang> g = p.durchgaenge();
-            t.append('\n').append(g.size()).append(g.size() == 1 ? " Durchgang" : " Durchgänge").append(" in `KA_PRUEFLAUF`")
-                    .append(g.isEmpty() ? "" : ", der letzte am " + (g.get(g.size() - 1).am() == null ? "?" : g.get(g
-                            .size() - 1).am().format(ZEIT)) + " mit " + g.get(g.size() - 1).tests() + " Tests in "
-                            + LaeufeAnsicht.sekunden(g.get(g.size() - 1).dauerMs())).append(".\n\n");
+            t.append('\n').append(durchgaenge(p.durchgaenge(), p.teile().size())).append("\n\n");
         }
         if (p.matrix().isEmpty()) {
             t.append("Die Kompatibilitätsmatrix ist nicht geschrieben.\n\n");
         } else {
             t.append("Kompatibilitätsmatrix: ").append(p.methoden()).append(" Methoden von Oracle Multimedia in ").append(p
-                    .fassungen()).append(" Fassungen, ").append(p.wirft()).append(" werfen auf 21c; ersetzt ").append(p
-                            .ersetzt()).append(", von einem Test genannt ").append(p.geprueft()).append(".\n\n");
+                    .fassungen()).append(" Fassungen, ").append(werfen(p.wirft(), p.fassungen())).append(" auf 21c;"
+                            + " ersetzt ").append(p.ersetzt()).append(", von einem Test genannt ").append(p.geprueft())
+                    .append(".\n\n");
             t.append("| Quelle | ORDX | Methoden | Fassungen | ersetzt | geprüft |\n|---|---|---:|---:|---:|---:|\n");
             for (Archivpruefung.Matrixzeile x : p.matrix()) {
                 t.append("| ").append(z(x.quelle())).append(" | ").append(z(x.paket())).append(" | ").append(x.methoden())
@@ -267,5 +264,47 @@ public final class Bericht {
     /** Ein Wert für eine Tabellenzelle: ohne Zeilenwechsel, der senkrechte Strich maskiert. */
     static String z(String s) {
         return s == null ? "" : s.replace("\r", " ").replace("\n", " ").replace("|", "\\|");
+    }
+    /**
+     * Der Satz zu den Durchgängen des Selbsttests. Lief zuletzt nur ein Teil für sich, sagt er das und nennt daneben
+     * den letzten ganzen Durchgang – sonst läse sich der einzelne Teil wie ein Selbsttest mit 25 Tests.
+     */
+    public static String durchgaenge(List<Archivpruefung.Durchgang> g, int teile) {
+        String kopf = g.size() + (g.size() == 1 ? " Durchgang" : " Durchgänge") + " in `KA_PRUEFLAUF`";
+        if (g.isEmpty()) {
+            return kopf + ".";
+        }
+        Archivpruefung.Durchgang letzter = g.get(g.size() - 1);
+        if (letzter.teile() >= teile) {
+            return kopf + (g.size() == 1 ? ", am " : ", der letzte am ") + wann(letzter) + " mit " + umfang(letzter) + ".";
+        }
+        Archivpruefung.Durchgang ganzer = null;
+        for (Archivpruefung.Durchgang d : g) {
+            if (d.teile() >= teile) {
+                ganzer = d;
+            }
+        }
+        return kopf + (g.size() == 1 ? ". Er lief am " + wann(letzter) + " nur " : ". Der letzte am " + wann(letzter)
+                + " lief nur ") + (letzter.teile() == 1 ? "Teil " + letzter
+                .ersterTeil() : letzter.teile() + " von " + teile + " Teilen") + " (" + umfang(letzter) + "); "
+                + (ganzer == null ? "einen Durchgang mit allen " + teile + " Teilen gibt es nicht."
+                        : "der letzte mit allen " + teile + " Teilen am " + wann(ganzer) + ": " + umfang(ganzer) + ".");
+    }
+
+    private static String wann(Archivpruefung.Durchgang d) {
+        return d.am() == null ? "?" : d.am().format(ZEIT);
+    }
+
+    private static String umfang(Archivpruefung.Durchgang d) {
+        return String.format(Locale.GERMANY, "%,d", d.tests()) + (d.tests() == 1 ? " Test in " : " Tests in ") + LaeufeAnsicht
+                .sekunden(d.dauerMs());
+    }
+
+    /** „282 werfen“, „alle 412 werfen“, „keine wirft“ – wie viele Fassungen der Matrix auf 21c eine Ausnahme werfen. */
+    public static String werfen(long wirft, long fassungen) {
+        if (wirft <= 0) {
+            return "keine wirft";
+        }
+        return wirft == fassungen ? "alle " + wirft + " werfen" : wirft == 1 ? "eine wirft" : wirft + " werfen";
     }
 }

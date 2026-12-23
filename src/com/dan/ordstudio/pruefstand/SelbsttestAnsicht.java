@@ -5,6 +5,7 @@ import com.dan.fbutton.FButtonVariant;
 import com.dan.fscrollpane.FScrollPane;
 import com.dan.fsplitpane.FSplitPane;
 import com.dan.ordstudio.laden.Tafel;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Schalterleiste;
 import com.dan.ordstudio.oberflaeche.Umbruchleiste;
@@ -31,11 +32,9 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.swing.BorderFactory;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
-import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
  * Reiter „Selbsttest“ (Entscheidungen E-4 bis E-6 A): die Teile ab 91 aus {@code install/selbsttest.sql}
@@ -640,16 +639,9 @@ public final class SelbsttestAnsicht extends Flaeche {
         if (letzte.isEmpty() || GraphicsEnvironment.isHeadless()) {
             return;
         }
-        JFileChooser fc = new JFileChooser();
-        fc.setDialogTitle("Selbsttest-Protokoll speichern");
-        fc.setFileFilter(new FileNameExtensionFilter("Protokoll (*.txt, *.lst)", "txt", "lst"));
-        fc.setSelectedFile(new File("selbsttest_" + letzteZeit.format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmm"))
-                + ".txt"));
-        if (fc.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
-            File f = fc.getSelectedFile();
-            if (!f.getName().contains(".")) {
-                f = new File(f.getParentFile(), f.getName() + ".txt");
-            }
+        File f = Dateiwahl.speichern(this, "Selbsttest-Protokoll speichern", "selbsttest", "selbsttest_" + letzteZeit
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmm")) + ".txt", Dateiwahl.PROTOKOLL);
+        if (f != null) {
             protokollSichern(f);
         }
     }

@@ -1,6 +1,6 @@
 # Stand des Archivs
 
-ORD_DEMO@PDBORCL · 21.3.0.0.0 · gelesen am 23.12.2026 um 12:00:00 · ORD_Studio 1.0.0
+ORD_DEMO@PDBORCL · 21.3.0.0.0 · gelesen am 23.12.2026 um 12:00:00 · ORD_Studio 1.0.1
 
 ORD_DEMO 1.0.0 (Stufe 9, 9b), ORDX 1.0.0 mit Engine 1.0.0.
 
@@ -131,7 +131,7 @@ Selbsttest: 4.401 Tests, 0 Fehler, 15 Info in 18 von 18 Teilen; zuletzt gelaufen
 | 107 | Matrix | OK | 372 | 0 | 3 | 1,2 s |  |
 | 108 | Abschluss | OK | 429 | 0 | 0 | 2,2 s | 4 neu |
 
-2 Durchgänge in `KA_PRUEFLAUF`, der letzte am 21.12.2026 18:10 mit 4401 Tests in 58,2 s.
+2 Durchgänge in `KA_PRUEFLAUF`, der letzte am 21.12.2026 18:10 mit 4.401 Tests in 58,2 s.
 
 Kompatibilitätsmatrix: 315 Methoden von Oracle Multimedia in 412 Fassungen, 282 werfen auf 21c; ersetzt 315, von einem Test genannt 315.
 

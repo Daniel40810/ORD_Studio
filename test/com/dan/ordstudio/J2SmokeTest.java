@@ -24,6 +24,7 @@ import com.dan.ordstudio.migration.MigrationModul;
 import com.dan.ordstudio.migration.Trockenlauf;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.oberflaeche.Ampel;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Umbruchleiste;
 import com.dan.ordstudio.pruefstand.PruefstandModul;
@@ -165,6 +166,24 @@ public final class J2SmokeTest {
                         .inOrdnung() && d.get(0).am().equals(LocalDateTime.parse("2026-12-20T10:00:00")) && d.get(3).nr()
                                 == 4, d.get(0).toString());
         p.gleich("keine Läufe: keine Durchgänge", List.of(), Archivpruefung.durchgaenge(List.of()));
+        // die Sätze des Berichts (geglättet mit 1.0.1): ein einzelner Teil liest sich nicht mehr wie ein Selbsttest
+        p.gleich("Bericht: lief zuletzt nur ein Teil, nennt der Satz ihn und daneben den letzten ganzen Durchgang",
+                "4 Durchgänge in `KA_PRUEFLAUF`. Der letzte am 22.12.2026 09:01 lief nur Teil 93 (31 Tests in 320 ms);"
+                        + " der letzte mit allen 3 Teilen am 20.12.2026 10:00: 60 Tests in 600 ms.", Bericht.durchgaenge(d,
+                                3));
+        p.pruefe("Bericht: ein ganzer letzter Durchgang wie bisher; mehrere Teile, aber nicht alle; keiner; gar keiner",
+                Bericht.durchgaenge(d.subList(0, 1), 3).equals("1 Durchgang in `KA_PRUEFLAUF`, am 20.12.2026 10:00 mit 60"
+                        + " Tests in 600 ms.") && Bericht.durchgaenge(d.subList(0, 2), 3).equals("2 Durchgänge in"
+                                + " `KA_PRUEFLAUF`. Der letzte am 20.12.2026 10:05 lief nur 2 von 3 Teilen (30 Tests in"
+                                + " 320 ms); der letzte mit allen 3 Teilen am 20.12.2026 10:00: 60 Tests in 600 ms.")
+                        && Bericht.durchgaenge(d.subList(1, 2), 3).equals("1 Durchgang in `KA_PRUEFLAUF`. Er lief am"
+                                + " 20.12.2026 10:05 nur 2 von 3 Teilen (30 Tests in 320 ms); einen Durchgang mit allen 3"
+                                + " Teilen gibt es nicht.") && Bericht.durchgaenge(List.of(), 3).equals("0 Durchgänge in"
+                                        + " `KA_PRUEFLAUF`."), Bericht.durchgaenge(d.subList(0, 2), 3) + " | " + Bericht
+                                                .durchgaenge(d.subList(1, 2), 3));
+        p.gleich("Bericht und Reiter Prüfung: werfen alle Fassungen, heißt es „alle 412 werfen“ statt „412 … 412“",
+                "alle 412 werfen | 282 werfen | eine wirft | keine wirft", Bericht.werfen(412, 412) + " | " + Bericht
+                        .werfen(282, 412) + " | " + Bericht.werfen(1, 412) + " | " + Bericht.werfen(0, 412));
         LocalDateTime jetzt = LocalDateTime.parse("2026-12-22T17:42:00");
         Zustand.Teil t = new Zustand.Teil(Bereich.TEXT, List.of(new Zustand.Eintrag("D01", true, "1.0.0", 12, jetzt, "de"),
                 new Zustand.Eintrag("D02", false, "0.9.0", 30, jetzt.minusDays(3), "de"), new Zustand.Eintrag("D03", true,
@@ -183,7 +202,7 @@ public final class J2SmokeTest {
         p.gleich("wie nachgeholt wird: der Befehl im Studio, sonst das Skript", "[Werkstatt: „Alle veralteten Ableitungen"
                 + " erneuern“ – oder als ORD_DEMO @install/ableiten.sql, als ORD_DEMO @install/volltext.sql]", List.of(
                         Bereich.ABLEITUNGEN.weg(), Bereich.TEXT.weg()).toString());
-        p.gleich("Fassung", "1.0.0 J2", Version.STUDIO + " " + Version.STUFE);
+        p.gleich("Fassung", "1.0.1 J2", Version.STUDIO + " " + Version.STUFE);
     }
 
     // ================================================================ 2 Datenschicht
@@ -641,7 +660,7 @@ public final class J2SmokeTest {
                 + " ## Läufe, ## Zustand, ## Prüfung]", koepfe.toString());
         String kopf = t.lines().skip(2).findFirst().orElse("");
         p.pruefe("Kopf: die Verbindung, wann gelesen, die Fassung des Studios; darunter ORD_DEMO und ORDX", kopf.startsWith(
-                "ORD_DEMO@") && kopf.contains(" · gelesen am ") && kopf.endsWith(" · ORD_Studio 1.0.0") && t.contains(
+                "ORD_DEMO@") && kopf.contains(" · gelesen am ") && kopf.endsWith(" · ORD_Studio 1.0.1") && t.contains(
                         "ORD_DEMO 1.0.0 (Stufe 9, 9b), ORDX 1.0.0 mit Engine 1.0.0."), kopf);
         Dashboard.Stand st = edt(x::stand);
         p.pruefe("Bestand: der Satz und je Art eine Zeile mit Medien, Status und Inhalt", t.contains("92 Medien: 82"
@@ -702,6 +721,23 @@ public final class J2SmokeTest {
                     "gelesen am [0-9.]+ um [0-9:]+", "gelesen am 23.12.2026 um 12:00:00"), StandardCharsets.UTF_8);
             p.info("Muster: docs/pruefung/j2_bericht_muster.md (aus dem künstlichen Archiv)");
         }
+
+        // „Bericht speichern …“ fragt über die Dateiauswahl des Studios (seit 1.0.1), hier gegen einen Stellvertreter
+        List<Dateiwahl.Anfrage> anfragen = new ArrayList<>();
+        File gefragt = new File(heim, "gefragt.md");
+        Dateiwahl.waehlerSetzen((besitzer, q) -> {
+            anfragen.add(q);
+            return anfragen.size() == 1 ? List.of(gefragt) : List.of();
+        });
+        edt(x::berichtSichernFragen);
+        long laenge = gefragt.length();
+        edt(x::berichtSichernFragen);
+        Dateiwahl.waehlerSetzen(null);
+        p.pruefe("Bericht speichern …: Zweck „bericht“, Markdown, Vorschlag mit dem Tag; gewählt: geschrieben, abgebrochen:"
+                + " nichts", anfragen.size() == 2 && anfragen.get(0).art() == Dateiwahl.Art.SPEICHERN && "bericht".equals(
+                        anfragen.get(0).zweck()) && anfragen.get(0).filter().equals(List.of(Dateiwahl.MARKDOWN)) && anfragen
+                                .get(0).vorschlag().matches("Stand_des_Archivs_\\d{4}-\\d{2}-\\d{2}\\.md") && laenge > 1000
+                        && gefragt.length() == laenge && Files.readString(gefragt.toPath()).equals(t), anfragen.toString());
 
         // der Bericht nennt, was veraltet ist und was fehlt
         fake.dashboard.veraltet.put("Text", Set.of(dokument));
@@ -830,9 +866,9 @@ public final class J2SmokeTest {
                         () -> z.zahlen(Bereich.MODERN)) + " · " + edt(() -> a.kennzahl("Selbsttest").angezeigt()));
         edt(Thema.NAUTIK::anwenden);
 
-        // Fassung 1.0.0: nichts ist mehr geplant
+        // seit 1.0.0 ist nichts mehr geplant; der Nachtrag 1.0.1 ändert daran nichts
         List<Modul> module = edt(() -> new ArrayList<>(h.module()));
-        p.pruefe("Studio 1.0.0, Stufe J2; kein Modul ist geplant, die Modulleiste nennt keines als „geplant“", "1.0.0"
+        p.pruefe("Studio 1.0.1, Stufe J2; kein Modul ist geplant, die Modulleiste nennt keines als „geplant“", "1.0.1"
                 .equals(Version.STUDIO) && "J2".equals(Version.STUFE) && module.stream().noneMatch(Modul::geplant), module
                         .size() + " Module");
         p.pruefe("ORD_DEMO wird in 1.0.x erwartet, ORDX in 1.0.x", Version.ORD_DEMO_ERWARTET.startsWith("1.0.")

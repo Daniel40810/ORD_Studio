@@ -14,6 +14,7 @@ import com.dan.ordstudio.daten.Zustand;
 import com.dan.ordstudio.migration.Trockenlauf;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.oberflaeche.Feldliste;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.protokoll.Protokoll;
@@ -36,9 +37,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JPanel;
-import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
  * Das Dashboard (Stufen J1 und J2): das Küstenarchiv im Ganzen. Sechs Reiter – Übersicht, Bestand, Speicher, Läufe,
@@ -445,16 +444,9 @@ public final class DashboardModul implements Modul {
         if (!kannBericht() || GraphicsEnvironment.isHeadless()) {
             return;
         }
-        JFileChooser fc = new JFileChooser();
-        fc.setDialogTitle("Stand des Archivs als Markdown speichern");
-        fc.setFileFilter(new FileNameExtensionFilter("Markdown (*.md)", "md"));
-        fc.setSelectedFile(new File(letzterBericht == null ? null : letzterBericht.getParentFile(), "Stand_des_Archivs_"
-                + stand.gelesenUm().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + ".md"));
-        if (fc.showSaveDialog(ansicht) == JFileChooser.APPROVE_OPTION) {
-            File f = fc.getSelectedFile();
-            if (!f.getName().contains(".")) {
-                f = new File(f.getParentFile(), f.getName() + ".md");
-            }
+        File f = Dateiwahl.speichern(ansicht, "Stand des Archivs als Markdown speichern", "bericht", "Stand_des_Archivs_"
+                + stand.gelesenUm().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + ".md", Dateiwahl.MARKDOWN);
+        if (f != null) {
             berichtSichern(f);
         }
     }

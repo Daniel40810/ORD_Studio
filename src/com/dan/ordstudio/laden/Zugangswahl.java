@@ -10,6 +10,7 @@ import com.dan.fstyle.FTheme;
 import com.dan.ftextfield.FTextfield;
 import com.dan.ordstudio.daten.Ort;
 import com.dan.ordstudio.daten.Sammlung;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Schalterleiste;
 import com.dan.steuerhaus.thema.Faerber;
@@ -31,7 +32,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import javax.swing.BorderFactory;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
@@ -262,11 +262,9 @@ public final class Zugangswahl extends JPanel {
     // ------------------------------------------------------------------ Dateien
 
     private void waehlen() {
-        JFileChooser w = new JFileChooser();
-        w.setDialogTitle("Dateien hinzufügen");
-        w.setMultiSelectionEnabled(true);
-        if (w.showOpenDialog(SwingUtilities.getWindowAncestor(this)) == JFileChooser.APPROVE_OPTION) {
-            dateienHinzu(List.of(w.getSelectedFiles()));
+        List<File> gewaehlt = Dateiwahl.mehrere(this, "Dateien hinzufügen", "laden");
+        if (!gewaehlt.isEmpty()) {
+            dateienHinzu(gewaehlt);
         }
     }
 

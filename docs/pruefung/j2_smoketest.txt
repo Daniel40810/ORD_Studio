@@ -1,16 +1,19 @@
 ORD_Studio · J2 SmokeTest – Dashboard: Zustand, Prüfung, Bericht
-Lauf 23.12.2026 01:25:41 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-j2-8074192694966499566
+Lauf 23.12.2026 03:59:14 · Java 21.0.8 · ORD_Studio 1.0.1 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-j2-2663766403567257194
 
 == 1 Bausteine
   ok      Läufe zu Durchgängen: ein neuer, wenn der Teil nicht mehr steigt oder eine Stunde vergangen ist – [3, 2, 1, 1]
-  ok      ein Durchgang: Summe der Tests und der Zeit, Beginn des ersten Teils, in Ordnung nur ohne Fehler – Durchgang[nr=1, am=2026-12-20T10:00, teile=3, tests=60, ok=58, fehler=2, info=0, dauerMs=600, ordxVersion=1.0.0, inOrdnung=false]
+  ok      ein Durchgang: Summe der Tests und der Zeit, Beginn des ersten Teils, in Ordnung nur ohne Fehler – Durchgang[nr=1, am=2026-12-20T10:00, teile=3, tests=60, ok=58, fehler=2, info=0, dauerMs=600, ordxVersion=1.0.0, inOrdnung=false, ersterTeil=91]
   ok      keine Läufe: keine Durchgänge – []
+  ok      Bericht: lief zuletzt nur ein Teil, nennt der Satz ihn und daneben den letzten ganzen Durchgang – 4 Durchgänge in `KA_PRUEFLAUF`. Der letzte am 22.12.2026 09:01 lief nur Teil 93 (31 Tests in 320 ms); der letzte mit allen 3 Teilen am 20.12.2026 10:00: 60 Tests in 600 ms.
+  ok      Bericht: ein ganzer letzter Durchgang wie bisher; mehrere Teile, aber nicht alle; keiner; gar keiner – 2 Durchgänge in `KA_PRUEFLAUF`. Der letzte am 20.12.2026 10:05 lief nur 2 von 3 Teilen (30 Tests in 320 ms); der letzte mit allen 3 Teilen am 20.12.2026 10:00: 60 Tests in 600 ms. | 1 Durchgang in `KA_PRUEFLAUF`. Er lief am 20.12.2026 10:05 nur 2 von 3 Teilen (30 Tests in 320 ms); einen Durchgang mit allen 3 Teilen gibt es nicht.
+  ok      Bericht und Reiter Prüfung: werfen alle Fassungen, heißt es „alle 412 werfen“ statt „412 … 412“ – alle 412 werfen | 282 werfen | eine wirft | keine wirft
   ok      ein Bereich: drei Zeilen, zwei aktuell, eine offen, zwei Versionen, zuletzt, Zeit – 2 von 3, 66 %
   ok      der Anteil wird abgerundet: 999 von 1000 sind 99 %, nicht 100 – 99
   ok      ein leerer Bereich ist aktuell, ein nicht lesbarer zählt nicht
   ok      wie nachgeholt wird: der Befehl im Studio, sonst das Skript – [Werkstatt: „Alle veralteten Ableitungen erneuern“ – oder als ORD_DEMO @install/ableiten.sql, als ORD_DEMO @install/volltext.sql]
-  ok      Fassung – 1.0.0 J2
+  ok      Fassung – 1.0.1 J2
 
 == 2 Datenschicht gegen die Dashboardsimulation
   ok      fünf Bereiche in fester Folge – [ABLEITUNGEN, MERKMALE, METADATEN, TEXT, MODERN]
@@ -20,7 +23,7 @@ Lauf 23.12.2026 01:25:41 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
   ok      was veraltet ist: die Ableitung mit Art und Namen, bei der Überführung der Grund – Eintrag[kennung=B01, aktuell=false, ordxVersion=0.9.0, dauerMs=24, am=2026-12-01T09:00, was=VORSCHAU Vorschau 256]
   ok      fehlt eine Sicht, ist nur ihr Bereich nicht lesbar – mit der Meldung; die anderen stehen da – ORA-00942: Tabelle oder View nicht vorhanden
   ok      Selbsttest: 18 Teile, alle gelaufen und in Ordnung, 4401 Tests, 15 Info, kein Fehler – 4401 Tests, 15 Info
-  ok      zwei Durchgänge zu je 18 Teilen; der zweite hat vier Tests mehr, und Teil 108 nennt sie als Wechsel – [Durchgang[nr=1, am=2026-12-20T18:10, teile=18, tests=4397, ok=4382, fehler=0, info=15, dauerMs=53700, ordxVersion=0.9.0, inOrdnung=true], Durchgang[nr=2, am=2026-12-21T18:10, teile=18, tests=4401, ok=4386, fehler=0, info=15, dauerMs=58200, ordxVersion=1.0.0, inOrdnung=true]]
+  ok      zwei Durchgänge zu je 18 Teilen; der zweite hat vier Tests mehr, und Teil 108 nennt sie als Wechsel – [Durchgang[nr=1, am=2026-12-20T18:10, teile=18, tests=4397, ok=4382, fehler=0, info=15, dauerMs=53700, ordxVersion=0.9.0, inOrdnung=true, ersterTeil=91], Durchgang[nr=2, am=2026-12-21T18:10, teile=18, tests=4401, ok=4386, fehler=0, info=15, dauerMs=58200, ordxVersion=1.0.0, inOrdnung=true, ersterTeil=91]]
   ok      Matrix: 16 Quellen, 315 Methoden in 412 Fassungen, 282 werfen, alle ersetzt und geprüft – 315 / 412 / 282
   ok      Abdeckung: zehn Pakete von ORDX, bei ORDX_STILL nennt ein Test 24 von 26
   ok      Fassung aus KA_INFO und ORDX_INFO, elf Pakete, alle gültig, nichts unlesbar – Fassung[ordDemo=1.0.0, stufe=9, teilstufe=9b, ordx=1.0.0, engine=1.0.0]
@@ -99,7 +102,7 @@ Lauf 23.12.2026 01:25:41 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
 == 7 Bericht „Stand des Archivs“
   ok      mit einem Stand: Bericht speichern und kopieren gehen
   ok      Markdown: ein Titel und fünf Abschnitte wie die Reiter – [# Stand des Archivs, ## Bestand, ## Speicher, ## Läufe, ## Zustand, ## Prüfung]
-  ok      Kopf: die Verbindung, wann gelesen, die Fassung des Studios; darunter ORD_DEMO und ORDX – ORD_DEMO@PDBORCL · 21.3.0.0.0 · gelesen am 23.12.2026 um 01:25:52 · ORD_Studio 1.0.0
+  ok      Kopf: die Verbindung, wann gelesen, die Fassung des Studios; darunter ORD_DEMO und ORDX – ORD_DEMO@PDBORCL · 21.3.0.0.0 · gelesen am 23.12.2026 um 03:59:31 · ORD_Studio 1.0.1
   ok      Bestand: der Satz und je Art eine Zeile mit Medien, Status und Inhalt – | Bilder | 51 | 45 | 6 | 14,6 MB |
   ok      Speicher: belegt, je Spur benutzt und belegt, die größten Medien
   ok      Läufe: der Lauf mit Status, Dauer, Quelle und seine Schritte
@@ -107,9 +110,10 @@ Lauf 23.12.2026 01:25:41 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
   ok      Prüfung: Selbsttest je Teil, Durchgänge, Matrix je Quelle, Abdeckung, Trockenlauf, Pakete
   ok      jede Tabelle hat in jeder Zeile gleich viele Spalten – []
   ok      eine Zelle: ohne Zeilenwechsel, der Strich maskiert, null leer – a b\|c||
-  ok      gespeichert: UTF-8 ohne BOM, Zeilenenden LF, derselbe Text; die Statuszeile nennt die Datei – Bericht gespeichert: Stand_des_Archivs.md · 6174 Byte, 185 Zeilen
-  ok      lässt sich die Datei nicht schreiben: die Statuszeile sagt es, nichts bricht – Bericht nicht gespeichert: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-j2-8074192694966499566\gibt\es\nicht\x.md
+  ok      gespeichert: UTF-8 ohne BOM, Zeilenenden LF, derselbe Text; die Statuszeile nennt die Datei – Bericht gespeichert: Stand_des_Archivs.md · 6175 Byte, 185 Zeilen
+  ok      lässt sich die Datei nicht schreiben: die Statuszeile sagt es, nichts bricht – Bericht nicht gespeichert: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-j2-2663766403567257194\gibt\es\nicht\x.md
   info    Muster: docs/pruefung/j2_bericht_muster.md (aus dem künstlichen Archiv)
+  ok      Bericht speichern …: Zweck „bericht“, Markdown, Vorschlag mit dem Tag; gewählt: geschrieben, abgebrochen: nichts – [Anfrage[art=SPEICHERN, titel=Stand des Archivs als Markdown speichern, zweck=bericht, vorschlag=Stand_des_Archivs_2026-12-23.md, filter=[Markdown (*.md)], vorschau=null], Anfrage[art=SPEICHERN, titel=Stand des Archivs als Markdown speichern, zweck=bericht, vorschlag=Stand_des_Archivs_2026-12-23.md, filter=[Markdown (*.md)], vorschau=null]]
   ok      veraltet: der Bericht nennt die Zeile mit dem Weg; ein Fehler steht beim Teil – | Text | D01 | de | als ORD_DEMO @install/volltext.sql |
 
 == 8 Ältere Datenbank, Größen, Themen, Fassung 1.0.0
@@ -130,9 +134,9 @@ Lauf 23.12.2026 01:25:41 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
   info    Bild: docs/pruefung/j2_1536_pruefung.png
   info    Bild: docs/pruefung/j2_thema.png
   ok      alle Themen durchlaufen; im Thema Labor stehen die Zahlen noch da – 92 von 92 aktuell · zuletzt 22.12.26 17:42 · ORDX 1.0.0 · gerechnet in 2,8 s · 4.401
-  ok      Studio 1.0.0, Stufe J2; kein Modul ist geplant, die Modulleiste nennt keines als „geplant“ – 12 Module
+  ok      Studio 1.0.1, Stufe J2; kein Modul ist geplant, die Modulleiste nennt keines als „geplant“ – 12 Module
   ok      ORD_DEMO wird in 1.0.x erwartet, ORDX in 1.0.x – 1.0.0 / 1.0.0
   ok      nichts bestätigt, keine Abfrage des Dashboards schreibt – 0 []
   ok      keine Ausnahme auf dem EDT
 
-106 bestanden, 0 fehlgeschlagen, 12 Hinweise · 20227 ms
+110 bestanden, 0 fehlgeschlagen, 12 Hinweise · 29799 ms

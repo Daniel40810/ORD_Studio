@@ -1,6 +1,7 @@
 package com.dan.ordstudio.archiv;
 
 import com.dan.ordstudio.daten.Inhalt;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.protokoll.Protokoll;
 import java.awt.Component;
 import java.io.File;
@@ -8,8 +9,6 @@ import java.nio.file.Files;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
-import javax.swing.JFileChooser;
 import javax.swing.SwingUtilities;
 
 /**
@@ -23,26 +22,13 @@ public final class Inhaltsdatei {
     }
 
     /**
-     * Fragt nach dem Ziel; gibt es die Datei schon, fragt {@code rueckfrage}, ob sie überschrieben wird.
+     * Fragt nach dem Ziel. Gibt es die Datei schon, fragt die Dateiauswahl selbst, ob sie überschrieben wird, und
+     * bleibt bei „Nein“ offen (seit 1.0.1; davor fragte das Studio nach dem Schließen und öffnete sie neu).
      *
      * @return {@code null}, wenn der Anwender abbricht
      */
-    public static File fragen(Component besitzer, String titel, String vorschlag, Predicate<String> rueckfrage) {
-        JFileChooser wahl = new JFileChooser();
-        wahl.setDialogTitle(titel);
-        wahl.setSelectedFile(new File(vorschlag));
-        while (wahl.showSaveDialog(SwingUtilities.getWindowAncestor(besitzer)) == JFileChooser.APPROVE_OPTION) {
-            File f = wahl.getSelectedFile();
-            if (darf(f, rueckfrage)) {
-                return f;
-            }
-        }
-        return null;
-    }
-
-    /** Neue Datei, oder der Anwender erlaubt das Überschreiben. */
-    public static boolean darf(File f, Predicate<String> rueckfrage) {
-        return !f.exists() || rueckfrage.test("„" + f.getName() + "“ gibt es in diesem Ordner schon.\n\nÜberschreiben?");
+    public static File fragen(Component besitzer, String titel, String vorschlag) {
+        return Dateiwahl.speichern(besitzer, titel, "inhalt", vorschlag);
     }
 
     /**

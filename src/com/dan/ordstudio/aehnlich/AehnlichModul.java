@@ -24,6 +24,7 @@ import com.dan.ordstudio.daten.Status;
 import com.dan.ordstudio.modul.Modul;
 import com.dan.ordstudio.modul.Modulkatalog;
 import com.dan.ordstudio.oberflaeche.Auswahlpille;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.oberflaeche.Glyphe;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Pfeil;
@@ -64,7 +65,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
@@ -782,15 +782,16 @@ public final class AehnlichModul implements Modul {
 
     /** Fragt nach einer Bilddatei. */
     public void dateiFragen() {
-        JFileChooser w = new JFileChooser();
-        w.setDialogTitle("Zu dieser Bilddatei ähnliche suchen");
+        // bis 1.0.0 stand der Ordner in den Einstellungen des Moduls; die Dateiauswahl übernimmt ihn einmal
         String ordner = einstellungen.text(E_ORDNER, "");
         if (!ordner.isEmpty()) {
-            w.setCurrentDirectory(new File(ordner));
+            Dateiwahl.vorbelegen("aehnlich", new File(ordner));
+            einstellungen.setze(E_ORDNER, null);
         }
-        if (w.showOpenDialog(SwingUtilities.getWindowAncestor(ansicht)) == JFileChooser.APPROVE_OPTION) {
-            einstellungen.setze(E_ORDNER, w.getSelectedFile().getParent());
-            dateiSuchen(w.getSelectedFile());
+        File f = Dateiwahl.oeffnen(ansicht, "Zu dieser Bilddatei ähnliche suchen", "aehnlich", Boolean.TRUE,
+                Dateiwahl.BILDER);
+        if (f != null) {
+            dateiSuchen(f);
         }
     }
 

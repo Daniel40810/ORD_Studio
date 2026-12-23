@@ -1,0 +1,36 @@
+ORD_Studio · Nachtrag 1.0.1 SmokeTest (Dateiauswahl)
+Lauf 23.12.2026 03:48:44 · Java 21.0.13.1 · ORD_Studio 1.0.1 (J2)
+  info    Ablage für diesen Lauf: /tmp/ordstudio-dateiwahl-12633007770475447339
+
+== 1 Bausteine
+  ok      Filter: Beschreibung mit Endungen – SQL-Skript (*.sql) | Markdown (*.md) | Protokoll (*.txt, *.lst) | Binärdatei (*.bin) | JPEG-Bild (*.jpg, *.jpeg) | Bitmap (*.bmp)
+  ok      die erste Endung hängt der Dialog an, wenn keine getippt ist – sql md txt bin jpg bmp
+  ok      Stellvertreter: öffnen, mehrere, speichern liefern, was er wählt – /tmp/ordstudio-dateien-2946074834760647042/a.png [/tmp/ordstudio-dateien-2946074834760647042/a.png, /tmp/ordstudio-dateien-2946074834760647042/b.png] /tmp/ordstudio-dateien-2946074834760647042/a.png
+  ok      die Frage nennt Art, Titel, Zweck, Vorschlag, Filter und Vorschau – [Anfrage[art=OEFFNEN, titel=Bild öffnen, zweck=probe, vorschlag=null, filter=[JPEG-Bild (*.jpg, *.jpeg)], vorschau=true], Anfrage[art=MEHRERE, titel=Dateien hinzufügen, zweck=probe, vorschlag=null, filter=[], vorschau=null], Anfrage[art=SPEICHERN, titel=Speichern, zweck=probe, vorschlag=x.sql, filter=[SQL-Skript (*.sql)], vorschau=null]]
+  ok      abgebrochen: null, bei mehreren eine leere Liste
+
+== 2 Die Stellen
+  ok      kein JFileChooser mehr im Studio – []
+  ok      zehn Stellen fragen über Dateiwahl, jede mit ihrem eigenen Zweck – {aehnlich/AehnlichModul.java=aehnlich, archiv/Inhaltsdatei.java=inhalt, betrachter/film/FilmAnsicht.java=einzelbild, betrachter/struktur/StrukturAnsicht.java=bytes, dashboard/DashboardModul.java=bericht, labor/LaborModul.java=laborbuch, laden/Zugangswahl.java=laden, protokoll/ProtokollAnsicht.java=protokoll, pruefstand/MatrixAnsicht.java=matrix, pruefstand/SelbsttestAnsicht.java=selbsttest}
+  ok      Protokoll als SQL-Skript: Frage mit Zweck „protokoll“, Filter SQL, Vorschlag mit Zeit und Endung – [Anfrage[art=SPEICHERN, titel=Protokoll als SQL-Skript speichern, zweck=protokoll, vorschlag=ordstudio_protokoll_20261223_0348.sql, filter=[SQL-Skript (*.sql)], vorschau=null]]
+  ok      gewählt: das Skript steht in der Datei – 142 Byte
+  ok      abgebrochen: nichts geschrieben
+  ok      Inhalt speichern: Zweck „inhalt“, kein Filter, der Name des Mediums als Vorschlag – Anfrage[art=SPEICHERN, titel=Inhalt von B01 speichern, zweck=inhalt, vorschlag=leuchtturm.jpg, filter=[], vorschau=null]
+
+== 3 Der Dialog
+  ok      vorbelegen schreibt den Ordner des Zwecks gleich in die Ablage – {ffilechooser.dir.protokoll=/tmp/ordstudio-dateien-2946074834760647042/Skripte}
+  ok      vorbelegen lässt einen gemerkten Ordner, wie er ist
+  ok      gebaut: Speichern, Titel, Zweck, Name, Filter SQL gewählt, eine Datei – SAVE_FILE SQL-Skript (*.sql)
+  ok      im Thema des Studios: Grund und Speicher gesetzt – com.dan.ordstudio.oberflaeche.Dateiwahl$Studiostil@3327bd23
+  ok      beginnt im gemerkten Ordner des Zwecks – /tmp/ordstudio-dateien-2946074834760647042/Skripte
+  ok      gemalt im Thema Nautik: nachtrag_101_speichern.png
+  ok      „protokoll_heute“ gespeichert als protokoll_heute.sql im gezeigten Ordner – /tmp/ordstudio-dateien-2946074834760647042/Berichte/protokoll_heute.sql
+  ok      gemerkt in dateiwahl.properties: Ordner des Zwecks, Ordner überhaupt, zuletzt benutzte, Größe – {ffilechooser.dir=/tmp/ordstudio-dateien-2946074834760647042/Berichte, ffilechooser.recent=/tmp/ordstudio-dateien-2946074834760647042/Berichte, ffilechooser.sort=0,ASCENDING, ffilechooser.size=980,620, ffilechooser.dir.protokoll=/tmp/ordstudio-dateien-2946074834760647042/Berichte}
+  ok      Öffnen: eigener Ordner des Zwecks, Vorschau an, Filter Bilder mit kurzem Namen – /tmp/ordstudio-dateien-2946074834760647042/Medien Bilder (*.jpg, *.png …)
+  ok      gemalt mit Vorschau: nachtrag_101_oeffnen.png
+  ok      gewählt: die Bilddatei – /tmp/ordstudio-dateien-2946074834760647042/Medien/leuchtturm_westerhever.png
+  ok      mehrere: Mehrfachauswahl an, Zweck „laden“
+  ok      nach neuem Einrichten: jeder Zweck kennt seinen Ordner aus der Ablage – /tmp/ordstudio-dateien-2946074834760647042/Berichte | /tmp/ordstudio-dateien-2946074834760647042/Medien
+  ok      der nächste Dialog für das Protokoll beginnt dort, wo zuletzt gespeichert wurde – /tmp/ordstudio-dateien-2946074834760647042/Berichte
+
+25 bestanden, 0 fehlgeschlagen, 1 Hinweise · 4097 ms

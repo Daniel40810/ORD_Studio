@@ -16,6 +16,7 @@ import java.io.File;
  *   <tr><td>{@code tresor.properties}</td><td>gemerkte Passwörter, DPAPI-geschützt</td></tr>
  *   <tr><td>{@code protokoll/}</td><td>Protokoll je Tag</td></tr>
  *   <tr><td>{@code pruefung.properties}</td><td>Verbindung der Prüfklassen (seit A0)</td></tr>
+ *   <tr><td>{@code dateiwahl.properties}</td><td>Ordner je Zweck, Größe und Schalter der Dateiauswahl (seit 1.0.1)</td></tr>
  * </table>
  */
 public final class Ablage {

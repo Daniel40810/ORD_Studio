@@ -1,9 +1,9 @@
 ORD_Studio · I2 SmokeTest – Dokument, Überführen, JSON im Labor
-Lauf 23.12.2026 01:29:19 · Java 21.0.8 · ORD_Studio 1.0.0 (J2)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-i2-395523076038058354
+Lauf 23.12.2026 04:01:46 · Java 21.0.8 · ORD_Studio 1.0.1 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-i2-6574295579218478266
 
 == 1 Bausteine
-  ok      Version – 1.0.0 J2
+  ok      Version – 1.0.1 J2
   ok      flach: Pfad und Wert – [b.y=2.5, b.x=1, a[0]=eins, a[1].k=null, leer={}]
   ok      geordnet: erst die genannten, dann nach dem Alphabet, auch innen – [leer, a, b, t] [x, y]
   ok      eingerückt und wieder lesbar, mit Zeilenumbruch, Tabulator und Steuerzeichen – {b.y=2.5, b.x=1, a[0]=eins, a[1].k=null, leer={}, t=Zeile 1
@@ -16,12 +16,12 @@ Zeile 2	"}
   ok      elf: acht genannt, der Rest gezählt
 
 == 2 Dokumente lesen, vergleichen, überführen
-  ok      jedes Medium: Dokument gelesen, kein Feld weicht ab – 92 Medien, 3905 Felder, 1653 ms
+  ok      jedes Medium: Dokument gelesen, kein Feld weicht ab – 92 Medien, 3905 Felder, 1628 ms
   ok      B01: aktuell, mit Zeit und Version – Stand[aktuell=true, grund=null, bytes=68876, hinweise=nicht analysiert: ORDX-0302: Daten hinter dem Ende, ordx=1.0.0, ms=32, am=2026-12-22T17:42]
   ok      die Abschnitte in fester Folge – [kennung, art, titel, beschreibung, sammlung, ort, aufgenommen_am, schlagworte, herkunft, status, meldung, datei, technik, metadaten, position, merkmale, befunde]
   ok      woher der klassische Wert kommt
   ok      Ton: encoding und compressionType stehen beide in kompression – ORDAudio.encoding, compressionType
-  ok      nur modern: was ORDImage kein Attribut hat – [technik.einzelbilder, befunde[0].code, befunde[0].stufe, befunde[0].text]
+  ok      nur modern: was ORDImage kein Attribut hat – [technik.einzelbilder, befunde[0].text, befunde[0].stufe, befunde[0].code]
   ok      B01 geändert: veraltet, der Titel ist anders, ein Schlagwort nur klassisch – [titel] [schlagworte[3]]
   ok      und steht bei seinem Abschnitt, nicht am Ende
   ok      überführt: die Meldung der Datenbank, danach weicht nichts mehr ab – 68876 Byte, SHA-256 gleich, 6 Bilder; exif, xmp
@@ -85,8 +85,8 @@ Die vorhandene Zeile in KA_MODERN und ihre Bilder werden ersetzt, das klassische
   ok      abgebrochen: das Fertige bleibt, der Rest ist noch offen – 3 von 6 überführt, abgebrochen; 3 nicht aktuell
   ok      Formular: Merkmale dieses Mediums gegen B04 – {P_GESUCHT=merkmale, P_BILD=B04}
   ok      eine falsche Eingabe: das Formular sagt es
-  ok      aehnlichkeit: JSON im Baum – läuft · 9,7 ms in der Datenbank · 2 ms im Studio
-  ok      analysieren: Datenbank = lokal – Datenbank = lokal: gleich (16 Schlüssel) · OJVM 8,3 ms, lokal 0 ms
+  ok      aehnlichkeit: JSON im Baum – läuft · 11 ms in der Datenbank · 3 ms im Studio
+  ok      analysieren: Datenbank = lokal – Datenbank = lokal: gleich (16 Schlüssel) · OJVM 8,4 ms, lokal 0 ms
   info    Bild: docs/pruefung/i2_labor.png
   info    Bild: docs/pruefung/i2_modern_1536.png
   info    Bild: docs/pruefung/i2_vergleich_1536.png
@@ -98,4 +98,4 @@ Die vorhandene Zeile in KA_MODERN und ihre Bilder werden ersetzt, das klassische
   ok      das Studio selbst schreibt nichts fest (das tut KA_MIGRATION) – 0
   ok      keine Ausnahme auf dem EDT
 
-73 bestanden, 0 fehlgeschlagen, 11 Hinweise · 18620 ms
+73 bestanden, 0 fehlgeschlagen, 11 Hinweise · 18671 ms

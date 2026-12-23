@@ -10,6 +10,7 @@ import com.dan.ordstudio.archiv.Anzeige;
 import com.dan.ordstudio.betrachter.Hexansicht;
 import com.dan.ordstudio.daten.Medium;
 import com.dan.ordstudio.engine.Engine;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.oberflaeche.Look;
 import com.dan.ordstudio.oberflaeche.Suchfeld;
 import com.dan.ordstudio.oberflaeche.Umbruchleiste;
@@ -19,7 +20,6 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Insets;
-import java.awt.Window;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -34,7 +34,6 @@ import java.util.regex.Pattern;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -531,16 +530,14 @@ public class StrukturAnsicht extends JPanel {
     private void blockSpeichernFragen() {
         long[] b = speicherbereich();
         Strukturblock blk = hex.markierterBlock();
-        JFileChooser wahl = new JFileChooser();
-        wahl.setDialogTitle("Bytes " + b[0] + " – " + (b[1] - 1) + " von " + medium.kennung() + " speichern");
         String vorschlag = medium.kennung() + "_" + (blk == null ? "bytes" : blk.kennung().replaceAll("[^A-Za-z0-9]+",
                 "_")) + "_" + String.format(Locale.ROOT, "%X", b[0]) + ".bin";
-        wahl.setSelectedFile(new File(vorschlag));
-        Window w = SwingUtilities.getWindowAncestor(this);
-        if (wahl.showSaveDialog(w) == JFileChooser.APPROVE_OPTION) {
+        File ziel = Dateiwahl.speichern(this, "Bytes " + b[0] + " – " + (b[1] - 1) + " von " + medium.kennung()
+                + " speichern", "bytes", vorschlag, Dateiwahl.BINAER);
+        if (ziel != null) {
             try {
-                long n = blockSpeichern(wahl.getSelectedFile());
-                melden.accept(n + " Byte gespeichert: " + wahl.getSelectedFile().getName());
+                long n = blockSpeichern(ziel);
+                melden.accept(n + " Byte gespeichert: " + ziel.getName());
             } catch (IOException x) {
                 Protokoll.fehler("Bytes von " + medium.kennung() + " nicht gespeichert", x);
                 melden.accept("nicht gespeichert: " + Protokoll.kurz(x));

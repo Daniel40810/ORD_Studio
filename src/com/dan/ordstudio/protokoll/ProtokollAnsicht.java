@@ -5,6 +5,7 @@ import com.dan.fbutton.FButtonVariant;
 import com.dan.fscrollpane.FScrollPane;
 import com.dan.fstyle.FFontRole;
 import com.dan.fstyle.FTheme;
+import com.dan.ordstudio.oberflaeche.Dateiwahl;
 import com.dan.ordstudio.oberflaeche.Look;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -17,7 +18,6 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import javax.swing.BorderFactory;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextPane;
@@ -165,14 +165,11 @@ public class ProtokollAnsicht extends JPanel {
 
     /** Fragt nach einer Datei und schreibt das Protokoll als SQL-Skript hinein. */
     public static void skriptSpeichern(java.awt.Component besitzer) {
-        JFileChooser wahl = new JFileChooser();
-        wahl.setDialogTitle("Protokoll als SQL-Skript speichern");
-        wahl.setSelectedFile(new File("ordstudio_protokoll_"
-                + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.ROOT).format(new Date()) + ".sql"));
-        if (wahl.showSaveDialog(besitzer) != JFileChooser.APPROVE_OPTION) {
+        File f = Dateiwahl.speichern(besitzer, "Protokoll als SQL-Skript speichern", "protokoll", "ordstudio_protokoll_"
+                + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.ROOT).format(new Date()) + ".sql", Dateiwahl.SQL);
+        if (f == null) {
             return;
         }
-        File f = wahl.getSelectedFile();
         try {
             Files.write(f.toPath(), Protokoll.alsSkript().getBytes(StandardCharsets.UTF_8));
             Protokoll.ok("Protokoll als SQL-Skript gespeichert: " + f.getAbsolutePath());
