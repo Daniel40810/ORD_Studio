@@ -1,10 +1,10 @@
 ORD_Studio · C1b SmokeTest – Betrachter: Dokument
-Lauf 20.12.2026 22:30:48 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
-  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c1b-6637470810977696356
-  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 3c)
+Lauf 25.12.2026 22:54:17 · Java 21.0.8 · ORD_Studio 1.0.3 (J2)
+  info    Ablage für diesen Lauf: C:\Users\Dan40810\AppData\Local\Temp\ordstudio-c1b-5285348293730785389
+  info    Medien: C:\Users\Dan40810\Documents\NetBeansProjects\ORD_DEMO\media (Manifest 7c)
 
 == 1 Dokumentleser über alle Dokumente aus ORD_DEMO
-  info    19 Dokumente gelesen (6 Prüfvarianten) in 389 ms
+  info    19 Dokumente gelesen (6 Prüfvarianten) in 445 ms
   ok      Art je Dokument im Archiv – {D01=TEXT, D02=TEXT, D03=CSV, D04=HTML, D05=HTML, D06=RTF, D07=XML, D08=GPX, D09=PDF, D10=PDF, F09=TEXT, F15=PDF, F19=XML}
   ok      Zeichensatz, BOM, Zeilenende gleich dem Manifest – 12 verglichen []
   ok      PDF: Seiten, Version, Fassungen gleich dem Manifest – 4 verglichen []
@@ -59,6 +59,11 @@ Lauf 20.12.2026 22:30:48 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
   ok      D10: Seite 1 zeigt das JPEG der Postkarte (viele Farben), Seite 2 ohne Bild – 856 Farben
   ok      D10: XMP-Paket gelesen
   ok      Datum aus dem Infowörterbuch – 08.05.2026 12:41:00
+  ok      Eingebettete Schriften malen aus ihrer eigenen Tafel: eigene Codes, MacRoman, Glyphennummern – voll · voll · voll
+  ok      … der Text dazu kommt weiter aus /ToUnicode – ä
+  ok      Neben einer randlosen Seite bleibt kein weißer Strich – Grün 0
+  ok      Bei 200 % Anzeige ist die Seite in deren Auflösung gemalt: Kanten ohne graue Bildpunkte – 0
+  ok      Strg und ein halber Dreh am Touchpad: der Zoom bleibt, wie er ist – 0.75 → 0.75
 
 == 6 HTML: Verweise ins Archiv, nichts von außen
   ok      Vor dem Rendern fällt weg: Stilverweis, @import, url(), Skript, Rahmen, base – <style> body{background:x-url(http://x/b.png)}</style><p>Moin</p>
@@ -72,7 +77,7 @@ Lauf 20.12.2026 22:30:48 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
   ok      Tasten F3 und Umschalt+F3
   ok      Tasten ohne Fehler und eindeutig – []
   ok      verbunden: Archivstand da
-  info    13 Dokumente geöffnet in 2083 ms
+  info    13 Dokumente geöffnet in 2595 ms
   ok      jedes Dokument mit Dokumentansicht, alle fertig – {FERTIG=13} []
   ok      Arten im Stellvertreter (D11 = F09, D12 = F15, D13 = F19) – {D01=Text, D02=Text, D03=CSV, D04=HTML, D05=HTML, D06=RTF, D07=XML, D08=GPX, D09=PDF, D10=PDF, D11=Text, D12=PDF, D13=XML}
   ok      Engine-Analyse und Zerlegen auf dem Rechenfaden – ordstudio-betrachter
@@ -98,10 +103,10 @@ Lauf 20.12.2026 22:30:48 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
   ok      F19 (D13): Klartext vorn, Fehlerzeile 352 markiert, Befund – nein – Zeile 352, Spalte 3: Elementtyp "hinweis" muss mit dem entsprechenden Endtag "</hinweis>" beendet werden.
   ok      F09 (D11): als Text, Warnung und Befund der Engine – ORDX-0112: Endung .pdf verspricht PDF, der Inhalt hat keine passende Signatur (Inhalt ist reiner Text)
   ok      D08: Spur vorn, Kennzahlen – 3,25 km
-  ok      Maus auf der Spur: derselbe Punkt markiert und in der Punkttabelle gewählt – Punkt 42, Zeile 42
+  ok      Maus auf der Spur: derselbe Punkt markiert und in der Punkttabelle gewählt – Punkt 41, Zeile 41
 
 == 9 PDF im Hauptfenster: Seiten, Zoom, Objekte
-  ok      D10: Seiten vorn, eingepasst, Seite 1 / 2 – eingepasst · 26 %
+  ok      D10: Seiten vorn, eingepasst, Seite 1 / 2 – eingepasst · 23 %
   ok      Zoom-Befehle gehen beim PDF
   ok      Strg+1: 100 %, Strg+Plus: eine Viertelstufe, Strg+0: eingepasst – 1.0 → 1.189207115002721
   ok      Nächste Seite: Seite 2, Seitenleiste folgt – 2 von 2 · Objekt 10
@@ -122,6 +127,6 @@ Lauf 20.12.2026 22:30:48 · Java 21.0.8 · ORD_Studio 0.5.0 (C2a)
   ok      Klick auf den Verweis öffnet B02 im Betrachter – B02
   ok      Verweis nach außen: nicht geöffnet, Hinweis – http://example.org/: außen – nicht geladen – nicht geöffnet
   ok      keine Ausnahme auf dem EDT
-  info    Version 0.5.0 · C2a (C1b kam mit 0.4.0)
+  info    Version 1.0.3 · J2 (C1b kam mit 0.4.0)
 
-96 bestanden, 0 fehlgeschlagen, 7 Hinweise · 9291 ms
+101 bestanden, 0 fehlgeschlagen, 7 Hinweise · 10453 ms

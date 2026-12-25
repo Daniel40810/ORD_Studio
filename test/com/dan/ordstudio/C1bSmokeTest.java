@@ -38,8 +38,12 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
 import java.awt.Shape;
+import java.awt.event.InputEvent;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -59,6 +63,7 @@ import java.util.function.BooleanSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.imageio.ImageIO;
+import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import javax.swing.event.HyperlinkEvent;
 
@@ -85,6 +90,13 @@ import javax.swing.event.HyperlinkEvent;
 public final class C1bSmokeTest {
 
     private static final double SKALA = 2.0;
+
+    /** Eine TrueType-Schrift mit einem Glyphen, für die Prüfung gebaut (Deflate, Base64). */
+    private static final String PROBESCHRIFT = "eNpjYGRgYOBiaGBgZlDwD9Y3cvjmrMPAwKgBFE1Izk0sYJjEqAvkTwBirfScyjS1bjOgHNMRoLxERmpiiuFytelA9hogNssA"
+            + "CrBzMSsB2U+AWCUjt6SC+QWQxcDYASTYcvKTExl4QHymPSB+bmJFAQMLAxtQngPIV8hLzE1lShXaDJS/A+T7FOQXlwDdBQTM"
+            + "IPcoMIDcCsTh/lqh8fw2XxmYIaY/DykMgtIrwapfgM1nZmBigACgHmaF/xYgGYg82CRkwAgWYQK6BiLDxIAOgHYBQ4EVqIJE"
+            + "YA8EBJQowFyG5BYGYEixMcqB+V0Y7h0FsBDhgbHBsQ5MLYaCioIg9l8XoCALgxlQjJGFE6iGA5wmQGwmBj4gD8JmQRJnA7PD"
+            + "GPIZcoAwiCGVIZ2hFMhKZCiCpEPcAABlUTqa";
 
     private final Pruefer p = new Pruefer("ORD_Studio · C1b SmokeTest – Betrachter: Dokument");
     private final File heim;
@@ -586,6 +598,130 @@ public final class C1bSmokeTest {
                 s1.bilder() == 1 && farben.size() > 300 && d10.seiten().get(1).bilder() == 0, farben.size() + " Farben");
         p.pruefe("D10: XMP-Paket gelesen", d10.xmp() != null && d10.xmp().contains("x:xmpmeta"), null);
         p.gleich("Datum aus dem Infowörterbuch", "08.05.2026 12:41:00", PdfDokument.datum(d09.info().get("CreationDate")));
+        pdfSchriften();
+        pdfAnzeige();
+    }
+
+    /**
+     * Eine eingebettete Schrift, deren Codes nur ihre eigene Tafel kennt – so betten Satzprogramme Umlaute ein (seit
+     * 1.0.3). Die Probeschrift hat einen einzigen Glyphen, ein volles Rechteck, unter den Codes 1 und 138 (MacRoman „ä“).
+     */
+    private void pdfSchriften() {
+        String tt = "<< /Type /Font /Subtype /TrueType /BaseFont /AAAAAA+Voll /FirstChar 1 /LastChar 1 /Widths [1000]"
+                + " /FontDescriptor 6 0 R /ToUnicode 8 0 R >>";
+        String kod = "<< /Type /Font /Subtype /TrueType /BaseFont /AAAAAA+Voll /FirstChar 228 /LastChar 228 /Widths [1000]"
+                + " /FontDescriptor 6 0 R /Encoding /WinAnsiEncoding >>";
+        String cid = "<< /Type /Font /Subtype /Type0 /BaseFont /AAAAAA+Voll /Encoding /Identity-H /DescendantFonts ["
+                + "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /AAAAAA+Voll /CIDSystemInfo << /Registry (Adobe)"
+                + " /Ordering (Identity) /Supplement 0 >> /DW 1000 /CIDToGIDMap /Identity /FontDescriptor 6 0 R >>] >>";
+        p.gleich("Eingebettete Schriften malen aus ihrer eigenen Tafel: eigene Codes, MacRoman, Glyphennummern",
+                "voll · voll · voll", gemalt(probeschrift(tt, 4, "01")) + " · " + gemalt(probeschrift(kod, 32, "E4"))
+                        + " · " + gemalt(probeschrift(cid, 4, "0001")));
+        PdfDokument d = PdfDokument.lesen(probeschrift(tt, 4, "01"));
+        d.alleSeitenLesen();
+        p.gleich("… der Text dazu kommt weiter aus /ToUnicode", "ä", d.text().strip());
+    }
+
+    /** Die Seite auf dem Bildschirm: kein weißer Rand, scharf bei vergrößerter Anzeige, Zoom am Touchpad (seit 1.0.3). */
+    private void pdfAnzeige() throws Exception {
+        PdfDokument rand = seite("100.3 50", "0.1 0.1 0.3 rg 0 0 101 50 re f\n");
+        BufferedImage bi = new BufferedImage(210, 100, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = bi.createGraphics();
+        g.scale(2, 2);
+        rand.malen(rand.seiten().get(0), g, 1);
+        g.dispose();
+        int daneben = (bi.getRGB(201, 50) & 0xFF00) >> 8;
+        p.pruefe("Neben einer randlosen Seite bleibt kein weißer Strich", daneben <= 60, "Grün " + daneben);
+        if (GraphicsEnvironment.isHeadless()) {
+            return;
+        }
+        // Kanten auf halben Punkten: bei 200 % liegen sie genau auf Bildpunkten, bei 100 % dazwischen
+        PdfDokument kante = seite("200 200", "0 g 50.5 50.5 99 99 re f\n");
+        double[] z = new double[2];
+        int grau = edt(() -> {
+            PdfAnsicht a = new PdfAnsicht(kante);
+            a.setzeZoom(1 / PdfAnsicht.DPI);
+            JComponent f = a.flaeche();
+            f.setSize(f.getPreferredSize());
+            BufferedImage b2 = new BufferedImage(f.getWidth() * 2, f.getHeight() * 2, BufferedImage.TYPE_INT_RGB);
+            Graphics2D g2 = b2.createGraphics();
+            g2.scale(2, 2);
+            f.paint(g2);
+            g2.dispose();
+            int n = 0;
+            for (int x = b2.getWidth() / 2 - 180; x < b2.getWidth() / 2 + 180; x++) {
+                int w = b2.getRGB(x, b2.getHeight() / 2) & 0xFF;
+                n += w > 8 && w < 247 ? 1 : 0;
+            }
+            z[0] = a.zoom();
+            for (int i = 0; i < 5; i++) {
+                f.dispatchEvent(new MouseWheelEvent(f, MouseEvent.MOUSE_WHEEL, System.currentTimeMillis(),
+                        InputEvent.CTRL_DOWN_MASK, 50, 50, 50, 50, 0, false, MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, 0, -0.1));
+            }
+            z[1] = a.zoom();
+            return n;
+        });
+        p.gleich("Bei 200 % Anzeige ist die Seite in deren Auflösung gemalt: Kanten ohne graue Bildpunkte", 0, grau);
+        p.pruefe("Strg und ein halber Dreh am Touchpad: der Zoom bleibt, wie er ist", z[0] == z[1], z[0] + " → " + z[1]);
+    }
+
+    /** Ein Blatt mit einem Inhaltsstrom, ohne Schrift. */
+    private static PdfDokument seite(String groesse, String strom) {
+        return PdfDokument.lesen(pdfAus("<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + groesse + "] /Contents 4 0 R /Resources << >> >>",
+                "<< /Length " + strom.length() + " >>\nstream\n" + strom + "endstream"));
+    }
+
+    /** Ein Zeichen in 100 Punkt aus der Probeschrift, mitten auf einem Blatt von 200 × 200. */
+    private static byte[] probeschrift(String schrift, int flags, String code) {
+        String strom = "BT /F1 100 Tf 50 60 Td <" + code + "> Tj ET\n";
+        String tounicode = "/CIDInit /ProcSet findresource begin 12 dict begin begincmap 1 begincodespacerange <00> <FF>"
+                + " endcodespacerange 1 beginbfchar <01> <00E4> endbfchar endcmap end end\n";
+        String ttf = new String(java.util.Base64.getDecoder().decode(PROBESCHRIFT), StandardCharsets.ISO_8859_1);
+        return pdfAus("<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+                "<< /Length " + strom.length() + " >>\nstream\n" + strom + "endstream", schrift,
+                "<< /Type /FontDescriptor /FontName /AAAAAA+Voll /Flags " + flags + " /FontBBox [0 0 1000 700] /ItalicAngle 0"
+                        + " /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 /FontFile2 7 0 R >>",
+                "<< /Filter /FlateDecode /Length " + ttf.length() + " >>\nstream\n" + ttf + "\nendstream",
+                "<< /Length " + tounicode.length() + " >>\nstream\n" + tounicode + "endstream");
+    }
+
+    /** Was in der Mitte des Zeichens steht: „voll“, wenn es gemalt ist. */
+    private static String gemalt(byte[] pdf) {
+        PdfDokument d = PdfDokument.lesen(pdf);
+        BufferedImage b = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = b.createGraphics();
+        g.setColor(Color.WHITE);
+        g.fillRect(0, 0, 200, 200);
+        d.malen(d.seiten().get(0), g, 1);
+        g.dispose();
+        return (b.getRGB(100, 105) & 0xFF) < 40 && (b.getRGB(60, 80) & 0xFF) < 40 ? "voll" : "leer";
+    }
+
+    /** Ein PDF 1.4 aus fertigen Objekten; das erste ist der Katalog. */
+    private static byte[] pdfAus(String... objekte) {
+        ByteArrayOutputStream aus = new ByteArrayOutputStream();
+        int[] lage = new int[objekte.length];
+        schreibe(aus, "%PDF-1.4\n");
+        for (int i = 0; i < objekte.length; i++) {
+            lage[i] = aus.size();
+            schreibe(aus, (i + 1) + " 0 obj\n" + objekte[i] + "\nendobj\n");
+        }
+        int xref = aus.size();
+        StringBuilder x = new StringBuilder("xref\n0 " + (objekte.length + 1) + "\n0000000000 65535 f \n");
+        for (int l : lage) {
+            x.append(String.format("%010d 00000 n \n", l));
+        }
+        x.append("trailer\n<< /Size ").append(objekte.length + 1).append(" /Root 1 0 R >>\nstartxref\n").append(xref)
+                .append("\n%%EOF\n");
+        schreibe(aus, x.toString());
+        return aus.toByteArray();
+    }
+
+    private static void schreibe(ByteArrayOutputStream aus, String s) {
+        byte[] b = s.getBytes(StandardCharsets.ISO_8859_1);
+        aus.write(b, 0, b.length);
     }
 
     /** Begrenzung der Bildpunkte im Rechteck, die {@code passt} erfüllen. */
