@@ -230,6 +230,11 @@ public class Liste extends JPanel {
         tabelle.getTableHeader().setBackground(Look.flaeche());
         rollen.getViewport().setBackground(bg);
         rollen.setBodyColor(bg);
+        // die Spalten füllen die Breite nicht immer; daneben steht der Kopf im Rahmen, nicht im Weiß von Swing
+        if (rollen.getColumnHeader() != null) {
+            rollen.getColumnHeader().setOpaque(true);
+            rollen.getColumnHeader().setBackground(Look.flaeche());
+        }
         repaint();
     }
 

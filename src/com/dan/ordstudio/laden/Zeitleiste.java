@@ -132,7 +132,8 @@ public final class Zeitleiste extends JComponent implements Scrollable {
                     getParent().dispatchEvent(e);
                     return;
                 }
-                zoomen(e.getWheelRotation() < 0 ? 1.25 : 0.8, e.getX());
+                // eine Rastung ist eine Stufe; feine Räder und Touchpads melden Bruchteile und zoomen anteilig
+                zoomen(Math.pow(1.25, -e.getPreciseWheelRotation()), e.getX());
             }
         };
         addMouseListener(maus);

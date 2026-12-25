@@ -666,7 +666,7 @@ public final class C1bSmokeTest {
     }
 
     /** Ein Blatt mit einem Inhaltsstrom, ohne Schrift. */
-    private static PdfDokument seite(String groesse, String strom) {
+    static PdfDokument seite(String groesse, String strom) {
         return PdfDokument.lesen(pdfAus("<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
                 "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + groesse + "] /Contents 4 0 R /Resources << >> >>",
                 "<< /Length " + strom.length() + " >>\nstream\n" + strom + "endstream"));

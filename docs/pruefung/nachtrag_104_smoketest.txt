@@ -1,0 +1,25 @@
+ORD_Studio · Nachtrag 1.0.4 SmokeTest (Tabellenkopf, Kontrast, Touchpad)
+Lauf 25.12.2026 23:19:52 · Java 21.0.8 · ORD_Studio 1.0.4 (J2)
+
+== 1 Tabellen
+  ok      CSV: neben der letzten Spalte ist der Tabellenkopf so dunkel wie das Studio – dunkel
+  ok      CSV: Summe und Mittel passen in jede Spalte – 0
+  ok      Archivliste: ebenso, wenn die Spalten die Breite nicht füllen – dunkel
+
+== 2 Bäume
+  ok      Labor: Attribute im XML-Baum des Betrachters mit mindestens 4,5 : 1 – 5,3 : 1
+  ok      Labor: Attribute in der XML-Ansicht (Detailblatt, Metadaten) mit mindestens 4,5 : 1 – 5,3 : 1
+  ok      Labor: Verweise im Objektbaum des PDF mit mindestens 4,5 : 1 – 5,3 : 1
+  ok      Nautik: Attribute im XML-Baum des Betrachters mit mindestens 4,5 : 1 – 5,1 : 1
+  ok      Nautik: Attribute in der XML-Ansicht (Detailblatt, Metadaten) mit mindestens 4,5 : 1 – 5,2 : 1
+  ok      Nautik: Verweise im Objektbaum des PDF mit mindestens 4,5 : 1 – 6,4 : 1
+
+== 3 Mausrad und Touchpad
+  ok      Bild im Betrachter: zehn Zehntel einer Rastung zoomen eine Stufe, eine zurück, zwei Rastungen zwei – 1,19 · 1,00 · 1,41
+  ok      Bild in der Werkstatt: zehn Zehntel einer Rastung zoomen eine Stufe, eine zurück, zwei Rastungen zwei – 1,19 · 1,00 · 1,41
+  ok      Wellenform: zehn Zehntel einer Rastung zoomen eine Stufe, eine zurück, zwei Rastungen zwei – 1,41 · 1,00 · 2,00
+  ok      Zeitleiste im Lade-Leitstand: zehn Zehntel einer Rastung zoomen eine Stufe, eine zurück, zwei Rastungen zwei – 1,25 · 1,00 · 1,56
+  ok      Galerie mit Strg: Bruchteile ändern die Größe der Kacheln nicht, ganze Rastungen je eine Stufe – 1 · 2 · 1
+  info    Version 1.0.4 · Stufe J2
+
+14 bestanden, 0 fehlgeschlagen, 1 Hinweise · 2339 ms

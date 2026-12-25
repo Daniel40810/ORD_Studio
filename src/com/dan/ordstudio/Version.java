@@ -9,7 +9,7 @@ package com.dan.ordstudio;
 public final class Version {
 
     /** Stand des Studios. */
-    public static final String STUDIO = "1.0.3";
+    public static final String STUDIO = "1.0.4";
 
     /** Erreichte Studio-Stufe. */
     public static final String STUFE = "J2";

@@ -434,7 +434,7 @@ public class XmlAnsicht extends JPanel implements Breitenhoehe {
                 g2.drawString(kopf, x, y);
                 x += fm.stringWidth(kopf);
                 String a = attribute();
-                g2.setColor(stufe != null ? stufe : Look.akzent());
+                g2.setColor(stufe != null ? stufe : Look.lesbar(Look.akzent(), Look.grund()));
                 g2.drawString(a, x, y);
                 x += fm.stringWidth(a);
                 g2.setColor(stufe != null ? stufe : Look.primaer());

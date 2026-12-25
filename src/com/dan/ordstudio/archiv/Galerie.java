@@ -152,8 +152,11 @@ public class Galerie extends JComponent implements Scrollable {
             @Override
             public void mouseWheelMoved(MouseWheelEvent e) {
                 if ((e.getModifiersEx() & InputEvent.CTRL_DOWN_MASK) != 0) {
-                    setzeStufe(stufe + (e.getWheelRotation() < 0 ? 1 : -1));
-                    beiStufe.run();
+                    // feine Räder und Touchpads melden Bruchteile; erst eine ganze Rastung ist eine Stufe
+                    if (e.getWheelRotation() != 0) {
+                        setzeStufe(stufe + (e.getWheelRotation() < 0 ? 1 : -1));
+                        beiStufe.run();
+                    }
                     e.consume();
                 } else if (getParent() != null && getParent().getParent() != null) {
                     // ohne Strg rollt die Bildlaufleiste wie gewohnt

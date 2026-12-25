@@ -109,7 +109,8 @@ public final class Wellenflaeche extends Tonflaeche implements Zoombar {
                 if (e.isShiftDown()) {
                     sicht.verschieben(d * 60);
                 } else {
-                    sicht.zoomUm(e.getX() - SKALA, d < 0 ? sicht.zoom() * Sicht.SCHRITT : sicht.zoom() / Sicht.SCHRITT);
+                    // eine Rastung ist eine Stufe; feine Räder und Touchpads melden Bruchteile und zoomen anteilig
+                    sicht.zoomUm(e.getX() - SKALA, sicht.zoom() * Math.pow(Sicht.SCHRITT, -d));
                 }
             }
         };

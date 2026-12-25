@@ -453,7 +453,7 @@ public class PdfObjektbaum extends JPanel implements Durchsuchbar {
                 }
                 g2.setFont(Look.mono(12f));
                 FontMetrics fm = g2.getFontMetrics();
-                g2.setColor(objekt ? Look.primaer() : verweis ? Look.akzent() : Look.text());
+                g2.setColor(objekt ? Look.primaer() : verweis ? Look.lesbar(Look.akzent(), Look.grund()) : Look.text());
                 g2.drawString(text, 4, (getHeight() + fm.getAscent() - fm.getDescent()) / 2);
             } finally {
                 g2.dispose();

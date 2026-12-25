@@ -622,7 +622,8 @@ public final class Vergleichsflaeche extends JComponent implements Zoombar {
 
         @Override
         public void mouseWheelMoved(MouseWheelEvent e) {
-            zoomUm(e.getX(), e.getY(), e.getPreciseWheelRotation() < 0 ? SCHRITT : 1 / SCHRITT);
+            // eine Rastung ist eine Stufe; feine Räder und Touchpads melden Bruchteile und zoomen anteilig
+            zoomUm(e.getX(), e.getY(), Math.pow(SCHRITT, -e.getPreciseWheelRotation()));
         }
 
         private void zeiger(Point p) {
